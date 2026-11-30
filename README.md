@@ -1,4 +1,4 @@
-# Our little life · Jun & Ella
+# Our little life · Blair & Ella
 
 Our shared journal, photographs, and story, hosted entirely on GitHub Pages. Both of us edit through GitHub. Saving a change updates the website after GitHub finishes its build; no separate server, login app, or credentials are needed.
 
@@ -14,7 +14,7 @@ Our shared journal, photographs, and story, hosted entirely on GitHub Pages. Bot
 ---
 title: "Our title"
 kind: journal
-author: Jun & Ella
+author: Blair & Ella
 ---
 
 Write our story here. A blank line starts a new paragraph.
@@ -35,7 +35,7 @@ To edit an existing entry, open its file and choose the pencil icon. The **Edit 
 ---
 title: "Our walk"
 kind: moment
-author: Jun & Ella
+author: Blair & Ella
 photo: /assets/photos/our-walk.jpg
 photo_alt: "Describe what is in our photograph"
 location: "Optional place"
