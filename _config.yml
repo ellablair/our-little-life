@@ -1,9 +1,9 @@
 title: Our little life
 description: Stories, photographs, and everyday life together.
-url: https://junblairgeng.github.io
+url: https://ellablair.github.io
 baseurl: /our-little-life
-repository: JunBlairGeng/our-little-life
-repository_url: https://github.com/JunBlairGeng/our-little-life
+repository: ellablair/our-little-life
+repository_url: https://github.com/ellablair/our-little-life
 timezone: America/Los_Angeles
 permalink: /stories/:year/:month/:day/:title/
 markdown: kramdown
