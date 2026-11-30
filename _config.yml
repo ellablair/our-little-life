@@ -16,7 +16,7 @@ defaults:
     values:
       layout: post
       kind: journal
-      author: Blair & Ella
+      author: Ella & Blair
 exclude:
   - README.md
   - Gemfile
