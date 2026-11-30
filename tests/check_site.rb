@@ -21,7 +21,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
     ---
     title: "A <shared> story"
     kind: journal
-    author: Blair & Ella
+    author: Ella & Blair
     photo: /assets/photos/public.svg
     photo_alt: "A sample photograph"
     ---
