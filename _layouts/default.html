@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef">
+  <meta name="description" content="{{ page.excerpt | default: site.description | strip_html | normalize_whitespace | escape }}">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'">
+  <title>{% if page.title %}{{ page.title | escape }} · {% endif %}{{ site.title | escape }} · {{ site.data.profile.names | escape }}</title>
+  <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="{{ '/' | relative_url }}"><span class="brand-mark">j<span>&amp;</span>e</span><span>{{ site.title | escape }}<small>{{ site.data.profile.names | escape }}</small></span></a>
+    <nav aria-label="Main navigation">
+      <a href="{{ '/' | relative_url }}#journal">Journal</a>
+      <a href="{{ '/' | relative_url }}#moments">Moments</a>
+      <a href="{{ '/' | relative_url }}#story">Our story <span class="little-star">✳</span></a>
+    </nav>
+  </header>
+  {{ content }}
+  <footer>
+    <a class="brand footer-brand" href="{{ '/' | relative_url }}">{{ site.data.profile.names | escape }} <span>♡</span></a>
+    <p>A little home for a life together.</p>
+    <a href="{{ site.repository_url }}/blob/main/README.md" class="footer-edit">{% include icon.html name='pen' %} Edit on GitHub</a>
+  </footer>
+</body>
+</html>
