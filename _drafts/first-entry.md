@@ -1,7 +1,7 @@
 ---
 title: "A title for our first memory"
 kind: journal
-author: Blair & Ella
+author: Ella & Blair
 ---
 
 Replace this paragraph with your story. This draft stays out of the published website.
