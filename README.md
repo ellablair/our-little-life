@@ -82,7 +82,7 @@ Never upload passwords, client secrets, `.env`, private backups, or the old serv
 
 ## Local preview and checks
 
-The **Check website** workflow verifies every change on GitHub, including draft exclusion and links. GitHub Pages handles publication separately after Pages is enabled. For a local preview, install Ruby and Bundler, then run:
+The **Check website** workflow verifies every change on GitHub, including draft exclusion and links. GitHub Pages handles publication separately after Pages is enabled. For a local preview, install Ruby 3.3 and Bundler, then run:
 
 ```sh
 bundle install

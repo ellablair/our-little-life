@@ -8,6 +8,7 @@ def check(condition, message)
 end
 
 Dir.mktmpdir('our-life-pages-check-') do |temp|
+  temp = File.realpath(temp)
   source = File.join(temp, 'source')
   output = File.join(temp, 'output')
   FileUtils.mkdir_p(source)
@@ -46,10 +47,12 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   FileUtils.mkdir_p(File.join(source, 'data'))
   File.write(File.join(source, 'data', 'private.txt'), 'PRIVATE_DATABASE_SENTINEL')
 
-  config = Jekyll.configuration('source' => source, 'destination' => output, 'quiet' => true)
-  Jekyll::Site.new(config).process
+  Dir.chdir(source) do
+    config = Jekyll.configuration('source' => source, 'destination' => output, 'quiet' => true)
+    Jekyll::Site.new(config).process
+  end
   index = File.read(File.join(output, 'index.html'))
-  check(index.include?('A &lt;shared&gt; story'), 'Post titles must be escaped.')
+  check(index.include?('A &lt;shared&gt; story'), "Post titles must be escaped. Rendered headings: #{index.scan(/<h3>.*?<\/h3>/m).join(' ')}")
   check(index.include?('A photo moment'), 'Photo moments must be included.')
   check(index.include?('/our-little-life/assets/style.css'), 'Stylesheet must use the project path.')
   check(index.include?('/our-little-life/assets/photos/public.svg'), 'Photographs must use the project path.')
