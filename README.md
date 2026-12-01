@@ -31,7 +31,7 @@ The photograph appears in **Collected moments** and is linked from its calendar 
 
 When a journal post has no cover photograph, its cover card shows the post title. **Place** is the optional location of a memory, such as Shanghai, a favorite café, or at home; leaving it blank hides it.
 
-After selecting a photograph, choose **Crop photograph**. Pick a shape, drag to reposition, and adjust the zoom. Choose **Apply crop**, then save and publish the post. **Reset to original** removes the crop. Cropping changes the displayed frame; the original uploaded file remains unchanged and public.
+After selecting a photograph, choose **Crop photograph**. Pick a shape, pinch with two fingers on a phone or laptop trackpad to zoom, and drag to reposition. Scrolling over the photograph, the **+ / −** buttons, and the zoom slider also adjust zoom. With the photograph focused, use **+ / −** to zoom and arrow keys to move. Zoom ranges from 100% (the widest view for that shape) to 400%. Choose **Apply crop**, then save and publish the post. **Reset to original** removes the crop. Cropping changes the displayed frame; the original uploaded file remains unchanged and public.
 
 ## Comments
 
