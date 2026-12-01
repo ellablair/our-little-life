@@ -5,15 +5,18 @@ import vm from 'node:vm';
 
 function loadPreviews() {
   const templates = new Map();
+  const widgets = new Map();
   const notice = { hidden: false };
   const CMS = {
     registerPreviewStyle() {},
     registerPreviewTemplate(name, template) { templates.set(name, template); },
     init() {},
+    getWidget() { return { control: 'NativeControl', preview: 'NativePreview', schema: { type: 'string' } }; },
+    registerWidget(widget) { widgets.set(widget.name, widget); },
   };
   const context = {
     URL, CMS,
-    window: { CMS, h: (tag, props, ...children) => ({ tag, props, children }) },
+    window: { CMS, h: (tag, props, ...children) => ({ tag, props, children }), createClass: component => component },
     document: {
       body: { dataset: { authUrl: 'https://ours-editor-auth.example' } },
       getElementById: () => notice,
@@ -22,7 +25,7 @@ function loadPreviews() {
   };
   vm.runInNewContext(readFileSync(new URL('../admin/editor.js', import.meta.url), 'utf8'), context);
   context.document.start();
-  return templates;
+  return { templates, widgets };
 }
 
 function nodes(tree) {
@@ -41,7 +44,7 @@ function render(template, data, getAsset) {
 test('both post previews display an uploaded cover through the draft asset resolver', () => {
   for (const name of ['journal', 'moments']) {
     const calls = [];
-    const tree = render(loadPreviews().get(name), {
+    const tree = render(loadPreviews().templates.get(name), {
       title: 'Our craft', photo: '/assets/photos/craft.jpg', photo_alt: 'A bead Christmas tree',
     }, path => {
       calls.push(path);
@@ -51,12 +54,12 @@ test('both post previews display an uploaded cover through the draft asset resol
     assert.ok(image, `${name} must display its cover photograph`);
     assert.equal(image.props.src, 'blob:https://ellablair.github.io/draft-photo');
     assert.equal(image.props.alt, 'A bead Christmas tree');
-    assert.deepEqual(calls, ['/assets/photos/craft.jpg']);
+    assert.deepEqual(calls, ['craft.jpg']);
   }
 });
 
 test('posts without a cover keep their story preview without an empty image', () => {
-  const tree = render(loadPreviews().get('journal'), { title: 'A story' }, () => {
+  const tree = render(loadPreviews().templates.get('journal'), { title: 'A story' }, () => {
     assert.fail('An empty photograph must not request an asset');
   });
   assert.equal(nodes(tree).some(node => node.tag === 'img'), false);
@@ -64,12 +67,45 @@ test('posts without a cover keep their story preview without an empty image', ()
 });
 
 test('changing the cover resolves the new photograph and uses the title as alternative text', () => {
-  const template = loadPreviews().get('journal');
+  const template = loadPreviews().templates.get('journal');
   for (const photo of ['/assets/photos/first.jpg', '/assets/photos/second.jpg']) {
     const tree = render(template, { title: 'Our photographs', photo }, path => `blob:${path}`);
     const image = nodes(tree).find(node => node.tag === 'img');
     assert.ok(image);
-    assert.equal(image.props.src, `blob:${photo}`);
+    assert.equal(image.props.src, `blob:${photo.split('/').pop()}`);
     assert.equal(image.props.alt, 'Our photographs');
+  }
+});
+
+test('image and story widgets resolve site photo URLs from draft assets while preserving other URLs', () => {
+  const { widgets } = loadPreviews();
+  for (const name of ['image', 'richtext']) {
+    const widget = widgets.get(name);
+    const field = {};
+    const calls = [];
+    const props = { value: 'Original value', getAsset: (path, receivedField) => {
+      calls.push([path, receivedField]);
+      return `resolved:${path}`;
+    } };
+    const control = widget.controlComponent.render.call({ props });
+    const preview = widget.previewComponent(props);
+    for (const component of [control, preview]) {
+      for (const [input, expected] of [
+        ['/assets/photos/pindou.jpg', 'pindou.jpg'],
+        ['/our-little-life/assets/photos/pindou.jpg', 'pindou.jpg'],
+        ['pindou.jpg', 'pindou.jpg'],
+        ['blob:https://ellablair.github.io/upload', 'blob:https://ellablair.github.io/upload'],
+        ['https://example.com/photo.jpg', 'https://example.com/photo.jpg'],
+        ['/other/photo.jpg', '/other/photo.jpg'],
+      ]) {
+        assert.equal(component.props.getAsset(input, field), `resolved:${expected}`);
+        assert.deepEqual(calls.at(-1), [expected, field]);
+      }
+    }
+    assert.equal(widget.schema.type, 'string');
+    assert.equal(widget.controlComponent.getValidateValue.call({ props }), props.value);
+    assert.equal(widget.controlComponent.getValidateValue.call({
+      props, control: { getValidateValue: () => 'Native validated value' },
+    }), 'Native validated value');
   }
 });

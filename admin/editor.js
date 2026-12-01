@@ -16,13 +16,38 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
   const h = window.h;
+  // Root-relative site URLs bypass Decap's draft asset lookup.
+  const draftAsset = getAsset => (path, field) => getAsset(
+    typeof path === 'string' ? path.replace(/^\/(?:our-little-life\/)?assets\/photos\//, '') : path,
+    field,
+  );
+  for (const name of ['image', 'richtext']) {
+    const { control, preview: widgetPreview, ...options } = CMS.getWidget(name);
+    const controlComponent = window.createClass({
+      getValidateValue() {
+        return this.control?.getValidateValue ? this.control.getValidateValue() : this.props.value;
+      },
+      render() {
+        return h(control, {
+          ...this.props,
+          ref: instance => { this.control = instance; },
+          getAsset: draftAsset(this.props.getAsset),
+        });
+      },
+    });
+    CMS.registerWidget({
+      ...options, name, controlComponent,
+      previewComponent: widgetPreview
+        ? props => h(widgetPreview, { ...props, getAsset: draftAsset(props.getAsset) }) : undefined,
+    });
+  }
   const preview = ({ entry, widgetFor, getAsset }) => {
     const photo = entry.getIn(['data', 'photo']);
     return h('main', { className: 'post-page' },
       h('article', null,
         photo ? h('img', {
           className: 'post-photo',
-          src: getAsset(photo).toString(),
+          src: draftAsset(getAsset)(photo).toString(),
           alt: entry.getIn(['data', 'photo_alt']) || entry.getIn(['data', 'title']) || '',
         }) : null,
         h('div', { className: 'post-copy' },
