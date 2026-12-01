@@ -3,9 +3,86 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const window = {};
+let Control;
+const window = {
+  h: (type, props, ...children) => ({ type, props, children }),
+  createClass: specification => specification,
+  CMS: { registerWidget: widget => { Control = widget.controlComponent; } },
+};
 vm.runInNewContext(readFileSync(new URL('../admin/crop.js', import.meta.url), 'utf8'), { window });
 const { rectangle, valid } = window.OursCrop;
+
+function editor(photo, crop = null) {
+  const entry = photo => ({ getIn: () => photo });
+  const changes = [];
+  const control = Object.assign(Object.create(Control), {
+    props: { entry: entry(photo), value: crop, getAsset: path => path },
+    updates: 0,
+    setState(patch, callback) {
+      assert.ok(++this.updates < 30, 'the crop control must not enter a render loop');
+      this.state = { ...this.state, ...patch };
+      this.componentDidUpdate(this.props);
+      callback?.();
+    },
+    update(photo, value = this.props.value) {
+      const previous = this.props;
+      this.props = { ...this.props, entry: entry(photo), value };
+      this.componentDidUpdate(previous);
+    },
+    load(width, height) {
+      this.render().children[0].props.onLoad({ currentTarget: { naturalWidth: width, naturalHeight: height } });
+    },
+  });
+  control.state = control.getInitialState();
+  control.props.onChange = value => {
+    changes.push(value);
+    control.update(control.source(), value);
+  };
+  return { control, changes };
+}
+
+test('new posts and empty photo fields remain stable when the editor updates', () => {
+  const { control, changes } = editor(undefined);
+  for (const empty of [undefined, null, '', undefined]) control.update(empty);
+  assert.equal(control.updates, 0);
+  assert.deepEqual(changes, []);
+  assert.equal(control.render().children[0], 'Choose a photograph above to crop it.');
+});
+
+test('selecting, replacing, and removing photos does not loop or retain an unrelated crop', () => {
+  const { control, changes } = editor(undefined);
+  control.update('/assets/photos/first.jpg');
+  control.load(1080, 1920);
+  control.open();
+  control.setState({ zoom: 2 });
+  control.save();
+  assert.equal(valid(changes[0], '/assets/photos/first.jpg'), true);
+  control.open();
+  control.update('/assets/photos/replacement.jpg');
+  assert.equal(control.state.editing, false);
+  assert.equal(control.state.width, 0);
+  assert.deepEqual(changes.slice(1), [null]);
+  control.load(1200, 800);
+  control.update(undefined);
+  control.update(undefined);
+  assert.equal(control.state.width, 0);
+  assert.deepEqual(changes.slice(1), [null]);
+});
+
+test('editing other fields and loading dimensions preserve a saved crop', () => {
+  const crop = rectangle('photo.jpg', 1200, 800, '1', 2, 25, 75);
+  const { control, changes } = editor('photo.jpg', crop);
+  control.update('photo.jpg');
+  control.load(1200, 800);
+  control.open();
+  assert.equal(control.state.shape, '1');
+  assert.equal(control.state.zoom, 2);
+  control.close();
+  control.update('photo.jpg');
+  control.load(1200, 800);
+  assert.deepEqual(changes, []);
+  assert.equal(control.props.value, crop);
+});
 
 test('crop shapes, zoom, and positions stay within the original photograph', () => {
   for (const [width, height] of [[2400, 4267], [4000, 2000], [700, 700]]) {

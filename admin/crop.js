@@ -49,7 +49,7 @@
       return this.props.getAsset(path).toString();
     },
     componentDidUpdate(previous) {
-      if (previous.entry.getIn(['data', 'photo']) !== this.source()) {
+      if ((previous.entry.getIn(['data', 'photo']) || '') !== this.source()) {
         this.close();
         this.setState({ width: 0, height: 0 });
         if (this.props.value) this.props.onChange(null);
