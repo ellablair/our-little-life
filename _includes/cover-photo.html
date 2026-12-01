@@ -1,0 +1,7 @@
+{%- assign crop = include.crop -%}
+{%- assign description = include.alt | default: include.title -%}
+{%- if crop.source == include.photo and crop.width > 0 and crop.height > 0 and crop.source_width > 0 and crop.source_height > 0 -%}
+<svg class="cover-image cover-image-cropped {{ include.class | escape }}" viewBox="{{ crop.x | plus: 0 }} {{ crop.y | plus: 0 }} {{ crop.width | plus: 0 }} {{ crop.height | plus: 0 }}" role="img" aria-label="{{ description | escape }}"><image href="{{ include.photo | relative_url | escape }}" width="{{ crop.source_width | plus: 0 }}" height="{{ crop.source_height | plus: 0 }}" /></svg>
+{%- else -%}
+<img class="cover-image {{ include.class | escape }}" src="{{ include.photo | relative_url | escape }}" alt="{{ description | escape }}"{% if include.loading %} loading="{{ include.loading | escape }}"{% endif %}>
+{%- endif -%}

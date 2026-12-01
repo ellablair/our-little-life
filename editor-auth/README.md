@@ -17,14 +17,20 @@ The Worker allows only GitHub account IDs `125933835` (JunBlairGeng) and `362587
 
 Creating the accounts and approving GitHub access must be done by the account owner. Never enable paid Cloudflare features for this service without agreeing to their charges.
 
-`/health` returns whether the two secrets are configured. It never returns their values. The Worker fails closed while they are missing.
+`/health` returns whether the two secrets are configured. It never returns their values. Sign-in fails closed while they are missing.
+
+## Couple comments
+
+The same service handles `POST /comments`. Every submission checks the caller's GitHub account ID and repository writing permission, then creates one comment file under `_data/comments/<post-id>/` on `main`. Author identity and timestamps are set by the service. Public readers see the comments after GitHub Pages rebuilds. No extra GitHub app, database, or secret is required.
+
+The endpoint accepts only requests from `https://ellablair.github.io`, with a GitHub bearer token, a published post filename ID, a timestamp-prefixed UUID, and up to 4,000 characters of plain text. Retrying a saved comment is idempotent, and concurrent comments use separate files. The browser keeps its comment sign-in token only in memory.
 
 ## Check access enforcement
 
 From the repository root:
 
 ```sh
-node --test tests/editor_auth.test.mjs
+node --test tests/*.test.mjs
 ```
 
 ## Writing and photographs

@@ -27,6 +27,18 @@ GitHub Pages rebuilds after publication. The new entry then appears in the journ
 
 The photograph appears in **Collected moments** and is linked from its calendar date. Image uploads are limited to 10 MB. Supported photographs are resized and have metadata removed before saving. Choose JPG, PNG, or WebP for broad browser support.
 
+## Covers, places, and crops
+
+When a journal post has no cover photograph, its cover card shows the post title. **Place** is the optional location of a memory, such as Shanghai, a favorite café, or at home; leaving it blank hides it.
+
+After selecting a photograph, choose **Crop photograph**. Pick a shape, drag to reposition, and adjust the zoom. Choose **Apply crop**, then save and publish the post. **Reset to original** removes the crop. Cropping changes the displayed frame; the original uploaded file remains unchanged and public.
+
+## Comments
+
+Every published post has a comment section. Everyone can read it; only **JunBlairGeng** and **elladabai** can sign in and send a comment. The existing sign-in service verifies their permanent GitHub account IDs and repository writing permission on every submission.
+
+Comments are saved as individual JSON files under `_data/comments/<post-id>/` in the public repository. A comment appears immediately for its sender; GitHub Pages then rebuilds to make it visible to everyone. The sign-in token stays in the page's memory and is discarded when the page closes. Comments are plain text, up to 4,000 characters.
+
 ## Change the homepage
 
 Choose **Homepage → Our homepage** to edit the names, headline, introduction, story, and together-since date. The date controls the calendar's days-together counter.

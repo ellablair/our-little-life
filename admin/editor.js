@@ -44,15 +44,19 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   const preview = ({ entry, widgetFor, getAsset }) => {
     const photo = entry.getIn(['data', 'photo']);
+    const crop = entry.getIn(['data', 'photo_crop']);
+    const description = entry.getIn(['data', 'photo_alt']) || entry.getIn(['data', 'title']) || '';
     return h('main', { className: 'post-page' },
       h('article', null,
-        photo ? h('img', {
+        photo && window.OursCrop?.valid(crop, photo)
+          ? window.OursCrop.picture(draftAsset(getAsset)(photo).toString(), crop, description, 'post-photo')
+          : photo ? h('img', {
           className: 'post-photo',
           src: draftAsset(getAsset)(photo).toString(),
-          alt: entry.getIn(['data', 'photo_alt']) || entry.getIn(['data', 'title']) || '',
+          alt: description,
         }) : null,
         h('div', { className: 'post-copy' },
-          h('span', { className: 'eyebrow' }, entry.getIn(['data', 'date']) || ''),
+          h('span', { className: 'eyebrow' }, entry.getIn(['data', 'date']) || '', entry.getIn(['data', 'location']) ? ' · ' + entry.getIn(['data', 'location']) : ''),
           h('h1', null, entry.getIn(['data', 'title']) || 'Our next story'),
           h('div', { className: 'post-body' }, widgetFor('body')),
           h('p', { className: 'post-signature' }, 'with love, ', entry.getIn(['data', 'author']) || 'Ella & Blair'))));

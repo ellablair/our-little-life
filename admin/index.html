@@ -11,10 +11,11 @@ layout: null
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.githubusercontent.com https://github.com; connect-src 'self' blob: https://api.github.com https://raw.githubusercontent.com; font-src 'self' data:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>Our editor · Ours</title>
   <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}?v=pink" type="image/svg+xml">
-  <link rel="stylesheet" href="editor.css">
+  <link rel="stylesheet" href="editor.css?v={{ site.time | date: '%s' }}">
   <link rel="cms-config-url" type="text/yaml" href="config.yml?v={{ site.time | date: '%s' }}">
   <script defer src="editor.js?v={{ site.time | date: '%s' }}"></script>
   <script defer src="vendor/decap-3.18.0/decap-cms.js"></script>
+  <script defer src="crop.js?v={{ site.time | date: '%s' }}"></script>
 </head>
 <body data-auth-url="{{ site.data.editor.auth_url | escape }}">
   <main id="editor-notice" class="editor-notice">

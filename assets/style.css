@@ -77,4 +77,21 @@ nav a:hover{ text-decoration:underline;text-decoration-style:wavy;text-underline
 .hero-keepsake{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px}
 .reading-sticker{width:100%;max-width:280px;justify-self:center;filter:drop-shadow(0 5px 3px #94687720)}
 .hero-signature{margin-top:18px}.hero-copy>p{margin-bottom:10px}
+.paper-title{max-width:100%;padding:20px;text-align:center;overflow-wrap:anywhere;font-size:clamp(24px,3vw,38px)}
+.cover-image-cropped{display:block;width:100%;height:100%;stroke:none;fill:none}
+.post-photo{object-fit:contain}
+.post-photo.cover-image-cropped{height:auto}
+.moment>.cover-image-cropped{aspect-ratio:1}
+.post-comments{max-width:840px;margin:34px auto 0;padding:32px;border:1px solid var(--line);border-radius:18px;background:var(--white)}
+.post-comments h2{font-size:29px;margin:0 0 10px}
+.comments-explanation,.comments-status,.comments-empty{font-size:13px;color:var(--muted);line-height:1.7}
+.comment-list{padding:0;margin:22px 0;list-style:none}
+.comment{padding:18px 0;border-top:1px solid var(--line)}
+.comment header{display:flex;gap:14px;align-items:baseline;font-size:13px;margin-bottom:8px}
+.comment time{font-size:11px;color:var(--muted)}
+.comment p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font-size:15px;line-height:1.8}
+.comment-form label{display:block;font-size:13px;margin-bottom:8px}
+.comment-form textarea{width:100%;box-sizing:border-box;min-height:110px;padding:12px;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:var(--paper);font-family:inherit;font-size:16px;line-height:1.6;resize:vertical;margin-bottom:12px}
+.comments-status{margin:12px 0 0}
+@media(max-width:620px){.post-comments{padding:24px 20px}.post-comments h2{font-size:26px}.comment header{flex-wrap:wrap;gap:5px 12px}}
 @media(max-width:710px){.site-header{height:auto;flex-direction:column;align-items:flex-start;gap:16px;padding-block:18px}.site-header nav{width:100%;gap:6px}.site-header nav a{flex:1;padding:5px 4px;font-size:14px;gap:5px}.site-header nav svg{width:16px;height:16px}.hero-keepsake{grid-template-columns:auto minmax(0,1fr)}}

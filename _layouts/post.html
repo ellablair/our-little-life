@@ -4,10 +4,11 @@ layout: default
 <main id="main" class="post-page">
   <a class="text-link post-back" href="{{ '/' | relative_url }}#{{ page.kind | replace: 'journal', 'journal' | replace: 'moment', 'moments' }}">← Back to our {{ page.kind | replace: 'journal', 'journal' | replace: 'moment', 'moments' }}</a>
   <article>
-    {% if page.photo %}<img class="post-photo" src="{{ page.photo | relative_url }}" alt="{{ page.photo_alt | default: page.title | escape }}">{% endif %}
-    <div class="post-copy"><span class="eyebrow">{{ page.date | date: '%B %-d, %Y' }}{% if page.location %} · {{ page.location | escape }}{% endif %}</span><h1>{{ page.title | escape }}</h1><div class="post-body">{{ content }}</div><div class="post-signature">with love, {{ page.author | escape }} <span>♡</span></div></div>
+    {% if page.photo %}{% include cover-photo.html photo=page.photo crop=page.photo_crop alt=page.photo_alt title=page.title class='post-photo' %}{% endif %}
+    <div class="post-copy"><span class="eyebrow">{{ page.date | date: '%B %-d, %Y' }}{% if page.location and page.location != '' %} · {{ page.location | escape }}{% endif %}</span><h1>{{ page.title | escape }}</h1><div class="post-body">{{ content }}</div><div class="post-signature">with love, {{ page.author | escape }} <span>♡</span></div></div>
   </article>
   {% assign editor_collection = 'journal' %}{% if page.kind == 'moment' %}{% assign editor_collection = 'moments' %}{% endif %}
   {% assign entry_slug = page.path | split: '/' | last | remove: '.md' | uri_escape %}
   <a class="text-link post-edit" href="{{ '/admin/' | relative_url }}#/collections/{{ editor_collection }}/entries/{{ entry_slug }}">{% include icon.html name='pen' %} Edit this entry</a>
+  {% include comments.html %}
 </main>

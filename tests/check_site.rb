@@ -26,6 +26,14 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
     author: Ella & Blair
     photo: /assets/photos/public.svg
     photo_alt: "A sample photograph"
+    photo_crop:
+      source: /assets/photos/public.svg
+      source_width: 100
+      source_height: 80
+      x: 10
+      y: 5
+      width: 60
+      height: 40
     ---
 
     A **shared** page.
@@ -57,6 +65,16 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   File.write(File.join(source, '.env'), 'PRIVATE_SECRET_SENTINEL')
   FileUtils.mkdir_p(File.join(source, 'data'))
   File.write(File.join(source, 'data', 'private.txt'), 'PRIVATE_DATABASE_SENTINEL')
+  comments = File.join(source, '_data', 'comments', '2000-01-01-check')
+  FileUtils.mkdir_p(comments)
+  File.write(File.join(comments, 'first.json'), JSON.generate({
+    id: 'first', author_id: '125933835', author: 'Blair', created_at: '2026-11-30T23:00:00Z',
+    body: 'A note with <script>alert("x")</script>'
+  }))
+  File.write(File.join(comments, 'outsider.json'), JSON.generate({
+    id: 'outsider', author_id: '999', author: 'Outsider', created_at: '2026-11-30T23:00:00Z',
+    body: 'UNAUTHORIZED_COMMENT_SENTINEL'
+  }))
 
   Dir.chdir(source) do
     config = Jekyll.configuration('source' => source, 'destination' => output, 'quiet' => true,
@@ -67,12 +85,17 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   check(index.include?('A &lt;shared&gt; story'), "Post titles must be escaped. Rendered headings: #{index.scan(/<h3>.*?<\/h3>/m).join(' ')}")
   check(index.include?('A photo moment'), 'Photo moments must be included.')
   check(index.include?('Published across time zones'), 'Explicitly published entries must not be hidden by a later calendar date.')
+  check(index.include?('<span class="paper-title">Published across time zones</span>'), 'The cover card must use the post title when no photograph was selected.')
   check(File.file?(File.join(output, 'stories', '2026', '12', '01', 'time-zone', 'index.html')), 'Published future-dated entries must have a working story page.')
   check(index.include?('/our-little-life/assets/style.css'), 'Stylesheet must use the project path.')
   check(index.include?('/our-little-life/assets/photos/public.svg'), 'Photographs must use the project path.')
   check(!index.match?(/\/api\/|\/auth\/|\/studio/), 'The static site must not require the old server.')
   post = File.read(File.join(output, 'stories', '2000', '01', '01', 'check', 'index.html'))
   check(post.include?('<strong>shared</strong>'), 'Posts must render Markdown.')
+  check(post.include?('viewBox="10 5 60 40"'), 'The chosen crop must render on the published post.')
+  check(post.include?('A little conversation'), 'Every post must include its comment section.')
+  check(post.include?('A note with &lt;script&gt;'), 'Comment text must render safely as text.')
+  check(!post.include?('UNAUTHORIZED_COMMENT_SENTINEL'), 'Only Ella and Blair comments may appear on the website.')
   check(post.include?('/our-little-life/admin/#/collections/journal/entries/2000-01-01-check'), 'Entries must link to the website editor.')
   check(index.include?('/our-little-life/admin/'), 'The homepage must link to the website editor.')
   admin = File.read(File.join(output, 'admin', 'index.html'))

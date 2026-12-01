@@ -66,8 +66,78 @@ async function revoke(token, env, fetcher) {
   } catch { /* A rejected token is never returned to the browser. */ }
 }
 
+async function comments(request, fetcher) {
+  const headers = { 'Content-Type': 'application/json; charset=utf-8', Vary: 'Origin' };
+  const reply = (data, status = 200) => response(JSON.stringify(data), status, headers);
+  if (request.headers.get('Origin') !== SITE_ORIGIN) return reply({ error: 'Comments are only available on Ours.' }, 403);
+  headers['Access-Control-Allow-Origin'] = SITE_ORIGIN;
+  headers['Access-Control-Allow-Methods'] = 'POST, OPTIONS';
+  headers['Access-Control-Allow-Headers'] = 'Authorization, Content-Type';
+  if (request.method === 'OPTIONS') return response(null, 204, headers);
+  if (request.method !== 'POST') return reply({ error: 'Method not allowed.' }, 405);
+  const token = request.headers.get('Authorization')?.match(/^Bearer ([^\s]{1,512})$/)?.[1];
+  if (!token) return reply({ error: 'Sign in with GitHub to leave a comment.' }, 401);
+  if (!request.headers.get('Content-Type')?.startsWith('application/json')) return reply({ error: 'Send a JSON comment.' }, 415);
+  if (Number(request.headers.get('Content-Length')) > 20000) return reply({ error: 'This comment is too long.' }, 413);
+  try {
+    const reader = request.body?.getReader();
+    const decoder = new TextDecoder();
+    let text = '', size = 0;
+    while (reader) {
+      const part = await reader.read();
+      if (part.done) break;
+      size += part.value.byteLength;
+      if (size > 20000) { await reader.cancel(); return reply({ error: 'This comment is too long.' }, 413); }
+      text += decoder.decode(part.value, { stream: true });
+    }
+    text += decoder.decode();
+    let input;
+    try { input = JSON.parse(text); } catch { return reply({ error: 'The comment could not be read.' }, 400); }
+    const { post_id: post, body, id } = input || {};
+    if (typeof post !== 'string' || post.length > 200 || !/^\d{4}-\d{2}-\d{2}-[A-Za-z0-9._~-]*$/.test(post)
+      || typeof id !== 'string' || !/^\d{13}-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)
+      || typeof body !== 'string' || !body.trim() || body.length > 4000) {
+      return reply({ error: 'Write a comment of up to 4,000 characters on a published post.' }, 400);
+    }
+    const user = await github('https://api.github.com/user', token, fetcher);
+    if (!EDITORS.has(String(user.id))) return reply({ error: 'Only Ella and Blair can leave comments.' }, 403);
+    const repo = await github(`https://api.github.com/repos/${REPOSITORY}`, token, fetcher);
+    if (repo.permissions?.push !== true) return reply({ error: 'Your account needs writing permission for Ours.' }, 403);
+    const apiHeaders = { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`, 'User-Agent': 'Ours-comments' };
+    const file = path => `https://api.github.com/repos/${REPOSITORY}/contents/${path}`;
+    const published = await fetcher(file(`_posts/${encodeURIComponent(post)}.md`) + '?ref=main', { headers: apiHeaders, signal: AbortSignal.timeout(10000) });
+    if (published.status === 404) return reply({ error: 'Publish this post before leaving comments.' }, 404);
+    if (!published.ok) throw new Error();
+    const path = `_data/comments/${post}/${id}.json`;
+    const author = String(user.id) === '362587048' ? 'Ella' : 'Blair';
+    const comment = { id, author_id: String(user.id), author, created_at: new Date().toISOString(), body: body.trim() };
+    const bytes = encoder.encode(JSON.stringify(comment, null, 2) + '\n');
+    const content = btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const existing = await fetcher(file(path) + '?ref=main', { headers: apiHeaders, signal: AbortSignal.timeout(10000) });
+      if (existing.ok) {
+        const stored = await existing.json();
+        const saved = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(stored.content.replace(/\s/g, '')), c => c.charCodeAt(0))));
+        return saved.author_id === comment.author_id && saved.body === comment.body
+          ? reply({ comment: saved }) : reply({ error: 'This comment was already saved. Please try a new comment.' }, 409);
+      }
+      if (existing.status !== 404) throw new Error();
+      const saved = await fetcher(file(path), {
+        method: 'PUT', headers: { ...apiHeaders, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: `Add a comment by ${author}`, content, branch: 'main' }), signal: AbortSignal.timeout(10000),
+      });
+      if (saved.ok) return reply({ comment }, 201);
+      if (![409, 422].includes(saved.status)) throw new Error();
+    }
+    return reply({ error: 'Another update arrived at the same time. Your text is still here; please send it again.' }, 409);
+  } catch {
+    return reply({ error: 'The comment could not be saved. Your text is still here; please try again or sign in again.' }, 502);
+  }
+}
+
 export async function handleRequest(request, env, fetcher = fetch) {
   const url = new URL(request.url);
+  if (url.pathname === '/comments') return comments(request, fetcher);
   if (request.method !== 'GET') return response('Method not allowed', 405, { Allow: 'GET' });
   if (url.pathname === '/health') return response(JSON.stringify({ ready: Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET) }), 200, { 'Content-Type': 'application/json' });
   if (!['/', '/auth', '/callback'].includes(url.pathname)) return response('Not found', 404);

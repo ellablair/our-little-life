@@ -44,7 +44,7 @@ collections:
       - {name: kind, widget: hidden, default: journal}
       - {name: layout, widget: hidden, default: post}
       - {name: author, label: Written by, widget: select, options: ['Ella & Blair', Ella, Blair], default: 'Ella & Blair'}
-      - {name: location, label: Place, widget: string, required: false}
+      - {name: location, label: Place, widget: string, required: false, hint: 'Where this memory happened—for example, Shanghai, a favorite café, or at home. Leave blank to hide it.'}
       - name: photo
         label: Cover photograph
         widget: image
@@ -52,7 +52,8 @@ collections:
         choose_url: false
         public_folder: /assets/photos
         media_library: {allow_multiple: false}
-      - {name: photo_alt, label: Photograph description, widget: string, required: false, hint: Describe the photograph for people using screen readers.}
+      - {name: photo_crop, label: Crop photograph, widget: cover-crop, required: false}
+      - {name: photo_alt, label: Photograph description, widget: string, required: false, hint: Describe the photograph for people using screen readers. Leave blank to use the post title.}
       - {name: body, label: Our story, widget: richtext, editor_components: [image], sanitize_preview: true}
 
   - name: moments
@@ -78,8 +79,9 @@ collections:
         choose_url: false
         public_folder: /assets/photos
         media_library: {allow_multiple: false}
+      - {name: photo_crop, label: Crop photograph, widget: cover-crop, required: false}
       - {name: photo_alt, label: Photograph description, widget: string, hint: Describe the photograph for people using screen readers.}
-      - {name: location, label: Place, widget: string, required: false}
+      - {name: location, label: Place, widget: string, required: false, hint: 'Where this memory happened—for example, Shanghai, a favorite café, or at home. Leave blank to hide it.'}
       - {name: body, label: A few words, widget: richtext, required: false, editor_components: [image], sanitize_preview: true}
 
   - name: pages

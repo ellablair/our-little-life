@@ -1,0 +1,22 @@
+{% assign post_id = page.path | split: '/' | last | remove: '.md' %}
+{% assign thread = site.data.comments[post_id] %}
+{% if thread %}{% assign thread = thread | sort %}{% else %}{% assign thread = '' | split: ',' %}{% endif %}
+<section id="comments" class="post-comments" data-post-id="{{ post_id | escape }}" data-auth-url="{{ site.data.editor.auth_url | escape }}" aria-labelledby="comments-heading">
+  <h2 id="comments-heading">A little conversation</h2>
+  <p class="comments-explanation">Everyone can read these notes. Only Ella and Blair can sign in and leave a comment.</p>
+  <ol class="comment-list">
+    {% for pair in thread %}{% assign comment = pair[1] %}{% if comment.author_id == '125933835' or comment.author_id == '362587048' %}
+    <li class="comment" data-comment-id="{{ comment.id | escape }}"><header><strong>{{ comment.author | escape }}</strong><time datetime="{{ comment.created_at | escape }}">{{ comment.created_at | date: '%b %-d, %Y · %H:%M' }}</time></header><p>{{ comment.body | escape }}</p></li>
+    {% endif %}{% endfor %}
+  </ol>
+  <p class="comments-empty"{% if thread.size > 0 %} hidden{% endif %}>A space for your notes to each other.</p>
+  <button class="button comment-signin" type="button">Sign in to comment</button>
+  <form class="comment-form" hidden>
+    <label for="comment-body">A note from you</label>
+    <textarea id="comment-body" name="body" maxlength="4000" required placeholder="Leave a little note…"></textarea>
+    <button class="button" type="submit">Send comment</button>
+  </form>
+  <p class="comments-status" role="status" aria-live="polite"></p>
+  <noscript><p>Enable JavaScript to sign in and leave a note.</p></noscript>
+</section>
+<script defer src="{{ '/assets/comments.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
