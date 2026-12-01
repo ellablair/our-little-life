@@ -2,6 +2,8 @@ require 'jekyll'
 require 'tmpdir'
 require 'fileutils'
 require 'uri'
+require 'json'
+require 'digest'
 
 def check(condition, message)
   raise message unless condition
@@ -64,6 +66,12 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   admin = File.read(File.join(output, 'admin', 'index.html'))
   check(admin.include?('data-auth-url='), 'The editor must use its configured sign-in service.')
   check(File.exist?(File.join(output, 'admin', 'config.yml')), 'The editor content fields must be published.')
+  manifest = JSON.parse(File.read(File.join(root, 'admin', 'vendor', 'manifest.json')))
+  manifest['files'].each do |asset|
+    path = File.join(output, 'admin', 'vendor', asset['path'])
+    check(File.file?(path), "Missing editor runtime asset: #{asset['path']}")
+    check(Digest::SHA256.file(path).hexdigest == asset['sha256'], "Changed editor runtime asset: #{asset['path']}")
+  end
   check(!File.exist?(File.join(output, 'editor-auth')), 'The authentication service source must be excluded from the website.')
   editor = YAML.safe_load(File.read(File.join(root, 'admin', 'config.yml')))
   check(editor['public_folder'] == '/our-little-life/assets/photos', 'Embedded photographs must retain the website project path.')
