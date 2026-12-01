@@ -99,13 +99,21 @@ export async function handleRequest(request, env, fetcher = fetch) {
     if (Date.now() - session.issued > MAX_AGE * 1000 || session.issued > Date.now() || url.searchParams.get('state') !== session.state || !url.searchParams.get('code')) throw new Error('The sign-in expired or was cancelled. Please start again.');
     const result = await fetcher('https://github.com/login/oauth/access_token', {
       method: 'POST',
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': 'Ours-editor' },
-      body: JSON.stringify({ client_id: env.GITHUB_CLIENT_ID, client_secret: env.GITHUB_CLIENT_SECRET, code: url.searchParams.get('code'), redirect_uri: url.origin + '/callback', code_verifier: session.verifier }),
+      headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'Ours-editor' },
+      body: new URLSearchParams({ client_id: env.GITHUB_CLIENT_ID.trim(), client_secret: env.GITHUB_CLIENT_SECRET.trim(), code: url.searchParams.get('code'), redirect_uri: url.origin + '/callback', code_verifier: session.verifier }).toString(),
       signal: AbortSignal.timeout(10000),
     });
-    const auth = result.ok ? await result.json() : {};
+    const auth = await result.json().catch(() => ({}));
     token = auth.access_token;
-    if (!token) throw new Error('GitHub did not complete sign-in. Please try again.');
+    if (!token) {
+      const errors = {
+        incorrect_client_credentials: 'The GitHub client ID or client secret needs correcting in Cloudflare.',
+        incorrect_client_secret: 'The GitHub client secret needs correcting in Cloudflare.',
+        redirect_uri_mismatch: 'The GitHub app callback URL must match this sign-in service.',
+        bad_verification_code: 'GitHub could not verify this sign-in code. Please sign in again.',
+      };
+      throw new Error(errors[auth.error] || `GitHub did not complete sign-in (HTTP ${result.status}). Please try again.`);
+    }
     const user = await github('https://api.github.com/user', token, fetcher);
     if (!EDITORS.has(String(user.id))) throw new Error('Only Ella and Blair can use this editor.');
     const repo = await github(`https://api.github.com/repos/${REPOSITORY}`, token, fetcher);

@@ -55,7 +55,7 @@ test('each permanent account ID can sign in after a username change; the popup t
     const session = await begin();
     const fetcher = async (url, options) => {
       if (url.endsWith('/access_token')) {
-        const input = JSON.parse(options.body);
+        const input = Object.fromEntries(new URLSearchParams(options.body));
         assert.equal(input.redirect_uri, origin + '/callback');
         assert.equal(input.code, 'test-code');
         const challenge = Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input.code_verifier))).toString('base64url');
@@ -111,4 +111,13 @@ test('an allowed editor without repository writing permission is denied', async 
   assert.equal(response.status, 403);
   assert.match(body, /writing permission/);
   assert.doesNotMatch(body, /revoked-access-token/);
+});
+
+test('token errors explain setup problems without returning credentials or upstream descriptions', async () => {
+  const session = await begin();
+  const response = await handleRequest(callback(session), env, async () => json({ error: 'incorrect_client_credentials', error_description: 'test-client-secret must not be shown' }));
+  const body = await response.text();
+  assert.equal(response.status, 403);
+  assert.match(body, /needs correcting in Cloudflare/);
+  assert.doesNotMatch(body, /test-client-secret|must not be shown/);
 });
