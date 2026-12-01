@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
   for (const name of ['image', 'richtext']) {
     const { control, preview: widgetPreview, ...options } = CMS.getWidget(name);
     const controlComponent = window.createClass({
+      getWrappedInstance() { return this.control || this; },
       getValidateValue() {
         return this.control?.getValidateValue ? this.control.getValidateValue() : this.props.value;
       },

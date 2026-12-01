@@ -107,5 +107,8 @@ test('image and story widgets resolve site photo URLs from draft assets while pr
     assert.equal(widget.controlComponent.getValidateValue.call({
       props, control: { getValidateValue: () => 'Native validated value' },
     }), 'Native validated value');
+    const nativeControl = { shouldComponentUpdate: () => true };
+    assert.equal(widget.controlComponent.getWrappedInstance.call({ control: nativeControl }), nativeControl,
+      'Decap must reach the native control so picker selections trigger its update lifecycle');
   }
 });
