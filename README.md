@@ -17,7 +17,7 @@ The GitHub app needs to be connected once before sign-in works; setup instructio
 3. Optionally choose a cover photograph and add its description. Use the image component inside the story for more photographs.
 4. **Save** keeps an unpublished draft. When ready, use the publishing controls to publish it.
 
-GitHub Pages rebuilds after publication. The new entry then appears in the journal and on its calendar date. Open an existing entry in the editor to revise it; each published story also has an **Edit this entry** link.
+GitHub Pages rebuilds after publication. The new entry then appears in the journal and on its calendar date. Publishing takes effect regardless of the chosen date, including when one of us is already on the next day in another time zone. Open an existing entry in the editor to revise it; each published story also has an **Edit this entry** link.
 
 ## Add a photo moment
 

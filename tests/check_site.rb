@@ -42,6 +42,15 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
     A caption.
   POST
   File.write(File.join(source, '_posts', '2000-01-03-hidden.md'), "---\ntitle: Not published\npublished: false\n---\nHIDDEN_POST_SENTINEL\n")
+  File.write(File.join(source, '_posts', '2026-12-01-time-zone.md'), <<~POST)
+    ---
+    title: Published across time zones
+    date: 2026-12-01
+    kind: journal
+    ---
+
+    A published entry must appear even when its calendar date is tomorrow in Los Angeles.
+  POST
   File.write(File.join(source, '_drafts', 'private.md'), "---\ntitle: A private draft\n---\nPRIVATE_DRAFT_SENTINEL\n")
   File.write(File.join(source, '_drafts', 'photos', 'private.svg'), 'PRIVATE_PHOTO_SENTINEL')
   File.write(File.join(source, 'assets', 'photos', 'public.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>')
@@ -50,12 +59,15 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   File.write(File.join(source, 'data', 'private.txt'), 'PRIVATE_DATABASE_SENTINEL')
 
   Dir.chdir(source) do
-    config = Jekyll.configuration('source' => source, 'destination' => output, 'quiet' => true)
+    config = Jekyll.configuration('source' => source, 'destination' => output, 'quiet' => true,
+                                  'time' => Time.new(2026, 11, 30, 23, 0, 0, '-08:00'))
     Jekyll::Site.new(config).process
   end
   index = File.read(File.join(output, 'index.html'))
   check(index.include?('A &lt;shared&gt; story'), "Post titles must be escaped. Rendered headings: #{index.scan(/<h3>.*?<\/h3>/m).join(' ')}")
   check(index.include?('A photo moment'), 'Photo moments must be included.')
+  check(index.include?('Published across time zones'), 'Explicitly published entries must not be hidden by a later calendar date.')
+  check(File.file?(File.join(output, 'stories', '2026', '12', '01', 'time-zone', 'index.html')), 'Published future-dated entries must have a working story page.')
   check(index.include?('/our-little-life/assets/style.css'), 'Stylesheet must use the project path.')
   check(index.include?('/our-little-life/assets/photos/public.svg'), 'Photographs must use the project path.')
   check(!index.match?(/\/api\/|\/auth\/|\/studio/), 'The static site must not require the old server.')
