@@ -16,12 +16,21 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
   const h = window.h;
-  const preview = ({ entry, widgetFor }) => h('main', { className: 'post-page' },
-    h('article', null, h('div', { className: 'post-copy' },
-      h('span', { className: 'eyebrow' }, entry.getIn(['data', 'date']) || ''),
-      h('h1', null, entry.getIn(['data', 'title']) || 'Our next story'),
-      h('div', { className: 'post-body' }, widgetFor('body')),
-      h('p', { className: 'post-signature' }, 'with love, ', entry.getIn(['data', 'author']) || 'Ella & Blair'))));
+  const preview = ({ entry, widgetFor, getAsset }) => {
+    const photo = entry.getIn(['data', 'photo']);
+    return h('main', { className: 'post-page' },
+      h('article', null,
+        photo ? h('img', {
+          className: 'post-photo',
+          src: getAsset(photo).toString(),
+          alt: entry.getIn(['data', 'photo_alt']) || entry.getIn(['data', 'title']) || '',
+        }) : null,
+        h('div', { className: 'post-copy' },
+          h('span', { className: 'eyebrow' }, entry.getIn(['data', 'date']) || ''),
+          h('h1', null, entry.getIn(['data', 'title']) || 'Our next story'),
+          h('div', { className: 'post-body' }, widgetFor('body')),
+          h('p', { className: 'post-signature' }, 'with love, ', entry.getIn(['data', 'author']) || 'Ella & Blair'))));
+  };
   CMS.registerPreviewStyle('../assets/style.css');
   CMS.registerPreviewTemplate('journal', preview);
   CMS.registerPreviewTemplate('moments', preview);

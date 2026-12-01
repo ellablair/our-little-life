@@ -50,8 +50,8 @@ collections:
         widget: image
         required: false
         choose_url: false
-        media_folder: /assets/photos
         public_folder: /assets/photos
+        media_library: {allow_multiple: false}
       - {name: photo_alt, label: Photograph description, widget: string, required: false, hint: Describe the photograph for people using screen readers.}
       - {name: body, label: Our story, widget: richtext, editor_components: [image], sanitize_preview: true}
 
@@ -76,8 +76,8 @@ collections:
         label: Photograph
         widget: image
         choose_url: false
-        media_folder: /assets/photos
         public_folder: /assets/photos
+        media_library: {allow_multiple: false}
       - {name: photo_alt, label: Photograph description, widget: string, hint: Describe the photograph for people using screen readers.}
       - {name: location, label: Place, widget: string, required: false}
       - {name: body, label: A few words, widget: richtext, required: false, editor_components: [image], sanitize_preview: true}

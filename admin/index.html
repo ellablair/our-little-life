@@ -12,7 +12,8 @@ layout: null
   <title>Our editor · Ours</title>
   <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}?v=pink" type="image/svg+xml">
   <link rel="stylesheet" href="editor.css">
-  <script defer src="editor.js"></script>
+  <link rel="cms-config-url" type="text/yaml" href="config.yml?v={{ site.time | date: '%s' }}">
+  <script defer src="editor.js?v={{ site.time | date: '%s' }}"></script>
   <script defer src="vendor/decap-3.18.0/decap-cms.js"></script>
 </head>
 <body data-auth-url="{{ site.data.editor.auth_url | escape }}">

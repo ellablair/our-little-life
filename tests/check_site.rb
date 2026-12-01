@@ -78,6 +78,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   check(editor['public_folder'] == '/our-little-life/assets/photos', 'Embedded photographs must retain the website project path.')
   editor['collections'].select { |collection| collection['folder'] }.each do |collection|
     photo = collection['fields'].find { |field| field['name'] == 'photo' }
+    check(!photo.key?('media_folder'), 'Cover photographs must inherit the media folder so draft asset lookup matches uploaded files.')
     check(photo['public_folder'] == '/assets/photos', 'Cover photographs must use paths compatible with Jekyll relative_url.')
   end
   check(!File.exist?(File.join(output, 'README.md')), 'The private guide must not be published.')

@@ -29,5 +29,5 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - name: Check editor sign-in access
-        run: node --test tests/editor_auth.test.mjs
+      - name: Check editor sign-in access and draft previews
+        run: node --test tests/*.test.mjs

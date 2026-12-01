@@ -56,7 +56,7 @@ Use Ruby 3.3 and Bundler:
 bundle install
 bundle exec jekyll serve
 bundle exec ruby tests/check_site.rb
-node --test tests/editor_auth.test.mjs
+node --test tests/*.test.mjs
 ```
 
 The public site is at `http://localhost:4000/our-little-life/`. The authentication Worker and tests are excluded from the published website. The GitHub workflow checks page rendering, links, publication boundaries, and sign-in access.
