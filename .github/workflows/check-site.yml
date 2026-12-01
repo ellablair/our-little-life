@@ -26,3 +26,8 @@ jobs:
         run: bundle exec ruby tests/check_site.rb
       - name: Build the published pages
         run: bundle exec jekyll build
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Check editor sign-in access
+        run: node --test tests/editor_auth.test.mjs

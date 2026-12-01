@@ -1,0 +1,2 @@
+# Public URL of the Cloudflare sign-in service. Credentials belong in Cloudflare secrets.
+auth_url: https://ours-editor-auth.blairgeng.workers.dev

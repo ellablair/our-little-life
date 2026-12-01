@@ -1,0 +1,6 @@
+body{margin:0;background:#faf5f1;color:#654753;font-family:system-ui,sans-serif}
+.editor-notice{max-width:430px;margin:12vh auto;padding:36px;text-align:center;border:1px solid #d6afbb;border-radius:24px;background:#fffaf5;box-shadow:0 5px #eed9da}
+.editor-notice h1{font:italic 36px Georgia,serif;margin:18px 0}
+.editor-notice p{line-height:1.7}
+.editor-notice a{color:#864b60;text-underline-offset:4px}
+@media(max-width:550px){.editor-notice{margin:40px 20px;padding:30px 20px}}

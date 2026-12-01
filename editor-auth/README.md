@@ -1,0 +1,36 @@
+# Ours editor sign-in
+
+The website stays at https://ellablair.github.io/our-little-life/. Decap CMS runs at `/our-little-life/admin/`; this small Cloudflare Worker handles GitHub sign-in.
+
+The Worker allows only GitHub account IDs `125933835` (JunBlairGeng) and `362587048` (elladabai), and verifies writing permission for `ellablair/our-little-life`. Usernames can change without granting another account access. Sign-in uses signed, expiring, HttpOnly cookies, OAuth state, and PKCE. Tokens are sent only to the editor's exact origin, never in a URL or log.
+
+## Connect the service
+
+1. Create a free Cloudflare account. In **Workers & Pages**, create a Worker named `ours-editor-auth`. Paste `worker.mjs` into its code editor and deploy, or deploy this directory with Wrangler. Note its `https://ours-editor-auth.YOUR-SUBDOMAIN.workers.dev` URL.
+2. Register a GitHub OAuth app at https://github.com/settings/applications/new:
+   - Application name: **Ours website editor**
+   - Homepage URL: **https://ellablair.github.io/our-little-life/**
+   - Authorization callback URL: the Worker's URL followed by **/callback**
+3. In the Worker's **Settings → Variables and Secrets**, add **GITHUB_CLIENT_ID** and **GITHUB_CLIENT_SECRET** as secrets, then deploy. Enter credentials directly there; never commit them or send them in chat.
+4. Set `auth_url` in `_data/editor.yml` to the Worker's HTTPS origin. The value is public and contains no credentials. Publish the website change.
+5. Open the website editor and sign in with GitHub. The OAuth app requests `public_repo`: GitHub defines that scope across public repositories the user can write to. This editor targets only `ellablair/our-little-life`. If the organization restricts OAuth apps, approve this app for `ellablair`.
+
+Creating the accounts and approving GitHub access must be done by the account owner. Never enable paid Cloudflare features for this service without agreeing to their charges.
+
+`/health` returns whether the two secrets are configured. It never returns their values. The Worker fails closed while they are missing.
+
+## Check access enforcement
+
+From the repository root:
+
+```sh
+node --test tests/editor_auth.test.mjs
+```
+
+## Writing and photographs
+
+The editor provides journal posts, photo moments, and homepage text. New drafts use Decap's editorial branches; publishing merges them into `main` and triggers GitHub Pages. GitHub itself enforces every save using the signed-in user's permissions.
+
+This repository is public. Draft branches and uploaded photographs are readable through GitHub before publication. Photos up to 10 MB can be uploaded; supported formats are resized to at most 2400 pixels wide and have metadata removed before saving.
+
+The browser keeps the editor's GitHub token as part of Decap's normal sign-in. Use **Log out** on shared devices. Removing an account's repository access stops it saving; revoke the app under GitHub **Settings → Applications** to invalidate its token.

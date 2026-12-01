@@ -1,0 +1,97 @@
+backend:
+  name: github
+  repo: ellablair/our-little-life
+  branch: main
+  auth_endpoint: auth
+  site_domain: ellablair.github.io
+
+site_url: https://ellablair.github.io/our-little-life
+display_url: https://ellablair.github.io/our-little-life/
+logo:
+  src: /our-little-life/assets/favicon.svg?v=pink
+  show_in_header: true
+publish_mode: editorial_workflow
+media_folder: assets/photos
+public_folder: /our-little-life/assets/photos
+media_library:
+  config:
+    max_file_size: 10485760
+media_processing:
+  enabled: true
+  quality: 85
+  strip_metadata: true
+  width: 2400
+show_preview_links: false
+slug:
+  encoding: ascii
+  clean_accents: true
+
+collections:
+  - name: journal
+    label: Journal posts
+    label_singular: Journal post
+    description: Write a story, add photographs, then publish. Drafts and uploads saved here are readable in our public GitHub repository.
+    folder: _posts
+    create: true
+    filter: {field: kind, value: journal}
+    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
+    extension: md
+    format: frontmatter
+    summary: '{{title}} · {{date}}'
+    fields:
+      - {name: title, label: Title, widget: string}
+      - {name: date, label: Date, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false, default: '{{now}}'}
+      - {name: kind, widget: hidden, default: journal}
+      - {name: layout, widget: hidden, default: post}
+      - {name: author, label: Written by, widget: select, options: ['Ella & Blair', Ella, Blair], default: 'Ella & Blair'}
+      - {name: location, label: Place, widget: string, required: false}
+      - name: photo
+        label: Cover photograph
+        widget: image
+        required: false
+        choose_url: false
+        media_folder: /assets/photos
+        public_folder: /assets/photos
+      - {name: photo_alt, label: Photograph description, widget: string, required: false, hint: Describe the photograph for people using screen readers.}
+      - {name: body, label: Our story, widget: richtext, editor_components: [image], sanitize_preview: true}
+
+  - name: moments
+    label: Photo moments
+    label_singular: Photo moment
+    description: Share a photograph and a few words. Drafts and uploads saved here are readable in our public GitHub repository.
+    folder: _posts
+    create: true
+    filter: {field: kind, value: moment}
+    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
+    extension: md
+    format: frontmatter
+    summary: '{{title}} · {{date}}'
+    fields:
+      - {name: title, label: Title, widget: string}
+      - {name: date, label: Date, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false, default: '{{now}}'}
+      - {name: kind, widget: hidden, default: moment}
+      - {name: layout, widget: hidden, default: post}
+      - {name: author, label: Written by, widget: select, options: ['Ella & Blair', Ella, Blair], default: 'Ella & Blair'}
+      - name: photo
+        label: Photograph
+        widget: image
+        choose_url: false
+        media_folder: /assets/photos
+        public_folder: /assets/photos
+      - {name: photo_alt, label: Photograph description, widget: string, hint: Describe the photograph for people using screen readers.}
+      - {name: location, label: Place, widget: string, required: false}
+      - {name: body, label: A few words, widget: richtext, required: false, editor_components: [image], sanitize_preview: true}
+
+  - name: pages
+    label: Homepage
+    editor: {preview: false}
+    files:
+      - name: home
+        label: Our homepage
+        file: _data/profile.yml
+        fields:
+          - {name: names, label: Our names, widget: string}
+          - {name: headline, label: Headline, widget: string}
+          - {name: description, label: Introduction, widget: text}
+          - {name: about, label: Our story, widget: text}
+          - {name: together_since, label: Together since, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false}

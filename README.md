@@ -1,98 +1,62 @@
-# Our little life · Ella & Blair
+# Ours · Ella & Blair
 
-Our shared journal, photographs, and story, built for GitHub Pages. Both of us edit through GitHub. Saving a change updates the website after GitHub finishes its build; no separate server, login app, or credentials are needed.
+Our shared journal, photographs, and story. The public website is hosted on GitHub Pages; Ella and Blair write through the website editor.
 
-**Repository:** private, owned by [ellablair](https://github.com/ellablair), with editing access reserved for [JunBlairGeng](https://github.com/JunBlairGeng) and [elladabai](https://github.com/elladabai). **Website:** published pages are public. A private organization repository needs GitHub Team or higher to use GitHub Pages; keep the repository private while that is being arranged.
+[Visit Ours](https://ellablair.github.io/our-little-life/) · [Open the editor](https://ellablair.github.io/our-little-life/admin/)
 
-## Write a journal entry
+## Sign in
 
-1. Open the [`_posts` folder](https://github.com/ellablair/our-little-life/tree/main/_posts), then choose **Add file → Create new file**.
-2. Name the file `YYYY-MM-DD-a-short-title.md`, replacing the date with the day you want to publish.
-3. Copy this starting point, then replace the title and story:
+Open the editor and choose **Login with GitHub**. Use **JunBlairGeng** or **elladabai**. The sign-in service checks the permanent IDs of those two accounts and their writing permission for this repository. Other visitors cannot publish changes.
 
-```markdown
----
-title: "Our title"
-kind: journal
-author: Ella & Blair
----
+The GitHub app needs to be connected once before sign-in works; setup instructions are in [editor-auth/README.md](editor-auth/README.md).
 
-Write our story here. A blank line starts a new paragraph.
+## Write a journal post
 
-**Bold text** and *italic text* work too.
-```
+1. Choose **Journal posts → New Journal post**.
+2. Enter the title, date, author, and story. The formatting toolbar supports headings, bold text, lists, and links.
+3. Optionally choose a cover photograph and add its description. Use the image component inside the story for more photographs.
+4. **Save** keeps an unpublished draft. When ready, use the publishing controls to publish it.
 
-4. Choose **Preview** to review the text, then **Commit changes** to save to the `main` branch. GitHub then rebuilds the website.
-
-To edit an existing entry, open its file and choose the pencil icon. The **Edit this entry on GitHub** link beneath a published story opens the same editor.
+GitHub Pages rebuilds after publication. The new entry then appears in the journal and on its calendar date. Open an existing entry in the editor to revise it; each published story also has an **Edit this entry** link.
 
 ## Add a photo moment
 
-1. Open [`assets/photos`](https://github.com/ellablair/our-little-life/tree/main/assets/photos), choose **Add file → Upload files**, upload a JPG, PNG, or WebP photo, and commit the change. Use a short filename such as `our-walk.jpg`.
-2. Create an entry in `_posts`, with a filename such as `YYYY-MM-DD-our-walk.md`:
+1. Choose **Photo moments → New Photo moment**.
+2. Add the title, date, photograph, and a description of the photograph. Add a place and caption if you want.
+3. Save a draft or publish it.
 
-```markdown
----
-title: "Our walk"
-kind: moment
-author: Ella & Blair
-photo: /assets/photos/our-walk.jpg
-photo_alt: "Describe what is in our photograph"
-location: "Optional place"
----
+The photograph appears in **Collected moments** and is linked from its calendar date. Image uploads are limited to 10 MB. Supported photographs are resized and have metadata removed before saving. Choose JPG, PNG, or WebP for broad browser support.
 
-A few words about this moment.
-```
+## Change the homepage
 
-The photograph appears in **Collected moments**. You can also add `photo` and `photo_alt` to a journal entry to give it a cover photo. To add more photographs inside the text, use:
+Choose **Homepage → Our homepage** to edit the names, headline, introduction, story, and together-since date. The date controls the calendar's days-together counter.
 
-```liquid
-![Describe the photo]({{ '/assets/photos/another-photo.jpg' | relative_url }})
-```
+## Drafts and privacy
 
-## Keep a draft
+The repository is public. **Draft branches, uploaded photographs, and revision history are readable through GitHub**, even before a story is published on the website. Only upload material both of you are comfortable sharing publicly. The editor's sign-in restricts who can save changes.
 
-Write unfinished stories in [`_drafts`](https://github.com/ellablair/our-little-life/tree/main/_drafts). They are excluded from the website. The first-entry example there is a private template, not a published memory.
+Drafts saved in the editor use Decap CMS's editorial branches. Files in the legacy `_drafts` folder are excluded from the public website but remain visible in the public repository.
 
-Keep draft photographs in `_drafts/photos`. **Everything placed in `assets/photos` is publicly reachable after publication, even when its story is still a draft.** Move a draft photograph into `assets/photos` when you are ready to share it.
+## GitHub fallback
 
-To publish a draft, use GitHub's pencil editor to move/rename it from `_drafts/a-title.md` to `_posts/YYYY-MM-DD-a-title.md`, then commit. To unpublish an entry, move it back into `_drafts`. Move any photographs you also want to unpublish out of `assets/photos`; visitors may still retain copies they previously downloaded.
+The content remains ordinary Markdown and YAML. You can still edit files through GitHub:
 
-## Change our homepage
+- Journal posts and photo moments: `_posts/YYYY-MM-DD-title.md`; use `kind: journal` or `kind: moment`.
+- Photographs: `assets/photos`; cover-photo fields use paths such as `/assets/photos/our-walk.jpg`.
+- Images inside story text: `![Description](/our-little-life/assets/photos/our-walk.jpg)`.
+- Homepage text: `_data/profile.yml`.
 
-Edit [`_data/profile.yml`](https://github.com/ellablair/our-little-life/blob/main/_data/profile.yml) to change our names, headline, introduction, story, or cover photograph. Keep the existing field names.
+Never put passwords, GitHub tokens, OAuth client secrets, private backups, or database files in the repository. The login credentials belong in Cloudflare's encrypted secrets.
 
-- `cover_photo`: a path such as `/assets/photos/our-photo.jpg`, or `''` to keep the illustration.
-- `cover_caption`: the handwritten caption below the cover photograph.
-- `together_since`: a date such as `'2026-01-01'`, or `''` to leave the date off the homepage.
+## Local development
 
-Edit the `title` in [`_config.yml`](https://github.com/ellablair/our-little-life/blob/main/_config.yml) to change the website name.
-
-## Private access and publication
-
-In **Settings → Collaborators and teams**, give elladabai **Write** access. JunBlairGeng manages the repository through the ellablair organization. Ella can edit after accepting the invitation. GitHub controls editing access; visitors cannot change the website.
-
-After GitHub Team is active for the ellablair organization, open **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/ (root)**, and save. The expected address is:
-
-`https://ellablair.github.io/our-little-life/`
-
-The existing personal website stays in its own repository. Do not change this repository to public unless both of you want its full source and draft history to be public.
-
-Never upload passwords, client secrets, `.env`, private backups, or the old server's database. This version does not need them. The initial wording and illustration are editable starter content; no real memories or relationship dates have been invented.
-
-## Local preview and checks
-
-The **Check website** workflow verifies every change on GitHub, including draft exclusion and links. GitHub Pages handles publication separately after Pages is enabled. For a local preview, install Ruby 3.3 and Bundler, then run:
+Use Ruby 3.3 and Bundler:
 
 ```sh
 bundle install
 bundle exec jekyll serve
-```
-
-Open `http://localhost:4000/our-little-life/`.
-
-To check publication boundaries, Markdown rendering, and links under the project address:
-
-```sh
 bundle exec ruby tests/check_site.rb
+node --test tests/editor_auth.test.mjs
 ```
+
+The public site is at `http://localhost:4000/our-little-life/`. The authentication Worker and tests are excluded from the published website. The GitHub workflow checks page rendering, links, publication boundaries, and sign-in access.

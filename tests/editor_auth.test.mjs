@@ -1,0 +1,114 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { handleRequest } from '../editor-auth/worker.mjs';
+
+const env = { GITHUB_CLIENT_ID: 'test-client', GITHUB_CLIENT_SECRET: 'test-client-secret' };
+const origin = 'https://ours-editor-auth.example.workers.dev';
+const start = origin + '/auth?provider=github&site_id=ellablair.github.io&scope=repo';
+const json = data => Response.json(data);
+
+async function begin() {
+  const response = await handleRequest(new Request(start), env);
+  assert.equal(response.status, 302);
+  const redirect = new URL(response.headers.get('Location'));
+  return { redirect, cookie: response.headers.get('Set-Cookie').split(';')[0] };
+}
+
+function callback(session, state = session.redirect.searchParams.get('state')) {
+  return new Request(origin + '/callback?' + new URLSearchParams({ code: 'test-code', state }), { headers: { Cookie: session.cookie } });
+}
+
+test('unconfigured sign-in fails closed and foreign sites are rejected', async () => {
+  assert.equal((await handleRequest(new Request(start), {})).status, 503);
+  assert.equal((await handleRequest(new Request(start.replace('ellablair.github.io', 'attacker.example')), env)).status, 400);
+  assert.equal((await handleRequest(new Request(start.replace('provider=github', 'provider=other')), env)).status, 400);
+  assert.equal((await handleRequest(new Request(start, { method: 'POST' }), env)).status, 405);
+});
+
+test('sign-in uses PKCE, a protected cookie, and public repository scope', async () => {
+  const response = await handleRequest(new Request(start), env);
+  const redirect = new URL(response.headers.get('Location'));
+  assert.equal(redirect.origin, 'https://github.com');
+  assert.equal(redirect.searchParams.get('redirect_uri'), origin + '/callback');
+  assert.equal(redirect.searchParams.get('scope'), 'public_repo');
+  assert.equal(redirect.searchParams.get('code_challenge_method'), 'S256');
+  assert.match(redirect.searchParams.get('code_challenge'), /^[A-Za-z0-9_-]{43}$/);
+  assert.match(response.headers.get('Set-Cookie'), /HttpOnly; Secure; SameSite=Lax; Max-Age=600/);
+});
+
+test('a changed state, cookie, missing cookie, or expired sign-in cannot exchange a code', async () => {
+  const session = await begin();
+  const forbiddenFetch = () => assert.fail('Invalid sign-in must not call GitHub');
+  assert.equal((await handleRequest(callback(session, 'wrong-state'), env, forbiddenFetch)).status, 403);
+  const tampered = { ...session, cookie: session.cookie + 'tampered' };
+  assert.equal((await handleRequest(callback(tampered), env, forbiddenFetch)).status, 403);
+  assert.equal((await handleRequest(new Request(origin + '/callback?state=anything&code=test'), env, forbiddenFetch)).status, 403);
+  const now = Date.now;
+  try {
+    Date.now = () => now() + 601000;
+    assert.equal((await handleRequest(callback(session), env, forbiddenFetch)).status, 403);
+  } finally { Date.now = now; }
+});
+
+test('each permanent account ID can sign in after a username change; the popup targets only our website', async () => {
+  for (const id of [125933835, 362587048]) {
+    const session = await begin();
+    const fetcher = async (url, options) => {
+      if (url.endsWith('/access_token')) {
+        const input = JSON.parse(options.body);
+        assert.equal(input.redirect_uri, origin + '/callback');
+        assert.equal(input.code, 'test-code');
+        const challenge = Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input.code_verifier))).toString('base64url');
+        assert.equal(challenge, session.redirect.searchParams.get('code_challenge'));
+        return json({ access_token: 'allowed-token' });
+      }
+      assert.equal(options.headers.Authorization, 'Bearer allowed-token');
+      if (url.endsWith('/user')) return json({ id, login: 'renamed-account' });
+      assert.equal(url, 'https://api.github.com/repos/ellablair/our-little-life');
+      return json({ permissions: { push: true } });
+    };
+    const response = await handleRequest(callback(session), env, fetcher);
+    const body = await response.text();
+    assert.equal(response.status, 200);
+    assert.match(body, /authorization:github:success:/);
+    assert.match(body, /event\.origin!==target\|\|event\.source!==window\.opener/);
+    assert.match(body, /https:\/\/ellablair\.github\.io/);
+    assert.doesNotMatch(body, /test-client-secret|postMessage\([^;]*['"]\*['"]/);
+    assert.equal(response.headers.get('Cache-Control'), 'no-store');
+    assert.match(response.headers.get('Set-Cookie'), /Max-Age=0/);
+    assert.match(response.headers.get('Content-Security-Policy'), /script-src 'nonce-/);
+  }
+});
+
+test('a matching username with a different account ID is denied and its token revoked', async () => {
+  const session = await begin();
+  let revoked = false;
+  const fetcher = async (url, options) => {
+    if (url.endsWith('/access_token')) return json({ access_token: 'denied-token' });
+    if (url.endsWith('/user')) return json({ id: 999, login: 'JunBlairGeng' });
+    assert.equal(options.method, 'DELETE');
+    revoked = true;
+    return new Response(null, { status: 204 });
+  };
+  const response = await handleRequest(callback(session), env, fetcher);
+  const body = await response.text();
+  assert.equal(response.status, 403);
+  assert.match(body, /Only Ella and Blair/);
+  assert.doesNotMatch(body, /denied-token|test-client-secret/);
+  assert.equal(revoked, true);
+});
+
+test('an allowed editor without repository writing permission is denied', async () => {
+  const session = await begin();
+  const fetcher = async (url, options) => {
+    if (options.method === 'DELETE') return new Response(null, { status: 204 });
+    if (url.endsWith('/access_token')) return json({ access_token: 'revoked-access-token' });
+    if (url.endsWith('/user')) return json({ id: 362587048 });
+    return json({ permissions: { push: false } });
+  };
+  const response = await handleRequest(callback(session), env, fetcher);
+  const body = await response.text();
+  assert.equal(response.status, 403);
+  assert.match(body, /writing permission/);
+  assert.doesNotMatch(body, /revoked-access-token/);
+});

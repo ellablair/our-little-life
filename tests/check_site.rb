@@ -28,7 +28,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
 
     A **shared** page.
 
-    ![Another photograph]({{ '/assets/photos/public.svg' | relative_url }})
+    ![Another photograph](/our-little-life/assets/photos/public.svg)
   POST
   File.write(File.join(source, '_posts', '2000-01-02-moment.md'), <<~POST)
     ---
@@ -59,7 +59,18 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   check(!index.match?(/\/api\/|\/auth\/|\/studio/), 'The static site must not require the old server.')
   post = File.read(File.join(output, 'stories', '2000', '01', '01', 'check', 'index.html'))
   check(post.include?('<strong>shared</strong>'), 'Posts must render Markdown.')
-  check(post.include?('Edit this entry on GitHub'), 'Entries must link to the GitHub editor.')
+  check(post.include?('/our-little-life/admin/#/collections/journal/entries/2000-01-01-check'), 'Entries must link to the website editor.')
+  check(index.include?('/our-little-life/admin/'), 'The homepage must link to the website editor.')
+  admin = File.read(File.join(output, 'admin', 'index.html'))
+  check(admin.include?('data-auth-url='), 'The editor must use its configured sign-in service.')
+  check(File.exist?(File.join(output, 'admin', 'config.yml')), 'The editor content fields must be published.')
+  check(!File.exist?(File.join(output, 'editor-auth')), 'The authentication service source must be excluded from the website.')
+  editor = YAML.safe_load(File.read(File.join(root, 'admin', 'config.yml')))
+  check(editor['public_folder'] == '/our-little-life/assets/photos', 'Embedded photographs must retain the website project path.')
+  editor['collections'].select { |collection| collection['folder'] }.each do |collection|
+    photo = collection['fields'].find { |field| field['name'] == 'photo' }
+    check(photo['public_folder'] == '/assets/photos', 'Cover photographs must use paths compatible with Jekyll relative_url.')
+  end
   check(!File.exist?(File.join(output, 'README.md')), 'The private guide must not be published.')
   check(!File.exist?(File.join(output, 'tests')), 'The test source must not be published.')
 

@@ -2,8 +2,11 @@ _site/
 .jekyll-cache/
 .jekyll-metadata
 .bundle/
-vendor/
+/vendor/
 .env
 data/
 *.sqlite*
 .DS_Store
+Gemfile.lock
+.dev.vars
+.wrangler/
