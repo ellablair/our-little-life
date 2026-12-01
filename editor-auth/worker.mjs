@@ -51,7 +51,7 @@ async function github(url, token, fetcher) {
     Authorization: `Bearer ${token}`,
     'User-Agent': 'Ours-editor',
   }, signal: AbortSignal.timeout(10000) });
-  if (!result.ok) throw new Error('GitHub could not verify this sign-in. Please try again.');
+  if (!result.ok) throw Object.assign(new Error('GitHub could not verify this sign-in. Please try again.'), { status: result.status });
   return result.json();
 }
 
@@ -93,11 +93,13 @@ async function comments(request, fetcher) {
     text += decoder.decode();
     let input;
     try { input = JSON.parse(text); } catch { return reply({ error: 'The comment could not be read.' }, 400); }
-    const { post_id: post, body, id } = input || {};
+    const { post_id: post, body, id, revision, action = 'create' } = input || {};
     if (typeof post !== 'string' || post.length > 200 || !/^\d{4}-\d{2}-\d{2}-[A-Za-z0-9._~-]*$/.test(post)
       || typeof id !== 'string' || !/^\d{13}-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)
-      || typeof body !== 'string' || !body.trim() || body.length > 4000) {
-      return reply({ error: 'Write a comment of up to 4,000 characters on a published post.' }, 400);
+      || !['create', 'update', 'delete'].includes(action)
+      || (action !== 'delete' && (typeof body !== 'string' || !body.trim() || body.length > 4000))
+      || (action !== 'create' && (typeof revision !== 'string' || !revision || revision.length > 64))) {
+      return reply({ error: 'Use a valid comment on a published post, with up to 4,000 characters.' }, 400);
     }
     const user = await github('https://api.github.com/user', token, fetcher);
     if (!EDITORS.has(String(user.id))) return reply({ error: 'Only Ella and Blair can leave comments.' }, 403);
@@ -110,27 +112,52 @@ async function comments(request, fetcher) {
     if (!published.ok) throw new Error();
     const path = `_data/comments/${post}/${id}.json`;
     const author = String(user.id) === '362587048' ? 'Ella' : 'Blair';
+    const readComment = async result => {
+      const stored = await result.json();
+      const comment = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(stored.content.replace(/\s/g, '')), c => c.charCodeAt(0))));
+      return { comment, sha: stored.sha };
+    };
+    const content = comment => btoa(Array.from(encoder.encode(JSON.stringify(comment, null, 2) + '\n'), byte => String.fromCharCode(byte)).join(''));
+    const conflict = () => reply({ error: 'This comment changed in another tab. Refresh the page before editing or deleting it.' }, 409);
+    if (action !== 'create') {
+      const existing = await fetcher(file(path) + '?ref=main', { headers: apiHeaders, signal: AbortSignal.timeout(10000) });
+      if (existing.status === 404) return action === 'delete' ? reply({ deleted: id }) : reply({ error: 'This comment has already been deleted.' }, 404);
+      if (!existing.ok) throw new Error();
+      const { comment: saved, sha } = await readComment(existing);
+      if (saved.id !== id || saved.author_id !== String(user.id)) return reply({ error: 'You can only edit or delete your own comments.' }, 403);
+      if (action === 'update' && saved.body === body.trim()) return reply({ comment: saved });
+      if (revision !== (saved.updated_at || saved.created_at)) return conflict();
+      if (typeof sha !== 'string' || !sha) throw new Error();
+      const comment = { ...saved, body: action === 'update' ? body.trim() : saved.body, updated_at: new Date().toISOString() };
+      const change = { message: `${action === 'update' ? 'Edit' : 'Delete'} a comment by ${author}`, sha, branch: 'main' };
+      if (action === 'update') change.content = content(comment);
+      const result = await fetcher(file(path), {
+        method: action === 'update' ? 'PUT' : 'DELETE', headers: { ...apiHeaders, 'Content-Type': 'application/json' },
+        body: JSON.stringify(change), signal: AbortSignal.timeout(10000),
+      });
+      if ([409, 422].includes(result.status)) return conflict();
+      if (!result.ok) throw new Error();
+      return action === 'update' ? reply({ comment }) : reply({ deleted: id });
+    }
     const comment = { id, author_id: String(user.id), author, created_at: new Date().toISOString(), body: body.trim() };
-    const bytes = encoder.encode(JSON.stringify(comment, null, 2) + '\n');
-    const content = btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join(''));
     for (let attempt = 0; attempt < 2; attempt++) {
       const existing = await fetcher(file(path) + '?ref=main', { headers: apiHeaders, signal: AbortSignal.timeout(10000) });
       if (existing.ok) {
-        const stored = await existing.json();
-        const saved = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(stored.content.replace(/\s/g, '')), c => c.charCodeAt(0))));
+        const { comment: saved } = await readComment(existing);
         return saved.author_id === comment.author_id && saved.body === comment.body
           ? reply({ comment: saved }) : reply({ error: 'This comment was already saved. Please try a new comment.' }, 409);
       }
       if (existing.status !== 404) throw new Error();
       const saved = await fetcher(file(path), {
         method: 'PUT', headers: { ...apiHeaders, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: `Add a comment by ${author}`, content, branch: 'main' }), signal: AbortSignal.timeout(10000),
+        body: JSON.stringify({ message: `Add a comment by ${author}`, content: content(comment), branch: 'main' }), signal: AbortSignal.timeout(10000),
       });
       if (saved.ok) return reply({ comment }, 201);
       if (![409, 422].includes(saved.status)) throw new Error();
     }
     return reply({ error: 'Another update arrived at the same time. Your text is still here; please send it again.' }, 409);
-  } catch {
+  } catch (error) {
+    if (error?.status === 401) return reply({ error: 'Your sign-in expired. Sign in to continue.' }, 401);
     return reply({ error: 'The comment could not be saved. Your text is still here; please try again or sign in again.' }, 502);
   }
 }
@@ -188,7 +215,7 @@ export async function handleRequest(request, env, fetcher = fetch) {
     if (!EDITORS.has(String(user.id))) throw new Error('Only Ella and Blair can use this editor.');
     const repo = await github(`https://api.github.com/repos/${REPOSITORY}`, token, fetcher);
     if (repo.permissions?.push !== true) throw new Error('Your GitHub account needs writing permission for the Ours repository.');
-    return popup({ token, provider: 'github' });
+    return popup({ token, provider: 'github', user_id: String(user.id) });
   } catch (error) {
     if (token) await revoke(token, env, fetcher);
     const message = error instanceof Error && !error.message.includes('JSON') ? error.message : 'Sign-in could not be completed. Please try again.';

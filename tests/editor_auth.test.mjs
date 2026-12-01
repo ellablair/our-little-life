@@ -71,6 +71,7 @@ test('each permanent account ID can sign in after a username change; the popup t
     const body = await response.text();
     assert.equal(response.status, 200);
     assert.match(body, /authorization:github:success:/);
+    assert.ok(body.includes(String(id)), 'The verified account ID is returned for comment ownership controls.');
     assert.match(body, /event\.origin!==target\|\|event\.source!==window\.opener/);
     assert.match(body, /https:\/\/ellablair\.github\.io/);
     assert.doesNotMatch(body, /test-client-secret|postMessage\([^;]*['"]\*['"]/);

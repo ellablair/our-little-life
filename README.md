@@ -35,7 +35,7 @@ After selecting a photograph, choose **Crop photograph**. Pick a shape, pinch wi
 
 ## Comments
 
-Every published post has a comment section. Everyone can read it; only **JunBlairGeng** and **elladabai** can sign in and send a comment. The existing sign-in service verifies their permanent GitHub account IDs and repository writing permission on every submission.
+Every published post has a comment section. Everyone can read it; only **JunBlairGeng** and **elladabai** can sign in and send a comment. After signing in, **Edit** and **Delete** appear beside your own comments. Edit changes the form to **Save changes**; **Cancel edit** restores any new note you were writing. Deleting asks for confirmation. The service verifies account IDs, repository writing permission, and comment ownership on every change; it rejects edits from a stale tab.
 
 Comments are saved as individual JSON files under `_data/comments/<post-id>/` in the public repository. A comment appears immediately for its sender; GitHub Pages then rebuilds to make it visible to everyone. The sign-in token stays in the page's memory and is discarded when the page closes. Comments are plain text, up to 4,000 characters.
 

@@ -21,7 +21,7 @@ Creating the accounts and approving GitHub access must be done by the account ow
 
 ## Couple comments
 
-The same service handles `POST /comments`. Every submission checks the caller's GitHub account ID and repository writing permission, then creates one comment file under `_data/comments/<post-id>/` on `main`. Author identity and timestamps are set by the service. Public readers see the comments after GitHub Pages rebuilds. No extra GitHub app, database, or secret is required.
+The same service handles `POST /comments`, with `action` omitted (create), `update`, or `delete`. Every submission checks the caller's GitHub account ID and repository writing permission. Updates and deletions also require ownership of the stored comment and a matching `revision` (`updated_at` or the original `created_at`); GitHub's file SHA prevents concurrent changes overwriting each other. Each comment is one file under `_data/comments/<post-id>/` on `main`. Author identity and timestamps are set by the service. Public readers see the comments after GitHub Pages rebuilds. No extra GitHub app, database, or secret is required.
 
 The endpoint accepts only requests from `https://ellablair.github.io`, with a GitHub bearer token, a published post filename ID, a timestamp-prefixed UUID, and up to 4,000 characters of plain text. Retrying a saved comment is idempotent, and concurrent comments use separate files. The browser keeps its comment sign-in token only in memory.
 

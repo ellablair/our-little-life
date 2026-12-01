@@ -10,22 +10,26 @@ const request = (body = input, origin = 'https://ellablair.github.io') => new Re
 });
 const json = (value, status = 200) => Response.json(value, { status });
 
-function backend({ authorId = 125933835, push = true, post = true, stored, conflict = false } = {}) {
+function backend({ authorId = 125933835, push = true, post = true, stored, conflict = false, mutationStatus } = {}) {
   const writes = [];
+  const methods = [];
   const read = () => stored
-    ? json({ content: Buffer.from(JSON.stringify(stored)).toString('base64') }) : json({}, 404);
+    ? json({ sha: 'a'.repeat(40), content: Buffer.from(JSON.stringify(stored)).toString('base64') }) : json({}, 404);
   const fetcher = async (url, options = {}) => {
     assert.equal(options.headers.Authorization, 'Bearer test-token');
     if (url.endsWith('/user')) return json({ id: authorId, login: 'a-renamed-account' });
     if (url.endsWith('/our-little-life')) return json({ permissions: { push } });
     if (url.includes('/contents/_posts/')) return json({}, post ? 200 : 404);
     assert.ok(url.includes(`/_data/comments/${input.post_id}/${id}.json`));
-    if (options.method !== 'PUT') return read();
+    if (!['PUT', 'DELETE'].includes(options.method)) return read();
     writes.push(JSON.parse(options.body));
+    methods.push(options.method);
+    if (mutationStatus) return json({}, mutationStatus);
     if (conflict && writes.length === 1) return json({}, 409);
+    stored = options.method === 'DELETE' ? undefined : JSON.parse(Buffer.from(writes.at(-1).content, 'base64').toString());
     return json({}, 201);
   };
-  return { fetcher, writes };
+  return { fetcher, writes, methods };
 }
 
 test('comments reject other origins, missing sign-in, and invalid bodies before any GitHub call', async () => {
@@ -79,4 +83,79 @@ test('preflight is restricted to the site and service errors do not leak credent
   const response = await handleRequest(request(), { GITHUB_CLIENT_SECRET: 'private-secret' }, () => { throw new Error('test-token private-secret'); });
   assert.equal(response.status, 502);
   assert.doesNotMatch(await response.text(), /test-token|private-secret/);
+});
+
+const created = '2026-12-01T08:44:00.000Z';
+const savedComment = authorId => ({ id, body: input.body, author_id: String(authorId), author: authorId === 125933835 ? 'Blair' : 'Ella', created_at: created });
+
+test('each person may update or delete their own comment, using the exact stored file revision', async () => {
+  for (const authorId of [125933835, 362587048]) {
+    for (const action of ['update', 'delete']) {
+      const stored = savedComment(authorId);
+      const { fetcher, writes, methods } = backend({ authorId, stored });
+      const response = await handleRequest(request({ ...input, action, revision: created, body: action === 'update' ? 'An edited note ♡' : undefined, author_id: '999', author: 'Forged' }), {}, fetcher);
+      assert.equal(response.status, 200);
+      assert.equal(writes.length, 1);
+      assert.equal(methods[0], action === 'update' ? 'PUT' : 'DELETE');
+      assert.equal(writes[0].sha, 'a'.repeat(40));
+      assert.equal(writes[0].branch, 'main');
+      const result = await response.json();
+      if (action === 'delete') {
+        assert.equal(result.deleted, id);
+        assert.equal(writes[0].content, undefined);
+      } else {
+        const saved = JSON.parse(Buffer.from(writes[0].content, 'base64').toString());
+        assert.equal(saved.body, 'An edited note ♡');
+        assert.equal(saved.author_id, stored.author_id);
+        assert.equal(saved.author, stored.author);
+        assert.equal(saved.created_at, created);
+        assert.ok(saved.updated_at);
+        assert.deepEqual(result.comment, saved);
+      }
+    }
+  }
+});
+
+test('neither person may edit or delete the other person’s comment', async () => {
+  for (const authorId of [125933835, 362587048]) {
+    for (const action of ['update', 'delete']) {
+      const { fetcher, writes } = backend({ authorId, stored: savedComment(authorId === 125933835 ? 362587048 : 125933835) });
+      assert.equal((await handleRequest(request({ ...input, body: 'changed', action, revision: created }), {}, fetcher)).status, 403);
+      assert.equal(writes.length, 0);
+    }
+  }
+});
+
+test('stale tabs and changes arriving during a save cannot overwrite or delete a newer comment', async () => {
+  for (const action of ['update', 'delete']) {
+    const { fetcher, writes } = backend({ stored: { ...savedComment(125933835), updated_at: '2026-12-01T08:45:00.000Z' } });
+    assert.equal((await handleRequest(request({ ...input, action, body: 'changed', revision: created }), {}, fetcher)).status, 409);
+    assert.equal(writes.length, 0);
+    const race = backend({ stored: savedComment(125933835), mutationStatus: 409 });
+    assert.equal((await handleRequest(request({ ...input, action, body: 'changed', revision: created }), {}, race.fetcher)).status, 409);
+    assert.equal(race.writes.length, 1);
+  }
+});
+
+test('retrying an edit or deletion succeeds without repeating the mutation', async () => {
+  const edit = backend({ stored: savedComment(125933835) });
+  const payload = { ...input, action: 'update', body: 'Edited', revision: created };
+  assert.equal((await handleRequest(request(payload), {}, edit.fetcher)).status, 200);
+  assert.equal((await handleRequest(request(payload), {}, edit.fetcher)).status, 200);
+  assert.equal(edit.writes.length, 1);
+  const deletion = backend({ stored: savedComment(125933835) });
+  const remove = { ...input, action: 'delete', revision: created };
+  assert.equal((await handleRequest(request(remove), {}, deletion.fetcher)).status, 200);
+  assert.equal((await handleRequest(request(remove), {}, deletion.fetcher)).status, 200);
+  assert.equal(deletion.writes.length, 1);
+});
+
+test('invalid actions and revisions are rejected, and an expired token requests sign-in again', async () => {
+  const noFetch = () => assert.fail('Invalid requests must not reach GitHub');
+  for (const payload of [{ ...input, action: 'other' }, { ...input, action: 'delete' }, { ...input, action: 'update', revision: created, body: '' }, { ...input, action: 'delete', revision: 'a'.repeat(65) }]) {
+    assert.equal((await handleRequest(request(payload), {}, noFetch)).status, 400);
+  }
+  const response = await handleRequest(request(), {}, async () => json({}, 401));
+  assert.equal(response.status, 401);
+  assert.match((await response.json()).error, /Sign in/);
 });

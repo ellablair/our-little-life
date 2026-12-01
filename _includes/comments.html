@@ -6,7 +6,7 @@
   <p class="comments-explanation">Everyone can read these notes. Only Ella and Blair can sign in and leave a comment.</p>
   <ol class="comment-list">
     {% for pair in thread %}{% assign comment = pair[1] %}{% if comment.author_id == '125933835' or comment.author_id == '362587048' %}
-    <li class="comment" data-comment-id="{{ comment.id | escape }}"><header><strong>{{ comment.author | escape }}</strong><time datetime="{{ comment.created_at | escape }}">{{ comment.created_at | date: '%b %-d, %Y · %H:%M' }}</time></header><p>{{ comment.body | escape }}</p></li>
+    <li class="comment" data-comment-id="{{ comment.id | escape }}" data-author-id="{{ comment.author_id | escape }}" data-revision="{{ comment.updated_at | default: comment.created_at | escape }}"><header><strong>{{ comment.author | escape }}</strong><time datetime="{{ comment.created_at | escape }}">{{ comment.created_at | date: '%b %-d, %Y · %H:%M' }}</time></header><p class="comment-body">{{ comment.body | escape }}</p></li>
     {% endif %}{% endfor %}
   </ol>
   <p class="comments-empty"{% if thread.size > 0 %} hidden{% endif %}>A space for your notes to each other.</p>
@@ -14,7 +14,8 @@
   <form class="comment-form" hidden>
     <label for="comment-body">A note from you</label>
     <textarea id="comment-body" name="body" maxlength="4000" required placeholder="Leave a little note…"></textarea>
-    <button class="button" type="submit">Send comment</button>
+    <button class="button comment-submit" type="submit">Send comment</button>
+    <button class="button secondary comment-cancel" type="button" hidden>Cancel edit</button>
   </form>
   <p class="comments-status" role="status" aria-live="polite"></p>
   <noscript><p>Enable JavaScript to sign in and leave a note.</p></noscript>
