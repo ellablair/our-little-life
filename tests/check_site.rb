@@ -65,6 +65,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   check(index.include?('/our-little-life/admin/'), 'The homepage must link to the website editor.')
   admin = File.read(File.join(output, 'admin', 'index.html'))
   check(admin.include?('data-auth-url='), 'The editor must use its configured sign-in service.')
+  check(admin.include?("connect-src 'self' blob:"), 'The editor must be able to save selected local photographs.')
   check(File.exist?(File.join(output, 'admin', 'config.yml')), 'The editor content fields must be published.')
   manifest = JSON.parse(File.read(File.join(root, 'admin', 'vendor', 'manifest.json')))
   manifest['files'].each do |asset|
