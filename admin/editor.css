@@ -48,6 +48,7 @@ body{margin:0;background:#faf5f1;color:#654753;font-family:system-ui,sans-serif}
 .integrated-fields[data-view="read"] .integrated-media-shortcuts{display:none}
 #nc-root .integrated-fields .cms-editor-visual > div{border:0;box-shadow:none;background:transparent;padding:0}
 #nc-root .integrated-fields .cms-editor-visual [class*="-ToolbarContainer "]{background:transparent;border:0;padding:8px 0 18px}
+#nc-root .integrated-fields .cms-editor-visual [class*="-EditorControlBar "]{background:#fffcf7}
 #nc-root .integrated-fields .slate-editor{font:19px/1.85 Georgia,'Times New Roman',serif;color:#523e45;background:transparent;border:0;box-shadow:none;padding:12px 0;min-height:260px;overflow-wrap:anywhere}
 #nc-root .integrated-fields .slate-editor .slate-p,#nc-root .integrated-fields .slate-editor li{font:inherit}
 #nc-root .integrated-fields .slate-editor h2{font:400 30px/1.3 Georgia,serif}
@@ -77,6 +78,7 @@ body{margin:0;background:#faf5f1;color:#654753;font-family:system-ui,sans-serif}
 .integrated-media-hint{font:12px/1.6 system-ui,sans-serif;color:#79666e;margin:10px 0}
 #nc-root [aria-label="story-media field"] > [class*="-ControlTopbar "]{display:none}
 @media(max-width:650px){#nc-root .integrated-fields{padding:20px 8px 45px}#nc-root textarea.integrated-title-input{font-size:34px;letter-spacing:-.9px}.integrated-page-tools{gap:8px;margin-bottom:26px}.integrated-page-tools button{padding:8px 10px;min-height:44px}#nc-root .integrated-fields .slate-editor{font-size:18px}.integrated-media-edit{min-height:44px}#nc-root .integrated-fields[data-view="details"]{top:22px;max-height:calc(100dvh - 44px);padding:20px}}
+@media(max-width:650px){#nc-root .integrated-fields .cms-editor-visual [class*="-ToolbarContainer "]{flex-wrap:wrap;row-gap:8px}#nc-root .integrated-fields .cms-editor-visual [class*="-ToolbarContainer "]>div:first-child{flex:0 0 100%}}
 @media(pointer:coarse){.integrated-media-shortcuts button,.integrated-media-remove,.integrated-media-removed button,.integrated-page-tools button,.integrated-details-heading button,.integrated-media-edit{min-height:44px}}
 .editor-notice{max-width:430px;margin:12vh auto;padding:36px;text-align:center;border:1px solid #d6afbb;border-radius:24px;background:#fffaf5;box-shadow:0 5px #eed9da}
 .editor-notice h1{font:italic 36px Georgia,serif;margin:18px 0}

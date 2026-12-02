@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-function setup() {
+function setup(environment = {}) {
   const widgets = new Map(), calls = [];
   const CMS = {
     getWidget: name => ({ control: name === 'object' ? 'NativeObject' : 'NativeString', schema: {} }),
@@ -16,8 +16,8 @@ function setup() {
       toPreview: (data, getAsset) => h('figure', { src: getAsset(data[id]).toString() }),
     }])) },
   };
-  vm.runInNewContext(readFileSync(new URL('../admin/integrated.js', import.meta.url), 'utf8'), { window, CMS });
-  return { widgets, calls };
+  vm.runInNewContext(readFileSync(new URL('../admin/integrated.js', import.meta.url), 'utf8'), { ...environment, window, CMS });
+  return { widgets, calls, window };
 }
 const nodes = node => node && typeof node === 'object' ? [node, ...(node.children || []).flatMap(nodes)] : [];
 
@@ -69,4 +69,29 @@ test('cropping an inline photo updates that media object and uses its source rat
   crop.props.onChange({ width: 100 });
   assert.equal(writes[0].caption, data.caption);
   assert.equal(writes[0].crop.width, 100);
+});
+
+
+test('screen-size changes resize the title, and leaving the editor removes the listener', () => {
+  const events = new Map(), removed = [], header = {};
+  const pane = {
+    closest: () => ({ firstElementChild: header }),
+    classList: { add() {}, remove() {} },
+    addEventListener() {}, removeEventListener() {}, removeAttribute() {},
+  };
+  let resizes = 0;
+  const { widgets, window } = setup({
+    document: { createElement: () => ({ remove() {} }), body: { appendChild() {} } },
+    MutationObserver: class { observe() {} disconnect() {} },
+  });
+  window.addEventListener = (name, handler) => events.set(name, handler);
+  window.removeEventListener = (name, handler) => removed.push([name, handler]);
+  const title = widgets.get('journal-title').controlComponent;
+  const control = { element: { closest: () => pane }, syncView: () => resizes++ };
+  title.componentDidMount.call(control);
+  assert.equal(resizes, 1);
+  events.get('resize')();
+  assert.equal(resizes, 2);
+  title.componentWillUnmount.call(control);
+  assert.deepEqual(removed, [['resize', control.syncView]]);
 });

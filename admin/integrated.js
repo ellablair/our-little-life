@@ -38,6 +38,7 @@
       });
       this.observer.observe(this.pane, { childList: true, subtree: true });
       this.pane.addEventListener('keydown', this.dialogKeys);
+      window.addEventListener('resize', this.syncView);
       this.syncView();
     },
     componentDidUpdate() { this.syncView(); },
@@ -47,6 +48,7 @@
       if (this.header) this.header.inert = false;
       this.backdrop?.remove();
       this.pane?.removeEventListener('keydown', this.dialogKeys);
+      window.removeEventListener('resize', this.syncView);
       this.pane?.classList.remove('integrated-fields');
       for (const name of ['data-view', 'role', 'aria-modal', 'aria-label']) this.pane?.removeAttribute(name);
     },
