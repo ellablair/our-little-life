@@ -21,6 +21,13 @@ document.addEventListener('DOMContentLoaded', () => {
     typeof path === 'string' ? path.replace(/^\/(?:our-little-life\/)?assets\/photos\//, '') : path,
     field,
   );
+  const isolateMediaInput = event => {
+    const input = event.target;
+    // Keep Slate's selection and typing handlers out of embedded form controls.
+    if (input.matches?.('input, textarea, select') && input.closest('.slate-shortcode')) {
+      input.closest('.slate-shortcode').firstElementChild?.setAttribute('data-slate-editor', 'false');
+    }
+  };
   for (const name of ['image', 'file', 'richtext']) {
     const { control, preview: widgetPreview, ...options } = CMS.getWidget(name);
     const controlComponent = window.createClass({
@@ -29,11 +36,14 @@ document.addEventListener('DOMContentLoaded', () => {
         return this.control?.getValidateValue ? this.control.getValidateValue() : this.props.value;
       },
       render() {
-        return h(control, {
+        const nativeControl = h(control, {
           ...this.props,
           ref: instance => { this.control = instance; },
           getAsset: draftAsset(this.props.getAsset),
         });
+        return name === 'richtext'
+          ? h('div', { onPointerDownCapture: isolateMediaInput, onFocusCapture: isolateMediaInput }, nativeControl)
+          : nativeControl;
       },
     });
     const previewComponent = !widgetPreview ? undefined : name === 'richtext' ? window.createClass({

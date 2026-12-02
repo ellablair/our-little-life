@@ -87,7 +87,8 @@ test('image, file and story widgets resolve site media URLs from draft assets wh
       calls.push([path, receivedField]);
       return `resolved:${path}`;
     } };
-    const control = widget.controlComponent.render.call({ props });
+    const controlTree = widget.controlComponent.render.call({ props });
+    const control = name === 'richtext' ? controlTree.children[0] : controlTree;
     const preview = name === 'richtext'
       ? widget.previewComponent.render.call({ props }).children[0] : widget.previewComponent(props);
     for (const component of [control, preview]) {
@@ -113,4 +114,25 @@ test('image, file and story widgets resolve site media URLs from draft assets wh
     assert.equal(widget.controlComponent.getWrappedInstance.call({ control: nativeControl }), nativeControl,
       'Decap must reach the native control so picker selections trigger its update lifecycle');
   }
+});
+
+test('embedded image and video form fields are isolated before pointer or keyboard focus', () => {
+  const widget = loadPreviews().widgets.get('richtext');
+  const wrapper = widget.controlComponent.render.call({ props: { value: 'Our story' } });
+  const writes = [];
+  for (const event of ['onPointerDownCapture', 'onFocusCapture']) {
+    const target = {
+      value: '窗边的咖啡',
+      matches: selector => selector === 'input, textarea, select',
+      closest: selector => selector === '.slate-shortcode'
+        ? { firstElementChild: { setAttribute: (name, value) => writes.push([name, value]) } } : null,
+    };
+    wrapper.props[event]({ target });
+    assert.equal(target.value, '窗边的咖啡', 'Focusing must preserve the existing metadata.');
+    wrapper.props[event]({ target: { ...target, closest: () => null } });
+    wrapper.props[event]({ target: { ...target, matches: () => false,
+      closest: () => assert.fail('Story text and toolbar controls must stay editable by Slate.') } });
+  }
+  assert.deepEqual(writes, [['data-slate-editor', 'false'], ['data-slate-editor', 'false']]);
+  assert.equal(wrapper.children[0].tag, 'NativeControl', 'Keep the native editor and its normal input handlers.');
 });
