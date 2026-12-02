@@ -70,13 +70,13 @@ nav a:hover{ text-decoration:underline;text-decoration-style:wavy;text-underline
 .brand>span:last-child{font-size:34px;line-height:1}.brand small{font-style:normal;margin-top:6px}
 .site-header nav{gap:8px}.site-header nav a{--tab:#f4dfe4;--edge:#d6afbb;display:inline-flex;justify-content:center;gap:7px;min-height:42px;padding:5px 16px;color:#654753;background:var(--tab);border:1px solid var(--edge);border-radius:18px 18px 12px 12px;box-shadow:0 3px 0 var(--edge);font-size:16px;white-space:nowrap;transition:transform .15s}
 .site-header nav a:nth-child(2){--tab:#e4ebe1;--edge:#b2c2af;color:#465d4d}
-.site-header nav a:nth-child(3){--tab:#ede5f0;--edge:#c6b5ce;color:#624d69}
 .site-header nav a:hover,.site-header nav a[aria-current]{text-decoration:none;transform:translateY(-2px);box-shadow:0 4px 0 var(--edge),inset 0 0 0 2px #fffcf5}
 .site-header nav svg{width:19px;height:19px}
 .hero h1{font-weight:400;font-size:clamp(45px,5.2vw,70px);letter-spacing:-.055em;margin:19px 0}
 .hero-keepsake{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px}
 .reading-sticker{width:100%;max-width:280px;justify-self:center;filter:drop-shadow(0 5px 3px #94687720)}
 .hero-signature{margin-top:18px}.hero-copy>p{margin-bottom:10px}
+.section-title{display:flex;align-items:center;flex-wrap:wrap;gap:16px}.section-heading>div{min-width:0}.section-add{gap:7px;min-height:44px;padding:8px 14px;white-space:nowrap}
 .paper-title{max-width:100%;padding:20px;text-align:center;overflow-wrap:anywhere;font-size:clamp(24px,3vw,38px)}
 .cover-image-cropped{display:block;width:100%;height:100%;stroke:none;fill:none}
 .post-photo{object-fit:contain}
