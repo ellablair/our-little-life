@@ -54,7 +54,6 @@ layout: default
     <div class="empty-moments"><span>{% include icon.html name='photo' %}</span><h3>A place for our favorite frames.</h3><p>A weekend away. A very good meal. A little moment worth keeping.</p><a class="text-link" href="{{ '/admin/' | relative_url }}#/collections/moments/new">Add our first photo {% include icon.html name='arrow' %}</a></div>
     {% endif %}
   </section>
-  <section id="story" class="our-story"><div class="story-emblem"><span>E <i>&amp;</i> B</span><small>two people · one story</small><span class="emblem-heart">♡</span></div><div><span class="eyebrow">A little about us</span><h2>{{ profile.names | escape }},<br><em>and all the days in between.</em></h2><p class="pre-line">{{ profile.about | escape }}</p><span class="story-date">{% if profile.together_since != '' %}Together since {{ profile.together_since | date: '%B %-d, %Y' }}{% else %}A story in progress{% endif %} <span>♡</span></span></div></section>
 </main>
 
 <script defer src="{{ '/assets/ours.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
