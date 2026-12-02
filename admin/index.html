@@ -13,6 +13,7 @@ layout: null
   <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}?v=pink" type="image/svg+xml">
   <link rel="stylesheet" href="editor.css?v={{ site.time | date: '%s' }}">
   <link rel="cms-config-url" type="text/yaml" href="config.yml?v={{ site.time | date: '%s' }}">
+  <script defer src="uploads.js?v={{ site.time | date: '%s' }}"></script>
   <script defer src="editor.js?v={{ site.time | date: '%s' }}"></script>
   <script defer src="vendor/decap-3.18.0/decap-cms.js"></script>
   <script defer src="crop.js?v={{ site.time | date: '%s' }}"></script>
@@ -25,6 +26,11 @@ layout: null
     <p>For Ella and Blair.</p>
     <a href="{{ '/' | relative_url }}">Back to Ours</a>
   </main>
+  <dialog id="upload-warning" class="upload-warning" role="alertdialog" aria-labelledby="upload-warning-title" aria-describedby="upload-warning-message">
+    <h2 id="upload-warning-title">File name needed</h2>
+    <p id="upload-warning-message"></p>
+    <button id="upload-warning-close" type="button" autofocus>OK, I’ll rename it</button>
+  </dialog>
   <noscript><p>Enable JavaScript to sign in, write posts, and upload photographs.</p></noscript>
 </body>
 </html>

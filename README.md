@@ -33,6 +33,8 @@ When a journal post has no cover photograph, its cover card shows the post title
 
 Chinese filenames are preserved when uploading photographs and creating posts. This prevents an all-Chinese upload name from turning into a hidden file such as `.jpg` and disappearing from the published site. Existing post addresses stay the same.
 
+The editor warns before uploading a file with no name before its extension, such as `.jpg` or `.png`. Rename it to something like `our-memory.jpg` and select it again. If a selection contains an unnamed file, the whole selection is paused; nothing from that selection is uploaded. This check covers the file picker, drag-and-drop and pasted files.
+
 After selecting a photograph, choose **Crop photograph**. Pick a shape, pinch with two fingers on a phone or laptop trackpad to zoom, and drag to reposition. Scrolling over the photograph, the **+ / −** buttons, and the zoom slider also adjust zoom. With the photograph focused, use **+ / −** to zoom and arrow keys to move. Zoom ranges from 100% (the widest view for that shape) to 400%. Choose **Apply crop**, then save and publish the post. **Reset to original** removes the crop. Cropping changes the displayed frame; the original uploaded file remains unchanged and public.
 
 ## Comments
