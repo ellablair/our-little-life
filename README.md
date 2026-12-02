@@ -31,13 +31,15 @@ The photograph appears in **Collected moments** and is linked from its calendar 
 
 When a journal post has no cover photograph, its cover card shows the post title. **Place** is the optional location of a memory, such as Shanghai, a favorite café, or at home; leaving it blank hides it.
 
+Chinese filenames are preserved when uploading photographs and creating posts. This prevents an all-Chinese upload name from turning into a hidden file such as `.jpg` and disappearing from the published site. Existing post addresses stay the same.
+
 After selecting a photograph, choose **Crop photograph**. Pick a shape, pinch with two fingers on a phone or laptop trackpad to zoom, and drag to reposition. Scrolling over the photograph, the **+ / −** buttons, and the zoom slider also adjust zoom. With the photograph focused, use **+ / −** to zoom and arrow keys to move. Zoom ranges from 100% (the widest view for that shape) to 400%. Choose **Apply crop**, then save and publish the post. **Reset to original** removes the crop. Cropping changes the displayed frame; the original uploaded file remains unchanged and public.
 
 ## Comments
 
 Every published post has a comment section. Everyone can read it; only **JunBlairGeng** and **elladabai** can sign in and send a comment. After signing in, **Edit** and **Delete** appear beside your own comments. Edit changes the form to **Save changes**; **Cancel edit** restores any new note you were writing. Deleting asks for confirmation. The service verifies account IDs, repository writing permission, and comment ownership on every change; it rejects edits from a stale tab.
 
-Comments are saved as individual JSON files under `_data/comments/<post-id>/` in the public repository. A comment appears immediately for its sender; GitHub Pages then rebuilds to make it visible to everyone. The sign-in token stays in the page's memory and is discarded when the page closes. Comments are plain text, up to 4,000 characters.
+Comments are saved as individual JSON files under `_data/comments/<thread-id>/` in the public repository. Simple post names use their filename as the thread ID; other names use a SHA-256 ID so Jekyll does not strip Chinese characters from data directory names. Each new comment stores its original post ID for the page lookup. A comment appears immediately for its sender; GitHub Pages then rebuilds to make it visible to everyone. The sign-in token stays in the page's memory and is discarded when the page closes. Comments are plain text, up to 4,000 characters.
 
 ## Change the homepage
 

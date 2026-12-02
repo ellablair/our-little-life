@@ -1,5 +1,9 @@
 {% assign post_id = page.path | split: '/' | last | remove: '.md' %}
 {% assign thread = site.data.comments[post_id] %}
+{% unless thread %}{% for candidate in site.data.comments %}
+  {% assign first_comment = candidate[1] | first %}
+  {% if first_comment[1].post_id == post_id %}{% assign thread = candidate[1] %}{% break %}{% endif %}
+{% endfor %}{% endunless %}
 {% if thread %}{% assign thread = thread | sort %}{% else %}{% assign thread = '' | split: ',' %}{% endif %}
 <section id="comments" class="post-comments" data-post-id="{{ post_id | escape }}" data-auth-url="{{ site.data.editor.auth_url | escape }}" aria-labelledby="comments-heading">
   <h2 id="comments-heading">A little conversation</h2>

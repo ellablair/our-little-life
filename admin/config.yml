@@ -23,7 +23,7 @@ media_processing:
   width: 2400
 show_preview_links: false
 slug:
-  encoding: ascii
+  encoding: unicode
   clean_accents: true
 
 collections:

@@ -94,7 +94,7 @@ async function comments(request, fetcher) {
     let input;
     try { input = JSON.parse(text); } catch { return reply({ error: 'The comment could not be read.' }, 400); }
     const { post_id: post, body, id, revision, action = 'create' } = input || {};
-    if (typeof post !== 'string' || post.length > 200 || !/^\d{4}-\d{2}-\d{2}-[A-Za-z0-9._~-]*$/.test(post)
+    if (typeof post !== 'string' || post.length > 200 || !/^\d{4}-\d{2}-\d{2}-[A-Za-z0-9._~\-\u00a0-\u{10ffff}]*$/u.test(post)
       || typeof id !== 'string' || !/^\d{13}-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)
       || !['create', 'update', 'delete'].includes(action)
       || (action !== 'delete' && (typeof body !== 'string' || !body.trim() || body.length > 4000))
@@ -106,11 +106,14 @@ async function comments(request, fetcher) {
     const repo = await github(`https://api.github.com/repos/${REPOSITORY}`, token, fetcher);
     if (repo.permissions?.push !== true) return reply({ error: 'Your account needs writing permission for Ours.' }, 403);
     const apiHeaders = { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`, 'User-Agent': 'Ours-comments' };
-    const file = path => `https://api.github.com/repos/${REPOSITORY}/contents/${path}`;
-    const published = await fetcher(file(`_posts/${encodeURIComponent(post)}.md`) + '?ref=main', { headers: apiHeaders, signal: AbortSignal.timeout(10000) });
+    const file = path => `https://api.github.com/repos/${REPOSITORY}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
+    const published = await fetcher(file(`_posts/${post}.md`) + '?ref=main', { headers: apiHeaders, signal: AbortSignal.timeout(10000) });
     if (published.status === 404) return reply({ error: 'Publish this post before leaving comments.' }, 404);
     if (!published.ok) throw new Error();
-    const path = `_data/comments/${post}/${id}.json`;
+    const thread = /^[A-Za-z0-9_-]+$/.test(post) ? post : 'post-' + Array.from(
+      new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(post))), byte => byte.toString(16).padStart(2, '0'),
+    ).join('');
+    const path = `_data/comments/${thread}/${id}.json`;
     const author = String(user.id) === '362587048' ? 'Ella' : 'Blair';
     const readComment = async result => {
       const stored = await result.json();
@@ -139,7 +142,7 @@ async function comments(request, fetcher) {
       if (!result.ok) throw new Error();
       return action === 'update' ? reply({ comment }) : reply({ deleted: id });
     }
-    const comment = { id, author_id: String(user.id), author, created_at: new Date().toISOString(), body: body.trim() };
+    const comment = { id, post_id: post, author_id: String(user.id), author, created_at: new Date().toISOString(), body: body.trim() };
     for (let attempt = 0; attempt < 2; attempt++) {
       const existing = await fetcher(file(path) + '?ref=main', { headers: apiHeaders, signal: AbortSignal.timeout(10000) });
       if (existing.ok) {

@@ -50,6 +50,15 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
     A caption.
   POST
   File.write(File.join(source, '_posts', '2000-01-03-hidden.md'), "---\ntitle: Not published\npublished: false\n---\nHIDDEN_POST_SENTINEL\n")
+  File.write(File.join(source, '_posts', '2000-01-04-中文照片.md'), <<~POST)
+    ---
+    title: 中文照片
+    kind: journal
+    photo: /assets/photos/回忆.svg
+    ---
+
+    ![A memory](/our-little-life/assets/photos/回忆.svg)
+  POST
   File.write(File.join(source, '_posts', '2026-12-01-time-zone.md'), <<~POST)
     ---
     title: Published across time zones
@@ -62,6 +71,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   File.write(File.join(source, '_drafts', 'private.md'), "---\ntitle: A private draft\n---\nPRIVATE_DRAFT_SENTINEL\n")
   File.write(File.join(source, '_drafts', 'photos', 'private.svg'), 'PRIVATE_PHOTO_SENTINEL')
   File.write(File.join(source, 'assets', 'photos', 'public.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>')
+  FileUtils.cp(File.join(source, 'assets', 'photos', 'public.svg'), File.join(source, 'assets', 'photos', '回忆.svg'))
   File.write(File.join(source, '.env'), 'PRIVATE_SECRET_SENTINEL')
   FileUtils.mkdir_p(File.join(source, 'data'))
   File.write(File.join(source, 'data', 'private.txt'), 'PRIVATE_DATABASE_SENTINEL')
@@ -75,6 +85,11 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
     id: 'outsider', author_id: '999', author: 'Outsider', created_at: '2026-11-30T23:00:00Z',
     body: 'UNAUTHORIZED_COMMENT_SENTINEL'
   }))
+  chinese_comments = File.join(source, '_data', 'comments', 'post-' + Digest::SHA256.hexdigest('2000-01-04-中文照片'))
+  FileUtils.mkdir_p(chinese_comments)
+  File.write(File.join(chinese_comments, 'first.json'), JSON.generate({
+    id: 'first', post_id: '2000-01-04-中文照片', author_id: '362587048', author: 'Ella', created_at: '2026-12-01T08:00:00Z', body: '中文留言也要保留'
+  }))
 
   Dir.chdir(source) do
     config = Jekyll.configuration('source' => source, 'destination' => output, 'quiet' => true,
@@ -87,6 +102,10 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   check(index.include?('Published across time zones'), 'Explicitly published entries must not be hidden by a later calendar date.')
   check(index.include?('<span class="paper-title">Published across time zones</span>'), 'The cover card must use the post title when no photograph was selected.')
   check(File.file?(File.join(output, 'stories', '2026', '12', '01', 'time-zone', 'index.html')), 'Published future-dated entries must have a working story page.')
+  check(File.file?(File.join(output, 'assets', 'photos', '回忆.svg')), 'Photographs with Chinese filenames must be published.')
+  check(File.file?(File.join(output, 'stories', '2000', '01', '04', '中文照片', 'index.html')), 'Chinese post filenames must produce working story pages.')
+  chinese_post = File.read(File.join(output, 'stories', '2000', '01', '04', '中文照片', 'index.html'))
+  check(chinese_post.include?('data-post-id="2000-01-04-中文照片"') && chinese_post.include?('中文留言也要保留'), 'Comments must render below posts with Chinese filenames.')
   check(index.include?('/our-little-life/assets/style.css'), 'Stylesheet must use the project path.')
   check(index.include?('/our-little-life/assets/photos/public.svg'), 'Photographs must use the project path.')
   check(!index.match?(/\/api\/|\/auth\/|\/studio/), 'The static site must not require the old server.')
@@ -111,6 +130,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   end
   check(!File.exist?(File.join(output, 'editor-auth')), 'The authentication service source must be excluded from the website.')
   editor = YAML.safe_load(File.read(File.join(root, 'admin', 'config.yml')))
+  check(editor.dig('slug', 'encoding') == 'unicode', 'Chinese upload filenames must not be stripped to an empty name.')
   check(editor['public_folder'] == '/our-little-life/assets/photos', 'Embedded photographs must retain the website project path.')
   editor['collections'].select { |collection| collection['folder'] }.each do |collection|
     photo = collection['fields'].find { |field| field['name'] == 'photo' }

@@ -36,8 +36,37 @@ test('comments reject other origins, missing sign-in, and invalid bodies before 
   const noFetch = () => assert.fail('Rejected input must not call GitHub');
   assert.equal((await handleRequest(request(input, 'https://attacker.example'), {}, noFetch)).status, 403);
   assert.equal((await handleRequest(new Request(endpoint, { method: 'POST', headers: { Origin: 'https://ellablair.github.io' } }), {}, noFetch)).status, 401);
-  for (const body of [{ ...input, post_id: '../../secret' }, { ...input, id: 'invalid' }, { ...input, body: '' }, { ...input, body: 'a'.repeat(4001) }]) {
+  for (const body of [{ ...input, post_id: '../../secret' }, { ...input, post_id: '2026-12-01-..%2Fsecret' }, { ...input, post_id: '2026-12-01-..\\secret' }, { ...input, post_id: '2026-12-01-照片?other' }, { ...input, id: 'invalid' }, { ...input, body: '' }, { ...input, body: 'a'.repeat(4001) }]) {
     assert.equal((await handleRequest(request(body), {}, noFetch)).status, 400);
+  }
+});
+
+test('published Chinese titles use encoded paths for comments, including edits and deletion', async () => {
+  for (const post of ['2026-12-01-我要举报', '2026-12-01-一起生活！♡', '2026-12-01-回忆📷']) {
+    let stored, sha = 'b'.repeat(40);
+    const postPath = `/_posts/${encodeURIComponent(post)}.md?ref=main`;
+    const hash = Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(post))).toString('hex');
+    const commentPath = `/_data/comments/post-${hash}/${id}.json`;
+    const fetcher = async (url, options = {}) => {
+      if (url.endsWith('/user')) return json({ id: 125933835 });
+      if (url.endsWith('/our-little-life')) return json({ permissions: { push: true } });
+      if (url.endsWith(postPath)) return json({});
+      assert.ok(url.endsWith(commentPath) || url.endsWith(commentPath + '?ref=main'), 'Only the encoded post comment path may be accessed.');
+      if (!options.method) return stored ? json({ sha, content: Buffer.from(JSON.stringify(stored)).toString('base64') }) : json({}, 404);
+      const write = JSON.parse(options.body);
+      if (stored) assert.equal(write.sha, sha);
+      stored = options.method === 'DELETE' ? undefined : JSON.parse(Buffer.from(write.content, 'base64').toString());
+      return json({}, 201);
+    };
+    const create = await handleRequest(request({ ...input, post_id: post }), {}, fetcher);
+    assert.equal(create.status, 201);
+    const original = (await create.json()).comment;
+    assert.equal(original.post_id, post);
+    const update = await handleRequest(request({ ...input, post_id: post, action: 'update', revision: original.created_at, body: 'Updated ♡' }), {}, fetcher);
+    assert.equal(update.status, 200);
+    const edited = (await update.json()).comment;
+    const remove = await handleRequest(request({ ...input, post_id: post, action: 'delete', revision: edited.updated_at }), {}, fetcher);
+    assert.equal(remove.status, 200);
   }
 });
 
