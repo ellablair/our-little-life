@@ -13,9 +13,9 @@ The GitHub app needs to be connected once before sign-in works; setup instructio
 ## Write a journal post
 
 1. Choose **Journal posts → New Journal post**.
-2. Enter the title, date, author, and story. The formatting toolbar supports headings, bold text, lists, and links.
+2. Enter the title and story first. The formatting toolbar supports headings, bold text, lists, and links. A word count and approximate reading time appear underneath, with English and Chinese text supported. Date, author, place, and cover details follow the story.
 3. Optionally choose a cover photograph and add its description. Use the image component inside the story for more photographs.
-4. **Save** keeps an unpublished draft. When ready, use the publishing controls to publish it.
+4. **Save draft** keeps an unpublished draft. When ready, set its status to **Ready**, then choose **Publish → Publish now**. The editor explains these steps under **Writing & publishing help**. An offline notice asks you to reconnect before saving; keep the tab open to preserve unsaved work.
 
 GitHub Pages rebuilds after publication. The new entry then appears in the journal and on its calendar date. Publishing takes effect regardless of the chosen date, including when one of us is already on the next day in another time zone. Open an existing entry in the editor to revise it; each published story also has an **Edit this entry** link.
 
@@ -31,6 +31,10 @@ The photograph appears in **Collected moments** and is linked from its calendar 
 
 In **Our story** (or **A few words**), put the cursor between paragraphs and open **+ (Add Component)**. Choose **Image** to upload or select a photograph, or **Video** for an MP4/WebM clip up to 25 MB. Add an optional video caption. You can insert multiple photographs and videos in any order, with text between them; they are separate from the cover photograph. Save and publish as usual. Videos have playback controls, play only when clicked, and stay within the post width on phones. Uploaded files and saved draft branches are public in this repository.
 
+Each photo has a **Description (alt text)** for screen readers, an optional visible **Caption**, and optional **Title (tooltip)** text for mouse hover. These remain separate when saving and reopening a post, including brackets, quotes, and Chinese text. Existing Markdown photos remain editable; editing them saves the richer figure format. Choose uploaded photos from the media library: external photo URLs are disabled because the public site only displays its own uploads.
+
+The editor stops empty or invalid image/video blocks from being saved or published. Choose a file, or remove the unfinished block and save again. It also checks upload formats, size limits, and hidden filename prefixes before sending files. Photos support JPG, PNG, WebP, GIF, AVIF and SVG up to 10 MB; videos support MP4/WebM up to 25 MB. Convert HEIC photos or MOV videos before uploading.
+
 ## Covers, places, and crops
 
 When a journal post has no cover photograph, its cover card shows the post title. **Place** is the optional location of a memory, such as Shanghai, a favorite café, or at home; leaving it blank hides it.
@@ -38,6 +42,8 @@ When a journal post has no cover photograph, its cover card shows the post title
 Chinese filenames are preserved when uploading photographs and creating posts. This prevents an all-Chinese upload name from turning into a hidden file such as `.jpg` and disappearing from the published site. Existing post addresses stay the same.
 
 The editor warns before uploading a file with no name before its extension, such as `.jpg` or `.png`. Rename it to something like `our-memory.jpg` and select it again. If a selection contains an unnamed file, the whole selection is paused; nothing from that selection is uploaded. This check covers the file picker, drag-and-drop and pasted files.
+
+Names starting with `.`, `_`, `#` or `~` are also rejected because the website publisher hides those files. The homepage refreshes post cards and calendar links together when you return to its tab, so a newly published entry appears after the site has finished rebuilding.
 
 After selecting a photograph, choose **Crop photograph**. Pick a shape, pinch with two fingers on a phone or laptop trackpad to zoom, and drag to reposition. Scrolling over the photograph, the **+ / −** buttons, and the zoom slider also adjust zoom. With the photograph focused, use **+ / −** to zoom and arrow keys to move. Zoom ranges from 100% (the widest view for that shape) to 400%. Choose **Apply crop**, then save and publish the post. **Reset to original** removes the crop. Cropping changes the displayed frame; the original uploaded file remains unchanged and public.
 

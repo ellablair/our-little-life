@@ -83,9 +83,14 @@ nav a:hover{ text-decoration:underline;text-decoration-style:wavy;text-underline
 .post-photo.cover-image-cropped{height:auto}
 .moment>.cover-image-cropped{aspect-ratio:1}
 .post-comments{max-width:840px;margin:34px auto 0;padding:32px;border:1px solid var(--line);border-radius:18px;background:var(--white)}
-.post-body figure.story-video{margin:28px 0}
+.post-body figure.story-video,.post-body figure.story-image{margin:28px 0}
+.post-body .story-image img{margin:0 auto;height:auto;object-fit:contain}
+.post-body pre,.post-body table{max-width:100%;overflow-x:auto}
+.post-body table{display:block;border-collapse:collapse;font-size:.9em}
+.post-body th,.post-body td{padding:8px 12px;border:1px solid var(--line)}
+.post-body pre{padding:16px;background:var(--paper);border-radius:8px;line-height:1.5}
 .post-body .story-video video{display:block;width:100%;max-height:700px;height:auto;object-fit:contain;background:var(--soft);border-radius:10px}
-.post-body .story-video figcaption{font-family:system-ui,sans-serif;font-size:13px;color:var(--muted);line-height:1.6;margin-top:10px}
+.post-body .story-video figcaption,.post-body .story-image figcaption{font-family:system-ui,sans-serif;font-size:13px;color:var(--muted);line-height:1.6;margin-top:10px}
 .post-comments h2{font-size:29px;margin:0 0 10px}
 .comments-explanation,.comments-status,.comments-empty{font-size:13px;color:var(--muted);line-height:1.7}
 .comment-list{padding:0;margin:22px 0;list-style:none}

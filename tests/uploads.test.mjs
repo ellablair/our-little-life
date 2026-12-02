@@ -5,10 +5,11 @@ import vm from 'node:vm';
 
 function uploader() {
   const listeners = new Map();
-  const warning = { open: false, shown: 0, showModal() { this.open = true; this.shown++; }, close() { this.open = false; } };
+  const warning = { open: false, shown: 0, addEventListener() {}, showModal() { this.open = true; this.shown++; }, close() { this.open = false; } };
   const message = { textContent: '' };
   let close;
   const elements = { 'upload-warning': warning, 'upload-warning-message': message,
+    'upload-warning-title': { textContent: '' },
     'upload-warning-close': { addEventListener(name, handler) { assert.equal(name, 'click'); close = handler; } } };
   const document = {
     getElementById: id => elements[id],
@@ -22,7 +23,7 @@ function uploader() {
   return {
     warning, message, close: () => close(),
     select(names, type = 'change') {
-      const files = names.map(name => ({ name }));
+      const files = names.map(name => typeof name === 'string' ? { name } : name);
       const picker = { type: 'file', files, value: 'selected files' };
       const event = { type, target: type === 'change' ? picker : {}, prevented: false, stopped: false,
         preventDefault() { this.prevented = true; }, stopImmediatePropagation() { this.stopped = true; } };
@@ -47,6 +48,27 @@ test('unnamed files are rejected before picker, drop and paste uploads start', (
       assert.equal(files[0].name, name, 'The original file must remain unchanged.');
       if (type === 'change') assert.equal(picker.value, '', 'Clear the invalid selection so it can be chosen again after renaming.');
     }
+  }
+});
+
+test('hidden names and formats that will not display are rejected before uploading', () => {
+  for (const name of ['.holiday.jpg', '_holiday.png', '#holiday.webp', '~holiday.mp4', 'phone.HEIC', 'movie.MOV', 'file.pdf']) {
+    const { select, message } = uploader();
+    assert.equal(select([name]).event.stopped, true, name);
+    assert.match(message.textContent, /No files from this selection were uploaded/);
+  }
+  const { select } = uploader();
+  assert.equal(select(['photo.AVIF', 'movie.MP4', '动画.gif', 'clip.webm']).event.stopped, false);
+});
+
+test('photo and video size limits are enforced consistently in every upload route', () => {
+  for (const type of ['change', 'drop', 'paste']) {
+    const { select, message } = uploader();
+    assert.equal(select([{ name: 'photo.jpg', size: 10 * 1024 * 1024 }], type).event.stopped, false);
+    assert.equal(select([{ name: 'photo.jpg', size: 10 * 1024 * 1024 + 1 }], type).event.stopped, true);
+    assert.match(message.textContent, /Photos can be up to 10 MB/);
+    assert.equal(select([{ name: 'clip.mp4', size: 25 * 1024 * 1024 }], type).event.stopped, false);
+    assert.equal(select([{ name: 'clip.mp4', size: 25 * 1024 * 1024 + 1 }], type).event.stopped, true);
   }
 });
 

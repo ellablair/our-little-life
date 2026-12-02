@@ -1,0 +1,34 @@
+(() => {
+  const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined, { granularity: 'word' }) : null;
+  function statistics(value) {
+    const text = String(value || '')
+      .replace(/```[\s\S]*?```|~~~[\s\S]*?~~~/g, '')
+      .replace(/!\[[\s\S]*?\]\([^\n]*?\)/g, '')
+      .replace(/\[([^\]]+)\]\([^\n]*?\)/g, '$1')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, entity) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' })[entity]);
+    const words = segmenter
+      ? Array.from(segmenter.segment(text)).filter(part => part.isWordLike).length
+      : (text.match(/\p{Script=Han}|[\p{L}\p{N}]+/gu) || []).length;
+    return { words, minutes: words ? Math.max(1, Math.ceil(words / 220)) : 0 };
+  }
+  function footer(value) {
+    const h = window.h;
+    const { words, minutes } = statistics(value);
+    return h('div', { className: 'writing-tools' },
+      h('p', { className: 'writing-count' }, `${words} ${words === 1 ? 'word' : 'words'}${minutes ? ` · About ${minutes} min read` : ''}`),
+      h('details', null, h('summary', null, 'Writing & publishing help'),
+        h('p', null, 'Use + to insert photos or videos between paragraphs. Click a media block to edit its details. Use Rich Text for writing and Markdown for the source.'),
+        h('p', null, 'Save draft stores your changes on GitHub. When finished, set the status to Ready, then choose Publish → Publish now. The public website can take a minute to update.'),
+        h('p', null, 'Undo: ⌘Z on Mac or Ctrl+Z on Windows. Redo: ⌘⇧Z or Ctrl+Shift+Z. Saved drafts and uploaded files are publicly readable on GitHub.'),
+      ));
+  }
+  window.OursWriting = { statistics, footer };
+  document.addEventListener('DOMContentLoaded', () => {
+    const notice = document.getElementById('editor-offline');
+    const update = () => { notice.hidden = navigator.onLine; };
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    update();
+  });
+})();

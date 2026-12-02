@@ -16,10 +16,12 @@ layout: null
   <script defer src="uploads.js?v={{ site.time | date: '%s' }}"></script>
   <script defer src="editor.js?v={{ site.time | date: '%s' }}"></script>
   <script defer src="vendor/decap-3.18.0/decap-cms.js"></script>
+  <script defer src="writing.js?v={{ site.time | date: '%s' }}"></script>
   <script defer src="media.js?v={{ site.time | date: '%s' }}"></script>
   <script defer src="crop.js?v={{ site.time | date: '%s' }}"></script>
 </head>
 <body data-auth-url="{{ site.data.editor.auth_url | escape }}">
+  <p id="editor-offline" class="editor-offline" role="status" hidden>You’re offline. Keep this tab open and reconnect before saving or publishing.</p>
   <main id="editor-notice" class="editor-notice">
     <img src="{{ '/assets/favicon.svg' | relative_url }}?v=pink" width="56" height="56" alt="">
     <h1>Our editor</h1>
@@ -30,7 +32,7 @@ layout: null
   <dialog id="upload-warning" class="upload-warning" role="alertdialog" aria-labelledby="upload-warning-title" aria-describedby="upload-warning-message">
     <h2 id="upload-warning-title">File name needed</h2>
     <p id="upload-warning-message"></p>
-    <button id="upload-warning-close" type="button" autofocus>OK, I’ll rename it</button>
+    <button id="upload-warning-close" type="button" autofocus>OK</button>
   </dialog>
   <noscript><p>Enable JavaScript to sign in, write posts, and upload photographs.</p></noscript>
 </body>

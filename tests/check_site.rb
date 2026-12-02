@@ -4,6 +4,7 @@ require 'fileutils'
 require 'uri'
 require 'json'
 require 'digest'
+require 'cgi'
 
 def check(condition, message)
   raise message unless condition
@@ -40,6 +41,8 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
 
     ![Another photograph](/our-little-life/assets/photos/public.svg)
 
+    <figure class="story-image"><img src="/our-little-life/assets/photos/day+night.svg" alt="Our [little] tree" title="Made &quot;together&quot;" loading="lazy"><figcaption>A photo caption &amp; a memory</figcaption></figure>
+
     A paragraph before the video.
 
     <figure class="story-video"><video controls playsinline preload="metadata" src="/our-little-life/assets/photos/sample.mp4"></video><figcaption>A shared moment &amp; a little caption</figcaption></figure>
@@ -51,6 +54,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
     title: "A photo moment"
     kind: moment
     photo: /assets/photos/public.svg
+    photo_crop: {source: /assets/photos/public.svg, source_width: 100, source_height: 100, x: 90, y: 0, width: 80, height: 80}
     ---
 
     A caption.
@@ -79,6 +83,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   File.write(File.join(source, 'assets', 'photos', 'public.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>')
   File.write(File.join(source, 'assets', 'photos', 'sample.mp4'), 'video-fixture')
   FileUtils.cp(File.join(source, 'assets', 'photos', 'public.svg'), File.join(source, 'assets', 'photos', '回忆.svg'))
+  FileUtils.cp(File.join(source, 'assets', 'photos', 'public.svg'), File.join(source, 'assets', 'photos', 'day+night.svg'))
   File.write(File.join(source, '.env'), 'PRIVATE_SECRET_SENTINEL')
   FileUtils.mkdir_p(File.join(source, 'data'))
   File.write(File.join(source, 'data', 'private.txt'), 'PRIVATE_DATABASE_SENTINEL')
@@ -118,6 +123,9 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   check(!index.match?(/\/api\/|\/auth\/|\/studio/), 'The static site must not require the old server.')
   post = File.read(File.join(output, 'stories', '2000', '01', '01', 'check', 'index.html'))
   check(post.include?('<strong>shared</strong>'), 'Posts must render Markdown.')
+  check(post.include?('Our [little] tree') && post.include?('A photo caption &amp; a memory'), 'Photo descriptions and visible captions must render.')
+  moment = File.read(File.join(output, 'stories', '2000', '01', '02', 'moment', 'index.html'))
+  check(!moment.include?('viewBox="90 0 80 80"') && moment.include?('class="cover-image post-photo"'), 'Invalid crops must fall back to the original photo instead of a blank frame.')
   video_tag = post[/<video\b[^>]*>/]
   check(video_tag && video_tag.include?('controls') && video_tag.include?('playsinline') && video_tag.include?('src="/our-little-life/assets/photos/sample.mp4"'), 'Inline videos must render with their uploaded file and playback controls.')
   check(post.include?('A paragraph before the video.') && post.include?('A paragraph after the video.'), 'Video blocks must preserve surrounding story paragraphs.')
@@ -147,6 +155,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   editor['collections'].select { |collection| collection['folder'] }.each do |collection|
     photo = collection['fields'].find { |field| field['name'] == 'photo' }
     body = collection['fields'].find { |field| field['name'] == 'body' }
+    check(collection['fields'][0]['name'] == 'title' && collection['fields'][1]['name'] == 'body', 'The title and story must come before optional post details.')
     check(body['editor_components'].include?('image') && body['editor_components'].include?('video'), 'Stories must allow images and videos between paragraphs.')
     check(body['sanitize_preview'] == true, 'Media support must keep Markdown preview sanitization enabled.')
     check(!photo.key?('media_folder'), 'Cover photographs must inherit the media folder so draft asset lookup matches uploaded files.')
@@ -161,9 +170,10 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
     check(!body.match?(/PRIVATE_\w+_SENTINEL|HIDDEN_POST_SENTINEL/), "Private material leaked into #{path}")
     next unless path.end_with?('.html')
     body.scan(/(?:href|src)="([^"]+)"/).flatten.each do |target|
+      target = CGI.unescapeHTML(target)
       next unless target.start_with?('/')
       check(target.start_with?('/our-little-life/'), "A link is missing the project path: #{target}")
-      relative = URI.decode_www_form_component(target.split(/[?#]/).first.sub('/our-little-life/', ''))
+      relative = URI::DEFAULT_PARSER.unescape(target.split(/[?#]/).first.sub('/our-little-life/', '')).force_encoding('UTF-8')
       file = File.join(output, relative)
       check(File.file?(file) || File.file?(File.join(file, 'index.html')), "Broken local link: #{target}")
     end

@@ -4,11 +4,14 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 let component;
+const components = new Map();
+const events = new Map();
 const origin = 'https://ellablair.github.io';
 const window = {
   location: { origin },
   h: (tag, props, ...children) => ({ tag, props, children }),
-  CMS: { registerEditorComponent(value) { component = value; } },
+  CMS: { registerEditorComponent(value) { component = value; components.set(value.id, value); },
+    registerEventListener({ name, handler }) { events.set(name, handler); } },
 };
 vm.runInNewContext(readFileSync(new URL('../admin/media.js', import.meta.url), 'utf8'), { window });
 
@@ -19,6 +22,7 @@ test('inline videos round-trip through Markdown with a safe caption and project 
   assert.ok(block.includes('&lt;script&gt;plain text&lt;/script&gt;'));
   assert.ok(!block.includes('<script>'));
   assert.match(block, /controls playsinline preload="metadata"/);
+  assert.match(block, /aria-label=/);
   assert.doesNotMatch(block, /autoplay/);
   const parsed = component.fromBlock(block.match(component.pattern));
   assert.equal(parsed.video, '/our-little-life' + data.video);
@@ -26,6 +30,51 @@ test('inline videos round-trip through Markdown with a safe caption and project 
   const combined = 'A paragraph before.\n\n' + block + '\n\nA paragraph after.';
   assert.ok(combined.match(component.pattern));
   assert.equal(component.fromBlock(component.toBlock({ video: data.video }).match(component.pattern)).caption, '');
+});
+
+test('photo descriptions, tooltip quotes, captions and Chinese paths survive an edit round-trip', () => {
+  const image = components.get('image');
+  const data = { image: '/our-little-life/assets/photos/一起生活.jpg', alt: 'Our [little] tree & <green> leaves',
+    title: 'She said "hello"', caption: 'Made together <script>plain text</script>' };
+  const block = image.toBlock(data);
+  assert.ok(!block.includes('<script>'));
+  assert.deepEqual(JSON.parse(JSON.stringify(image.fromBlock(block.match(image.pattern)))), data);
+  assert.equal(image.fields.find(field => field.name === 'image').choose_url, false);
+  assert.equal(image.fields.find(field => field.name === 'caption').widget, 'string');
+});
+
+test('existing Markdown photos remain editable, including escaped brackets, parentheses and quotes', () => {
+  const image = components.get('image');
+  const old = '![Our \\[little\\] tree](/our-little-life/assets/photos/our(tree).jpg "A \\"shared\\" day")';
+  const parsed = image.fromBlock(old.match(image.pattern));
+  assert.equal(parsed.alt, 'Our [little] tree');
+  assert.equal(parsed.title, 'A "shared" day');
+  assert.equal(parsed.image, '/our-little-life/assets/photos/our(tree).jpg');
+  const reopened = image.fromBlock(image.toBlock(parsed).match(image.pattern));
+  assert.equal(reopened.alt, parsed.alt);
+  assert.equal(reopened.title, parsed.title);
+});
+
+test('photo previews resolve draft images and render captions as text', () => {
+  const image = components.get('image');
+  const preview = image.toPreview({ image: '/assets/photos/中文.jpg', alt: 'Our photo', caption: '<b>A caption</b>' },
+    path => { assert.equal(path, '/our-little-life/assets/photos/中文.jpg'); return { toString: () => 'blob:photo' }; });
+  assert.equal(preview.children[0].props.src, 'blob:photo');
+  assert.equal(preview.children[0].props.alt, 'Our photo');
+  assert.equal(preview.children[1].children[0], '<b>A caption</b>');
+});
+
+test('saving and publishing reject incomplete media without modifying the draft', () => {
+  const entry = body => ({ getIn: () => body });
+  for (const event of ['preSave', 'prePublish']) {
+    const validate = events.get(event);
+    assert.throws(() => validate({ entry: entry(component.toBlock({})) }), /Video: choose/);
+    assert.throws(() => validate({ entry: entry(components.get('image').toBlock({})) }), /Image: choose/);
+    const body = component.toBlock({ video: '/assets/photos/clip.mp4' }) + '\n\n![Original](/our-little-life/assets/photos/中文.jpg)';
+    assert.doesNotThrow(() => validate({ entry: entry(body) }));
+    assert.doesNotThrow(() => validate({ entry: entry('```html\n' + component.toBlock({}) + '\n```') }));
+    assert.doesNotThrow(() => validate({ entry: entry(undefined) }));
+  }
 });
 
 test('only uploaded MP4/WebM paths become playable videos', () => {

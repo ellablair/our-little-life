@@ -8,6 +8,8 @@ function loadPreviews() {
   const widgets = new Map();
   const notice = { hidden: false };
   const CMS = {
+    getLocale() { return { editor: { editorToolbar: { publish: 'Publish' } } }; },
+    registerLocale() {},
     registerPreviewStyle() {},
     registerPreviewTemplate(name, template) { templates.set(name, template); },
     init() {},
@@ -116,22 +118,22 @@ test('image, file and story widgets resolve site media URLs from draft assets wh
   }
 });
 
-test('embedded image and video form fields are isolated before pointer or keyboard focus', () => {
+test('embedded media fields and picker buttons are isolated before pointer or keyboard focus', () => {
   const widget = loadPreviews().widgets.get('richtext');
   const wrapper = widget.controlComponent.render.call({ props: { value: 'Our story' } });
   const writes = [];
   for (const event of ['onPointerDownCapture', 'onFocusCapture']) {
+    const control = { closest: selector => selector === '.slate-shortcode'
+      ? { firstElementChild: { setAttribute: (name, value) => writes.push([name, value]) } } : null };
     const target = {
       value: '窗边的咖啡',
-      matches: selector => selector === 'input, textarea, select',
-      closest: selector => selector === '.slate-shortcode'
-        ? { firstElementChild: { setAttribute: (name, value) => writes.push([name, value]) } } : null,
+      closest: selector => selector === 'input, textarea, select, button, label' ? control : null,
     };
     wrapper.props[event]({ target });
     assert.equal(target.value, '窗边的咖啡', 'Focusing must preserve the existing metadata.');
     wrapper.props[event]({ target: { ...target, closest: () => null } });
-    wrapper.props[event]({ target: { ...target, matches: () => false,
-      closest: () => assert.fail('Story text and toolbar controls must stay editable by Slate.') } });
+    wrapper.props[event]({ target: { closest: () => ({ closest: () => null }) } });
+    wrapper.props[event]({ target: {} });
   }
   assert.deepEqual(writes, [['data-slate-editor', 'false'], ['data-slate-editor', 'false']]);
   assert.equal(wrapper.children[0].tag, 'NativeControl', 'Keep the native editor and its normal input handlers.');

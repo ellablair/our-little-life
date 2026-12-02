@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+class Element {
+  constructor() { this.children = []; this.attributes = {}; this.style = {}; this.dataset = {}; this.textContent = ''; }
+  append(...children) { this.children.push(...children); }
+  replaceChildren(...children) { this.children = children; this.replacements = (this.replacements || 0) + 1; if (children[0]?.html) this.innerHTML = children[0].html; }
+  hasChildNodes() { return this.children.length > 0; }
+  setAttribute(name, value) { this.attributes[name] = value; }
+  getAttribute(name) { return this.attributes[name]; }
+  removeAttribute(name) { delete this.attributes[name]; }
+  querySelector() { return null; }
+  querySelectorAll() { return this.children.flatMap(child => child.links || []); }
+  contains(element) { return this.querySelectorAll().includes(element); }
+}
+
+async function homepage({ unchanged = false, offline = false, start = '2020-01-01' } = {}) {
+  const nodes = new Map(['love-days', 'month', 'days', 'day-details', 'prev', 'next', 'journal', 'moments'].map(id => [id, new Element()]));
+  const link = href => ({ getAttribute: () => href, closest() { return this; }, focus() { this.focused = true; } });
+  const oldLink = link('/our-little-life/stories/old/');
+  const restoredLink = link('/our-little-life/stories/old/');
+  const journal = nodes.get('journal');
+  journal.innerHTML = 'old story'; journal.children = [{ links: [oldLink] }];
+  const freshJournal = new Element(); freshJournal.innerHTML = unchanged ? 'old story' : 'old story and a new story';
+  freshJournal.childNodes = [{ html: freshJournal.innerHTML, links: [restoredLink, link('/our-little-life/stories/new/')] }];
+  const card = { dataset: { date: '2026-12-02' }, getAttribute: () => '/our-little-life/stories/new/', querySelector: () => ({ textContent: '新的故事' }) };
+  const fresh = { getElementById: id => id === 'journal' ? freshJournal : nodes.get(id), querySelector: () => ({}), querySelectorAll: () => [card] };
+  const document = {
+    activeElement: oldLink, getElementById: id => nodes.get(id),
+    createElement: () => new Element(), importNode: node => node,
+    querySelector: selector => selector === '.love-calendar' ? { dataset: { start } } : { href: 'https://ellablair.github.io/our-little-life/' },
+    querySelectorAll: () => [],
+  };
+  vm.runInNewContext(readFileSync(new URL('../assets/ours.js', import.meta.url), 'utf8'), {
+    Date: class extends Date { constructor(...args) { super(...(args.length ? args : ['2026-12-02T12:00:00Z'])); } },
+    document, URL, location: { hash: '' }, window: { addEventListener() {} }, setInterval() {},
+    DOMParser: class { parseFromString() { return fresh; } },
+    fetch: async () => { if (offline) throw new Error('offline'); return { ok: true, text: async () => 'homepage' }; },
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  return { journal, restoredLink, nodes };
+}
+
+test('a refreshed homepage updates visible posts as well as calendar links and preserves keyboard focus', async () => {
+  const { journal, restoredLink, nodes } = await homepage();
+  assert.equal(journal.innerHTML, 'old story and a new story');
+  assert.equal(journal.querySelectorAll().length, 2);
+  assert.equal(restoredLink.focused, true);
+  assert.ok(nodes.get('days').children.some(day => day.attributes['aria-label']?.includes('entries')));
+});
+
+test('unchanged posts and a failed refresh preserve the existing page', async () => {
+  assert.equal((await homepage({ unchanged: true })).journal.replacements, undefined);
+  const { journal, nodes } = await homepage({ offline: true });
+  assert.equal(journal.innerHTML, 'old story');
+  assert.equal(journal.replacements, undefined);
+  assert.match(nodes.get('day-details').textContent, /Showing saved entries/);
+});
+
+test('a missing legacy together-since date never displays NaN days', async () => {
+  assert.equal((await homepage({ start: '' })).nodes.get('love-days').textContent, '—');
+});

@@ -1,4 +1,29 @@
 body{margin:0;background:#faf5f1;color:#654753;font-family:system-ui,sans-serif}
+.writing-tools{font:13px/1.6 system-ui,sans-serif;padding:12px 14px;border:1px solid #e0d3d7;border-top:0;border-radius:0 0 8px 8px;background:#fffaf5;color:#654753}
+.writing-count{margin:0 0 6px;font-variant-numeric:tabular-nums}
+.writing-tools summary{cursor:pointer;min-height:32px;display:list-item}
+.writing-tools details p{margin:10px 0 0;max-width:75ch}
+.writing-tools summary:focus-visible{outline:2px solid #85556a;outline-offset:3px}
+.editor-offline{position:fixed;z-index:99999;bottom:16px;left:50%;transform:translateX(-50%);max-width:calc(100% - 32px);width:520px;padding:14px 18px;background:#fff4d5;color:#57411e;border:1px solid #c99e55;border-radius:10px;box-shadow:0 4px 20px #39232c30;font:14px/1.5 system-ui,sans-serif}
+.editor-offline[hidden]{display:none}
+#nc-root input[type=text],#nc-root textarea{font-size:16px;line-height:1.6}
+#nc-root .slate-editor{min-height:320px;line-height:1.75}
+@media(max-width:700px){.writing-tools{padding:12px}.editor-offline{bottom:8px}#nc-root .slate-editor{min-height:260px}}
+/* Decap 3.18's split editor has an 800px minimum; use one writing pane on phones. */
+@media(max-width:700px){
+  #nc-root [class*="-EditorContainer "]{display:flex;flex-direction:column;min-width:0;padding-top:0}
+  #nc-root [class*="-EditorContainer "] > [class*="-ToolbarContainer "]{position:relative;min-width:0;height:auto;flex-wrap:wrap;flex-shrink:0}
+  #nc-root [class*="-ToolbarSectionBackLink-"]{flex:1;min-width:0;height:54px;padding:0 12px}
+  #nc-root [class*="-ToolbarSectionMeta-"]{height:54px}
+  #nc-root [class*="-AppHeaderSiteLink-"]{display:none}
+  #nc-root [class*="-ToolbarSectionMain-"]{order:3;flex-basis:100%;min-width:0;height:auto;min-height:54px;flex-wrap:wrap}
+  #nc-root [class*="-ToolbarSubSection"]{min-width:0;flex-wrap:wrap;row-gap:6px;padding:6px 0}
+  #nc-root [class*="-EditorContainer "] > [class*="-Editor "]{flex:1;min-height:0;width:100%}
+  #nc-root [class*="-Editor "] .SplitPane > .Pane1{width:100%!important}
+  #nc-root [class*="-Editor "] .SplitPane > .Pane2,#nc-root [class*="-Editor "] .SplitPane > .Resizer{display:none}
+  #nc-root [class*="-PreviewPaneContainer-ControlPaneContainer "]{width:100%}
+  #nc-root [class*="-PreviewPaneContainer "],#nc-root [class*="-ViewControls "]{display:none}
+}
 .editor-notice{max-width:430px;margin:12vh auto;padding:36px;text-align:center;border:1px solid #d6afbb;border-radius:24px;background:#fffaf5;box-shadow:0 5px #eed9da}
 .editor-notice h1{font:italic 36px Georgia,serif;margin:18px 0}
 .editor-notice p{line-height:1.7}

@@ -16,17 +16,19 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
   const h = window.h;
+  const english = CMS.getLocale('en');
+  CMS.registerLocale('en', { ...english, editor: { ...english.editor, editorToolbar: {
+    ...english.editor.editorToolbar, save: 'Save draft', saving: 'Saving draft…', changesSaved: 'Draft saved',
+  } } });
   // Root-relative site URLs bypass Decap's draft asset lookup.
   const draftAsset = getAsset => (path, field) => getAsset(
     typeof path === 'string' ? path.replace(/^\/(?:our-little-life\/)?assets\/photos\//, '') : path,
     field,
   );
-  const isolateMediaInput = event => {
-    const input = event.target;
+  const isolateMediaForm = event => {
+    const input = event.target.closest?.('input, textarea, select, button, label');
     // Keep Slate's selection and typing handlers out of embedded form controls.
-    if (input.matches?.('input, textarea, select') && input.closest('.slate-shortcode')) {
-      input.closest('.slate-shortcode').firstElementChild?.setAttribute('data-slate-editor', 'false');
-    }
+    input?.closest('.slate-shortcode')?.firstElementChild?.setAttribute('data-slate-editor', 'false');
   };
   for (const name of ['image', 'file', 'richtext']) {
     const { control, preview: widgetPreview, ...options } = CMS.getWidget(name);
@@ -42,7 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
           getAsset: draftAsset(this.props.getAsset),
         });
         return name === 'richtext'
-          ? h('div', { onPointerDownCapture: isolateMediaInput, onFocusCapture: isolateMediaInput }, nativeControl)
+          ? h('div', { onPointerDownCapture: isolateMediaForm, onFocusCapture: isolateMediaForm }, nativeControl, window.OursWriting?.footer(this.props.value))
           : nativeControl;
       },
     });

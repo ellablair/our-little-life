@@ -1,4 +1,14 @@
 
+function refreshPublishedEntries(doc) {
+  for (const id of ['journal', 'moments']) {
+    const current = document.getElementById(id), fresh = doc.getElementById(id);
+    if (!current || !fresh || current.innerHTML === fresh.innerHTML) continue;
+    const focused = current.contains(document.activeElement) ? document.activeElement.closest('a[href]')?.getAttribute('href') : null;
+    current.replaceChildren(...Array.from(fresh.childNodes, node => document.importNode(node, true)));
+    if (focused) Array.from(current.querySelectorAll('a[href]')).find(link => link.getAttribute('href') === focused)?.focus({ preventScroll: true });
+  }
+}
+
 (() => {
   const el = id => document.getElementById(id);
   const start = document.querySelector('.love-calendar').dataset.start;
@@ -39,7 +49,8 @@
     if (!box.hasChildNodes()) box.textContent = status;
   }
   function render() {
-    el('love-days').textContent = Math.max(0, 1 + (Date.parse(today) - Date.parse(start)) / 86400000);
+    const days = 1 + (Date.parse(today) - Date.parse(start)) / 86400000;
+    el('love-days').textContent = Number.isFinite(days) ? Math.max(0, days) : '—';
     el('month').textContent = month.toLocaleDateString('en-US',{month:'long',year:'numeric'});
     const grid = el('days');
     grid.replaceChildren();
@@ -80,6 +91,7 @@
       const doc = new DOMParser().parseFromString(await response.text(),'text/html');
       if (!doc.querySelector('#journal') || !doc.querySelector('#moments')) throw new Error();
       entries = collect(doc, home);
+      refreshPublishedEntries(doc);
       status = '';
     } catch { status = 'Live updates unavailable. Showing saved entries.'; }
     render();
