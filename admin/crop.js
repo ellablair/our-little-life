@@ -226,5 +226,6 @@
       );
     },
   });
+  window.OursCrop.Control = Control;
   window.CMS.registerWidget({ name: 'cover-crop', controlComponent: Control, allowMapValue: true });
 })();

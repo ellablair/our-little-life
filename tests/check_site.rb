@@ -43,6 +43,8 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
 
     <figure class="story-image"><img src="/our-little-life/assets/photos/day+night.svg" alt="Our [little] tree" title="Made &quot;together&quot;" loading="lazy"><figcaption>A photo caption &amp; a memory</figcaption></figure>
 
+    <figure class="story-image-crop"><svg viewBox="10 20 60 60" role="img" aria-label="Inline crop"><image href="/our-little-life/assets/photos/public.svg" width="100" height="100" /></svg><figcaption>A cropped inline photograph</figcaption></figure>
+
     A paragraph before the video.
 
     <figure class="story-video"><video controls playsinline preload="metadata" src="/our-little-life/assets/photos/sample.mp4"></video><figcaption>A shared moment &amp; a little caption</figcaption></figure>
@@ -124,6 +126,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   post = File.read(File.join(output, 'stories', '2000', '01', '01', 'check', 'index.html'))
   check(post.include?('<strong>shared</strong>'), 'Posts must render Markdown.')
   check(post.include?('Our [little] tree') && post.include?('A photo caption &amp; a memory'), 'Photo descriptions and visible captions must render.')
+  check(post.include?('viewBox="10 20 60 60"') && post.include?('A cropped inline photograph'), 'Inline crops must retain their frame and caption in the published post.')
   moment = File.read(File.join(output, 'stories', '2000', '01', '02', 'moment', 'index.html'))
   check(!moment.include?('viewBox="90 0 80 80"') && moment.include?('class="cover-image post-photo"'), 'Invalid crops must fall back to the original photo instead of a blank frame.')
   video_tag = post[/<video\b[^>]*>/]
@@ -156,6 +159,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
     photo = collection['fields'].find { |field| field['name'] == 'photo' }
     body = collection['fields'].find { |field| field['name'] == 'body' }
     check(collection['fields'][0]['name'] == 'title' && collection['fields'][1]['name'] == 'body', 'The title and story must come before optional post details.')
+    check(collection.dig('editor', 'preview') == false && collection['fields'][0]['widget'] == 'journal-title', 'Journal entries must use one integrated writing canvas.')
     check(body['editor_components'].include?('image') && body['editor_components'].include?('video'), 'Stories must allow images and videos between paragraphs.')
     check(body['sanitize_preview'] == true, 'Media support must keep Markdown preview sanitization enabled.')
     check(!photo.key?('media_folder'), 'Cover photographs must inherit the media folder so draft asset lookup matches uploaded files.')

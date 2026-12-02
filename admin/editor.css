@@ -10,7 +10,7 @@ body{margin:0;background:#faf5f1;color:#654753;font-family:system-ui,sans-serif}
 #nc-root .slate-editor{min-height:320px;line-height:1.75}
 @media(max-width:700px){.writing-tools{padding:12px}.editor-offline{bottom:8px}#nc-root .slate-editor{min-height:260px}}
 /* Decap 3.18's split editor has an 800px minimum; use one writing pane on phones. */
-@media(max-width:700px){
+@media(max-width:900px){
   #nc-root [class*="-EditorContainer "]{display:flex;flex-direction:column;min-width:0;padding-top:0}
   #nc-root [class*="-EditorContainer "] > [class*="-ToolbarContainer "]{position:relative;min-width:0;height:auto;flex-wrap:wrap;flex-shrink:0}
   #nc-root [class*="-ToolbarSectionBackLink-"]{flex:1;min-width:0;height:54px;padding:0 12px}
@@ -24,6 +24,60 @@ body{margin:0;background:#faf5f1;color:#654753;font-family:system-ui,sans-serif}
   #nc-root [class*="-PreviewPaneContainer-ControlPaneContainer "]{width:100%}
   #nc-root [class*="-PreviewPaneContainer "],#nc-root [class*="-ViewControls "]{display:none}
 }
+.integrated-dialog-backdrop{position:fixed;inset:0;background:#33202b99;z-index:199}
+.integrated-dialog-backdrop[hidden]{display:none}
+#nc-root [class*="-EditorContainer "]:has(.integrated-fields){background:#fffcf7;min-width:0}
+#nc-root [class*="-EditorContainer "]:has(.integrated-fields[data-view="details"]) > [inert]{z-index:190}
+#nc-root [class*="-PreviewPaneContainer-ControlPaneContainer "]:has(.integrated-fields){background:#fffcf7}
+#nc-root .integrated-fields{max-width:760px;margin:0 auto;padding:22px 34px 70px;color:#523e45}
+#nc-root .integrated-fields > div:has(.integrated-title),#nc-root .integrated-fields > [aria-label="richtext field"]{margin:0;padding:0}
+#nc-root .integrated-fields > div:has(.integrated-title) > [class*="-ControlTopbar "] label,#nc-root .integrated-fields > [aria-label="richtext field"] > [class*="-ControlTopbar "] label{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#nc-root .integrated-fields:not([data-view="details"]) > div:not(:has(.integrated-title)):not([aria-label="richtext field"]){display:none}
+.integrated-page-tools{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 0 38px;font:13px/1.5 system-ui,sans-serif}
+.integrated-monogram{font:italic 22px Georgia,serif;color:#85556a}
+.integrated-page-tools>div{display:flex;gap:8px;flex-wrap:wrap}
+.integrated-page-tools button,.integrated-details-heading button,.integrated-media-edit{border:1px solid #dfc9ca;background:#fffcf7;color:#85556a;padding:8px 12px;min-height:40px;border-radius:8px;font:13px/1.5 system-ui,sans-serif;cursor:pointer}
+.integrated-page-tools button:hover,.integrated-details-heading button:hover,.integrated-media-edit:hover{background:#f5e6e9}
+.integrated-title-copy .integrated-eyebrow{font:11px/1.5 system-ui,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#85556a;margin:0 0 18px}
+#nc-root textarea.integrated-title-input{display:block;width:100%;min-height:60px;padding:0;border:0;resize:none;overflow:hidden;box-shadow:none;background:transparent;color:#523e45;font:400 44px/1.18 Georgia,'Times New Roman',serif;letter-spacing:-1.4px}
+.integrated-byline{font:13px/1.6 system-ui,sans-serif;color:#79666e;margin:18px 0 28px}
+.integrated-writing{display:flex;flex-direction:column}
+.integrated-media-shortcuts{order:-1;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;font:12px/1.5 system-ui,sans-serif;color:#79666e}
+.integrated-media-shortcuts button{border:1px solid #dfc9ca;background:#fffcf7;color:#85556a;padding:7px 12px;min-height:38px;border-radius:8px;font:13px/1.5 system-ui,sans-serif;cursor:pointer}
+.integrated-media-shortcuts button:hover{background:#f5e6e9}
+.integrated-fields[data-view="read"] .integrated-media-shortcuts{display:none}
+#nc-root .integrated-fields .cms-editor-visual > div{border:0;box-shadow:none;background:transparent;padding:0}
+#nc-root .integrated-fields .cms-editor-visual [class*="-ToolbarContainer "]{background:transparent;border:0;padding:8px 0 18px}
+#nc-root .integrated-fields .slate-editor{font:19px/1.85 Georgia,'Times New Roman',serif;color:#523e45;background:transparent;border:0;box-shadow:none;padding:12px 0;min-height:260px;overflow-wrap:anywhere}
+#nc-root .integrated-fields .slate-editor .slate-p,#nc-root .integrated-fields .slate-editor li{font:inherit}
+#nc-root .integrated-fields .slate-editor h2{font:400 30px/1.3 Georgia,serif}
+#nc-root .integrated-fields .slate-editor blockquote{border-color:#b68b99;color:#85556a}
+#nc-root .integrated-fields .writing-tools{margin-top:20px;border:0;border-top:1px solid #dfc9ca;padding:18px 0;background:transparent;font-size:12px}
+.integrated-details-heading{display:none}
+#nc-root .integrated-fields[data-view="details"]{position:fixed;top:80px;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 28px));height:auto;max-height:calc(100dvh - 105px);overflow:auto;padding:24px;background:#fffcf7;border:1px solid #dfc9ca;border-radius:16px;box-shadow:0 14px 60px #39232c40;z-index:200}
+.integrated-fields[data-view="details"] .integrated-title-copy,.integrated-fields[data-view="details"] .integrated-page-tools,#nc-root .integrated-fields[data-view="details"] > [aria-label="richtext field"]{display:none}
+.integrated-fields[data-view="details"] .integrated-details-heading{display:flex;justify-content:space-between;gap:18px;align-items:center;margin-bottom:24px}
+.integrated-details-heading h2{font:400 28px/1.3 Georgia,serif;margin:0}
+.integrated-fields[data-view="read"] .cms-editor-visual [class*="-EditorControlBar "],.integrated-fields[data-view="read"] .cms-editor-visual [class*="-ToolbarContainer "],.integrated-fields[data-view="read"] .writing-tools,.integrated-fields[data-view="read"] > [aria-label="richtext field"] > [class*="-ControlHint "],.integrated-fields[data-view="read"] .integrated-media-fields,.integrated-fields[data-view="read"] .integrated-media-edit{display:none!important}
+.integrated-media{margin:18px 0;font:14px/1.6 system-ui,sans-serif}
+.integrated-media [hidden]{display:none!important}
+.integrated-media-preview figure{margin:0}
+.integrated-media-preview img{display:block;max-width:100%;max-height:520px;object-fit:contain;width:auto;margin:auto;border-radius:9px}
+.integrated-media-preview video{display:block;width:100%;max-height:480px;border-radius:9px;background:#e8d9d6}
+.integrated-media-preview svg{display:block;width:100%;height:auto;max-height:600px}
+.integrated-media-preview figcaption{font:13px/1.6 system-ui,sans-serif;text-align:center;color:#79666e;margin-top:10px}
+.integrated-media-edit{display:block;margin:10px 0 10px auto}
+.integrated-media-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px}
+.integrated-media-actions .integrated-media-edit{margin:10px 0}
+.integrated-media-remove,.integrated-media-removed button{background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;color:#85556a;font:13px/1.5 system-ui,sans-serif;min-height:40px;cursor:pointer}
+.integrated-media-removed{font:13px/1.5 system-ui,sans-serif;color:#79666e;border-top:1px solid #dfc9ca;padding:8px 0}
+.integrated-fields[data-view="read"] .integrated-media-actions,.integrated-fields[data-view="read"] .integrated-media.is-removed{display:none}
+#nc-root .integrated-media-fields>div{border-color:#dfc9ca;background:#fffaf5}
+.integrated-media-fields [class*="-TopBarContainer "]{display:none}
+.integrated-media-hint{font:12px/1.6 system-ui,sans-serif;color:#79666e;margin:10px 0}
+#nc-root [aria-label="story-media field"] > [class*="-ControlTopbar "]{display:none}
+@media(max-width:650px){#nc-root .integrated-fields{padding:20px 8px 45px}#nc-root textarea.integrated-title-input{font-size:34px;letter-spacing:-.9px}.integrated-page-tools{gap:8px;margin-bottom:26px}.integrated-page-tools button{padding:8px 10px;min-height:44px}#nc-root .integrated-fields .slate-editor{font-size:18px}.integrated-media-edit{min-height:44px}#nc-root .integrated-fields[data-view="details"]{top:22px;max-height:calc(100dvh - 44px);padding:20px}}
+@media(pointer:coarse){.integrated-media-shortcuts button,.integrated-media-remove,.integrated-media-removed button,.integrated-page-tools button,.integrated-details-heading button,.integrated-media-edit{min-height:44px}}
 .editor-notice{max-width:430px;margin:12vh auto;padding:36px;text-align:center;border:1px solid #d6afbb;border-radius:24px;background:#fffaf5;box-shadow:0 5px #eed9da}
 .editor-notice h1{font:italic 36px Georgia,serif;margin:18px 0}
 .editor-notice p{line-height:1.7}

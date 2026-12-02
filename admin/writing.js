@@ -18,7 +18,7 @@
     return h('div', { className: 'writing-tools' },
       h('p', { className: 'writing-count' }, `${words} ${words === 1 ? 'word' : 'words'}${minutes ? ` · About ${minutes} min read` : ''}`),
       h('details', null, h('summary', null, 'Writing & publishing help'),
-        h('p', null, 'Use + to insert photos or videos between paragraphs. Click a media block to edit its details. Use Rich Text for writing and Markdown for the source.'),
+        h('p', null, 'Place the cursor in your story, then choose + Photo or + Video. The media splits the paragraph at that position and stays there while you choose a file. Use Edit photo or Edit video to change its details. Post details holds the date, author, place and cover.'),
         h('p', null, 'Save draft stores your changes on GitHub. When finished, set the status to Ready, then choose Publish → Publish now. The public website can take a minute to update.'),
         h('p', null, 'Undo: ⌘Z on Mac or Ctrl+Z on Windows. Redo: ⌘⇧Z or Ctrl+Shift+Z. Saved drafts and uploaded files are publicly readable on GitHub.'),
       ));

@@ -28,6 +28,7 @@ slug:
 
 collections:
   - name: journal
+    editor: {preview: false}
     label: Journal posts
     label_singular: Journal post
     description: Save draft keeps your changes off the website. When finished, set the status to Ready and choose Publish. Saved drafts and uploads are readable in our public GitHub repository.
@@ -39,8 +40,8 @@ collections:
     format: frontmatter
     summary: '{{title}} · {{date}}'
     fields:
-      - {name: title, label: Title, widget: string}
-      - {name: body, label: Our story, widget: richtext, editor_components: [image, video], sanitize_preview: true, hint: 'Place the cursor between paragraphs, then use + (Add Component) → Image or Video. Videos: MP4 or WebM, up to 25 MB.'}
+      - {name: title, label: Title, widget: journal-title}
+      - {name: body, label: Our story, widget: richtext, editor_components: [image, video], sanitize_preview: true}
       - {name: date, label: Date, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false, default: '{{now}}', hint: 'The day this memory happened. Publishing makes it live immediately; this date does not schedule it.'}
       - {name: kind, widget: hidden, default: journal}
       - {name: layout, widget: hidden, default: post}
@@ -57,6 +58,7 @@ collections:
       - {name: photo_alt, label: Photograph description, widget: string, required: false, hint: Describe the photograph for people using screen readers. Leave blank to use the post title.}
 
   - name: moments
+    editor: {preview: false}
     label: Photo moments
     label_singular: Photo moment
     description: Share a photograph and a few words. Save draft first; set Ready and Publish when finished. Saved drafts and uploads are readable in our public GitHub repository.
@@ -68,8 +70,8 @@ collections:
     format: frontmatter
     summary: '{{title}} · {{date}}'
     fields:
-      - {name: title, label: Title, widget: string}
-      - {name: body, label: A few words, widget: richtext, required: false, editor_components: [image, video], sanitize_preview: true, hint: 'Place the cursor between paragraphs, then use + (Add Component) → Image or Video. Videos: MP4 or WebM, up to 25 MB.'}
+      - {name: title, label: Title, widget: journal-title}
+      - {name: body, label: A few words, widget: richtext, required: false, editor_components: [image, video], sanitize_preview: true}
       - {name: date, label: Date, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false, default: '{{now}}', hint: 'The day this memory happened. Publishing makes it live immediately; this date does not schedule it.'}
       - {name: kind, widget: hidden, default: moment}
       - {name: layout, widget: hidden, default: post}

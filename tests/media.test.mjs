@@ -15,6 +15,24 @@ const window = {
 };
 vm.runInNewContext(readFileSync(new URL('../admin/media.js', import.meta.url), 'utf8'), { window });
 
+test('inline photo crops round-trip with escaped metadata and preserve the original source', () => {
+  const cropWindow = { h: window.h };
+  vm.runInNewContext(readFileSync(new URL('../admin/crop.js', import.meta.url), 'utf8'), { window: cropWindow });
+  window.OursCrop = cropWindow.OursCrop;
+  const image = components.get('image');
+  const data = { image: '/assets/photos/我们的照片.jpg', alt: 'Our [shared] photo', title: 'A "little" moment', caption: '我们的回忆 & together',
+    crop: window.OursCrop.rectangle('/assets/photos/我们的照片.jpg', 1000, 800, '1', 2, 40, 60) };
+  const block = image.toBlock(data), parsed = image.fromBlock(block.match(image.pattern));
+  assert.ok(block.includes('<svg'));
+  assert.equal(parsed.image, '/our-little-life' + data.image);
+  assert.equal(parsed.crop.source, parsed.image);
+  for (const key of ['alt', 'title', 'caption']) assert.equal(parsed[key], data[key]);
+  assert.equal(parsed.crop.width, data.crop.width);
+  assert.equal(image.toPreview(data, () => 'blob:photo').children[0].tag, 'svg');
+  assert.ok(!image.toBlock({ ...data, crop: { ...data.crop, x: 99999 } }).includes('<svg'));
+  assert.doesNotThrow(() => image.fromBlock(block.replace(/data-crop="[^"]*"/, 'data-crop="not JSON"').match(image.pattern)));
+});
+
 test('inline videos round-trip through Markdown with a safe caption and project path', () => {
   const data = { video: '/assets/photos/一起生活.MP4', caption: 'Our "hello" & <script>plain text</script>' };
   const block = component.toBlock(data);
@@ -28,7 +46,8 @@ test('inline videos round-trip through Markdown with a safe caption and project 
   assert.equal(parsed.video, '/our-little-life' + data.video);
   assert.equal(parsed.caption, data.caption);
   const combined = 'A paragraph before.\n\n' + block + '\n\nA paragraph after.';
-  assert.ok(combined.match(component.pattern));
+  assert.ok(combined.split('\n\n')[1].match(component.pattern));
+  assert.equal(component.pattern.flags.includes('m'), false);
   assert.equal(component.fromBlock(component.toBlock({ video: data.video }).match(component.pattern)).caption, '');
 });
 
@@ -92,6 +111,18 @@ test('only uploaded MP4/WebM paths become playable videos', () => {
   assert.ok(allowed.test('clip.MP4'));
   assert.ok(allowed.test('clip.webm'));
   assert.ok(!allowed.test('photo.jpg'));
+});
+
+test('removed photos and videos are omitted from saved Markdown without deleting their source files', () => {
+  for (const id of ['image', 'video']) {
+    const definition = components.get(id);
+    const data = { [id]: '/assets/photos/file.' + (id === 'image' ? 'jpg' : 'mp4'), caption: 'Keep this caption', removed: true };
+    assert.equal(definition.toBlock(data), '');
+    assert.equal(data.caption, 'Keep this caption');
+    assert.ok(data[id]);
+    assert.doesNotThrow(() => events.get('preSave')({ entry: { getIn: () => definition.toBlock(data) } }));
+    assert.ok(definition.toBlock({ ...data, removed: false }).includes(data.caption));
+  }
 });
 
 test('uploaded video previews use the draft asset resolver and include native playback controls', () => {

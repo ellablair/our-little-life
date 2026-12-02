@@ -13,7 +13,7 @@ The GitHub app needs to be connected once before sign-in works; setup instructio
 ## Write a journal post
 
 1. Choose **Journal posts → New Journal post**.
-2. Enter the title and story first. The formatting toolbar supports headings, bold text, lists, and links. A word count and approximate reading time appear underneath, with English and Chinese text supported. Date, author, place, and cover details follow the story.
+2. Write directly on one page, with the title and formatted story together. **Read view** shows that same page without editing controls. **Post details** opens the date, author, place and cover settings. The formatting toolbar supports headings, bold text, lists, and links. A word count and approximate reading time appear underneath, with English and Chinese text supported.
 3. Optionally choose a cover photograph and add its description. Use the image component inside the story for more photographs.
 4. **Save draft** keeps an unpublished draft. When ready, set its status to **Ready**, then choose **Publish → Publish now**. The editor explains these steps under **Writing & publishing help**. An offline notice asks you to reconnect before saving; keep the tab open to preserve unsaved work.
 
@@ -29,7 +29,9 @@ The photograph appears in **Collected moments** and is linked from its calendar 
 
 ## Photos and videos inside a post
 
-In **Our story** (or **A few words**), put the cursor between paragraphs and open **+ (Add Component)**. Choose **Image** to upload or select a photograph, or **Video** for an MP4/WebM clip up to 25 MB. Add an optional video caption. You can insert multiple photographs and videos in any order, with text between them; they are separate from the cover photograph. Save and publish as usual. Videos have playback controls, play only when clicked, and stay within the post width on phones. Uploaded files and saved draft branches are public in this repository.
+Click where the media belongs in your story, then choose **+ Photo** or **+ Video**. The editor splits the paragraph at that exact cursor position and inserts a media block there. The block stays in place while you upload or choose a file, so surrounding text stays intact. The native **+ (Add Component) → Image / Video** menu works too. Videos support MP4/WebM up to 25 MB. You can insert multiple photos and videos in any order, with text between them; they are separate from the cover photograph. Save and publish as usual. Videos have playback controls, play only when clicked, and stay within the post width on phones. Uploaded files and saved draft branches are public in this repository.
+
+Photos and videos display directly in the writing canvas. Choose **Edit photo** or **Edit video** to change the file, description, title or caption, then **Done editing** to return to writing. Inline photos also have the same non-destructive crop, zoom and positioning controls as covers. **Remove photo / Remove video** removes the block from the story; **Undo** restores it until saving. Uploaded files stay in the media library. Post settings retain their native validation, and the details popup opens if a required setting is missing when saving.
 
 Each photo has a **Description (alt text)** for screen readers, an optional visible **Caption**, and optional **Title (tooltip)** text for mouse hover. These remain separate when saving and reopening a post, including brackets, quotes, and Chinese text. Existing Markdown photos remain editable; editing them saves the richer figure format. Choose uploaded photos from the media library: external photo URLs are disabled because the public site only displays its own uploads.
 

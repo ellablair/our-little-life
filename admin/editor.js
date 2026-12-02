@@ -33,6 +33,30 @@ document.addEventListener('DOMContentLoaded', () => {
   for (const name of ['image', 'file', 'richtext']) {
     const { control, preview: widgetPreview, ...options } = CMS.getWidget(name);
     const controlComponent = window.createClass({
+      getInitialState() { return { reading: false, insertError: '' }; },
+      componentDidMount() { if (name === 'richtext') document.addEventListener('ours-editor-view', this.changeView); },
+      componentWillUnmount() { if (name === 'richtext') document.removeEventListener('ours-editor-view', this.changeView); },
+      changeView(event) {
+        if (event.detail.pane.contains(this.element)) this.setState({ reading: event.detail.view === 'read' });
+      },
+      insertMedia(label) {
+        const button = this.element.querySelector('button[title="Add Component"]');
+        if (!button || button.disabled) {
+          this.setState({ insertError: 'Switch to Rich Text to insert a photo or video.' });
+          return;
+        }
+        this.setState({ insertError: '' });
+        // Use the pinned native command so Slate keeps its cursor, undo history and media placeholder.
+        const item = () => Array.from(this.element.querySelectorAll('[role="menuitem"]')).find(element => element.textContent.trim() === label);
+        const open = item();
+        if (open) { open.click(); return; }
+        button.click();
+        requestAnimationFrame(() => {
+          const option = item();
+          if (option) option.click();
+          else this.setState({ insertError: 'Click in your story, then try inserting the media again.' });
+        });
+      },
       getWrappedInstance() { return this.control || this; },
       getValidateValue() {
         return this.control?.getValidateValue ? this.control.getValidateValue() : this.props.value;
@@ -40,11 +64,18 @@ document.addEventListener('DOMContentLoaded', () => {
       render() {
         const nativeControl = h(control, {
           ...this.props,
+          isDisabled: this.props.isDisabled || !!this.state?.reading,
           ref: instance => { this.control = instance; },
           getAsset: draftAsset(this.props.getAsset),
         });
         return name === 'richtext'
-          ? h('div', { onPointerDownCapture: isolateMediaForm, onFocusCapture: isolateMediaForm }, nativeControl, window.OursWriting?.footer(this.props.value))
+          ? h('div', { className: 'integrated-writing', ref: element => { this.element = element; }, onPointerDownCapture: isolateMediaForm, onFocusCapture: isolateMediaForm }, nativeControl,
+            h('div', { className: 'integrated-media-shortcuts', role: 'toolbar', 'aria-label': 'Insert at cursor' },
+              h('button', { type: 'button', disabled: this.props.isDisabled || this.state?.reading, onMouseDown: event => event.preventDefault(), onClick: event => { event.stopPropagation(); this.insertMedia('Image'); } }, '+ Photo'),
+              h('button', { type: 'button', disabled: this.props.isDisabled || this.state?.reading, onMouseDown: event => event.preventDefault(), onClick: event => { event.stopPropagation(); this.insertMedia('Video'); } }, '+ Video'),
+              h('span', null, 'At your cursor'),
+              this.state?.insertError ? h('span', { role: 'alert' }, this.state.insertError) : null),
+            window.OursWriting?.footer(this.props.value))
           : nativeControl;
       },
     });

@@ -17,7 +17,7 @@ function loadPreviews() {
     registerWidget(widget) { widgets.set(widget.name, widget); },
   };
   const context = {
-    URL, CMS,
+    URL, CMS, requestAnimationFrame: callback => callback(),
     window: { CMS, h: (tag, props, ...children) => ({ tag, props, children }), createClass: component => component },
     document: {
       body: { dataset: { authUrl: 'https://ours-editor-auth.example' } },
@@ -137,4 +137,49 @@ test('embedded media fields and picker buttons are isolated before pointer or ke
   }
   assert.deepEqual(writes, [['data-slate-editor', 'false'], ['data-slate-editor', 'false']]);
   assert.equal(wrapper.children[0].tag, 'NativeControl', 'Keep the native editor and its normal input handlers.');
+});
+
+test('read view disables the native story editor only inside the matching writing pane', () => {
+  const control = loadPreviews().widgets.get('richtext').controlComponent;
+  const element = {}, received = [];
+  const instance = { element, setState: value => received.push(value) };
+  control.changeView.call(instance, { detail: { view: 'read', pane: { contains: node => node === element } } });
+  assert.equal(received[0].reading, true);
+  control.changeView.call(instance, { detail: { view: 'write', pane: { contains: () => false } } });
+  assert.equal(received.length, 1);
+  const wrapper = control.render.call({ props: { value: 'Story' }, state: { reading: true } });
+  assert.equal(wrapper.children[0].props.isDisabled, true);
+});
+
+test('photo and video shortcuts invoke the native cursor-aware command without rewriting the body', () => {
+  const control = loadPreviews().widgets.get('richtext').controlComponent;
+  for (const label of ['Image', 'Video']) {
+    const selected = [], states = [];
+    let open = false;
+    const option = { textContent: label, dispatchEvent() {}, click: () => selected.push(label) };
+    const instance = { element: {
+      querySelector: () => ({ disabled: false, click: () => { open = true; } }),
+      querySelectorAll: () => open ? [option] : [],
+    }, setState: state => states.push(state), props: { onChange: () => assert.fail('Insertion must use Slate rather than append to Markdown.') } };
+    control.insertMedia.call(instance, label);
+    assert.deepEqual(selected, [label]);
+    assert.equal(states.at(-1).insertError, '');
+    control.insertMedia.call(instance, label);
+    assert.deepEqual(selected, [label, label], 'An already open native media menu must not be toggled closed.');
+  }
+});
+
+test('media shortcuts explain raw mode and never insert at a fallback position', () => {
+  const control = loadPreviews().widgets.get('richtext').controlComponent;
+  const states = [];
+  control.insertMedia.call({ element: { querySelector: () => null }, setState: state => states.push(state) }, 'Image');
+  assert.match(states[0].insertError, /Switch to Rich Text/);
+});
+
+test('shortcut clicks do not immediately trigger the native menu outside-click dismissal', () => {
+  const control = loadPreviews().widgets.get('richtext').controlComponent, actions = [];
+  const wrapper = control.render.call({ props: {}, insertMedia: label => actions.push(label) });
+  const buttons = nodes(wrapper).filter(node => node.tag === 'button');
+  for (const button of buttons) button.props.onClick({ stopPropagation: () => actions.push('stop outside click') });
+  assert.deepEqual(actions, ['stop outside click', 'Image', 'stop outside click', 'Video']);
 });

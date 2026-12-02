@@ -1,0 +1,72 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+function setup() {
+  const widgets = new Map(), calls = [];
+  const CMS = {
+    getWidget: name => ({ control: name === 'object' ? 'NativeObject' : 'NativeString', schema: {} }),
+    registerWidget: definition => widgets.set(definition.name, definition),
+  };
+  const h = (tag, props, ...children) => ({ tag, props, children });
+  const window = { h, createClass: definition => definition,
+    OursCrop: { Control: 'CropControl' },
+    OursMedia: { definitions: Object.fromEntries(['image', 'video'].map(id => [id, {
+      toPreview: (data, getAsset) => h('figure', { src: getAsset(data[id]).toString() }),
+    }])) },
+  };
+  vm.runInNewContext(readFileSync(new URL('../admin/integrated.js', import.meta.url), 'utf8'), { window, CMS });
+  return { widgets, calls };
+}
+const nodes = node => node && typeof node === 'object' ? [node, ...(node.children || []).flatMap(nodes)] : [];
+
+test('the integrated title uses existing post data and becomes read-only in read view', () => {
+  const { widgets } = setup(), title = widgets.get('journal-title').controlComponent;
+  const data = { author: 'Ella', date: '2026-12-02', location: 'At home' };
+  const props = { value: 'Our <shared> memory', forID: 'title', entry: { getIn: ([, key]) => data[key] } };
+  const write = title.render.call({ props, state: { view: 'write' } });
+  const input = nodes(write).find(node => node.tag === 'textarea');
+  assert.equal(input.props.value, props.value);
+  assert.equal(input.props.readOnly, false);
+  assert.ok(nodes(write).some(node => node.props?.className === 'integrated-byline' && node.children[0].includes('Ella · December 2, 2026 · At home')));
+  const read = title.render.call({ props, state: { view: 'read' } });
+  assert.equal(nodes(read).find(node => node.tag === 'textarea').props.readOnly, true);
+  data.date = 'not a date';
+  assert.ok(!JSON.stringify(title.render.call({ props, state: { view: 'write' } })).includes('Invalid Date'));
+  assert.equal(title.getValidateValue.call({ props }), props.value);
+});
+
+test('inline media previews use draft files and keep the native metadata controls mounted', () => {
+  for (const id of ['image', 'video']) {
+    const { widgets } = setup(), media = widgets.get('story-media').controlComponent;
+    const data = { [id]: `/our-little-life/assets/photos/memory.${id === 'image' ? 'jpg' : 'mp4'}` };
+    const props = {
+      value: { toJS: () => data },
+      field: { get: key => key === 'id' ? id : { toArray: () => [] } },
+      getAsset: path => { assert.ok(!path.startsWith('/')); return `blob:${path}`; },
+    };
+    const tree = media.render.call({ props, state: { editing: false } });
+    assert.ok(nodes(tree).find(node => node.tag === 'figure').props.src.startsWith('blob:memory.'));
+    const native = nodes(tree).find(node => node.tag === 'NativeObject');
+    assert.equal(native.props.value, props.value);
+    assert.equal(nodes(tree).find(node => node.props?.className === 'integrated-media-fields').props.hidden, true);
+    const control = {};
+    assert.equal(media.getWrappedInstance.call({ control }), control);
+    assert.equal(widgets.get('story-media').allowMapValue, true);
+  }
+});
+
+test('cropping an inline photo updates that media object and uses its source rather than the cover', () => {
+  const { widgets } = setup(), media = widgets.get('story-media').controlComponent;
+  const data = { image: '/assets/photos/inline.jpg', caption: 'Keep this caption' }, writes = [];
+  const value = { toJS: () => data, set: (key, crop) => ({ ...data, [key]: crop }) };
+  const props = { value, field: { get: key => key === 'id' ? 'image' : { toArray: () => [] } },
+    getAsset: path => path, onChange: value => writes.push(value) };
+  const tree = media.render.call({ props, state: { editing: true } });
+  const crop = nodes(tree).find(node => node.tag === 'CropControl');
+  assert.equal(crop.props.entry.getIn(['data', 'photo']), data.image);
+  crop.props.onChange({ width: 100 });
+  assert.equal(writes[0].caption, data.caption);
+  assert.equal(writes[0].crop.width, 100);
+});
