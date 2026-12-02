@@ -20,6 +20,7 @@ defaults:
       kind: journal
       author: Ella & Blair
 exclude:
+  - design.md
   - README.md
   - Gemfile
   - Gemfile.lock

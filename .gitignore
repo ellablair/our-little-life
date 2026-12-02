@@ -10,3 +10,4 @@ data/
 Gemfile.lock
 .dev.vars
 .wrangler/
+.hallmark/

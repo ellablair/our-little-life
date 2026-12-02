@@ -2,10 +2,14 @@
 layout: default
 ---
 <main id="main" class="post-page">
-  <a class="text-link post-back" href="{{ '/' | relative_url }}#{{ page.kind | replace: 'journal', 'journal' | replace: 'moment', 'moments' }}">← Back to our {{ page.kind | replace: 'journal', 'journal' | replace: 'moment', 'moments' }}</a>
+  <a class="text-link post-back" href="{{ '/' | relative_url }}#{{ page.kind | replace: 'journal', 'journal' | replace: 'moment', 'moments' }}">Back to our {{ page.kind | replace: 'journal', 'journal' | replace: 'moment', 'moments' }}</a>
   <article>
+    <header class="post-heading">
+      <h1>{{ page.title | escape }}</h1>
+      <div class="post-meta"><time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%B %-d, %Y' }}</time>{% if page.location and page.location != '' %}<span>{{ page.location | escape }}</span>{% endif %}</div>
+    </header>
     {% if page.photo %}{% include cover-photo.html photo=page.photo crop=page.photo_crop alt=page.photo_alt title=page.title class='post-photo' %}{% endif %}
-    <div class="post-copy"><span class="eyebrow">{{ page.date | date: '%B %-d, %Y' }}{% if page.location and page.location != '' %} · {{ page.location | escape }}{% endif %}</span><h1>{{ page.title | escape }}</h1><div class="post-body">{{ content }}</div><div class="post-signature">with love, {{ page.author | escape }} <span>♡</span></div></div>
+    <div class="post-copy"><div class="post-body">{{ content }}</div><div class="post-signature">with love, {{ page.author | escape }} <span aria-hidden="true">♡</span></div></div>
   </article>
   {% assign editor_collection = 'journal' %}{% if page.kind == 'moment' %}{% assign editor_collection = 'moments' %}{% endif %}
   {% assign entry_slug = page.path | split: '/' | last | remove: '.md' | uri_escape %}

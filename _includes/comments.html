@@ -10,7 +10,7 @@
   <p class="comments-explanation">Everyone can read these notes. Only Ella and Blair can sign in and leave a comment.</p>
   <ol class="comment-list">
     {% for pair in thread %}{% assign comment = pair[1] %}{% if comment.author_id == '125933835' or comment.author_id == '362587048' %}
-    <li class="comment" data-comment-id="{{ comment.id | escape }}" data-author-id="{{ comment.author_id | escape }}" data-revision="{{ comment.updated_at | default: comment.created_at | escape }}"><header><strong>{{ comment.author | escape }}</strong><time datetime="{{ comment.created_at | escape }}">{{ comment.created_at | date: '%b %-d, %Y · %H:%M' }}</time></header><p class="comment-body">{{ comment.body | escape }}</p></li>
+    <li class="comment" data-comment-id="{{ comment.id | escape }}" data-author-id="{{ comment.author_id | escape }}" data-revision="{{ comment.updated_at | default: comment.created_at | escape }}"><header><strong>{{ comment.author | escape }}</strong><time datetime="{{ comment.created_at | escape }}">{{ comment.created_at | date: '%b %-d, %Y at %H:%M' }}</time></header><p class="comment-body">{{ comment.body | escape }}</p></li>
     {% endif %}{% endfor %}
   </ol>
   <p class="comments-empty"{% if thread.size > 0 %} hidden{% endif %}>A space for your notes to each other.</p>
