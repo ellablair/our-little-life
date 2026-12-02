@@ -77,9 +77,9 @@ test('changing the cover resolves the new photograph and uses the title as alter
   }
 });
 
-test('image and story widgets resolve site photo URLs from draft assets while preserving other URLs', () => {
+test('image, file and story widgets resolve site media URLs from draft assets while preserving other URLs', () => {
   const { widgets } = loadPreviews();
-  for (const name of ['image', 'richtext']) {
+  for (const name of ['image', 'file', 'richtext']) {
     const widget = widgets.get(name);
     const field = {};
     const calls = [];
@@ -88,12 +88,14 @@ test('image and story widgets resolve site photo URLs from draft assets while pr
       return `resolved:${path}`;
     } };
     const control = widget.controlComponent.render.call({ props });
-    const preview = widget.previewComponent(props);
+    const preview = name === 'richtext'
+      ? widget.previewComponent.render.call({ props }).children[0] : widget.previewComponent(props);
     for (const component of [control, preview]) {
       for (const [input, expected] of [
         ['/assets/photos/pindou.jpg', 'pindou.jpg'],
         ['/our-little-life/assets/photos/pindou.jpg', 'pindou.jpg'],
         ['pindou.jpg', 'pindou.jpg'],
+        ['/our-little-life/assets/photos/回忆.mp4', '回忆.mp4'],
         ['blob:https://ellablair.github.io/upload', 'blob:https://ellablair.github.io/upload'],
         ['https://example.com/photo.jpg', 'https://example.com/photo.jpg'],
         ['/other/photo.jpg', '/other/photo.jpg'],

@@ -27,6 +27,10 @@ GitHub Pages rebuilds after publication. The new entry then appears in the journ
 
 The photograph appears in **Collected moments** and is linked from its calendar date. Image uploads are limited to 10 MB. Supported photographs are resized and have metadata removed before saving. Choose JPG, PNG, or WebP for broad browser support.
 
+## Photos and videos inside a post
+
+In **Our story** (or **A few words**), put the cursor between paragraphs and open **+ (Add Component)**. Choose **Image** to upload or select a photograph, or **Video** for an MP4/WebM clip up to 25 MB. Add an optional video caption. You can insert multiple photographs and videos in any order, with text between them; they are separate from the cover photograph. Save and publish as usual. Videos have playback controls, play only when clicked, and stay within the post width on phones. Uploaded files and saved draft branches are public in this repository.
+
 ## Covers, places, and crops
 
 When a journal post has no cover photograph, its cover card shows the post title. **Place** is the optional location of a memory, such as Shanghai, a favorite café, or at home; leaving it blank hides it.

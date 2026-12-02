@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
     typeof path === 'string' ? path.replace(/^\/(?:our-little-life\/)?assets\/photos\//, '') : path,
     field,
   );
-  for (const name of ['image', 'richtext']) {
+  for (const name of ['image', 'file', 'richtext']) {
     const { control, preview: widgetPreview, ...options } = CMS.getWidget(name);
     const controlComponent = window.createClass({
       getWrappedInstance() { return this.control || this; },
@@ -36,10 +36,17 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       },
     });
+    const previewComponent = !widgetPreview ? undefined : name === 'richtext' ? window.createClass({
+      componentDidMount() { window.OursMedia?.restoreVideoPreviews(this.element); },
+      componentDidUpdate() { window.OursMedia?.restoreVideoPreviews(this.element); },
+      render() {
+        return h('div', { ref: element => { this.element = element; } },
+          h(widgetPreview, { ...this.props, getAsset: draftAsset(this.props.getAsset) }));
+      },
+    }) : props => h(widgetPreview, { ...props, getAsset: draftAsset(props.getAsset) });
     CMS.registerWidget({
       ...options, name, controlComponent,
-      previewComponent: widgetPreview
-        ? props => h(widgetPreview, { ...props, getAsset: draftAsset(props.getAsset) }) : undefined,
+      previewComponent,
     });
   }
   const preview = ({ entry, widgetFor, getAsset }) => {

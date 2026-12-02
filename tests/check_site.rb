@@ -39,6 +39,12 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
     A **shared** page.
 
     ![Another photograph](/our-little-life/assets/photos/public.svg)
+
+    A paragraph before the video.
+
+    <figure class="story-video"><video controls playsinline preload="metadata" src="/our-little-life/assets/photos/sample.mp4"></video><figcaption>A shared moment &amp; a little caption</figcaption></figure>
+
+    A paragraph after the video.
   POST
   File.write(File.join(source, '_posts', '2000-01-02-moment.md'), <<~POST)
     ---
@@ -71,6 +77,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   File.write(File.join(source, '_drafts', 'private.md'), "---\ntitle: A private draft\n---\nPRIVATE_DRAFT_SENTINEL\n")
   File.write(File.join(source, '_drafts', 'photos', 'private.svg'), 'PRIVATE_PHOTO_SENTINEL')
   File.write(File.join(source, 'assets', 'photos', 'public.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>')
+  File.write(File.join(source, 'assets', 'photos', 'sample.mp4'), 'video-fixture')
   FileUtils.cp(File.join(source, 'assets', 'photos', 'public.svg'), File.join(source, 'assets', 'photos', '回忆.svg'))
   File.write(File.join(source, '.env'), 'PRIVATE_SECRET_SENTINEL')
   FileUtils.mkdir_p(File.join(source, 'data'))
@@ -111,6 +118,10 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   check(!index.match?(/\/api\/|\/auth\/|\/studio/), 'The static site must not require the old server.')
   post = File.read(File.join(output, 'stories', '2000', '01', '01', 'check', 'index.html'))
   check(post.include?('<strong>shared</strong>'), 'Posts must render Markdown.')
+  video_tag = post[/<video\b[^>]*>/]
+  check(video_tag && video_tag.include?('controls') && video_tag.include?('playsinline') && video_tag.include?('src="/our-little-life/assets/photos/sample.mp4"'), 'Inline videos must render with their uploaded file and playback controls.')
+  check(post.include?('A paragraph before the video.') && post.include?('A paragraph after the video.'), 'Video blocks must preserve surrounding story paragraphs.')
+  check(post.include?("media-src 'self'"), 'Published posts must allow their own uploaded videos.')
   check(post.include?('viewBox="10 5 60 40"'), 'The chosen crop must render on the published post.')
   check(post.include?('A little conversation'), 'Every post must include its comment section.')
   check(post.include?('A note with &lt;script&gt;'), 'Comment text must render safely as text.')
@@ -121,6 +132,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   admin = File.read(File.join(output, 'admin', 'index.html'))
   check(admin.include?('data-auth-url='), 'The editor must use its configured sign-in service.')
   check(admin.include?("connect-src 'self' blob:"), 'The editor must be able to save selected local photographs.')
+  check(admin.include?("media-src 'self' blob:"), 'Draft videos must be playable from local uploaded blobs.')
   check(File.exist?(File.join(output, 'admin', 'config.yml')), 'The editor content fields must be published.')
   manifest = JSON.parse(File.read(File.join(root, 'admin', 'vendor', 'manifest.json')))
   manifest['files'].each do |asset|
@@ -134,6 +146,9 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   check(editor['public_folder'] == '/our-little-life/assets/photos', 'Embedded photographs must retain the website project path.')
   editor['collections'].select { |collection| collection['folder'] }.each do |collection|
     photo = collection['fields'].find { |field| field['name'] == 'photo' }
+    body = collection['fields'].find { |field| field['name'] == 'body' }
+    check(body['editor_components'].include?('image') && body['editor_components'].include?('video'), 'Stories must allow images and videos between paragraphs.')
+    check(body['sanitize_preview'] == true, 'Media support must keep Markdown preview sanitization enabled.')
     check(!photo.key?('media_folder'), 'Cover photographs must inherit the media folder so draft asset lookup matches uploaded files.')
     check(photo['public_folder'] == '/assets/photos', 'Cover photographs must use paths compatible with Jekyll relative_url.')
   end

@@ -54,7 +54,7 @@ collections:
         media_library: {allow_multiple: false}
       - {name: photo_crop, label: Crop photograph, widget: cover-crop, required: false}
       - {name: photo_alt, label: Photograph description, widget: string, required: false, hint: Describe the photograph for people using screen readers. Leave blank to use the post title.}
-      - {name: body, label: Our story, widget: richtext, editor_components: [image], sanitize_preview: true}
+      - {name: body, label: Our story, widget: richtext, editor_components: [image, video], sanitize_preview: true, hint: 'Place the cursor between paragraphs, then use + (Add Component) → Image or Video. Videos: MP4 or WebM, up to 25 MB.'}
 
   - name: moments
     label: Photo moments
@@ -82,7 +82,7 @@ collections:
       - {name: photo_crop, label: Crop photograph, widget: cover-crop, required: false}
       - {name: photo_alt, label: Photograph description, widget: string, hint: Describe the photograph for people using screen readers.}
       - {name: location, label: Place, widget: string, required: false, hint: 'Where this memory happened—for example, Shanghai, a favorite café, or at home. Leave blank to hide it.'}
-      - {name: body, label: A few words, widget: richtext, required: false, editor_components: [image], sanitize_preview: true}
+      - {name: body, label: A few words, widget: richtext, required: false, editor_components: [image, video], sanitize_preview: true, hint: 'Place the cursor between paragraphs, then use + (Add Component) → Image or Video. Videos: MP4 or WebM, up to 25 MB.'}
 
   - name: pages
     label: Homepage
