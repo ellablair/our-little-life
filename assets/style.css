@@ -2,7 +2,7 @@
  * Open-book welcome, taped photographs, tear-off calendar, paper journal cards.
  * Existing destinations, calendar controls, media, comments and editor remain connected.
  * Frieren and Himmel artwork generated for this site; the reading area stays unobstructed. */
-@import url("./tokens.css");
+@import url("./tokens.css?v=scrapbook-1");
 @import url("./base.css");
 @font-face{font-family:Keepsake;src:url("./ours.woff") format("woff");font-display:swap;font-style:italic;font-weight:400}
 body{background-image:var(--paper-texture)}
