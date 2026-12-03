@@ -61,6 +61,13 @@ The public website shares this system. The integrated writing screen keeps its o
 - Hallmark sweep of the shared and Workshop styles plus three rendered routes: 0 FAIL, 0 WARN, 4 instances of the existing true-italic waiver. Fifteen automated captures cover the desktop, wide-screen, and phone layouts. In-thread finish review: ship.
 - Browser checks cover 320/375/768/1280/1920px, both real games starting, sandbox isolation, refusal to run the helper without its sandbox, popup identity validation, a Chinese project title, publishing conflicts and retry, sign-out, and token privacy. Upload tests simulate GitHub; no real account credentials were used.
 
+## Workshop saves, December 3, 2026
+
+- Each project has its own local save area in the player's browser. The sandbox receives only that project's data; it retains no access to editor storage or other games. Writes are checked for source, origin, play session, operation, and size.
+- The two bundled games now checkpoint their unfinished rounds and restore them paused. Bunny Sweets also keeps coins, room decorations, records, and character selection; Breakout keeps points, trials, bricks, and language.
+- The player explains that saves belong to the current browser and device and reports storage failures. These saves are not uploaded or synchronized between devices.
+- Verification: 76 automated tests, Jekyll rendering/link checks, Chrome refresh and full browser restart, room purchases, storage isolation and failure feedback. The existing styles and both player routes pass Hallmark with 0 FAIL and 0 WARN.
+
 ## Hallmark review, December 2, 2026
 - The welcome spread now uses flat paper edges rather than nested heavy frames. Journal cover images no longer add a second shadowed frame inside their paper cards.
 - Cover captions remain visible. On phones and tablets, two prints sit alongside each other above the complete Frieren and Himmel artwork.

@@ -86,7 +86,7 @@ test('the public player isolates game scripts and the uploader never persists a 
   assert.doesNotMatch(layout, /allow-same-origin|src=".*files/);
   const player = readFileSync(new URL('../assets/workshop-player.js', import.meta.url), 'utf8');
   assert.match(player, /event\.source !== frame\.contentWindow \|\| event\.origin !== 'null'/);
-  assert.match(player, /frame\.src = new URL\('\.\.\/workshop\/frame\.html'/);
+  assert.match(player, /frame\.src = new URL\('\.\.\/workshop\/frame\.html\?v=/);
   const frame = readFileSync(new URL('../assets/workshop-frame.js', import.meta.url), 'utf8');
   assert.match(frame, /event\.source !== window\.parent/);
   assert.match(frame, /window\.origin === 'null'/);

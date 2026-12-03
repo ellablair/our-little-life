@@ -13,7 +13,7 @@ layout: default
     <p id="project-status" class="workshop-status" role="status">Choose Play project to start.</p>
     <iframe id="project-frame" title="{{ page.title | escape }}" sandbox="allow-scripts allow-forms" allow="autoplay; fullscreen" hidden></iframe>
   </section>
-  <p class="workshop-note">Progress lasts for this play session. Download the HTML to keep progress on your device.</p>
+  <p id="project-save-status" class="workshop-note" role="status">Progress saves automatically in this browser on this device.</p>
   <noscript><p>Enable JavaScript to play here, or download the code and open the HTML file.</p></noscript>
 </main>
-<script type="module" src="{{ '/assets/workshop-player.js' | relative_url }}"></script>
+<script type="module" src="{{ '/assets/workshop-player.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

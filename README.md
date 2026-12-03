@@ -25,7 +25,9 @@ Open **Workshop → Add project**, sign in with GitHub as Ella or Blair, and cho
 
 The existing sign-in service checks your permanent account IDs. Every publish checks the account ID and repository writing permission again, then uses GitHub's authenticated API. Tokens stay in page memory. An atomic commit saves the HTML and project page together, and a non-forced branch update prevents simultaneous edits from overwriting each other. No new authentication service or credentials are needed.
 
-Visitors can play projects and download the original HTML. Uploaded code is public. HTML is stored as `.html.txt` and runs only inside a script-enabled sandbox without same-origin access, keeping it separate from editor sessions. Browser storage is unavailable in that player; game progress lasts for the current session. Downloading and opening the original HTML allows the game's normal local storage behavior. The imported Bunny Sweets and Breakout sources are unchanged.
+Visitors can play projects and download their HTML. Uploaded code is public. HTML is stored as `.html.txt` and runs inside a sandbox without same-origin access, keeping it separate from editor sessions. A storage bridge gives each project its own browser save area; games using `localStorage.getItem`, `setItem`, `removeItem`, `clear`, `key`, and `length` can keep progress without accessing other games or editor data. The player reports storage failures instead of claiming progress was saved.
+
+Bunny Sweets preserves coins, room decorations, records, character selection, and unfinished rounds. Breakout preserves points, trials, bricks, language, and the current round. Both reopen an unfinished game paused. Saves stay in the same browser on the same device, are not uploaded to GitHub, and are removed if that browser's site data is cleared. Private browsing may remove them when its windows close. The Workshop copies of both games include checkpoints; the supplied Desktop files remain untouched.
 
 ## Add a photo moment
 

@@ -158,6 +158,31 @@
     }
   };
   const t = key => translations[language][key];
+  const saveKey = 'breakout-progress-v1';
+  let savedAt = 0;
+
+  function saveProgress() {
+    try { localStorage.setItem(saveKey, JSON.stringify({ version: 1, bricks, ball, paddleX, arrow, score, trials, state, reason, language })); } catch {}
+  }
+
+  function restoreProgress() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(saveKey));
+      const finite = value => Number.isFinite(value) && Math.abs(value) <= 10000;
+      if (saved?.version !== 1 || !['ready', 'playing', 'paused', 'shop', 'won', 'over'].includes(saved.state)
+        || !['en', 'zh-CN'].includes(saved.language) || !['', 'arrowHit', 'ballMissed'].includes(saved.reason)
+        || ![saved.score, saved.trials].every(value => Number.isInteger(value) && value >= 0 && value <= 100)
+        || !finite(saved.paddleX) || saved.paddleX < 0 || saved.paddleX > W - PADDLE_W
+        || !saved.ball || !['x', 'y', 'vx', 'vy'].every(key => finite(saved.ball[key]))
+        || (saved.arrow !== null && (!saved.arrow || !['x', 'y'].every(key => finite(saved.arrow[key]))))
+        || !Array.isArray(saved.bricks) || saved.bricks.length > 100
+        || saved.bricks.some(brick => !brick || !finite(brick.x) || !finite(brick.y) || !colors.includes(brick.color))) return false;
+      ({ bricks, ball, paddleX, arrow, score, trials, reason, language } = saved);
+      setState(saved.state === 'playing' ? 'paused' : saved.state);
+      setLanguage(language);
+      return true;
+    } catch { return false; }
+  }
 
   function resetTrial() {
     ball = { x: W / 2, y: H / 2, vx: 5, vy: 10 };
@@ -194,6 +219,7 @@
       $('quantity').max = score;
     }
     renderText();
+    saveProgress();
   }
 
   function renderText() {
@@ -263,6 +289,7 @@
         score++;
         $('score').textContent = score;
         $('remaining').textContent = bricks.length;
+        saveProgress();
         if (bricks.length === 0) { arrow = null; setState('won'); $('action').focus({ preventScroll: true }); return; }
       }
       if (ball.y - R >= PADDLE_Y) { loseTrial('ballMissed'); return; }
@@ -302,6 +329,7 @@
       while (elapsed >= 30 && state === 'playing') { elapsed -= 30; step(1); }
     }
     draw();
+    if (time - savedAt >= 500) { savedAt = time; saveProgress(); }
     requestAnimationFrame(frame);
   }
 
@@ -327,8 +355,8 @@
   document.addEventListener('keyup', event => keys.delete(event.key.length === 1 ? event.key.toLowerCase() : event.key));
   window.addEventListener('blur', () => { keys.clear(); if (state === 'playing') setState('paused'); });
   $('pause').addEventListener('click', () => { if (state === 'playing') setState('paused'); else start(); });
-  $('language').addEventListener('click', () => {
-    language = language === 'en' ? 'zh-CN' : 'en';
+  function setLanguage(next) {
+    language = next;
     document.documentElement.lang = language;
     document.title = t('documentTitle');
     document.querySelectorAll('[data-i18n]').forEach(element => { element.textContent = t(element.dataset.i18n); });
@@ -339,7 +367,9 @@
     $('language').setAttribute('aria-label', language === 'en' ? '切换到中文' : 'Switch to English');
     renderText();
     if (state === 'playing') canvas.focus({ preventScroll: true });
-  });
+    saveProgress();
+  }
+  $('language').addEventListener('click', () => setLanguage(language === 'en' ? 'zh-CN' : 'en'));
   $('restart').addEventListener('click', newGame);
   $('quit').addEventListener('click', () => { setState('over'); $('action').focus({ preventScroll: true }); });
   $('buyForm').addEventListener('submit', event => {
@@ -362,7 +392,9 @@
   canvas.width = W * pixelRatio;
   canvas.height = H * pixelRatio;
   ctx.scale(pixelRatio, pixelRatio);
-  newGame();
+  if (!restoreProgress()) newGame();
+  window.addEventListener('pagehide', saveProgress);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (state === 'playing') setState('paused'); saveProgress(); } });
   requestAnimationFrame(frame);
 </script>
 </body>

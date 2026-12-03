@@ -223,7 +223,34 @@ function pointerPosition(e){if(state!=='playing')return;let rect=cvs.getBounding
 cvs.addEventListener('pointermove',pointerPosition);cvs.addEventListener('pointerdown',e=>{pointerPosition(e);if(state==='playing')cvs.setPointerCapture?.(e.pointerId)});cvs.addEventListener('pointerup',e=>{if(cvs.hasPointerCapture?.(e.pointerId))cvs.releasePointerCapture(e.pointerId)});
 window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','KeyA','KeyD','Space','ShiftLeft','ShiftRight'].includes(e.code)&&['playing','paused'].includes(state)){if(['Space','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='Space'){if(!e.repeat)pause()}else if(e.code==='ShiftLeft'||e.code==='ShiftRight'){if(!e.repeat)activateSkill()}else keys[e.code]=true}});window.addEventListener('keyup',e=>{keys[e.code]=false});window.addEventListener('blur',()=>{keys={};stopMusic();if(state==='playing')pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden){stopMusic();if(state==='playing')pause()}else if(audioOn&&state!=='paused'&&state!=='ended'){startMusic()}});
 document.querySelectorAll('.mode-btn').forEach(b=>b.addEventListener('click',()=>chooseMode(b.dataset.mode)));$('homeBtn').addEventListener('click',showHome);$('homeBack').addEventListener('click',showSelect);$('collectBtn').addEventListener('click',()=>endGame('rest'));$('goBtn').addEventListener('click',start);$('skillBtn').addEventListener('click',activateSkill);$('pauseBtn').addEventListener('click',pause);$('restartBtn').addEventListener('click',start);$('pickBtn').addEventListener('click',showSelect);$('popPrimary').addEventListener('click',()=>{if(overlayMode==='paused')resume();else start()});$('popSecondary').addEventListener('click',showSelect);$('soundBtn').addEventListener('click',()=>setAudio(!audioOn));
-for(let i=0;i<7;i++)farClouds.push({x:i*177+rand(-35,45),y:rand(43,205),v:rand(1.3,4)});renderCards();selectCharacter(selected);chooseMode(mode);updateWallet();updateAudioButton();if(audioOn)startMusic();requestAnimationFrame(frame);
+const progressKey='bunny-sweets-progress-v1';
+function saveProgress(){
+  try{localStorage.setItem(progressKey,JSON.stringify({version:1,selected,mode,state,
+    round:{score,time,hearts,combo,fever,slow,slowUses,dashCooldown,magnetPulse,magnetCount,earnedExtra,invuln,elapsed,spawnClock,moveTarget,bunnyX,runCoins,rainbow,rainbowMeter,rainbowCount,showerClock},run,items,starGoalToast}));}catch(e){}
+}
+function restoreProgress(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(progressKey));
+    const fields='score time hearts combo fever slow slowUses dashCooldown magnetPulse magnetCount earnedExtra invuln elapsed spawnClock moveTarget bunnyX runCoins rainbow rainbowMeter rainbowCount showerClock'.split(' ');
+    const finite=value=>Number.isFinite(value)&&Math.abs(value)<1e9;
+    if(saved?.version!==1||!Object.hasOwn(byId,saved.selected)||!['relax','challenge'].includes(saved.mode)||!['select','home','playing','paused','ended'].includes(saved.state)
+      ||!saved.round||!fields.every(key=>finite(saved.round[key]))||saved.round.score<0||saved.round.time<0||!Number.isInteger(saved.round.hearts)||saved.round.hearts<0||saved.round.hearts>5
+      ||!saved.run||!['hits','treats','stars','dodges','maxDodges'].every(key=>Number.isSafeInteger(saved.run[key])&&saved.run[key]>=0)
+      ||!Array.isArray(saved.items)||saved.items.length>200||saved.items.some(item=>!item||!['berry','cookie','donut','cupcake','star','cloud'].includes(item.kind)||!['x','y','vy','sway','phase','age','scale'].every(key=>finite(item[key])))
+      ||typeof saved.starGoalToast!=='boolean')return;
+    selectCharacter(saved.selected);chooseMode(saved.mode);
+    if(saved.state==='home'){showHome();return;}
+    if(!['playing','paused'].includes(saved.state))return;
+    ({score,time,hearts,combo,fever,slow,slowUses,dashCooldown,magnetPulse,magnetCount,earnedExtra,invuln,elapsed,spawnClock,moveTarget,bunnyX,runCoins,rainbow,rainbowMeter,rainbowCount,showerClock}=saved.round);
+    run=saved.run;items=saved.items;starGoalToast=saved.starGoalToast;showGame();state='playing';pause();
+  }catch(e){}
+}
+for(let i=0;i<7;i++)farClouds.push({x:i*177+rand(-35,45),y:rand(43,205),v:rand(1.3,4)});renderCards();selectCharacter(selected);chooseMode(mode);updateWallet();updateAudioButton();restoreProgress();if(audioOn&&state!=='paused')startMusic();requestAnimationFrame(frame);
+setInterval(saveProgress,500);
+document.addEventListener('click',saveProgress);
+window.addEventListener('keydown',saveProgress);
+window.addEventListener('pagehide',saveProgress);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveProgress();});
 })();
 </script>
 </body></html>
