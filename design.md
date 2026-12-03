@@ -6,7 +6,7 @@ The public website shares this system. The integrated writing screen keeps its o
 - Genre: playful. Theme: Ella & Blair’s approved scrapbook concept.
 - Shape: an open scrapbook spread with a welcome, two real post-cover prints, Frieren and Himmel, and one working tear-off calendar.
 - Tone: handmade keepsake, cream paper, blush gingham, sage and butter-yellow tape, small ink doodles. The user approved this more decorative direction.
-- Preserve Ours, E&B, the pink heart, Frieren and Himmel, all post content and editing links.
+- Preserve the site title Ours, the Ella&Blair header wordmark, the pink heart, Frieren and Himmel, all post content and editing links.
 - No Our story introduction, stock photographs, extra marketing sections, or decorative animation.
 
 ## Tokens
@@ -23,6 +23,7 @@ The public website shares this system. The integrated writing screen keeps its o
 
 ## Composition
 - Compact edge header with Journal and Moments destinations.
+- Header wordmark: Ella&Blair in the existing true italic display face, with no separate logo or subtitle, as requested. The wordmark links home with a full accessible label and keeps a 44px hit target.
 - Welcome: editable headline and introduction, Come on in, linked post-cover prints, Frieren and Himmel reading together, sign-off, calendar and live day counter.
 - Desktop: the calendar sits in the right-hand book page; two journal paper cards follow below. At 1200px the calendar moves to a second row within the book.
 - Phone: welcome, photo/sticker collage, calendar, then Journal, Moments and footer. No duplicated calendar.
@@ -50,3 +51,12 @@ The public website shares this system. The integrated writing screen keeps its o
 - Tape, paper layers, book fold and doodles follow the approved mockup. Decoration never receives pointer events or hides keyboard focus.
 - Existing cover crops are reused in the collage and post cards. No invented photographs, dates, quotes or numbers.
 - The integrated editor, uploads, cursor insertion, cropping, comments service, and two-editor access policy keep their existing code.
+
+## Hallmark review, December 2, 2026
+- The welcome spread now uses flat paper edges rather than nested heavy frames. Journal cover images no longer add a second shadowed frame inside their paper cards.
+- Cover captions remain visible. On phones and tablets, two prints sit alongside each other above the complete Frieren and Himmel artwork.
+- Calendar labels are larger; the existing date counter, month navigation and entry links are preserved.
+- Hallmark static sweep: 0 FAIL, 0 open REFLEX, 0 WARN. The retained true italic display is recorded under gate 38ii; the prose measure is answered under F15.
+- Independent hero review: one phone composition finding, corrected and verified. Independent finish review: ship.
+- The separate automated render tier could not run because puppeteer-core is unavailable. Actual CUA browser captures and checks are recorded separately at 320/375, 768, 1280, 1440 and 1920px.
+- Publication approved with the Ella&Blair wordmark replacing the proposed stamp. Source posts, photos, comments, editor code and access policy remain unchanged.
