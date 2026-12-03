@@ -177,6 +177,18 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   check(!File.exist?(File.join(output, 'README.md')), 'The private guide must not be published.')
   check(!File.exist?(File.join(output, 'tests')), 'The test source must not be published.')
 
+  workshop = File.read(File.join(output, 'workshop', 'index.html'))
+  check(workshop.include?('Our workshop') && workshop.include?('Breakout') && workshop.include?('兔兔甜点雨'), 'Workshop must list the imported games.')
+  %w[breakout bunny-sweets].each do |name|
+    player = File.read(File.join(output, 'workshop', name, 'index.html'))
+    check(player.include?('sandbox="allow-scripts allow-forms"') && !player.include?('allow-same-origin'), 'Game scripts must stay isolated from editor sessions.')
+    path = File.join('workshop', 'files', name + '.html.txt')
+    check(File.binread(File.join(output, path)) == File.binread(File.join(root, path)), 'Published game source must be unchanged and served as text.')
+  end
+  check(File.read(File.join(output, 'workshop', 'upload', 'index.html')).include?('Only Ella and Blair'), 'Workshop must explain the two-editor upload policy.')
+  check(File.read(File.join(output, 'workshop', 'upload', 'index.html')).include?("script-src 'self'; style-src 'self'"), 'The uploader must retain the site inline-script restriction.')
+  check(File.read(File.join(output, 'workshop', 'upload', 'index.html')).include?('https://api.github.com'), 'Only the upload page needs the authenticated GitHub connection.')
+
   files = Dir.glob(File.join(output, '**', '*'), File::FNM_DOTMATCH).select { |path| File.file?(path) }
   files.each do |path|
     body = File.binread(path)

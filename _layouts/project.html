@@ -1,0 +1,19 @@
+---
+layout: default
+---
+<main id="main" class="workshop-page">
+  <a class="text-link" href="{{ '/workshop/' | relative_url }}">Back to the workshop</a>
+  <header class="workshop-heading"><div><h1>{{ page.title | escape }}</h1><p class="lead">{{ page.description | escape }}</p></div></header>
+  <section class="workshop-player" data-source="{{ page.source | relative_url }}" aria-label="{{ page.title | escape }} player">
+    <div class="workshop-player-tools">
+      <button class="button" type="button" id="project-play">Play project</button>
+      <button class="button secondary" type="button" id="project-fullscreen" hidden>Full screen</button>
+      <a class="button secondary" href="{{ page.source | relative_url }}" download="{{ page.download_name | default: 'project.html' | escape }}">Download code</a>
+    </div>
+    <p id="project-status" class="workshop-status" role="status">Choose Play project to start.</p>
+    <iframe id="project-frame" title="{{ page.title | escape }}" sandbox="allow-scripts allow-forms" allow="autoplay; fullscreen" hidden></iframe>
+  </section>
+  <p class="workshop-note">Progress lasts for this play session. Download the HTML to keep progress on your device.</p>
+  <noscript><p>Enable JavaScript to play here, or download the code and open the HTML file.</p></noscript>
+</main>
+<script type="module" src="{{ '/assets/workshop-player.js' | relative_url }}"></script>

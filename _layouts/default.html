@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbf4ef">
-  <meta name="description" content="{{ page.excerpt | default: site.description | strip_html | normalize_whitespace | escape }}">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://ours-editor-auth.blairgeng.workers.dev; base-uri 'none'; object-src 'none'">
+  <meta name="description" content="{{ page.description | default: page.excerpt | strip_html | normalize_whitespace | default: site.description | escape }}">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://ours-editor-auth.blairgeng.workers.dev{% if page.workshop_upload %} https://api.github.com{% endif %}; base-uri 'none'; object-src 'none'">
   <title>{% if page.title %}{{ page.title | escape }} · {% endif %}{{ site.title | escape }} · {{ site.data.profile.names | escape }}</title>
   <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}?v=pink" type="image/svg+xml">
   <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+  <link rel="stylesheet" href="{{ '/assets/workshop.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   <link rel="canonical" href="{{ page.url | absolute_url }}">
 </head>
 <body class="public-site">
@@ -18,6 +19,7 @@
     <nav aria-label="Main navigation">
       <a href="{{ '/' | relative_url }}#journal"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5q4-2 8 1 4-3 8-1v14q-4-2-8 1-4-3-8-1zM12 6v14"/></svg>Journal</a>
       <a href="{{ '/' | relative_url }}#moments"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="4"/><path d="m7 6 2-3h6l2 3"/><circle cx="12" cy="13" r="3.5"/></svg>Moments</a>
+      <a href="{{ '/workshop/' | relative_url }}"{% if page.url contains '/workshop/' %} aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"/></svg>Workshop</a>
     </nav>
   </header>
   {{ content }}

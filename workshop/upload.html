@@ -1,0 +1,25 @@
+---
+layout: default
+title: Add a project
+permalink: /workshop/upload/
+workshop_upload: true
+---
+<main id="main" class="workshop-page workshop-upload" data-auth-url="{{ site.data.editor.auth_url | escape }}">
+  <a class="text-link" href="{{ '/workshop/' | relative_url }}">Back to the workshop</a>
+  <header class="workshop-heading"><div><h1>Add a project</h1><p class="lead">A new little creation, from one of us.</p></div></header>
+  <div class="workshop-auth"><p id="workshop-identity">Only Ella and Blair can upload. Sign in with your GitHub account.</p><button id="workshop-signin" class="button" type="button">Continue with GitHub</button><button id="workshop-signout" class="button secondary" type="button" hidden>Sign out</button></div>
+  <p id="workshop-status" class="workshop-status" role="status" aria-live="polite"></p>
+  <form id="workshop-form" hidden>
+    <label for="project-title">Project title (required)</label>
+    <input id="project-title" name="title" maxlength="80" required aria-required="true">
+    <label for="project-description">A few words</label>
+    <textarea id="project-description" name="description" maxlength="240" rows="3"></textarea>
+    <label for="project-file">HTML file (required)</label>
+    <input id="project-file" type="file" accept=".html,.htm,text/html" required aria-required="true" aria-describedby="project-file-help">
+    <p id="project-file-help" class="workshop-help">One HTML file, up to 5 MB. Include its scripts, styles, and images inside the file.</p>
+    <p class="workshop-help">Publishing shares your code with everyone. The project appears after the website rebuilds.</p>
+    <button class="button" id="workshop-publish" type="submit">Publish project</button>
+  </form>
+  <noscript><p>Enable JavaScript to sign in and upload your project.</p></noscript>
+</main>
+<script type="module" src="{{ '/assets/workshop-upload.js' | relative_url }}"></script>

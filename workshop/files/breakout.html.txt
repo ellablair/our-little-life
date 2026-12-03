@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d28">
+  <title>Breakout · Arrow Edition</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #ecede7; color: #18262b; font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }
+    main { width: min(100% - 32px, 560px); margin: 36px auto; }
+    header { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+    .eyebrow { margin: 0 0 7px; font-size: 11px; font-weight: 750; letter-spacing: .18em; text-transform: uppercase; color: #527069; }
+    h1 { margin: 0; font-size: clamp(32px, 7vw, 44px); line-height: 1; letter-spacing: -.055em; }
+    .header-actions { display: grid; justify-items: end; gap: 10px; flex-shrink: 0; }
+    #language { padding: 7px 11px; font-size: 12px; background: #dce4d4; color: #3e594d; }
+    html:lang(zh-CN) h1, html:lang(zh-CN) .panel h2 { letter-spacing: 0; }
+    .edition { font-size: 12px; color: #527069; white-space: nowrap; }
+    .game { overflow: hidden; border-radius: 16px; background: #101d28; box-shadow: 0 16px 45px #18262b20; }
+    .stats { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 22px; color: #f1f6ef; border-bottom: 1px solid #ffffff14; }
+    .stat { display: grid; gap: 3px; }
+    .label { font-size: 10px; color: #91a6b0; letter-spacing: .12em; text-transform: uppercase; }
+    .value { font-size: 23px; font-variant-numeric: tabular-nums; font-weight: 650; }
+    button, input { font: inherit; }
+    button { border: 0; border-radius: 8px; padding: 12px 18px; font-weight: 700; background: #cff17d; color: #172323; cursor: pointer; }
+    button:hover { filter: brightness(1.08); }
+    button:disabled { cursor: default; opacity: .4; }
+    button:focus-visible, input:focus-visible, canvas:focus-visible { outline: 3px solid #e5b15c; outline-offset: 3px; }
+    .quiet { background: #ffffff0d; color: #c6d6de; padding: 9px 12px; font-size: 12px; }
+    .board { position: relative; touch-action: none; }
+    canvas { display: block; width: 100%; height: auto; cursor: crosshair; }
+    .overlay { position: absolute; inset: 0; display: grid; align-items: center; padding: 22px; background: #101d2870; }
+    [hidden] { display: none !important; }
+    .panel { margin: 0 auto; width: min(100%, 350px); padding: 26px; border: 1px solid #ffffff20; border-radius: 12px; background: #162936f5; color: #f3f6ed; text-align: center; }
+    .panel h2 { margin: 0 0 10px; font-size: 27px; letter-spacing: -.035em; }
+    .panel p { color: #b1c3ca; font-size: 14px; line-height: 1.65; margin: 0 0 20px; }
+    .panel button { width: 100%; }
+    .panel .quiet { margin-top: 9px; }
+    .purchase { margin-bottom: 14px; text-align: left; }
+    .purchase label { display: block; font-size: 12px; color: #b1c3ca; margin-bottom: 7px; }
+    input { width: 100%; border: 1px solid #6f8793; border-radius: 7px; padding: 10px; background: #101d28; color: white; }
+    #error { min-height: 18px; margin: 6px 0 0; color: #ffac9c; font-size: 12px; }
+    .instructions { padding: 20px 3px 0; font-size: 13px; line-height: 1.7; color: #52645f; }
+    .instructions strong { color: #263e35; }
+    .instructions p { margin: 0 0 8px; }
+    .footer { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; padding-top: 14px; border-top: 1px solid #ccd2c6; font-size: 11px; color: #6e7f76; }
+    .footer button { color: #3e594d; background: transparent; padding: 6px 0 6px 12px; font-size: 12px; }
+    @media (max-width: 480px) { main { margin: 22px auto; } .stats { padding: 14px 16px; } .panel { padding: 20px; } .panel h2 { font-size: 23px; } }
+  </style>
+</head>
+<body>
+<main>
+  <header><div><p class="eyebrow" data-i18n="eyebrow">A little arcade escape</p><h1 data-i18n="heading">Breakout.</h1></div><div class="header-actions"><span class="edition" data-i18n="edition">↓ Arrow Edition</span><button id="language" type="button" lang="zh-CN" aria-label="切换到中文">中</button></div></header>
+  <section class="game" data-i18n-aria="gameLabel" aria-label="Breakout game">
+    <div class="stats">
+      <div class="stat"><span class="label" data-i18n="points">Points</span><span class="value" id="score">0</span></div>
+      <div class="stat"><span class="label" data-i18n="trials">Trials</span><span class="value" id="trials">3</span></div>
+      <div class="stat"><span class="label" data-i18n="bricks">Bricks</span><span class="value" id="remaining">100</span></div>
+      <button id="pause" class="quiet" disabled>Pause</button>
+    </div>
+    <div class="board" id="board">
+      <canvas id="canvas" width="500" height="600" tabindex="0" data-i18n-aria="canvasLabel" aria-label="Breakout playing field. Move with the mouse, touch, or left and right arrow keys. Press Space to start or pause." data-i18n="canvasFallback">Your browser needs HTML Canvas to play this game.</canvas>
+      <div class="overlay" id="overlay">
+        <div class="panel">
+          <h2 id="title">Keep your eye on the arrows.</h2>
+          <p id="message" aria-live="polite">Break the bricks. Dodge falling arrows. Use the ball to knock them out.</p>
+          <form id="buyForm">
+            <div class="purchase" id="purchase" hidden>
+              <label for="quantity" data-i18n="purchase">Trials to buy · 1 point each</label>
+              <input id="quantity" type="number" min="1" step="1" value="1" inputmode="numeric" required>
+              <p id="error" role="alert"></p>
+            </div>
+            <button id="action" type="submit">Start game</button>
+          </form>
+          <button class="quiet" id="quit" hidden data-i18n="finish">Finish game</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="instructions">
+    <p id="controls"><strong>Move</strong> your mouse or drag across the field. You can also use ← / → or A / D. <strong>Space</strong> starts or pauses.</p>
+    <p data-i18n="rules">Each brick earns one point. A missed ball or an arrow hitting your paddle costs a trial. After three trials, trade points for more chances.</p>
+  </div>
+  <div class="footer"><span data-i18n="footer">100 bricks. Three chances. Make them count.</span><button id="restart" data-i18n="restart">New game ↗</button></div>
+</main>
+<script>
+  'use strict';
+  // Original Python dimensions and speeds (pixels per 30 ms).
+  const W = 500, H = 600, TOP = 50, PADDLE_Y = 555;
+  const PADDLE_W = 80, PADDLE_H = 15, R = 10, BRICK_W = 45.5, BRICK_H = 10;
+  const $ = id => document.getElementById(id);
+  const canvas = $('canvas'), ctx = canvas.getContext('2d');
+  const colors = ['#f27970', '#efa85c', '#edce68', '#8cc88b', '#6ac8cf'];
+  const keys = new Set();
+  let bricks, ball, paddleX, arrow, score, trials, state, reason = '';
+  let lastTime = 0, elapsed = 0;
+  let language = 'en';
+  const translations = {
+    "en": {
+      documentTitle: "Breakout · Arrow Edition",
+      gameLabel: "Breakout game",
+      canvasLabel: "Breakout playing field. Move with the mouse, touch, or left and right arrow keys. Press Space to start or pause.",
+      pause: "Pause",
+      resume: "Resume",
+      arrowHit: "An arrow hit your paddle.",
+      ballMissed: "The ball slipped past.",
+      eyebrow: "A little arcade escape",
+      heading: "Breakout.",
+      edition: "↓ Arrow Edition",
+      points: "Points",
+      trials: "Trials",
+      bricks: "Bricks",
+      purchase: "Trials to buy · 1 point each",
+      finish: "Finish game",
+      controls: "<strong>Move</strong> your mouse or drag across the field. You can also use ← / → or A / D. <strong>Space</strong> starts or pauses.",
+      rules: "Each brick earns one point. A missed ball or an arrow hitting your paddle costs a trial. After three trials, trade points for more chances.",
+      footer: "100 bricks. Three chances. Make them count.",
+      restart: "New game ↗",
+      canvasFallback: "Your browser needs HTML Canvas to play this game.",
+      invalidQuantity: score => `Enter a whole number from 1 to ${score}.`,
+      states: {
+        ready: () => [reason ? 'Another chance.' : 'Keep your eye on the arrows.', reason ? `${t(reason)} ${trials} ${trials === 1 ? 'trial' : 'trials'} left. The bricks and points stay in play.` : 'Break the bricks. Dodge falling arrows. Use the ball to knock them out.', reason ? 'Start next trial' : 'Start game'],
+        paused: () => ['Take a breather.', 'Your game is paused. Resume whenever you’re ready.', 'Resume game'],
+        shop: () => ['One more round?', `You have ${score} points. Spend one point per extra trial to keep your progress.`, 'Buy trials & play'],
+        won: () => ['All clear. You win!', `You cleared all 100 bricks with ${score} points left. Nicely played.`, 'Play again'],
+        over: () => ['Thanks for playing.', `${bricks.length} bricks remain. You finished with ${score} points.`, 'Play again']
+      }
+    },
+    "zh-CN": {
+      documentTitle: "打砖块 · 箭雨版",
+      gameLabel: "打砖块游戏",
+      canvasLabel: "打砖块游戏区域。使用鼠标、触摸操作或左右方向键移动挡板。按空格键开始或暂停。",
+      pause: "暂停",
+      resume: "继续",
+      arrowHit: "挡板被箭击中了！",
+      ballMissed: "没接住小球！",
+      eyebrow: "来一局，放松一下",
+      heading: "打砖块",
+      edition: "↓ 箭雨版",
+      points: "积分",
+      trials: "剩余机会",
+      bricks: "剩余砖块",
+      purchase: "购买机会 · 每次消耗 1 积分",
+      finish: "结束游戏",
+      controls: "<strong>移动挡板：</strong>移动鼠标或在游戏区域内拖动手指，也可以按 ← / → 或 A / D。按<strong>空格键</strong>开始或暂停。",
+      rules: "每击碎一块砖可获得 1 积分。漏接小球或被箭击中挡板，都会消耗一次机会。初始有 3 次机会，用完后可用积分购买额外机会。",
+      footer: "100 块砖，3 次机会。看你的了！",
+      restart: "重新开始 ↗",
+      canvasFallback: "你的浏览器需要支持 HTML Canvas 才能运行此游戏。",
+      invalidQuantity: score => `请输入 1 到 ${score} 之间的整数。`,
+      states: {
+        ready: () => [reason ? '再试一次。' : '小心落下的箭！', reason ? `${t(reason)}还剩 ${trials} 次机会，积分和砖块进度都会保留。` : '击碎砖块，躲开落箭。别忘了：小球也能击碎箭！', reason ? '继续挑战' : '开始游戏'],
+        paused: () => ['休息一下。', '游戏已暂停，准备好后就继续吧。', '继续游戏'],
+        shop: () => ['还想继续挑战吗？', `你有 ${score} 积分，每消耗 1 积分可购买一次机会，并保留当前进度。`, '购买机会并继续'],
+        won: () => ['全部击破，通关成功！', `你击碎了全部 100 块砖，还剩 ${score} 积分。干得漂亮！`, '再玩一局'],
+        over: () => ['本局结束，感谢游玩！', `还剩 ${bricks.length} 块砖，本局剩余 ${score} 积分。`, '再玩一局']
+      }
+    }
+  };
+  const t = key => translations[language][key];
+
+  function resetTrial() {
+    ball = { x: W / 2, y: H / 2, vx: 5, vy: 10 };
+    paddleX = (W - PADDLE_W) / 2;
+    arrow = null;
+  }
+
+  function newGame() {
+    bricks = Array.from({ length: 100 }, (_, i) => ({
+      x: (i % 10) * (BRICK_W + 5), y: TOP + Math.floor(i / 10) * 15,
+      color: colors[Math.floor(i / 20)]
+    }));
+    score = 0;
+    trials = 3;
+    reason = '';
+    resetTrial();
+    setState('ready');
+  }
+
+  function setState(next) {
+    state = next;
+    elapsed = 0;
+    $('score').textContent = score;
+    $('trials').textContent = trials;
+    $('remaining').textContent = bricks.length;
+    $('overlay').hidden = state === 'playing';
+    $('pause').disabled = !['playing', 'paused'].includes(state);
+    $('purchase').hidden = state !== 'shop';
+    $('quit').hidden = state !== 'shop';
+    $('quantity').disabled = state !== 'shop';
+    $('error').textContent = '';
+    if (state === 'shop') {
+      $('quantity').value = 1;
+      $('quantity').max = score;
+    }
+    renderText();
+  }
+
+  function renderText() {
+    $('pause').textContent = t(state === 'paused' ? 'resume' : 'pause');
+    if ($('error').textContent) $('error').textContent = translations[language].invalidQuantity(score);
+    if (state === 'playing') return;
+    const text = translations[language].states[state]();
+    $('title').textContent = text[0];
+    $('message').textContent = text[1];
+    $('action').textContent = text[2];
+  }
+
+  function start() {
+    if (state === 'ready' || state === 'paused') {
+      setState('playing');
+      canvas.focus({ preventScroll: true });
+    }
+  }
+
+  function loseTrial(message) {
+    trials--;
+    reason = message;
+    resetTrial();
+    setState(trials > 0 ? 'ready' : score > 0 ? 'shop' : 'over');
+    if (state === 'shop') $('quantity').focus({ preventScroll: true });
+    else $('action').focus({ preventScroll: true });
+  }
+
+  function overlaps(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  function step(dt) {
+    if (state !== 'playing') return;
+    if (keys.has('ArrowLeft') || keys.has('a')) paddleX -= 12 * dt;
+    if (keys.has('ArrowRight') || keys.has('d')) paddleX += 12 * dt;
+    paddleX = Math.max(0, Math.min(W - PADDLE_W, paddleX));
+    if (!arrow) arrow = { x: 5 + Math.random() * (W - 10), y: Math.max(...bricks.map(b => b.y)) };
+
+    // Small physics steps keep fast arrows from passing through the paddle.
+    const parts = 4, amount = dt / parts;
+    for (let n = 0; n < parts && state === 'playing'; n++) {
+      ball.x += ball.vx * amount;
+      ball.y += ball.vy * amount;
+      if (ball.x - R <= 0) { ball.x = R; ball.vx = Math.abs(ball.vx); }
+      if (ball.x + R >= W) { ball.x = W - R; ball.vx = -Math.abs(ball.vx); }
+      if (ball.y - R <= TOP) { ball.y = TOP + R; ball.vy = Math.abs(ball.vy); }
+      const paddle = { x: paddleX, y: PADDLE_Y, w: PADDLE_W, h: PADDLE_H };
+      const ballBox = { x: ball.x - R, y: ball.y - R, w: R * 2, h: R * 2 };
+
+      if (arrow) {
+        arrow.y += 20 * amount;
+        const arrowBox = { x: arrow.x - 5, y: arrow.y, w: 10, h: 20 };
+        if (overlaps(arrowBox, paddle)) { loseTrial('arrowHit'); return; }
+        if (overlaps(arrowBox, ballBox) || arrow.y >= PADDLE_Y + PADDLE_H) arrow = null;
+      }
+      if (ball.vy > 0 && overlaps(ballBox, paddle)) {
+        ball.y = PADDLE_Y - R;
+        ball.vy = -Math.abs(ball.vy);
+      }
+      const index = bricks.findIndex(b => overlaps(ballBox, { ...b, w: BRICK_W, h: BRICK_H }));
+      if (index !== -1) {
+        const brick = bricks[index];
+        ball.y = ball.vy > 0 ? brick.y - R : brick.y + BRICK_H + R;
+        ball.vy *= -1;
+        bricks.splice(index, 1);
+        score++;
+        $('score').textContent = score;
+        $('remaining').textContent = bricks.length;
+        if (bricks.length === 0) { arrow = null; setState('won'); $('action').focus({ preventScroll: true }); return; }
+      }
+      if (ball.y - R >= PADDLE_Y) { loseTrial('ballMissed'); return; }
+    }
+  }
+
+  function draw() {
+    ctx.fillStyle = '#101d28';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#ffffff09';
+    for (let x = 10; x < W; x += 20) for (let y = 230; y < 550; y += 20) ctx.fillRect(x, y, 1, 1);
+    for (const brick of bricks) {
+      ctx.fillStyle = brick.color;
+      ctx.fillRect(brick.x, brick.y, BRICK_W, BRICK_H);
+      ctx.fillStyle = '#ffffff25';
+      ctx.fillRect(brick.x, brick.y, BRICK_W, 2);
+    }
+    ctx.strokeStyle = '#ffffff20';
+    ctx.beginPath(); ctx.moveTo(0, 570); ctx.lineTo(W, 570); ctx.stroke();
+    ctx.fillStyle = '#cff17d';
+    ctx.fillRect(paddleX, PADDLE_Y, PADDLE_W, PADDLE_H);
+    ctx.fillStyle = '#f5f5ec';
+    ctx.beginPath(); ctx.arc(ball.x, ball.y, R, 0, Math.PI * 2); ctx.fill();
+    if (arrow) {
+      ctx.strokeStyle = '#ff8a78'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(arrow.x, arrow.y); ctx.lineTo(arrow.x, arrow.y + 20);
+      ctx.moveTo(arrow.x - 5, arrow.y + 15); ctx.lineTo(arrow.x, arrow.y + 20); ctx.lineTo(arrow.x + 5, arrow.y + 15);
+      ctx.stroke(); ctx.lineWidth = 1;
+    }
+  }
+
+  function frame(time) {
+    const delta = lastTime ? Math.min(time - lastTime, 60) : 0;
+    lastTime = time;
+    if (state === 'playing') {
+      elapsed += delta;
+      while (elapsed >= 30 && state === 'playing') { elapsed -= 30; step(1); }
+    }
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  $('board').addEventListener('pointermove', event => {
+    if (state !== 'playing' && state !== 'ready') return;
+    const rect = canvas.getBoundingClientRect();
+    paddleX = Math.max(0, Math.min(W - PADDLE_W, (event.clientX - rect.left) * W / rect.width - PADDLE_W / 2));
+  });
+  canvas.addEventListener('pointerdown', event => {
+    canvas.setPointerCapture(event.pointerId);
+    start();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLButtonElement) return;
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    if (['ArrowLeft', 'ArrowRight', 'a', 'd', ' '].includes(key)) event.preventDefault();
+    keys.add(key);
+    if ((key === ' ' || key === 'Escape') && !event.repeat) {
+      if (state === 'playing') setState('paused');
+      else if (state === 'ready' || state === 'paused') start();
+    }
+  });
+  document.addEventListener('keyup', event => keys.delete(event.key.length === 1 ? event.key.toLowerCase() : event.key));
+  window.addEventListener('blur', () => { keys.clear(); if (state === 'playing') setState('paused'); });
+  $('pause').addEventListener('click', () => { if (state === 'playing') setState('paused'); else start(); });
+  $('language').addEventListener('click', () => {
+    language = language === 'en' ? 'zh-CN' : 'en';
+    document.documentElement.lang = language;
+    document.title = t('documentTitle');
+    document.querySelectorAll('[data-i18n]').forEach(element => { element.textContent = t(element.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-aria]').forEach(element => { element.setAttribute('aria-label', t(element.dataset.i18nAria)); });
+    $('controls').innerHTML = t('controls');
+    $('language').textContent = language === 'en' ? '中' : 'EN';
+    $('language').lang = language === 'en' ? 'zh-CN' : 'en';
+    $('language').setAttribute('aria-label', language === 'en' ? '切换到中文' : 'Switch to English');
+    renderText();
+    if (state === 'playing') canvas.focus({ preventScroll: true });
+  });
+  $('restart').addEventListener('click', newGame);
+  $('quit').addEventListener('click', () => { setState('over'); $('action').focus({ preventScroll: true }); });
+  $('buyForm').addEventListener('submit', event => {
+    event.preventDefault();
+    if (state === 'shop') {
+      const quantity = Number($('quantity').value);
+      if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > score) {
+        $('error').textContent = translations[language].invalidQuantity(score);
+        return;
+      }
+      trials = quantity;
+      score -= quantity;
+      setState('ready');
+      start();
+    } else if (state === 'won' || state === 'over') { newGame(); start(); }
+    else start();
+  });
+
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = W * pixelRatio;
+  canvas.height = H * pixelRatio;
+  ctx.scale(pixelRatio, pixelRatio);
+  newGame();
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -52,6 +52,15 @@ The public website shares this system. The integrated writing screen keeps its o
 - Existing cover crops are reused in the collage and post cards. No invented photographs, dates, quotes or numbers.
 - The integrated editor, uploads, cursor insertion, cropping, comments service, and two-editor access policy keep their existing code.
 
+## Workshop, December 3, 2026
+
+- Workshop extends the approved scrapbook system with a project gallery, an isolated player, and a signed-in upload form. It reuses the shared tokens, page container, focus treatment, and primary button.
+- The gallery uses screenshots captured from the supplied Bunny Sweets and Breakout HTML. Their original source is kept unchanged and downloadable.
+- Project scripts run in a sandbox without same-origin access. The uploader reuses the existing two-account GitHub sign-in and commits project files and metadata together through GitHub.
+- New project covers use a typographic code symbol until a cover is supplied. No stock photographs or invented activity counts are used.
+- Hallmark sweep of the shared and Workshop styles plus three rendered routes: 0 FAIL, 0 WARN, 4 instances of the existing true-italic waiver. Fifteen automated captures cover the desktop, wide-screen, and phone layouts. In-thread finish review: ship.
+- Browser checks cover 320/375/768/1280/1920px, both real games starting, sandbox isolation, refusal to run the helper without its sandbox, popup identity validation, a Chinese project title, publishing conflicts and retry, sign-out, and token privacy. Upload tests simulate GitHub; no real account credentials were used.
+
 ## Hallmark review, December 2, 2026
 - The welcome spread now uses flat paper edges rather than nested heavy frames. Journal cover images no longer add a second shadowed frame inside their paper cards.
 - Cover captions remain visible. On phones and tablets, two prints sit alongside each other above the complete Frieren and Himmel artwork.

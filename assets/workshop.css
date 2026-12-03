@@ -1,0 +1,40 @@
+/* Hallmark · shape: app screen · genre: playful · theme: brand · signature: our real HTML games · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V3 · weakest: V, reused the scrapbook shell to keep Workshop part of Ours. */
+/* Hallmark · answered F15 · Workshop uses the existing page container; the upload form constrains fields within that same shell. */
+.workshop-page{padding-block:var(--space-xl) var(--space-2xl)}
+.workshop-heading{display:flex;align-items:center;justify-content:space-between;gap:var(--space-lg);margin-block:var(--space-xl)}
+.workshop-heading h1{font-style:italic;font-size:var(--text-section);max-width:28ch;text-wrap:balance}
+.workshop-heading .lead{margin-top:var(--space-md)}
+.workshop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap-columns)}
+.workshop-project{min-width:0}
+.workshop-cover{display:grid;place-items:center;aspect-ratio:3/2;background:var(--color-sheet);border-block:2px solid var(--color-stitch)}
+.workshop-cover img{width:100%;height:100%;object-fit:cover;aspect-ratio:3/2}
+.workshop-code{font:400 var(--text-display)/1 var(--font-body);color:var(--color-accent)}
+.workshop-project-copy{padding-block:var(--space-lg);display:grid;justify-items:start;gap:var(--space-sm)}
+.workshop-project h3{font:400 var(--text-title)/1.3 var(--font-outlier);max-width:40ch}
+.workshop-project p,.workshop-intro,.workshop-note,.workshop-help{color:var(--color-muted);max-width:65ch}
+.workshop-intro{margin-bottom:var(--space-lg)}
+.workshop-all{display:inline-flex;align-items:center;min-height:44px;margin-top:var(--space-lg)}
+.workshop-note{margin-top:var(--space-xl);font-size:var(--text-sm)}
+.workshop-player-tools,.workshop-auth{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-md)}
+.workshop-player-tools{padding-block:var(--space-md)}
+.workshop-player iframe{display:block;width:100%;height:85dvh;min-height:480px;border:1px solid var(--color-muted);background:var(--color-sheet);border-radius:var(--radius-card)}
+.workshop-player iframe:fullscreen{height:100%;border:0;border-radius:0}
+.workshop-status{min-height:1lh;margin-block:var(--space-md);max-width:65ch;overflow-wrap:anywhere}
+.workshop-status[data-state="error"]{color:var(--color-error)}
+.workshop-status[data-state="success"]{color:var(--color-success)}
+.workshop-upload form{max-width:var(--reading-width);display:grid;justify-items:start;gap:var(--space-sm)}
+.workshop-upload form label{margin-top:var(--space-md)}
+.workshop-upload input,.workshop-upload textarea{width:100%;min-height:48px;padding:var(--space-sm);border:1px solid var(--color-muted);border-radius:var(--radius-input);background:var(--color-sheet);color:var(--color-ink);caret-color:var(--color-accent)}
+.workshop-upload textarea{resize:vertical;min-height:7rem}
+.workshop-upload input::file-selector-button{font:inherit;background:var(--color-paper-2);color:var(--color-ink);border:0;border-radius:var(--radius-input);padding:var(--space-xs) var(--space-sm);margin-right:var(--space-sm);cursor:pointer}
+.workshop-help{font-size:var(--text-sm)}
+.workshop-upload form button{margin-top:var(--space-lg)}
+.workshop-upload :disabled{opacity:.55;cursor:not-allowed}
+.workshop-upload [aria-busy="true"]{cursor:progress}
+.workshop-page .button:focus-visible,.workshop-page a:focus-visible,.workshop-page input:focus-visible,.workshop-page textarea:focus-visible,.workshop-player iframe:focus-visible{outline:2px solid var(--color-focus);outline-offset:3px}
+.workshop-page input:user-invalid{border-color:var(--color-error)}
+.workshop-page .button:active{transform:translateY(1px)}
+@media(hover:hover){.workshop-page .button:hover{background:var(--color-ink-2)}.workshop-page .button.secondary:hover{background:var(--color-paper-2)}.workshop-cover:hover{border-color:var(--color-accent)}.workshop-upload input:hover,.workshop-upload textarea:hover{background:var(--color-paper-2)}}
+@media(max-width:50rem){.site-header{flex-wrap:wrap;padding-block:var(--space-sm);gap:var(--space-xs)}.site-header nav{flex-wrap:wrap;gap:var(--space-md)}.workshop-heading{align-items:flex-start;flex-direction:column}.workshop-grid{grid-template-columns:minmax(0,1fr)}.workshop-page{padding-top:var(--space-lg)}}
+@media(prefers-reduced-motion:reduce){.workshop-page .button:active{transform:none}}

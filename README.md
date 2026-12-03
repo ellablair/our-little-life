@@ -19,6 +19,14 @@ The GitHub app needs to be connected once before sign-in works; setup instructio
 
 GitHub Pages rebuilds after publication. The new entry then appears in the journal and on its calendar date. Publishing takes effect regardless of the chosen date, including when one of us is already on the next day in another time zone. Open an existing entry in the editor to revise it; each published story also has an **Edit this entry** link.
 
+## Workshop projects
+
+Open **Workshop → Add project**, sign in with GitHub as Ella or Blair, and choose a self-contained `.html` or `.htm` file up to 5 MB. Give it a title and optional description, then choose **Publish project**. The project and code are published together; GitHub Pages rebuilds before its page becomes available. Keep CSS, JavaScript, images, and sounds inside that one file. Multi-file folders and ZIP archives are not supported.
+
+The existing sign-in service checks your permanent account IDs. Every publish checks the account ID and repository writing permission again, then uses GitHub's authenticated API. Tokens stay in page memory. An atomic commit saves the HTML and project page together, and a non-forced branch update prevents simultaneous edits from overwriting each other. No new authentication service or credentials are needed.
+
+Visitors can play projects and download the original HTML. Uploaded code is public. HTML is stored as `.html.txt` and runs only inside a script-enabled sandbox without same-origin access, keeping it separate from editor sessions. Browser storage is unavailable in that player; game progress lasts for the current session. Downloading and opening the original HTML allows the game's normal local storage behavior. The imported Bunny Sweets and Breakout sources are unchanged.
+
 ## Add a photo moment
 
 1. Choose **Photo moments → New Photo moment**.

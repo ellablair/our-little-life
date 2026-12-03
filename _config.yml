@@ -7,6 +7,10 @@ repository_url: https://github.com/ellablair/our-little-life
 timezone: America/Los_Angeles
 # The editor's Publish action releases a post; its date records the day, not a schedule.
 future: true
+collections:
+  projects:
+    output: true
+    permalink: /workshop/:name/
 permalink: /stories/:year/:month/:day/:title/
 markdown: kramdown
 kramdown:

@@ -66,5 +66,12 @@ layout: default
     <div class="empty-moments"><div><h3>A place for our favorite frames.</h3><p>A weekend away. A very good meal. A little moment worth keeping.</p></div><a class="text-link" href="{{ '/admin/' | relative_url }}#/collections/moments/new">Add our first photo</a></div>
     {% endif %}
   </section>
+  <section id="workshop" class="section workshop-section" aria-labelledby="workshop-title">
+    <div class="section-heading"><div class="section-title"><h2 id="workshop-title">Our workshop</h2></div><a class="button secondary section-add" href="{{ '/workshop/upload/' | relative_url }}">+ Add project</a></div>
+    <p class="workshop-intro">Little games and things we make.</p>
+    {% assign projects = site.projects | sort: 'title' %}
+    {% include workshop-gallery.html %}
+    <a class="text-link workshop-all" href="{{ '/workshop/' | relative_url }}">Visit the workshop</a>
+  </section>
 </main>
 <script defer src="{{ '/assets/ours.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
