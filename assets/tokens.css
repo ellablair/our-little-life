@@ -14,11 +14,21 @@
   --color-rule: #dfc9ca;
   --color-accent: #85556a; --color-accent-ink: #fffcf7; --color-focus: #754158;
   --color-heart: #c57591; --color-video: #ecd8dd;
+  --color-sheet: #fff9ed; --color-sheet-edge: #e8d9c8; --color-book-cover: #dfb4ba; --color-book-edge: #c6939c;
+  --color-sage: #b4bb89; --color-sage-light: #d7dbb8; --color-butter: #f0d18d; --color-butter-light: #fff0c7;
+  --color-pink-tape: #ecc2c4; --color-pink-tape-light: #f9e3df; --color-stitch: #d5a4af;
+  --color-shadow: #68433620; --color-fold: #b69b7a25; --color-fold-light: #fffdf599;
+  --color-clear: transparent; --paper-texture: url("./paper-grain.svg");
+  --tape-pink: repeating-linear-gradient(90deg,var(--color-pink-tape) 0 10px,var(--color-pink-tape-light) 10px 20px);
+  --tape-sage: repeating-linear-gradient(45deg,var(--color-sage) 0 8px,var(--color-sage-light) 8px 16px);
+  --tape-butter: repeating-linear-gradient(45deg,var(--color-butter) 0 8px,var(--color-butter-light) 8px 16px);
+  --shadow-paper: 0 4px 12px var(--color-shadow);
+  --shadow-book: 0 3px 0 var(--color-book-edge),0 8px 0 var(--color-sheet-edge),0 16px 24px var(--color-shadow);
   --font-display: Keepsake, Georgia, "Songti SC", STSong, serif; --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; --font-outlier: Georgia, "Songti SC", STSong, serif;
   --radius-card: 12px; --radius-input: 8px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
   --tracking-display: -0.025em; --display-weight: 400;
   --paper: var(--color-paper); --ink: var(--color-ink); --muted: var(--color-muted); --olive: var(--color-accent); --accent: var(--color-accent); --white: var(--color-accent-ink); --soft: var(--color-paper-2); --line: var(--color-rule); --serif: var(--font-outlier);
   --reading-width: 720px; --article-width: 900px; --space-auto: auto;
-  --hero-art: 280px;
+  --hero-art: 340px;
 
 }

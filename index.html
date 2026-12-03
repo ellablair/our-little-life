@@ -4,37 +4,31 @@ layout: default
 {% assign profile = site.data.profile %}
 {% assign journal = site.posts | where: 'kind', 'journal' %}
 {% assign moments = site.posts | where: 'kind', 'moment' %}
-<main id="main">
-  <section class="hero">
+<main id="main" class="scrapbook-home">
+  <section class="hero scrapbook-book">
+    <span class="book-ribbon" aria-hidden="true"></span>
+    <span class="book-doodle" aria-hidden="true">{% include icon.html name='sparkle' %}</span>
     <div class="hero-copy">
       <h1>{{ profile.headline | escape }}</h1>
       <p>{{ profile.description | escape }}</p>
       <a class="button" href="#journal">Come on in</a>
-    </div>
-    <div class="hero-keepsake">
-      <img class="reading-sticker" alt="Frieren reading to two little rabbits among blue flowers" src="{{ '/assets/frieren-rabbits.webp' | relative_url }}" width="360" height="360" fetchpriority="high">
       <p class="hero-signature">with love, <span>{{ profile.names | escape }}</span><span class="drawn-heart" aria-hidden="true">♡</span></p>
     </div>
-  </section>
-  <div class="journal-with-calendar">
-    <section id="journal" class="section">
-      <div class="section-heading"><div class="section-title"><h2>From our journal</h2><span class="count" aria-label="{{ journal.size }} journal posts">{{ journal.size }}</span></div><a class="button secondary section-add" href="{{ '/admin/' | relative_url }}#/collections/journal/new" aria-label="Add a journal post"><span aria-hidden="true">+</span> Add</a></div>
-      {% if journal.size > 0 %}
-      <div class="entry-grid">{% for post in journal %}
-        <a class="entry-card" data-date="{{ post.date | date: '%Y-%m-%d' }}" href="{{ post.url | relative_url }}">
-          <div class="entry-photo{% unless post.photo %} paper-photo{% endunless %}">
-            {% if post.photo %}{% include cover-photo.html photo=post.photo crop=post.photo_crop alt=post.photo_alt title=post.title loading='lazy' %}{% else %}<span class="paper-title">{{ post.title | escape }}</span>{% endif %}
-          </div>
-          <div class="entry-meta"><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%b %-d, %Y' }}</time>{% if post.location and post.location != '' %}<span>{{ post.location | escape }}</span>{% endif %}</div>
-          <h3>{{ post.title | escape }}</h3><p>{{ post.excerpt | strip_html | normalize_whitespace | truncate: 150 | escape }}</p><span class="text-link">Read our story</span>
-        </a>
-      {% endfor %}</div>
-      {% else %}
-      <div class="empty-journal"><h3>The beginning of something lovely.</h3><p>Our stories will find a home here. The big adventures, the small discoveries, and the days we just want to remember.</p><a class="text-link" href="{{ '/admin/' | relative_url }}#/collections/journal/new">Write our first entry</a></div>
-      {% endif %}
-    </section>
+    {% assign keepsake_photos = site.posts | where_exp: 'entry', 'entry.photo != nil' | where_exp: 'entry', 'entry.photo != ""' | slice: 0, 2 %}
+    <div class="hero-collage" data-prints="{{ keepsake_photos.size }}">
+      {% for post in keepsake_photos %}
+      <a class="keepsake-print print-{{ forloop.index }}" href="{{ post.url | relative_url }}" aria-label="Read {{ post.title | escape }}">
+        <span class="paper-tape" aria-hidden="true"></span>
+        {% include cover-photo.html photo=post.photo crop=post.photo_crop alt=post.photo_alt title=post.title %}
+        <span class="print-caption">{{ post.title | escape }}</span>
+      </a>
+      {% endfor %}
+      <img class="reading-sticker" alt="Frieren and Himmel reading together among blue flowers" src="{{ '/assets/frieren-himmel.png' | relative_url }}" width="960" height="640" fetchpriority="high">
+      <span class="collage-doodle" aria-hidden="true">{% include icon.html name='heart' %}</span>
+    </div>
     <aside class="calendar-column" aria-label="Our days together">
       <section class="love-calendar" data-start="{{ profile.together_since | escape }}" aria-label="Our calendar">
+        <span class="paper-tape calendar-tape" aria-hidden="true"></span>
         <div class="love-count"><div class="day-counter"><strong id="love-days">…</strong><span>days together</span></div><p>Together since <time datetime="{{ profile.together_since | escape }}">{{ profile.together_since | date: '%B %-d, %Y' }}</time></p></div>
         <div class="month-bar"><button type="button" id="prev" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><h2 id="month" aria-live="polite"></h2><button type="button" id="next" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button></div>
         <div class="weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
@@ -45,7 +39,23 @@ layout: default
       </section>
       <p class="calendar-note">the best part is doing it together.</p>
     </aside>
-  </div>
+  </section>
+  <section id="journal" class="section journal-section">
+      <div class="section-heading"><div class="section-title"><h2>From our journal</h2><span class="count" aria-label="{{ journal.size }} journal posts">{{ journal.size }}</span></div><a class="button secondary section-add" href="{{ '/admin/' | relative_url }}#/collections/journal/new" aria-label="Add a journal post"><span aria-hidden="true">+</span> Add</a></div>
+      {% if journal.size > 0 %}
+      <div class="entry-grid">{% for post in journal %}
+        <a class="entry-card" data-date="{{ post.date | date: '%Y-%m-%d' }}" href="{{ post.url | relative_url }}">
+          <div class="entry-photo{% unless post.photo %} paper-photo{% endunless %}">
+            {% if post.photo %}{% include cover-photo.html photo=post.photo crop=post.photo_crop alt=post.photo_alt title=post.title loading='lazy' %}{% else %}<span class="paper-title">{{ post.title | escape }}</span>{% endif %}
+          </div>
+          <div class="entry-copy"><div class="entry-meta"><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%b %-d, %Y' }}</time>{% if post.location and post.location != '' %}<span>{{ post.location | escape }}</span>{% endif %}</div>
+          <h3>{{ post.title | escape }}</h3><p>{{ post.excerpt | strip_html | normalize_whitespace | truncate: 150 | escape }}</p><span class="text-link">Read our story</span></div><span class="card-doodle" aria-hidden="true">{% include icon.html name='heart' %}</span>
+        </a>
+      {% endfor %}</div>
+      {% else %}
+      <div class="empty-journal"><h3>The beginning of something lovely.</h3><p>Our stories will find a home here. The big adventures, the small discoveries, and the days we just want to remember.</p><a class="text-link" href="{{ '/admin/' | relative_url }}#/collections/journal/new">Write our first entry</a></div>
+      {% endif %}
+    </section>
   <section id="moments" class="section moments-section">
     <div class="section-heading"><div class="section-title"><h2>Collected moments</h2><span class="count" aria-label="{{ moments.size }} photo moments">{{ moments.size }}</span></div><a class="button secondary section-add" href="{{ '/admin/' | relative_url }}#/collections/moments/new" aria-label="Add a photo moment"><span aria-hidden="true">+</span> Add</a></div>
     {% if moments.size > 0 %}

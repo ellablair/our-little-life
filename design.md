@@ -3,10 +3,10 @@
 The public website shares this system. The integrated writing screen keeps its own styles.
 
 ## System
-- Genre: editorial. Theme: the existing Ella & Blair brand.
-- Shape: a keepsake journal, with a short Banner welcome and journal beside a relationship calendar.
-- Tone: warm paper, blush pink, expressive type, quiet decoration.
-- Preserve Ours, E&B, the pink heart, Frieren, all post content and editing links.
+- Genre: playful. Theme: Ella & Blair’s approved scrapbook concept.
+- Shape: an open scrapbook spread with a welcome, two real post-cover prints, Frieren and Himmel, and one working tear-off calendar.
+- Tone: handmade keepsake, cream paper, blush gingham, sage and butter-yellow tape, small ink doodles. The user approved this more decorative direction.
+- Preserve Ours, E&B, the pink heart, Frieren and Himmel, all post content and editing links.
 - No Our story introduction, stock photographs, extra marketing sections, or decorative animation.
 
 ## Tokens
@@ -19,18 +19,18 @@ The public website shares this system. The integrated writing screen keeps its o
 - Reading and Chinese headings: Georgia / Songti SC / STSong serif.
 - No tracked capital labels or headings with one differently styled word.
 - Page shell: 1440px including gutters. Article: 900px. Reading measure: 720px.
-- Shared column gap: 32px, 16px on phones. Media radius: 12px; fields: 8px.
+- Shared column gap: 32px, 16px on phones. Media radius: 12px; fields: 8px. Scrapbook frames and book corners have their own paper-edge treatment.
 
 ## Composition
 - Compact edge header with Journal and Moments destinations.
-- Welcome: existing editable headline and introduction, Come on in, Frieren and the sign-off.
-- Desktop: two journal columns beside one calendar. Below 960px the calendar follows Journal.
-- Phone: one post column, then calendar, Moments and footer. No duplicated calendar.
+- Welcome: editable headline and introduction, Come on in, linked post-cover prints, Frieren and Himmel reading together, sign-off, calendar and live day counter.
+- Desktop: the calendar sits in the right-hand book page; two journal paper cards follow below. At 1200px the calendar moves to a second row within the book.
+- Phone: welcome, photo/sticker collage, calendar, then Journal, Moments and footer. No duplicated calendar.
 - Keep both Add links next to collection headings. Long headings can wrap with the action below.
 - Post: heading and date, cover, story, sign-off, edit link, public comments.
 - Full covers are contained; grid thumbnails use their saved crop, or a normal cover fit.
 - Inline images and video remain in the post's reading flow.
-- Footer is a letter close. Error pages use the same shell.
+- Footer is a letter close. Published posts and comments use paper surfaces; reading order and image/video behavior are preserved. Error pages use the same shell.
 
 ## Controls and access
 - Primary: dusty rose fill, cream text, pill shape, 48px tall.
@@ -42,3 +42,11 @@ The public website shares this system. The integrated writing screen keeps its o
 
 ## Exports
 `assets/tokens.css` and `assets/base.css`. No new libraries, routes, schemas or authentication permissions.
+
+## Scrapbook material
+- The implementation uses real HTML, links, images and controls, not the flattened concept image.
+- Paper texture: assets/paper-grain.svg, decorative and noninteractive.
+- Couple sticker: assets/frieren-himmel.png, generated with the built-in image tool using the former Frieren sticker as its reference, optimized to 960 × 640 with transparency preserved.
+- Tape, paper layers, book fold and doodles follow the approved mockup. Decoration never receives pointer events or hides keyboard focus.
+- Existing cover crops are reused in the collage and post cards. No invented photographs, dates, quotes or numbers.
+- The integrated editor, uploads, cursor insertion, cropping, comments service, and two-editor access policy keep their existing code.
