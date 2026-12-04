@@ -2,13 +2,14 @@ export const EDITORS = new Set(['125933835', '362587048']);
 const REPO = 'https://api.github.com/repos/ellablair/our-little-life';
 export const MAX_HTML_BYTES = 5 * 1024 * 1024;
 
-export async function readProject(file, title, description) {
+export async function readProject(file, title, description, completedOn = '') {
   title = title.trim(); description = description.trim();
   if (!title || title.length > 80 || description.length > 240) throw new Error('Add a title up to 80 characters and a description up to 240 characters.');
+  if (completedOn && (!/^\d{4}-\d{2}-\d{2}$/.test(completedOn) || !Number.isFinite(Date.parse(completedOn)) || new Date(completedOn).toISOString().slice(0, 10) !== completedOn)) throw new Error('Choose a valid completion date, or leave it blank.');
   if (!file || !/^[^._#~].*\.html?$/iu.test(file.name) || file.size < 1 || file.size > MAX_HTML_BYTES) throw new Error('Choose a named HTML file up to 5 MB.');
   const html = await file.text();
   if (!/^\s*(?:<!doctype\s+html[^>]*>\s*)?<html[\s>]/iu.test(html) || !/<\/html\s*>\s*$/iu.test(html)) throw new Error('Choose a complete HTML document with an <html> opening and closing tag.');
-  return { title, description, html, download_name: file.name };
+  return { title, description, html, download_name: file.name, completed_on: completedOn };
 }
 
 export async function publishProject(token, project, id, fetcher = fetch) {
@@ -33,7 +34,7 @@ export async function publishProject(token, project, id, fetcher = fetch) {
   const name = 'project-' + id;
   const source = `/workshop/files/${name}.html.txt`;
   const author = String(user.id) === '362587048' ? 'Ella' : 'Blair';
-  const frontmatter = '---\n' + Object.entries({ layout: 'project', title: project.title, description: project.description, source, download_name: project.download_name, author }).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join('\n') + '\n---\n';
+  const frontmatter = '---\n' + Object.entries({ layout: 'project', title: project.title, description: project.description, source, download_name: project.download_name, author, ...(project.completed_on ? { completed_on: project.completed_on } : {}) }).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join('\n') + '\n---\n';
   const tree = await api(REPO + '/git/trees', 'POST', { base_tree: parent.tree.sha, tree: [
     { path: source.slice(1), mode: '100644', type: 'blob', content: project.html },
     { path: `_projects/${name}.md`, mode: '100644', type: 'blob', content: frontmatter },

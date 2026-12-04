@@ -16,8 +16,8 @@ class Element {
   contains(element) { return this.querySelectorAll().includes(element); }
 }
 
-async function homepage({ unchanged = false, offline = false, start = '2020-01-01' } = {}) {
-  const nodes = new Map(['love-days', 'month', 'days', 'day-details', 'prev', 'next', 'journal', 'moments'].map(id => [id, new Element()]));
+async function homepage({ unchanged = false, offline = false, start = '2020-01-01', project = false } = {}) {
+  const nodes = new Map(['love-days', 'month', 'days', 'day-details', 'prev', 'next', 'journal', 'moments', 'workshop'].map(id => [id, new Element()]));
   const link = href => ({ getAttribute: () => href, closest() { return this; }, focus() { this.focused = true; } });
   const oldLink = link('/our-little-life/stories/old/');
   const restoredLink = link('/our-little-life/stories/old/');
@@ -26,7 +26,8 @@ async function homepage({ unchanged = false, offline = false, start = '2020-01-0
   const freshJournal = new Element(); freshJournal.innerHTML = unchanged ? 'old story' : 'old story and a new story';
   freshJournal.childNodes = [{ html: freshJournal.innerHTML, links: [restoredLink, link('/our-little-life/stories/new/')] }];
   const card = { dataset: { date: '2026-12-02' }, getAttribute: () => '/our-little-life/stories/new/', querySelector: () => ({ textContent: '新的故事' }) };
-  const fresh = { getElementById: id => id === 'journal' ? freshJournal : nodes.get(id), querySelector: () => ({}), querySelectorAll: () => [card] };
+  const projectCard = { dataset: { date: '2026-12-02', entryTitle: 'Our finished game', entryKind: 'project' }, getAttribute: () => '/our-little-life/workshop/breakout/', querySelector: () => null };
+  const fresh = { getElementById: id => id === 'journal' ? freshJournal : nodes.get(id), querySelector: () => ({}), querySelectorAll: () => project ? [card, projectCard] : [card] };
   const document = {
     activeElement: oldLink, getElementById: id => nodes.get(id),
     createElement: () => new Element(), importNode: node => node,
@@ -61,4 +62,15 @@ test('unchanged posts and a failed refresh preserve the existing page', async ()
 
 test('a missing legacy together-since date never displays NaN days', async () => {
   assert.equal((await homepage({ start: '' })).nodes.get('love-days').textContent, '—');
+});
+
+test('completed Workshop games share their date with journal entries and link to the player', async () => {
+  const { nodes } = await homepage({ project: true });
+  const day = nodes.get('days').children.find(day => day.attributes['aria-label']?.includes('2 entries'));
+  assert.ok(day);
+  day.onclick();
+  const links = nodes.get('day-details').children.filter(item => item.href);
+  assert.equal(links.length, 2);
+  assert.equal(links[1].textContent, 'Finished: Our finished game');
+  assert.equal(links[1].href, 'https://ellablair.github.io/our-little-life/workshop/breakout/');
 });

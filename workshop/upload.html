@@ -14,6 +14,9 @@ workshop_upload: true
     <input id="project-title" name="title" maxlength="80" required aria-required="true">
     <label for="project-description">A few words</label>
     <textarea id="project-description" name="description" maxlength="240" rows="3"></textarea>
+    <label for="project-completed">Completed on</label>
+    <input id="project-completed" name="completed_on" type="date" aria-describedby="project-completed-help">
+    <p id="project-completed-help" class="workshop-help">The day you finished making it. Add a date to include this project on our calendar, or leave it blank.</p>
     <label for="project-file">HTML file (required)</label>
     <input id="project-file" type="file" accept=".html,.htm,text/html" required aria-required="true" aria-describedby="project-file-help">
     <p id="project-file-help" class="workshop-help">One HTML file, up to 5 MB. Include its scripts, styles, and images inside the file.</p>
@@ -22,4 +25,4 @@ workshop_upload: true
   </form>
   <noscript><p>Enable JavaScript to sign in and upload your project.</p></noscript>
 </main>
-<script type="module" src="{{ '/assets/workshop-upload.js' | relative_url }}"></script>
+<script type="module" src="{{ '/assets/workshop-upload.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

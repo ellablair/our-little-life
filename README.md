@@ -23,6 +23,10 @@ GitHub Pages rebuilds after publication. The new entry then appears in the journ
 
 Open **Workshop → Add project**, sign in with GitHub as Ella or Blair, and choose a self-contained `.html` or `.htm` file up to 5 MB. Give it a title and optional description, then choose **Publish project**. The project and code are published together; GitHub Pages rebuilds before its page becomes available. Keep CSS, JavaScript, images, and sounds inside that one file. Multi-file folders and ZIP archives are not supported.
 
+To change a project's title, description, or completion date, open its page and choose **Edit project**, or open **Write & edit → Workshop projects**. Save a draft, set its status to Ready, and choose **Publish → Publish now**, as with journal entries. This editor preserves the game's code file, download name, cover, address, and browser saves.
+
+**Completed on** means the day you finished making the project. Set it when uploading or editing a game to include it on the homepage calendar, beside journal posts and photographs. Selecting its day opens a link labelled **Finished: [project title]**. Leave the date blank when it is unknown; upload dates are not treated as completion dates.
+
 The existing sign-in service checks your permanent account IDs. Every publish checks the account ID and repository writing permission again, then uses GitHub's authenticated API. Tokens stay in page memory. An atomic commit saves the HTML and project page together, and a non-forced branch update prevents simultaneous edits from overwriting each other. No new authentication service or credentials are needed.
 
 Visitors can play projects and download their HTML. Uploaded code is public. HTML is stored as `.html.txt` and runs inside a sandbox without same-origin access, keeping it separate from editor sessions. A storage bridge gives each project its own browser save area; games using `localStorage.getItem`, `setItem`, `removeItem`, `clear`, `key`, and `length` can keep progress without accessing other games or editor data. The player reports storage failures instead of claiming progress was saved.

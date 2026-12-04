@@ -26,6 +26,14 @@ test('bad types, hidden names, oversized files, incomplete HTML, and missing tit
   await assert.rejects(readProject(file('game.html'), 'Game', 'a'.repeat(241)), /description/);
 });
 
+test('completion dates are optional, validated, and recorded only when supplied', async () => {
+  assert.equal((await readProject(file('game.html'), 'Game', '', '2026-11-17')).completed_on, '2026-11-17');
+  for (const date of ['2026-02-30', 'tomorrow', '2026-13-01']) await assert.rejects(readProject(file('game.html'), 'Game', '', date), /completion date/);
+  const { fetcher, calls } = github();
+  await publishProject('editor-token', { ...project, completed_on: '2026-11-17' }, id, fetcher);
+  assert.ok(calls.find(call => call.url.endsWith('/git/trees')).body.tree[1].content.includes('completed_on: "2026-11-17"'));
+});
+
 function github({ user = '125933835', push = true, failAt, failure = 409 } = {}) {
   const calls = [];
   const fetcher = async (url, options) => {

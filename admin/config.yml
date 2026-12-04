@@ -86,6 +86,26 @@ collections:
       - {name: photo_alt, label: Photograph description, widget: string, required: false, hint: Describe the photograph for people using screen readers. Leave blank to use the post title.}
       - {name: location, label: Place, widget: string, required: false, hint: 'Where this memory happened—for example, Shanghai, a favorite café, or at home. Leave blank to hide it.'}
 
+  - name: projects
+    label: Workshop projects
+    label_singular: Workshop project
+    editor: {preview: false}
+    description: Edit a project's title, description, and the day you finished making it. Add new HTML files through Workshop → Add project. Save draft, then set Ready and Publish to update the website and calendar.
+    folder: _projects
+    create: false
+    extension: md
+    format: frontmatter
+    summary: '{{title}}'
+    fields:
+      - {name: title, label: Project title, widget: string}
+      - {name: description, label: A few words, widget: text, required: false}
+      - {name: completed_on, label: Completed on, widget: datetime, required: false, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false, hint: 'The day you finished making this project. Set this date to include it on our calendar; leave blank to keep it undated.'}
+      - {name: layout, widget: hidden, default: project}
+      - {name: source, widget: hidden}
+      - {name: download_name, widget: hidden, required: false}
+      - {name: cover, widget: hidden, required: false}
+      - {name: author, widget: hidden, required: false}
+
   - name: pages
     label: Homepage
     editor: {preview: false}

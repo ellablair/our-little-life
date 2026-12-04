@@ -68,6 +68,13 @@ The public website shares this system. The integrated writing screen keeps its o
 - The player explains that saves belong to the current browser and device and reports storage failures. These saves are not uploaded or synchronized between devices.
 - Verification: 76 automated tests, Jekyll rendering/link checks, Chrome refresh and full browser restart, room purchases, storage isolation and failure feedback. The existing styles and both player routes pass Hallmark with 0 FAIL and 0 WARN.
 
+## Workshop editing and calendar, December 3, 2026
+
+- Every project links directly to its Workshop entry in the existing editor. Titles, descriptions, and optional completion dates are editable; code paths and covers are preserved in hidden metadata fields.
+- Completion dates mean when a project was finished, and are never inferred from upload dates. Dated projects appear on the same calendar as journal and photo entries and link to their player.
+- The existing scrapbook typography, tokens, and controls are reused. Game code, isolated browser saves, editor permissions, and authentication scopes remain in place.
+- Ella and Blair supplied November 17, 2026 as the completion date for both games. Calendar links, date inputs, and project editing links pass browser checks; all 80 automated tests and the Hallmark render sweep pass.
+
 ## Hallmark review, December 2, 2026
 - The welcome spread now uses flat paper edges rather than nested heavy frames. Journal cover images no longer add a second shadowed frame inside their paper cards.
 - Cover captions remain visible. On phones and tablets, two prints sit alongside each other above the complete Frieren and Himmel artwork.

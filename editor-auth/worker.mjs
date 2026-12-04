@@ -55,6 +55,36 @@ async function github(url, token, fetcher) {
   return result.json();
 }
 
+function retrySeconds(result) {
+  const value = result.headers.get('Retry-After');
+  if (value !== null) {
+    const seconds = /^\d+$/.test(value) ? Number(value) : Math.ceil((Date.parse(value) - Date.now()) / 1000);
+    if (Number.isFinite(seconds)) return Math.max(0, seconds);
+  }
+  if (result.headers.get('x-ratelimit-remaining') === '0') {
+    const seconds = Math.ceil(Number(result.headers.get('x-ratelimit-reset')) - Date.now() / 1000);
+    if (Number.isFinite(seconds) && seconds > 0) return seconds;
+  }
+  return 60;
+}
+
+async function exchangeCode(url, options, fetcher) {
+  let result = await fetcher(url, options);
+  const delay = result.status === 429 ? retrySeconds(result) : null;
+  if (delay !== null && delay <= 3) {
+    await result.body?.cancel();
+    await new Promise(resolve => setTimeout(resolve, delay * 1000));
+    result = await fetcher(url, { ...options, signal: AbortSignal.timeout(10000) });
+  }
+  if (result.status === 429) {
+    const seconds = Math.max(1, retrySeconds(result));
+    const minutes = Math.ceil(seconds / 60);
+    const wait = seconds < 60 ? `${seconds} ${seconds === 1 ? 'second' : 'seconds'}` : `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
+    throw new Error(`GitHub is temporarily limiting sign-ins. Please wait ${wait} before trying again.`);
+  }
+  return result;
+}
+
 async function revoke(token, env, fetcher) {
   try {
     await fetcher(`https://api.github.com/applications/${env.GITHUB_CLIENT_ID}/token`, {
@@ -197,12 +227,12 @@ export async function handleRequest(request, env, fetcher = fetch) {
     if (difference) throw new Error('The sign-in could not be verified. Please start again.');
     const session = JSON.parse(new TextDecoder().decode(decode(data)));
     if (Date.now() - session.issued > MAX_AGE * 1000 || session.issued > Date.now() || url.searchParams.get('state') !== session.state || !url.searchParams.get('code')) throw new Error('The sign-in expired or was cancelled. Please start again.');
-    const result = await fetcher('https://github.com/login/oauth/access_token', {
+    const result = await exchangeCode('https://github.com/login/oauth/access_token', {
       method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'Ours-editor' },
       body: new URLSearchParams({ client_id: env.GITHUB_CLIENT_ID.trim(), client_secret: env.GITHUB_CLIENT_SECRET.trim(), code: url.searchParams.get('code'), redirect_uri: url.origin + '/callback', code_verifier: session.verifier }).toString(),
       signal: AbortSignal.timeout(10000),
-    });
+    }, fetcher);
     const auth = await result.json().catch(() => ({}));
     token = auth.access_token;
     if (!token) {

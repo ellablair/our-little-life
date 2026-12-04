@@ -19,6 +19,8 @@ Creating the accounts and approving GitHub access must be done by the account ow
 
 `/health` returns whether the two secrets are configured. It never returns their values. Sign-in fails closed while they are missing.
 
+GitHub can temporarily return HTTP 429 while exchanging a sign-in code. The Worker respects `Retry-After` and rate-limit reset headers: it retries once only when GitHub allows another attempt within three seconds. Longer or repeated limits stop the exchange and explain how long to wait. The account allowlist, repository permission check, state cookie, and PKCE checks still apply to every sign-in.
+
 ## Couple comments
 
 The same service handles `POST /comments`, with `action` omitted (create), `update`, or `delete`. Every submission checks the caller's GitHub account ID and repository writing permission. Updates and deletions also require ownership of the stored comment and a matching `revision` (`updated_at` or the original `created_at`); GitHub's file SHA prevents concurrent changes overwriting each other. Each comment is one file under `_data/comments/<thread-id>/` on `main`. Thread IDs preserve simple filenames and hash other filenames with SHA-256, keeping Chinese post names compatible with Jekyll data keys. Author identity, original post ID and timestamps are set by the service. Public readers see the comments after GitHub Pages rebuilds. No extra GitHub app, database, or secret is required.

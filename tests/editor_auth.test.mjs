@@ -122,3 +122,36 @@ test('token errors explain setup problems without returning credentials or upstr
   assert.match(body, /needs correcting in Cloudflare/);
   assert.doesNotMatch(body, /test-client-secret|must not be shown/);
 });
+
+test('a short GitHub throttle is retried once with the same verified code and PKCE', async () => {
+  const session = await begin();
+  const requests = [];
+  const fetcher = async (url, options) => {
+    if (url.endsWith('/access_token')) {
+      requests.push(options.body);
+      return requests.length === 1 ? new Response('', { status: 429, headers: { 'Retry-After': '0' } }) : json({ access_token: 'allowed-token' });
+    }
+    if (url.endsWith('/user')) return json({ id: 125933835 });
+    return json({ permissions: { push: true } });
+  };
+  const response = await handleRequest(callback(session), env, fetcher);
+  assert.equal(response.status, 200);
+  assert.equal(requests.length, 2);
+  assert.equal(requests[0], requests[1]);
+});
+
+test('long, repeated and headerless throttles stop instead of hammering GitHub and explain the wait', async () => {
+  for (const headers of [{ 'Retry-After': '120' }, {}, { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(Math.ceil(Date.now() / 1000) + 90) }]) {
+    const session = await begin(); let requests = 0;
+    const response = await handleRequest(callback(session), env, async () => { requests++; return new Response('upstream detail not shown', { status: 429, headers }); });
+    const body = await response.text();
+    assert.equal(requests, 1);
+    assert.equal(response.status, 403);
+    assert.match(body, /GitHub is temporarily limiting sign-ins/);
+    assert.doesNotMatch(body, /upstream detail|test-client-secret/);
+  }
+  const session = await begin(); let requests = 0;
+  const response = await handleRequest(callback(session), env, async () => { requests++; return new Response('', { status: 429, headers: { 'Retry-After': '0' } }); });
+  assert.equal(requests, 2);
+  assert.match(await response.text(), /Please wait 1 second/);
+});

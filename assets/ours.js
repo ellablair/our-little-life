@@ -1,6 +1,6 @@
 
 function refreshPublishedEntries(doc) {
-  for (const id of ['journal', 'moments']) {
+  for (const id of ['journal', 'moments', 'workshop']) {
     const current = document.getElementById(id), fresh = doc.getElementById(id);
     if (!current || !fresh || current.innerHTML === fresh.innerHTML) continue;
     const focused = current.contains(document.activeElement) ? document.activeElement.closest('a[href]')?.getAttribute('href') : null;
@@ -21,13 +21,13 @@ function refreshPublishedEntries(doc) {
   let entries = new Map();
   function collect(root, base) {
     const result = new Map();
-    for (const card of root.querySelectorAll('#journal .entry-card, #moments .moment')) {
+    for (const card of root.querySelectorAll('#journal .entry-card, #moments .moment, #workshop .workshop-entry[data-date]')) {
       const day = card.dataset.date;
       if (!day) continue;
       const url = new URL(card.getAttribute('href'), base);
       if (!['http:', 'https:'].includes(url.protocol)) continue;
       if (!result.has(day)) result.set(day, []);
-      result.get(day).push({url:url.href, title:card.querySelector('h3, strong')?.textContent || 'Open entry'});
+      result.get(day).push({url:url.href, title:card.dataset.entryTitle || card.querySelector('h3, strong')?.textContent || 'Open entry', kind:card.dataset.entryKind});
     }
     return result;
   }
@@ -43,7 +43,7 @@ function refreshPublishedEntries(doc) {
     for (const entry of entries.get(selected) || []) {
       const link = document.createElement('a');
       link.href = entry.url;
-      link.textContent = entry.title;
+      link.textContent = entry.kind === 'project' ? 'Finished: ' + entry.title : entry.title;
       box.append(link);
     }
     if (!box.hasChildNodes()) box.textContent = status;

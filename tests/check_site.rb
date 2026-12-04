@@ -81,6 +81,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
     A published entry must appear even when its calendar date is tomorrow in Los Angeles.
   POST
   File.write(File.join(source, '_drafts', 'private.md'), "---\ntitle: A private draft\n---\nPRIVATE_DRAFT_SENTINEL\n")
+  File.write(File.join(source, '_projects', 'calendar-check.md'), "---\nlayout: project\ntitle: Calendar game\ncompleted_on: '2000-01-03'\nsource: /workshop/files/breakout.html.txt\n---\n")
   File.write(File.join(source, '_drafts', 'photos', 'private.svg'), 'PRIVATE_PHOTO_SENTINEL')
   File.write(File.join(source, 'assets', 'photos', 'public.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>')
   File.write(File.join(source, 'assets', 'photos', 'sample.mp4'), 'video-fixture')
@@ -164,7 +165,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   editor = YAML.safe_load(File.read(File.join(root, 'admin', 'config.yml')))
   check(editor.dig('slug', 'encoding') == 'unicode', 'Chinese upload filenames must not be stripped to an empty name.')
   check(editor['public_folder'] == '/our-little-life/assets/photos', 'Embedded photographs must retain the website project path.')
-  editor['collections'].select { |collection| collection['folder'] }.each do |collection|
+  editor['collections'].select { |collection| collection['folder'] == '_posts' }.each do |collection|
     photo = collection['fields'].find { |field| field['name'] == 'photo' }
     body = collection['fields'].find { |field| field['name'] == 'body' }
     check(collection['fields'][0]['name'] == 'title' && collection['fields'][1]['name'] == 'body', 'The title and story must come before optional post details.')
@@ -176,11 +177,16 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   end
   check(!File.exist?(File.join(output, 'README.md')), 'The private guide must not be published.')
   check(!File.exist?(File.join(output, 'tests')), 'The test source must not be published.')
+  projects = editor['collections'].find { |collection| collection['name'] == 'projects' }
+  check(projects && projects['folder'] == '_projects' && projects['create'] == false, 'The editor must allow existing Workshop projects to be edited.')
+  check(%w[title description completed_on source download_name cover layout].all? { |name| projects['fields'].any? { |field| field['name'] == name } }, 'Project editing must preserve files and expose completion dates.')
 
   workshop = File.read(File.join(output, 'workshop', 'index.html'))
+  check(index.match?(/class="workshop-entry"[^>]*data-entry-title="Calendar game"[^>]*data-date="2000-01-03"/), 'Completed games must supply their real dates to the calendar.')
   check(workshop.include?('Our workshop') && workshop.include?('Breakout') && workshop.include?('兔兔甜点雨'), 'Workshop must list the imported games.')
   %w[breakout bunny-sweets].each do |name|
     player = File.read(File.join(output, 'workshop', name, 'index.html'))
+    check(player.include?('/admin/#/collections/projects/entries/' + name), 'Each game must link directly to its editor.')
     check(player.include?('sandbox="allow-scripts allow-forms"') && !player.include?('allow-same-origin'), 'Game scripts must stay isolated from editor sessions.')
     path = File.join('workshop', 'files', name + '.html.txt')
     check(File.binread(File.join(output, path)) == File.binread(File.join(root, path)), 'Published game source must be unchanged and served as text.')

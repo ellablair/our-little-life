@@ -50,7 +50,7 @@ form.addEventListener('submit', async event => {
   form.querySelectorAll('input, textarea').forEach(field => { field.disabled = true; });
   message('Checking and publishing your project…');
   try {
-    const project = await readProject(file.files[0], form.elements.title.value, form.elements.description.value);
+    const project = await readProject(file.files[0], form.elements.title.value, form.elements.description.value, form.elements.completed_on.value);
     pendingId ||= crypto.randomUUID();
     const saved = await publishProject(token, project, pendingId);
     const link = document.createElement('a'); link.className = 'text-link'; link.textContent = 'Open your project';
