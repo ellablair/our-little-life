@@ -183,7 +183,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
 
   workshop = File.read(File.join(output, 'workshop', 'index.html'))
   check(index.match?(/class="workshop-entry"[^>]*data-entry-title="Calendar game"[^>]*data-date="2000-01-03"/), 'Completed games must supply their real dates to the calendar.')
-  check(workshop.include?('Our workshop') && workshop.include?('Breakout') && workshop.include?('兔兔甜点雨'), 'Workshop must list the imported games.')
+  check(workshop.include?('宝箱怪Mimic') && workshop.include?('Breakout') && workshop.include?('兔兔甜点雨'), 'Workshop must list the imported games.')
   %w[breakout bunny-sweets].each do |name|
     player = File.read(File.join(output, 'workshop', name, 'index.html'))
     check(player.include?('/admin/#/collections/projects/entries/' + name), 'Each game must link directly to its editor.')

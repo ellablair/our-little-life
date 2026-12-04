@@ -19,11 +19,11 @@ The GitHub app needs to be connected once before sign-in works; setup instructio
 
 GitHub Pages rebuilds after publication. The new entry then appears in the journal and on its calendar date. Publishing takes effect regardless of the chosen date, including when one of us is already on the next day in another time zone. Open an existing entry in the editor to revise it; each published story also has an **Edit this entry** link.
 
-## Workshop projects
+## 宝箱怪Mimic projects
 
-Open **Workshop → Add project**, sign in with GitHub as Ella or Blair, and choose a self-contained `.html` or `.htm` file up to 5 MB. Give it a title and optional description, then choose **Publish project**. The project and code are published together; GitHub Pages rebuilds before its page becomes available. Keep CSS, JavaScript, images, and sounds inside that one file. Multi-file folders and ZIP archives are not supported.
+Open **宝箱怪Mimic → Add project**, sign in with GitHub as Ella or Blair, and choose a self-contained `.html` or `.htm` file up to 5 MB. Give it a title and optional description, then choose **Publish project**. The project and code are published together; GitHub Pages rebuilds before its page becomes available. Keep CSS, JavaScript, images, and sounds inside that one file. Multi-file folders and ZIP archives are not supported.
 
-To change a project's title, description, or completion date, open its page and choose **Edit project**, or open **Write & edit → Workshop projects**. Save a draft, set its status to Ready, and choose **Publish → Publish now**, as with journal entries. This editor preserves the game's code file, download name, cover, address, and browser saves.
+To change a project's title, description, or completion date, open its page and choose **Edit project**, or open **Write & edit → 宝箱怪Mimic projects**. Save a draft, set its status to Ready, and choose **Publish → Publish now**, as with journal entries. This editor preserves the game's code file, download name, cover, address, and browser saves.
 
 **Completed on** means the day you finished making the project. Set it when uploading or editing a game to include it on the homepage calendar, beside journal posts and photographs. Selecting its day opens a link labelled **Finished: [project title]**. Leave the date blank when it is unknown; upload dates are not treated as completion dates.
 

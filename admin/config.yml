@@ -87,10 +87,10 @@ collections:
       - {name: location, label: Place, widget: string, required: false, hint: 'Where this memory happened—for example, Shanghai, a favorite café, or at home. Leave blank to hide it.'}
 
   - name: projects
-    label: Workshop projects
-    label_singular: Workshop project
+    label: 宝箱怪Mimic projects
+    label_singular: 宝箱怪Mimic project
     editor: {preview: false}
-    description: Edit a project's title, description, and the day you finished making it. Add new HTML files through Workshop → Add project. Save draft, then set Ready and Publish to update the website and calendar.
+    description: Edit a project's title, description, and the day you finished making it. Add new HTML files through 宝箱怪Mimic → Add project. Save draft, then set Ready and Publish to update the website and calendar.
     folder: _projects
     create: false
     extension: md

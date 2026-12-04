@@ -2,6 +2,8 @@
 
 The public website shares this system. The integrated writing screen keeps its own styles.
 
+The project gallery's public name is 宝箱怪Mimic. Its existing `/workshop/` routes, project files, and browser-save keys stay stable. The homepage headline is “May the memories be with us.” and its introduction is “Our adventure log, penned for one another since the day we met.”
+
 ## System
 - Genre: playful. Theme: Ella & Blair’s approved scrapbook concept.
 - Shape: an open scrapbook spread with a welcome, two real post-cover prints, Frieren and Himmel, and one working tear-off calendar.

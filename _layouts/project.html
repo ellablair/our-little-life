@@ -2,7 +2,7 @@
 layout: default
 ---
 <main id="main" class="workshop-page">
-  <a class="text-link" href="{{ '/workshop/' | relative_url }}">Back to the workshop</a>
+  <a class="text-link" href="{{ '/workshop/' | relative_url }}">Back to 宝箱怪Mimic</a>
   <header class="workshop-heading"><div><h1>{{ page.title | escape }}</h1><p class="lead">{{ page.description | escape }}</p></div></header>
   {% if page.completed_on and page.completed_on != '' %}<p class="workshop-intro">Completed <time datetime="{{ page.completed_on | date: '%Y-%m-%d' }}">{{ page.completed_on | date: '%B %-d, %Y' }}</time></p>{% endif %}
   <section class="workshop-player" data-source="{{ page.source | relative_url }}" aria-label="{{ page.title | escape }} player">
