@@ -8,5 +8,5 @@ completed_on: 2026-11-17
 layout: project
 source: /workshop/files/bunny-sweets.html.txt
 download_name: 兔兔甜点雨_软绵绵屋音乐增强版.html
-cover: /assets/workshop/bunny-sweets.jpg
+cover: /assets/workshop/bunny-sweets-cover.jpg
 ---

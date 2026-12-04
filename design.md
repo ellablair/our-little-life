@@ -59,7 +59,7 @@ The Mimic gallery welcomes visitors with `assets/mimic-rescue.png`, a transparen
 ## Workshop, December 3, 2026
 
 - Workshop extends the approved scrapbook system with a project gallery, an isolated player, and a signed-in upload form. It reuses the shared tokens, page container, focus treatment, and primary button.
-- The gallery uses screenshots captured from the supplied Bunny Sweets and Breakout HTML. Their original source is kept unchanged and downloadable.
+- The two bundled games use original watercolor cover art generated with the built-in image tool: `assets/workshop/bunny-sweets-cover.jpg` shows six bunnies catching a shower of sweets; `assets/workshop/breakout-cover.jpg` shows a ball breaking a loose arch of painted bricks. Both are 1200 × 800 illustrations without interface elements. Their original game source remains downloadable.
 - Project scripts run in a sandbox without same-origin access. The uploader reuses the existing two-account GitHub sign-in and commits project files and metadata together through GitHub.
 - New project covers use a typographic code symbol until a cover is supplied. No stock photographs or invented activity counts are used.
 - Hallmark sweep of the shared and Workshop styles plus three rendered routes: 0 FAIL, 0 WARN, 4 instances of the existing true-italic waiver. Fifteen automated captures cover the desktop, wide-screen, and phone layouts. In-thread finish review: ship.
