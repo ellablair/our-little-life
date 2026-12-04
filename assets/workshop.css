@@ -38,3 +38,8 @@
 @media(hover:hover){.workshop-page .button:hover{background:var(--color-ink-2)}.workshop-page .button.secondary:hover{background:var(--color-paper-2)}.workshop-cover:hover{border-color:var(--color-accent)}.workshop-upload input:hover,.workshop-upload textarea:hover{background:var(--color-paper-2)}}
 @media(max-width:50rem){.site-header{flex-wrap:wrap;padding-block:var(--space-sm);gap:var(--space-xs)}.site-header nav{flex-wrap:wrap;gap:var(--space-md)}.workshop-heading{align-items:flex-start;flex-direction:column}.workshop-grid{grid-template-columns:minmax(0,1fr)}.workshop-page{padding-top:var(--space-lg)}}
 @media(prefers-reduced-motion:reduce){.workshop-page .button:active{transform:none}}
+
+/* A watercolor guardian for the Mimic gallery. */
+.mimic-welcome{display:flex;align-items:center;gap:var(--space-lg);min-width:0}
+.mimic-mascot{display:block;flex:none;width:clamp(8rem,16vw,12rem);height:auto}
+@media(max-width:32rem){.mimic-welcome{flex-direction:column;align-items:flex-start;gap:var(--space-md)}.mimic-mascot{width:9rem}}
