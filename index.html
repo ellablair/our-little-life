@@ -8,11 +8,20 @@ layout: default
   <section class="hero scrapbook-book">
     <span class="book-ribbon" aria-hidden="true"></span>
     <span class="book-doodle" aria-hidden="true">{% include icon.html name='sparkle' %}</span>
-    <div class="hero-copy">
-      <h1>{{ profile.headline | escape }}</h1>
-      <p>{{ profile.description | escape }}</p>
-      <a class="button" href="#journal">Come on in</a>
-      <p class="hero-signature">with love, <span>{{ profile.names | escape }}</span><span class="drawn-heart" aria-hidden="true">♡</span></p>
+    <div class="hero-copy hero-letter">
+      {% assign words = profile.headline | split: ' ' %}
+      {% assign split_at = words.size | plus: 1 | divided_by: 2 %}
+      {% assign first_line = words | slice: 0, split_at | join: ' ' %}
+      {% assign last_line = words | slice: split_at, words.size %}
+      <h1>
+        <span class="letter-first">{{ first_line | escape }}</span>
+        {% if last_line.size > 0 -%}
+          <em>{% for word in last_line %}{% if forloop.last %}<span class="pencil-word">{{ word | escape }}</span>{% else %}{{ word | escape }} {% endif %}{% endfor %}</em>
+        {%- endif %}
+      </h1>
+      <p class="letter-lede">{{ profile.description | escape }}</p>
+      <a class="button letter-cta" href="#journal">{% include icon.html name='book' %}Come on in</a>
+      <div class="letter-signoff"><span class="signoff-intro">with love,</span> <span class="signoff-names">{{ profile.names | escape }}</span><span class="signoff-heart" aria-hidden="true">♡</span></div>
     </div>
     {% assign keepsake_photos = site.posts | where_exp: 'entry', 'entry.photo != nil' | where_exp: 'entry', 'entry.photo != ""' | slice: 0, 2 %}
     <div class="hero-collage" data-prints="{{ keepsake_photos.size }}">

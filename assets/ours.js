@@ -110,7 +110,7 @@ function refreshPublishedEntries(doc) {
 
 function markNavigation() {
   for (const link of document.querySelectorAll('.site-header nav a')) {
-    if (link.hash === location.hash) link.setAttribute('aria-current', 'location');
+    if (link.hash && link.hash === location.hash) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   }
 }
