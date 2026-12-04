@@ -43,3 +43,5 @@
 .mimic-welcome{display:flex;align-items:center;gap:var(--space-lg);min-width:0}
 .mimic-mascot{display:block;flex:none;width:clamp(8rem,16vw,12rem);height:auto}
 @media(max-width:32rem){.mimic-welcome{flex-direction:column;align-items:flex-start;gap:var(--space-md)}.mimic-mascot{width:9rem}}
+.mimic-mascot{width:clamp(13rem,24vw,18rem);max-width:100%}
+@media(max-width:32rem){.mimic-mascot{width:18rem}}

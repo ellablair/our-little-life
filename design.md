@@ -4,7 +4,7 @@ The public website shares this system. The integrated writing screen keeps its o
 
 The project gallery's public name is 宝箱怪Mimic. Its existing `/workshop/` routes, project files, and browser-save keys stay stable. The homepage headline is “May the memories be with us.” and its introduction is “Our adventure log, penned for one another since the day we met.”
 
-The Mimic gallery welcomes visitors with `assets/mimic-guardian.png`, a transparent watercolor treasure-chest monster generated with the built-in image tool. It sits beside the title on wider screens and above it on phones, without animation.
+The Mimic gallery welcomes visitors with `assets/mimic-rescue.png`, a transparent watercolor sticker generated with the built-in image tool. It depicts Frieren stuck head-first in a plain toothy mimic while Himmel pulls her out by her ankles, following the user's manga reference. It sits beside the title on wider screens and above it on phones, without animation.
 
 ## System
 - Genre: playful. Theme: Ella & Blair’s approved scrapbook concept.
