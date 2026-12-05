@@ -76,7 +76,7 @@ layout: default
     {% endif %}
   </section>
   <section id="workshop" class="section workshop-section" aria-labelledby="workshop-title">
-    <div class="section-heading"><div class="section-title"><h2 id="workshop-title">宝箱怪Mimic</h2></div><a class="button secondary section-add" href="{{ '/workshop/upload/' | relative_url }}">+ Add project</a></div>
+    <div class="section-heading"><div class="section-title"><h2 id="workshop-title"><a href="{{ '/workshop/' | relative_url }}">宝箱怪Mimic</a></h2></div><a class="button secondary section-add" href="{{ '/workshop/upload/' | relative_url }}">+ Add project</a></div>
     <p class="workshop-intro">Little games and things we make.</p>
     {% assign projects = site.projects | sort: 'title' %}
     {% include workshop-gallery.html %}
