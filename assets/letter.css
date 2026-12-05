@@ -188,3 +188,8 @@
 .moments-archive .section-heading h1{font-style:italic;line-height:1.15;font-size:clamp(32px,3.2vw,48px)}
 .moments-archive-intro{color:var(--color-muted);margin-bottom:var(--space-xl)}
 @media(max-width:40rem){.moments-archive .section-heading h1{font-size:clamp(27px,7vw,36px)}}
+
+/* Journal uses the same welcome layout as the Workshop page. */
+.journal-welcome-page .journal-mascot{border-radius:var(--radius-card)}
+.journal-welcome-page .journal-home-link{margin-top:var(--space-xl)}
+.journal-welcome-page .entry-grid{row-gap:var(--space-xl)}

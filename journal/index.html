@@ -4,14 +4,16 @@ title: Our journal
 permalink: /journal/
 ---
 {% assign journal = site.posts | where: 'kind', 'journal' | sort: 'date' | reverse %}
-<main id="main" class="scrapbook-home journal-archive">
-  <a class="text-link post-back" href="{{ '/' | relative_url }}#journal">← Back home</a>
-  <section id="journal" class="section journal-section" aria-labelledby="journal-title">
-    <div class="section-heading">
-      <div class="section-title"><h1 id="journal-title">From our journal</h1></div>
-      <a class="button secondary section-add" href="{{ '/admin/' | relative_url }}#/collections/journal/new" aria-label="Add a journal post"><span aria-hidden="true">+</span> Add</a>
+<main id="main" class="workshop-page journal-archive journal-welcome-page">
+  <header class="workshop-heading mimic-heading">
+    <div class="mimic-welcome">
+      <img class="mimic-mascot journal-mascot" src="{{ '/assets/journal-mascot.webp' | relative_url }}" alt="Two little bunnies writing their memories together in a scrapbook" width="300" height="200">
+      <div><h1>From our journal</h1><p class="lead">All our little stories, kept in one place.</p></div>
     </div>
-    <p class="journal-archive-intro">All our little stories, kept in one place.</p>
+    <a class="button" href="{{ '/admin/' | relative_url }}#/collections/journal/new" aria-label="Add a journal post">+ Add journal</a>
+  </header>
+  <section id="journal" aria-label="All journal entries">
     {% include journal-gallery.html %}
   </section>
+  <a class="text-link journal-home-link" href="{{ '/' | relative_url }}#journal">← Back home</a>
 </main>
