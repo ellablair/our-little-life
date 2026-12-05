@@ -9,7 +9,7 @@
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: #fbf4ef; --color-paper-2: #f4e6e6; --color-paper-3: #ecd8dd;
+  --color-paper: #fef8f1; --color-paper-2: #f4e6e6; --color-paper-3: #ecd8dd;
   --color-ink: #523e45; --color-ink-2: #654753; --color-muted: #735f66;
   --color-rule: #dfc9ca;
   --color-accent: #85556a; --color-accent-ink: #fffcf7; --color-focus: #754158;
