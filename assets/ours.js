@@ -107,13 +107,3 @@ function refreshPublishedEntries(doc) {
   window.addEventListener('focus', () => { tick(); sync(); });
 })();
 
-
-function markNavigation() {
-  const activeHash = location.hash || '#main';
-  for (const link of document.querySelectorAll('.site-header nav a')) {
-    if (link.hash && link.hash === activeHash) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
-  }
-}
-window.addEventListener('hashchange', markNavigation);
-markNavigation();
