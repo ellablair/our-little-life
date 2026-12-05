@@ -73,7 +73,12 @@ test('completed Workshop games share their date with journal entries and link to
   assert.equal(links.length, 2);
   assert.equal(links[0].hidden, true);
   const envelope = nodes.get('day-details').children.find(item => item.className === 'love-envelope-toggle');
+  assert.equal(envelope.textContent, 'Open our love letter');
   envelope.onclick();
+  assert.equal(nodes.get('day-details').children.filter(item => item.href)[0].hidden, false);
+  assert.ok(!nodes.get('day-details').children.some(item => item.className === 'love-envelope-toggle'));
+  day.onclick();
+  assert.ok(!nodes.get('day-details').children.some(item => item.className === 'love-envelope-toggle'));
   assert.equal(nodes.get('day-details').children.filter(item => item.href)[0].hidden, false);
   assert.equal(links[1].textContent, 'Finished: Our finished game');
   assert.equal(links[1].href, 'https://ellablair.github.io/our-little-life/workshop/breakout/');
@@ -85,4 +90,18 @@ test('milestones count inclusively from the first day', async () => {
   assert.equal(nodes.get('milestone-title').textContent, '30 days together');
   assert.equal(nodes.get('milestone-left').textContent, 9);
   assert.ok(nodes.get('days').children.some(day => day.attributes['aria-label']?.includes('30 days together')));
+});
+
+test('empty dates and milestones without posts do not show an envelope', async () => {
+  const { nodes } = await homepage({ start: '2026-11-12' });
+  const cells=nodes.get('days').children;
+  const details=nodes.get('day-details');
+  cells.find(day=>day.attributes['aria-label']==='December 4, 2026').onclick();
+  assert.ok(!details.children.some(item=>item.className==='love-envelope-toggle'));
+  assert.ok(details.children.some(item=>item.textContent==='A little space for another memory. ♡' && !item.hidden));
+  cells.find(day=>day.attributes['aria-label']?.includes('30 days together')).onclick();
+  assert.ok(!details.children.some(item=>item.className==='love-envelope-toggle'));
+  assert.ok(details.children.some(item=>item.textContent.includes('30 days together') && !item.hidden));
+  cells.find(day=>day.attributes['aria-label']?.includes('entries')).onclick();
+  assert.ok(details.children.some(item=>item.textContent==='Open our love letter'));
 });

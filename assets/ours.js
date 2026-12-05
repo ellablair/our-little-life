@@ -77,18 +77,26 @@ function refreshPublishedEntries(doc) {
     subtitle.className='love-letter-subtitle';
     subtitle.textContent=validStart && selected>=start ? 'Day '+dayNumber(selected)+' of us' : 'Before our story began';
     box.append(subtitle);
-    const toggle=document.createElement('button');
-    toggle.type='button';toggle.className='love-envelope-toggle';
-    toggle.setAttribute('aria-expanded',String(opened));
-    toggle.textContent=opened?'Close our little letter':'Open our little letter';
-    toggle.onclick=()=>{opened=!opened;details();box.querySelector('.love-envelope-toggle')?.focus();};
-    box.append(toggle);
+    const items=entries.get(selected)||[];
+    const hasContent=items.length>0;
+    if (hasContent && !opened) {
+      const toggle=document.createElement('button');
+      toggle.type='button';toggle.className='love-envelope-toggle';
+      toggle.setAttribute('aria-expanded','false');
+      toggle.textContent='Open our love letter';
+      toggle.onclick=()=>{
+        opened=true;
+        details();
+        box.querySelector('.love-letter-entry')?.focus();
+      };
+      box.append(toggle);
+    }
     function note(text) {
-      const p=document.createElement('p');p.className='love-letter-note';p.textContent=text;p.hidden=!opened;box.append(p);
+      const p=document.createElement('p');p.className='love-letter-note';p.textContent=text;p.hidden=hasContent&&!opened;box.append(p);
     }
     if (selected===start) note('♡ The day our story began.');
     if (milestone(selected)) note('✧ '+milestone(selected)+' ♡');
-    for (const entry of entries.get(selected)||[]) {
+    for (const entry of items) {
       const link=document.createElement('a');
       link.href=entry.url;link.className='love-letter-entry';link.hidden=!opened;
       link.textContent=entry.kind==='project'?'Finished: '+entry.title:entry.title;
@@ -103,7 +111,7 @@ function refreshPublishedEntries(doc) {
       }
       box.append(link);
     }
-    if (!entries.get(selected)?.length && selected!==start && !milestone(selected)) note('A little space for another memory. ♡');
+    if (!hasContent && selected!==start && !milestone(selected)) note('A little space for another memory. ♡');
     if (status) note(status);
   }
   function render() {
@@ -134,7 +142,8 @@ function refreshPublishedEntries(doc) {
         cell.onclick = () => {
           grid.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
           cell.setAttribute('aria-pressed','true');
-          selected = day; opened=false; details();
+          if (selected!==day) opened=false;
+          selected = day; details();
         };
       }
       grid.append(cell);
