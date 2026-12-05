@@ -177,3 +177,14 @@
 .journal-archive .section-heading h1{font-style:italic;line-height:1.15;font-size:clamp(32px,3.2vw,48px)}
 .journal-archive-intro{color:var(--color-muted);margin-bottom:var(--space-xl)}
 @media(max-width:40rem){.journal-archive .section-heading h1{font-size:clamp(27px,7vw,36px)}}
+
+/* Moments archive: reuse the scrapbook photo gallery and yellow tape. */
+.moments-heading-link{display:block;color:inherit;text-decoration:none}
+.moments-heading-link:hover{color:var(--color-accent)}
+.moments-heading-link:focus-visible{outline-offset:4px}
+.moments-archive{padding-top:var(--space-lg)}
+.moments-archive .post-back{margin-bottom:var(--space-sm)}
+.moments-archive .moments-section{padding-top:var(--space-lg)}
+.moments-archive .section-heading h1{font-style:italic;line-height:1.15;font-size:clamp(32px,3.2vw,48px)}
+.moments-archive-intro{color:var(--color-muted);margin-bottom:var(--space-xl)}
+@media(max-width:40rem){.moments-archive .section-heading h1{font-size:clamp(27px,7vw,36px)}}

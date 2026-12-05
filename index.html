@@ -54,14 +54,8 @@ layout: default
       {% include journal-gallery.html %}
     </section>
   <section id="moments" class="section moments-section">
-    <div class="section-heading"><div class="section-title"><h2>Collected moments</h2><span class="count" aria-label="{{ moments.size }} photo moments">{{ moments.size }}</span></div><a class="button secondary section-add" href="{{ '/admin/' | relative_url }}#/collections/moments/new" aria-label="Add a photo moment"><span aria-hidden="true">+</span> Add</a></div>
-    {% if moments.size > 0 %}
-    <div class="moments-grid">{% for post in moments %}
-      <a class="moment" data-date="{{ post.date | date: '%Y-%m-%d' }}" href="{{ post.url | relative_url }}">{% if post.photo %}{% include cover-photo.html photo=post.photo crop=post.photo_crop alt=post.photo_alt title=post.title loading='lazy' %}{% endif %}<span><strong>{{ post.title | escape }}</strong><small><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%b %-d, %Y' }}</time>{% if post.location and post.location != '' %}<span>{{ post.location | escape }}</span>{% endif %}</small></span></a>
-    {% endfor %}</div>
-    {% else %}
-    <div class="empty-moments"><div><h3>A place for our favorite frames.</h3><p>A weekend away. A very good meal. A little moment worth keeping.</p></div><a class="text-link" href="{{ '/admin/' | relative_url }}#/collections/moments/new">Add our first photo</a></div>
-    {% endif %}
+    <div class="section-heading"><div class="section-title"><h2><a class="moments-heading-link" href="{{ '/moments/' | relative_url }}">Moments</a></h2></div><a class="button secondary section-add" href="{{ '/admin/' | relative_url }}#/collections/moments/new" aria-label="Add a photo moment"><span aria-hidden="true">+</span> Add</a></div>
+    {% include moments-gallery.html %}
   </section>
   <section id="workshop" class="section workshop-section" aria-labelledby="workshop-title">
     <div class="section-heading"><div class="section-title"><h2 id="workshop-title"><a href="{{ '/workshop/' | relative_url }}">宝箱怪Mimic</a></h2></div><a class="button secondary section-add" href="{{ '/workshop/upload/' | relative_url }}">+ Add project</a></div>
