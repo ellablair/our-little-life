@@ -31,7 +31,7 @@ collections:
     editor: {preview: false}
     label: Journal posts
     label_singular: Journal post
-    description: Save draft keeps your changes off the website. When finished, set the status to Ready and choose Publish. Saved drafts and uploads are readable in our public GitHub repository.
+    description: Drafts autosave every 30 seconds. Choose Publish when finished. Saved drafts and uploads are readable in our public GitHub repository.
     folder: _posts
     create: true
     filter: {field: kind, value: journal}
@@ -61,7 +61,7 @@ collections:
     editor: {preview: false}
     label: Photo moments
     label_singular: Photo moment
-    description: Share a photograph and a few words. Save draft first; set Ready and Publish when finished. Saved drafts and uploads are readable in our public GitHub repository.
+    description: Share a photograph and a few words. Drafts autosave every 30 seconds; choose Publish when finished. Saved drafts and uploads are readable in our public GitHub repository.
     folder: _posts
     create: true
     filter: {field: kind, value: moment}
@@ -90,7 +90,7 @@ collections:
     label: 宝箱怪Mimic projects
     label_singular: 宝箱怪Mimic project
     editor: {preview: false}
-    description: Edit a project's title, description, and the day you finished making it. Add new HTML files through 宝箱怪Mimic → Add project. Save draft, then set Ready and Publish to update the website and calendar.
+    description: Edit a project's title, description, and the day you finished making it. Add new HTML files through 宝箱怪Mimic → Add project. Changes autosave every 30 seconds; choose Publish to update the website and calendar.
     folder: _projects
     create: false
     extension: md

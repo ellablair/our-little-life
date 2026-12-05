@@ -112,3 +112,13 @@ body{margin:0;background:#faf5f1;color:#654753;font-family:system-ui,sans-serif}
 .crop-actions button:last-child{background:#85556a;color:white}
 .crop-control button:focus-visible,.crop-dialog :focus-visible{outline:2px solid #85556a;outline-offset:3px}
 @media(max-width:550px){.crop-dialog{padding:18px}.crop-dialog h2{font-size:25px}.crop-slider{font-size:13px}.crop-shape select{font-size:16px}}
+.ours-publishing [class*="-ToolbarSubSectionFirst"],.ours-publishing [class*="-BackStatus"]{display:none}
+.publishing-tools{display:flex;align-items:center;justify-content:flex-end;gap:16px;padding:8px 12px;width:100%;font:13px/1.5 system-ui,sans-serif;color:#654753}
+.publishing-tools [role="status"]{max-width:36ch}
+.publishing-tools[data-error="true"] [role="status"]{color:#9a3e45}
+.publishing-tools button{min-height:44px;padding:10px 22px;border:1px solid #85556a;border-radius:8px;background:#85556a;color:#fffaf5;font:inherit;cursor:pointer}
+.publishing-tools button:hover{background:#654753}
+.publishing-tools button:disabled{opacity:.65;cursor:wait}
+.publishing-tools button:focus-visible{outline:2px solid #85556a;outline-offset:3px}
+@media(max-width:650px){.publishing-tools{justify-content:space-between;gap:12px}.publishing-tools [role="status"]{max-width:25ch;font-size:12px}}
+body:has(.ours-publishing) .Toastify__toast--success{display:none}

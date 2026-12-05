@@ -20,9 +20,10 @@ layout: null
   <script defer src="media.js?v={{ site.time | date: '%s' }}"></script>
   <script defer src="crop.js?v={{ site.time | date: '%s' }}"></script>
   <script defer src="integrated.js?v={{ site.time | date: '%s' }}"></script>
+  <script defer src="publishing.js?v={{ site.time | date: '%s' }}"></script>
 </head>
 <body data-auth-url="{{ site.data.editor.auth_url | escape }}">
-  <p id="editor-offline" class="editor-offline" role="status" hidden>You’re offline. Keep this tab open and reconnect before saving or publishing.</p>
+  <p id="editor-offline" class="editor-offline" role="status" hidden>You’re offline. Keep this tab open; autosave will resume when you reconnect.</p>
   <main id="editor-notice" class="editor-notice">
     <img src="{{ '/assets/favicon.svg' | relative_url }}?v=pink" width="56" height="56" alt="">
     <h1>Our editor</h1>
