@@ -17,7 +17,7 @@ class Element {
 }
 
 async function homepage({ unchanged = false, offline = false, start = '2020-01-01', project = false } = {}) {
-  const nodes = new Map(['love-days', 'month', 'days', 'day-details', 'prev', 'next', 'journal', 'moments', 'workshop'].map(id => [id, new Element()]));
+  const nodes = new Map(['love-days', 'month', 'days', 'day-details', 'prev', 'next', 'journal', 'moments', 'workshop', 'love-milestone', 'milestone-title', 'milestone-date', 'milestone-left', 'milestone-bar'].map(id => [id, new Element()]));
   const link = href => ({ getAttribute: () => href, closest() { return this; }, focus() { this.focused = true; } });
   const oldLink = link('/our-little-life/stories/old/');
   const restoredLink = link('/our-little-life/stories/old/');
@@ -77,4 +77,12 @@ test('completed Workshop games share their date with journal entries and link to
   assert.equal(nodes.get('day-details').children.filter(item => item.href)[0].hidden, false);
   assert.equal(links[1].textContent, 'Finished: Our finished game');
   assert.equal(links[1].href, 'https://ellablair.github.io/our-little-life/workshop/breakout/');
+});
+
+test('milestones count inclusively from the first day', async () => {
+  const { nodes } = await homepage({ start: '2026-11-12' });
+  assert.equal(nodes.get('love-days').textContent, 21);
+  assert.equal(nodes.get('milestone-title').textContent, '30 days together');
+  assert.equal(nodes.get('milestone-left').textContent, 9);
+  assert.ok(nodes.get('days').children.some(day => day.attributes['aria-label']?.includes('30 days together')));
 });

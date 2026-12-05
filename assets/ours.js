@@ -81,7 +81,7 @@ function refreshPublishedEntries(doc) {
     toggle.type='button';toggle.className='love-envelope-toggle';
     toggle.setAttribute('aria-expanded',String(opened));
     toggle.textContent=opened?'Close our little letter':'Open our little letter';
-    toggle.onclick=()=>{opened=!opened;details();};
+    toggle.onclick=()=>{opened=!opened;details();box.querySelector('.love-envelope-toggle')?.focus();};
     box.append(toggle);
     function note(text) {
       const p=document.createElement('p');p.className='love-letter-note';p.textContent=text;p.hidden=!opened;box.append(p);
