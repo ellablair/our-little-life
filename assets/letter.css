@@ -196,3 +196,8 @@
 
 /* Blend the matching journal illustration into the paper texture. */
 .journal-welcome-page .journal-mascot{border-radius:0;mix-blend-mode:darken;filter:brightness(1.008)}
+
+/* Moments follows the Journal and Workshop welcome layout. */
+.moments-welcome-page .moments-mascot{border-radius:0;aspect-ratio:3/2;object-fit:contain}
+.moments-welcome-page .moments-home-link{margin-top:var(--space-xl)}
+.moments-welcome-page .moments-grid{row-gap:var(--space-xl)}

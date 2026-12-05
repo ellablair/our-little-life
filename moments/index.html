@@ -4,14 +4,16 @@ title: Moments
 permalink: /moments/
 ---
 {% assign moments = site.posts | where: 'kind', 'moment' | sort: 'date' | reverse %}
-<main id="main" class="scrapbook-home moments-archive">
-  <a class="text-link post-back" href="{{ '/' | relative_url }}#moments">← Back home</a>
-  <section id="moments" class="section moments-section" aria-labelledby="moments-title">
-    <div class="section-heading">
-      <div class="section-title"><h1 id="moments-title">Moments</h1></div>
-      <a class="button secondary section-add" href="{{ '/admin/' | relative_url }}#/collections/moments/new" aria-label="Add a photo moment"><span aria-hidden="true">+</span> Add</a>
+<main id="main" class="workshop-page moments-archive moments-welcome-page">
+  <header class="workshop-heading mimic-heading">
+    <div class="mimic-welcome">
+      <img class="mimic-mascot moments-mascot" src="{{ '/assets/frieren-rabbits.webp' | relative_url }}" alt="A little elf surrounded by flowers and two fluffy rabbits">
+      <div><h1>Moments</h1><p class="lead">All the little moments we want to keep.</p></div>
     </div>
-    <p class="moments-archive-intro">All the little moments we want to keep.</p>
+    <a class="button" href="{{ '/admin/' | relative_url }}#/collections/moments/new" aria-label="Add a photo moment">+ Add moment</a>
+  </header>
+  <section id="moments" aria-label="All photo moments">
     {% include moments-gallery.html %}
   </section>
+  <a class="text-link moments-home-link" href="{{ '/' | relative_url }}#moments">← Back home</a>
 </main>
