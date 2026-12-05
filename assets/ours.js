@@ -69,6 +69,9 @@ function refreshPublishedEntries(doc) {
     const box = el('day-details');
     box.replaceChildren();
     if (!selected) { box.textContent=status; return; }
+    const items=entries.get(selected)||[];
+    const hasContent=items.length>0;
+    if (!hasContent && selected!==start && !milestone(selected)) { box.textContent=status; return; }
     const heading=document.createElement('strong');
     heading.className='love-letter-date';
     heading.textContent=fullDate(new Date(selected+'T12:00:00'));
@@ -77,8 +80,6 @@ function refreshPublishedEntries(doc) {
     subtitle.className='love-letter-subtitle';
     subtitle.textContent=validStart && selected>=start ? 'Day '+dayNumber(selected)+' of us' : 'Before our story began';
     box.append(subtitle);
-    const items=entries.get(selected)||[];
-    const hasContent=items.length>0;
     if (hasContent && !opened) {
       const toggle=document.createElement('button');
       toggle.type='button';toggle.className='love-envelope-toggle';
@@ -111,7 +112,6 @@ function refreshPublishedEntries(doc) {
       }
       box.append(link);
     }
-    if (!hasContent && selected!==start && !milestone(selected)) note('A little space for another memory. ♡');
     if (status) note(status);
   }
   function render() {

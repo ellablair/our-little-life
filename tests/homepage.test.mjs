@@ -98,7 +98,8 @@ test('empty dates and milestones without posts do not show an envelope', async (
   const details=nodes.get('day-details');
   cells.find(day=>day.attributes['aria-label']==='December 4, 2026').onclick();
   assert.ok(!details.children.some(item=>item.className==='love-envelope-toggle'));
-  assert.ok(details.children.some(item=>item.textContent==='A little space for another memory. ♡' && !item.hidden));
+  assert.equal(details.children.length, 0);
+  assert.equal(details.textContent, '');
   cells.find(day=>day.attributes['aria-label']?.includes('30 days together')).onclick();
   assert.ok(!details.children.some(item=>item.className==='love-envelope-toggle'));
   assert.ok(details.children.some(item=>item.textContent.includes('30 days together') && !item.hidden));
