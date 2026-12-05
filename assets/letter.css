@@ -203,19 +203,25 @@
 .moments-welcome-page .moments-grid{row-gap:var(--space-xl)}
 
 /* Moments: photo keepsake hero, inspired by the approved bunny illustration. */
-.moments-welcome-page .moments-hero{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) auto;align-items:center;gap:clamp(14px,2vw,32px);margin-block:var(--space-sm) var(--space-md)}
+:is(.moments-welcome-page,.journal-welcome-page) .moments-hero{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) auto;align-items:center;gap:clamp(14px,2vw,32px);margin-block:var(--space-sm) var(--space-md)}
 .moments-hero-art{display:block;width:100%;max-width:475px;height:auto;mix-blend-mode:darken;justify-self:center}
 .moments-hero-copy{min-width:0}
 .moments-hero-copy h1{font:italic 400 clamp(3.4rem,6.4vw,6rem)/1.02 var(--font-display);letter-spacing:-.055em;color:var(--color-ink);max-width:none;text-wrap:nowrap}
 .moments-heart-line{display:block;width:min(100%,360px);height:auto;margin-top:-.12rem;color:#cc929b}
 .moments-hero-copy .lead{font:italic 400 clamp(1rem,1.55vw,1.3rem)/1.55 var(--font-outlier);color:var(--color-muted);margin-top:.35rem;max-width:30ch}
-.moments-welcome-page .moments-add{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 19px;min-height:54px;border:1px solid #ad7883;border-radius:999px;background:#ad7883;color:#fff9ed;font:italic 400 clamp(1rem,1.5vw,1.25rem)/1.2 var(--font-outlier);box-shadow:0 5px 0 #e9c8c7;white-space:nowrap}
+:is(.moments-welcome-page,.journal-welcome-page) .moments-add{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 19px;min-height:54px;border:1px solid #ad7883;border-radius:999px;background:#ad7883;color:#fff9ed;font:italic 400 clamp(1rem,1.5vw,1.25rem)/1.2 var(--font-outlier);box-shadow:0 5px 0 #e9c8c7;white-space:nowrap}
 .moments-add>span:first-child{font:400 1.65em/1 var(--font-body)}
 .moments-add svg{width:22px;height:22px;stroke-width:1.7}
-.moments-welcome-page .moments-add:hover{background:#95606f;border-color:#95606f}
-.moments-welcome-page .moments-add:active{transform:translateY(2px);box-shadow:0 3px 0 #e9c8c7}
+:is(.moments-welcome-page,.journal-welcome-page) .moments-add:hover{background:#95606f;border-color:#95606f}
+:is(.moments-welcome-page,.journal-welcome-page) .moments-add:active{transform:translateY(2px);box-shadow:0 3px 0 #e9c8c7}
 .moments-bow-divider{display:flex;align-items:center;gap:14px;color:#c78c98;margin-block:var(--space-md) var(--space-xl)}
 .moments-bow-divider:before,.moments-bow-divider:after{content:"";flex:1;border-top:2px dotted #d5a4af}
 .moments-bow-divider svg{width:48px;height:34px;flex:none}
-@media(max-width:64rem){.moments-welcome-page .moments-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 24px}.moments-hero-art{grid-row:span 2;max-width:425px}.moments-hero-copy{align-self:end}.moments-welcome-page .moments-add{justify-self:start;align-self:start}.moments-hero-copy h1{font-size:clamp(3.2rem,8vw,5.2rem)}}
-@media(max-width:36rem){.moments-welcome-page .moments-hero{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:14px}.moments-hero-art{grid-row:auto;width:min(100%,360px)}.moments-hero-copy h1{font-size:clamp(3rem,12vw,4.6rem)}.moments-heart-line{margin-inline:auto}.moments-hero-copy .lead{max-width:none}.moments-welcome-page .moments-add{justify-self:center}.moments-bow-divider{margin-block:var(--space-lg) var(--space-xl)}}
+@media(max-width:64rem){:is(.moments-welcome-page,.journal-welcome-page) .moments-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 24px}.moments-hero-art{grid-row:span 2;max-width:425px}.moments-hero-copy{align-self:end}:is(.moments-welcome-page,.journal-welcome-page) .moments-add{justify-self:start;align-self:start}.moments-hero-copy h1{font-size:clamp(3.2rem,8vw,5.2rem)}}
+@media(max-width:36rem){:is(.moments-welcome-page,.journal-welcome-page) .moments-hero{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:14px}.moments-hero-art{grid-row:auto;width:min(100%,360px)}.moments-hero-copy h1{font-size:clamp(3rem,12vw,4.6rem)}.moments-heart-line{margin-inline:auto}.moments-hero-copy .lead{max-width:none}:is(.moments-welcome-page,.journal-welcome-page) .moments-add{justify-self:center}.moments-bow-divider{margin-block:var(--space-lg) var(--space-xl)}}
+
+/* Journal shares the Moments keepsake hero, with room for its longer title. */
+.journal-welcome-page .moments-hero-copy h1{font-size:clamp(2.75rem,4.7vw,4.5rem);text-wrap:balance;line-height:1.05;max-width:15ch;overflow-wrap:normal}
+.journal-welcome-page .moments-hero-art{mix-blend-mode:darken;mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent);}
+@media(max-width:64rem){.journal-welcome-page .moments-hero-copy h1{font-size:clamp(2.7rem,5.9vw,4.2rem)}}
+@media(max-width:36rem){.journal-welcome-page .moments-hero-copy h1{font-size:clamp(2.65rem,9.5vw,3.7rem);margin-inline:auto}}
