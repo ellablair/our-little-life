@@ -167,3 +167,13 @@
 @media(max-width:1000px){.site-header.letter-header{gap:16px}.letter-header .brand{flex-basis:290px}.site-header .letter-nav{gap:4px}.site-header .letter-nav a{font-size:16px;padding:10px 9px 13px;gap:5px}}
 @media(max-width:760px){.site-header.letter-header{flex-direction:column;align-items:center;gap:10px;padding-block:13px 20px}.letter-header .brand{flex:0 0 auto;width:min(300px,85vw)}.site-header .letter-nav{width:100%;justify-content:center;gap:5px}.site-header .letter-nav a{flex:1;flex-direction:column;min-width:0;font-size:13px;gap:5px;padding:8px 3px 10px;max-width:120px}.site-header .letter-nav svg{width:20px;height:20px}.site-header .letter-nav a span{white-space:nowrap}.site-header .letter-nav a:last-child{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.letter-header .brand:hover,.site-header .letter-nav a:hover{transform:none}}
+
+/* Journal archive: keep the original scrapbook heading and card style. */
+.journal-heading-link{display:block;color:inherit;text-decoration:none}
+.journal-heading-link:hover{color:var(--color-accent)}
+.journal-heading-link:focus-visible{outline-offset:4px}
+.journal-archive{padding-top:var(--space-lg)}
+.journal-archive .post-back{margin-bottom:var(--space-sm)}
+.journal-archive .section-heading h1{font-style:italic;line-height:1.15;font-size:clamp(32px,3.2vw,48px)}
+.journal-archive-intro{color:var(--color-muted);margin-bottom:var(--space-xl)}
+@media(max-width:40rem){.journal-archive .section-heading h1{font-size:clamp(27px,7vw,36px)}}

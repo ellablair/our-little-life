@@ -1,0 +1,17 @@
+---
+layout: default
+title: Our journal
+permalink: /journal/
+---
+{% assign journal = site.posts | where: 'kind', 'journal' | sort: 'date' | reverse %}
+<main id="main" class="scrapbook-home journal-archive">
+  <a class="text-link post-back" href="{{ '/' | relative_url }}#journal">← Back home</a>
+  <section id="journal" class="section journal-section" aria-labelledby="journal-title">
+    <div class="section-heading">
+      <div class="section-title"><h1 id="journal-title">From our journal</h1></div>
+      <a class="button secondary section-add" href="{{ '/admin/' | relative_url }}#/collections/journal/new" aria-label="Add a journal post"><span aria-hidden="true">+</span> Add</a>
+    </div>
+    <p class="journal-archive-intro">All our little stories, kept in one place.</p>
+    {% include journal-gallery.html %}
+  </section>
+</main>

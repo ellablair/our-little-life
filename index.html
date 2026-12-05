@@ -50,20 +50,8 @@ layout: default
     </aside>
   </section>
   <section id="journal" class="section journal-section">
-      <div class="section-heading"><div class="section-title"><h2>From our journal</h2><span class="count" aria-label="{{ journal.size }} journal posts">{{ journal.size }}</span></div><a class="button secondary section-add" href="{{ '/admin/' | relative_url }}#/collections/journal/new" aria-label="Add a journal post"><span aria-hidden="true">+</span> Add</a></div>
-      {% if journal.size > 0 %}
-      <div class="entry-grid">{% for post in journal %}
-        <a class="entry-card" data-date="{{ post.date | date: '%Y-%m-%d' }}" href="{{ post.url | relative_url }}">
-          <div class="entry-photo{% unless post.photo %} paper-photo{% endunless %}">
-            {% if post.photo %}{% include cover-photo.html photo=post.photo crop=post.photo_crop alt=post.photo_alt title=post.title loading='lazy' %}{% else %}<span class="paper-title">{{ post.title | escape }}</span>{% endif %}
-          </div>
-          <div class="entry-copy"><div class="entry-meta"><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%b %-d, %Y' }}</time>{% if post.location and post.location != '' %}<span>{{ post.location | escape }}</span>{% endif %}</div>
-          <h3>{{ post.title | escape }}</h3><p>{{ post.excerpt | strip_html | normalize_whitespace | truncate: 150 | escape }}</p><span class="text-link">Read our story</span></div><span class="card-doodle" aria-hidden="true">{% include icon.html name='heart' %}</span>
-        </a>
-      {% endfor %}</div>
-      {% else %}
-      <div class="empty-journal"><h3>The beginning of something lovely.</h3><p>Our stories will find a home here. The big adventures, the small discoveries, and the days we just want to remember.</p><a class="text-link" href="{{ '/admin/' | relative_url }}#/collections/journal/new">Write our first entry</a></div>
-      {% endif %}
+      <div class="section-heading"><div class="section-title"><h2><a class="journal-heading-link" href="{{ '/journal/' | relative_url }}">From our journal</a></h2></div><a class="button secondary section-add" href="{{ '/admin/' | relative_url }}#/collections/journal/new" aria-label="Add a journal post"><span aria-hidden="true">+</span> Add</a></div>
+      {% include journal-gallery.html %}
     </section>
   <section id="moments" class="section moments-section">
     <div class="section-heading"><div class="section-title"><h2>Collected moments</h2><span class="count" aria-label="{{ moments.size }} photo moments">{{ moments.size }}</span></div><a class="button secondary section-add" href="{{ '/admin/' | relative_url }}#/collections/moments/new" aria-label="Add a photo moment"><span aria-hidden="true">+</span> Add</a></div>
