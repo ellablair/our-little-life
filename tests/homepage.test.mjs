@@ -71,6 +71,10 @@ test('completed Workshop games share their date with journal entries and link to
   day.onclick();
   const links = nodes.get('day-details').children.filter(item => item.href);
   assert.equal(links.length, 2);
+  assert.equal(links[0].hidden, true);
+  const envelope = nodes.get('day-details').children.find(item => item.className === 'love-envelope-toggle');
+  envelope.onclick();
+  assert.equal(nodes.get('day-details').children.filter(item => item.href)[0].hidden, false);
   assert.equal(links[1].textContent, 'Finished: Our finished game');
   assert.equal(links[1].href, 'https://ellablair.github.io/our-little-life/workshop/breakout/');
 });

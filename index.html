@@ -38,15 +38,30 @@ layout: default
     <aside class="calendar-column" aria-label="Our days together">
       <section class="love-calendar" data-start="{{ profile.together_since | escape }}" aria-label="Our calendar">
         <span class="paper-tape calendar-tape" aria-hidden="true"></span>
-        <div class="love-count"><div class="day-counter"><strong id="love-days">…</strong><span>days together</span></div><p>Together since <time datetime="{{ profile.together_since | escape }}">{{ profile.together_since | date: '%B %-d, %Y' }}</time></p></div>
-        <div class="month-bar"><button type="button" id="prev" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><h2 id="month" aria-live="polite"></h2><button type="button" id="next" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button></div>
-        <div class="weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
-        <div id="days"></div>
-        <div class="cal-key"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S2 15 2 8a5 5 0 0 1 10-1A5 5 0 0 1 22 8c0 7-10 13-10 13Z"/></svg> Our first day</span><span><svg class="published-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S2 15 2 8a5 5 0 0 1 10-1A5 5 0 0 1 22 8c0 7-10 13-10 13Z"/></svg> Entries &amp; projects</span></div>
+        <div class="love-count">
+          <p class="love-kicker">Our little forever</p>
+          <div class="love-counter-art">
+            <svg viewBox="0 45 350 110" aria-hidden="true"><g transform="translate(8 55) rotate(-8 38 45)" stroke="#a97e72" stroke-width="1.6" stroke-linejoin="round" fill="#fff5e8"><ellipse cx="26" cy="23" rx="9" ry="23" transform="rotate(-15 26 23)"/><ellipse cx="47" cy="22" rx="9" ry="23" transform="rotate(12 47 22)"/><ellipse cx="26" cy="23" rx="4.4" ry="15" fill="#f2c3c2" stroke="none"/><ellipse cx="47" cy="22" rx="4.4" ry="15" fill="#f2c3c2" stroke="none"/><ellipse cx="37" cy="61" rx="33" ry="27"/><path d="M24 58q4-6 8 0m10 0q4-6 8 0M33 65q4 6 8 0" fill="none" stroke="#80584f" stroke-linecap="round"/><ellipse cx="18" cy="66" rx="7" ry="4" fill="#efbbba" stroke="none"/><ellipse cx="56" cy="66" rx="7" ry="4" fill="#efbbba" stroke="none"/><path d="M22 83q15 7 30 0l-1 10H23Z" fill="#cb929c"/><path d="m24 86-7 12 13-5" fill="#cb929c"/></g><g transform="translate(267 55) rotate(8 38 45)" stroke="#a97e72" stroke-width="1.6" stroke-linejoin="round" fill="#fff5e8"><ellipse cx="26" cy="23" rx="9" ry="23" transform="rotate(-15 26 23)"/><ellipse cx="47" cy="22" rx="9" ry="23" transform="rotate(12 47 22)"/><ellipse cx="26" cy="23" rx="4.4" ry="15" fill="#f2c3c2" stroke="none"/><ellipse cx="47" cy="22" rx="4.4" ry="15" fill="#f2c3c2" stroke="none"/><ellipse cx="37" cy="61" rx="33" ry="27"/><path d="M24 58q4-6 8 0m10 0q4-6 8 0M33 65q4 6 8 0" fill="none" stroke="#80584f" stroke-linecap="round"/><ellipse cx="18" cy="66" rx="7" ry="4" fill="#efbbba" stroke="none"/><ellipse cx="56" cy="66" rx="7" ry="4" fill="#efbbba" stroke="none"/><path d="M46 36Q25 18 31 41L47 42Q72 22 66 45L46 42Z" fill="#d49aa1"/><circle cx="47" cy="40" r="4" fill="#c68b99"/></g><path d="M101 78C83 64 94 57 101 66C108 57 119 64 101 78M248 68C230 54 241 47 248 56C255 47 266 54 248 68" fill="#dbabb3"/><g stroke="#d8b78e" stroke-width="1.5" stroke-linecap="round"><path d="M112 115h10m-5-5v10M235 109h12m-6-6v12"/></g></svg>
+            <div class="day-counter"><strong id="love-days">…</strong><span>days of us</span></div>
+          </div>
+          <p>Since <time datetime="{{ profile.together_since | escape }}">{{ profile.together_since | date: '%B %-d, %Y' }}</time></p>
+          <div class="love-heart-rule" aria-hidden="true"><span>♥</span></div>
+        </div>
+        <div class="love-month-card">
+          <div class="month-bar"><button type="button" id="prev" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><h2 id="month" aria-live="polite"></h2><button type="button" id="next" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button></div>
+          <div class="weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+          <div id="days"></div>
+          <div class="cal-key"><span><i class="love-icon first-icon" aria-hidden="true"></i>First day</span><span><i class="love-icon journal-icon" aria-hidden="true"></i>Journal</span><span><i class="love-icon moment-icon" aria-hidden="true"></i>Moments</span><span><i class="love-icon project-icon" aria-hidden="true"></i>Projects</span><span><i class="love-icon milestone-icon" aria-hidden="true"></i>Milestones</span></div>
+        </div>
         <div id="day-details" aria-live="polite"></div>
+        <div id="love-milestone" class="love-milestone" hidden>
+          <span class="milestone-gift" aria-hidden="true">♔</span>
+          <div class="milestone-copy"><strong id="milestone-title"></strong><span id="milestone-date"></span><div class="milestone-progress" role="progressbar" aria-label="Progress toward next milestone" aria-valuemin="0" aria-valuemax="100"><span id="milestone-bar"></span></div></div>
+          <div class="milestone-count"><strong id="milestone-left"></strong><span>days to go</span></div>
+        </div>
         <noscript><p>Enable JavaScript to browse the calendar. All published entries are listed in Journal and Moments.</p></noscript>
       </section>
-      <p class="calendar-note">the best part is doing it together.</p>
+      <p class="calendar-note">the best part is doing it together. ♡</p>
     </aside>
   </section>
   <section id="journal" class="section journal-section">
