@@ -99,9 +99,10 @@
 .hero .hero-letter > .letter-lede {
   max-width: 34ch;
   margin: 1.42rem 0 1.48rem;
-  color: #624e53;
-  font: 400 1.025rem/1.62 "DM Sans", system-ui, sans-serif;
-  letter-spacing: -.009em;
+  color: #72545e;
+  font: italic 400 clamp(1.2rem, 1.65vw, 1.42rem)/1.5 "Instrument Serif", Georgia, serif;
+  letter-spacing: .012em;
+  text-wrap: pretty;
 }
 .hero-letter .letter-cta {
   min-height: 46px;
@@ -142,7 +143,7 @@
 
   .hero .hero-letter { padding: .95rem 0 .7rem; }
   .hero .hero-letter h1 { font-size: clamp(3.2rem, 13.5vw, 3.9rem); }
-  .hero .hero-letter > .letter-lede { max-width: 32ch; font-size: 1rem; margin: 1.16rem 0 1.22rem; }
+  .hero .hero-letter > .letter-lede { max-width: 32ch; font-size: 1.2rem; margin: 1.16rem 0 1.22rem; }
   .letter-signoff { margin-top: 1.25rem; }
   .signoff-names { font-size: 2.25rem; }
 }
