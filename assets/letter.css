@@ -253,3 +253,18 @@
 
 /* The letter is an envelope with a little wax heart seal. */
 .love-envelope-toggle:before{content:"";width:min(100%,116px);height:65px;margin:0 auto 6px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Crect x='4' y='5' width='152' height='80' rx='6' fill='%23fff9f0' stroke='%23d6aab3' stroke-width='2'/%3E%3Cpath d='M5 9 80 57 155 9M5 82 55 43M155 82 105 43' fill='none' stroke='%23d6aab3' stroke-width='1.7'/%3E%3Cpath d='M80 65C46 42 67 31 80 46C93 31 114 42 80 65' fill='%23c68f9d'/%3E%3C/svg%3E")}.love-envelope-toggle[aria-expanded=true]:before{content:"✉";height:auto;width:auto;background:none}.milestone-gift{width:24px;height:24px;flex:none}.love-letter-entry[data-kind]:before{content:"";display:inline-block;width:13px;height:13px;flex:none;background:#ac7387;mask:var(--love-icon) center/contain no-repeat;-webkit-mask:var(--love-icon) center/contain no-repeat}.love-letter-entry[data-kind="journal"]{--love-icon:var(--journal-symbol)}.love-letter-entry[data-kind="moment"]{--love-icon:var(--moment-symbol)}.love-letter-entry[data-kind="project"]{--love-icon:var(--project-symbol)}
+
+/* Minimal Morandi scrapbook counter — approved stationery design. */
+.love-calendar .calendar-tape{background:repeating-linear-gradient(90deg,#d5a4af55 0 10px,transparent 10px 20px),repeating-linear-gradient(0deg,#d5a4af55 0 10px,#fff4ec 10px 20px);width:85px;height:22px}
+.love-calendar .scrapbook-counter{padding:8px 0 10px}
+.scrapbook-counter .love-counter-art{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.28fr) minmax(0,1fr);gap:2px;align-items:center;min-height:0;margin:4px 0 8px}
+.scrapbook-counter .love-counter-art>svg{position:static;inset:auto;width:100%;height:auto;max-width:108px;justify-self:center;overflow:visible;stroke:none;fill:none}
+.scrapbook-counter .day-counter{max-width:none;min-width:0;gap:4px;padding:0;justify-self:stretch}
+.scrapbook-counter .day-counter strong{font-size:clamp(2.65rem,4.8vw,4.75rem);line-height:1;letter-spacing:-.045em;color:var(--color-accent);max-width:100%;overflow-wrap:anywhere}
+.scrapbook-counter .day-counter>span{position:relative;isolation:isolate;font-size:clamp(.95rem,1.5vw,1.4rem);line-height:1.3;letter-spacing:0}
+.scrapbook-counter .day-counter>span:after{content:"";position:absolute;left:-4px;right:-4px;bottom:0;height:.38em;background:#ecd0d1;border-radius:99px;z-index:-1}
+.scrapbook-counter>p{color:#937780;font-size:clamp(.69rem,1vw,.83rem);margin-top:4px}
+.scrapbook-counter .love-heart-rule{gap:9px;margin:9px 12px 0;color:#d3a0aa}
+.scrapbook-counter .love-heart-rule:before,.scrapbook-counter .love-heart-rule:after{border-top:1px solid #d5a4af}
+.scrapbook-counter .love-heart-rule svg{width:29px;height:17px;flex:none}
+@media(max-width:40rem){.scrapbook-counter .day-counter strong{font-size:clamp(2.8rem,12vw,4rem)}.scrapbook-counter .day-counter>span{font-size:1.15rem}}
