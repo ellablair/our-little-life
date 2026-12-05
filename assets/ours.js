@@ -68,10 +68,13 @@ function refreshPublishedEntries(doc) {
   function details() {
     const box = el('day-details');
     box.replaceChildren();
+    box.removeAttribute('data-letter-state');
     if (!selected) { box.textContent=status; return; }
     const items=entries.get(selected)||[];
     const hasContent=items.length>0;
     if (!hasContent && selected!==start && !milestone(selected)) { box.textContent=status; return; }
+    const isPaper=opened || !hasContent;
+    box.setAttribute('data-letter-state',isPaper?'paper':'sealed');
     const heading=document.createElement('strong');
     heading.className='love-letter-date';
     heading.textContent=fullDate(new Date(selected+'T12:00:00'));
@@ -80,6 +83,14 @@ function refreshPublishedEntries(doc) {
     subtitle.className='love-letter-subtitle';
     subtitle.textContent=validStart && selected>=start ? 'Day '+dayNumber(selected)+' of us' : 'Before our story began';
     box.append(subtitle);
+    if (isPaper) {
+      const stamp=document.createElement('span');
+      stamp.className='letter-postage';stamp.setAttribute('aria-hidden','true');
+      box.append(stamp);
+      const rule=document.createElement('span');
+      rule.className='letter-paper-rule';rule.setAttribute('aria-hidden','true');
+      rule.textContent='♥';box.append(rule);
+    }
     if (hasContent && !opened) {
       const toggle=document.createElement('button');
       toggle.type='button';toggle.className='love-envelope-toggle';
@@ -100,19 +111,25 @@ function refreshPublishedEntries(doc) {
     for (const entry of items) {
       const link=document.createElement('a');
       link.href=entry.url;link.className='love-letter-entry';link.hidden=!opened;
-      link.textContent=entry.kind==='project'?'Finished: '+entry.title:entry.title;
       link.setAttribute('data-kind',entry.kind);
-      if (entry.photo) {
-        try {
-          const url=new URL(entry.photo,home);
-          if (url.protocol==='https:' || url.protocol==='http:') {
-            const img=document.createElement('img');img.src=url.href;img.alt='';img.loading='lazy';img.className='love-letter-thumb';link.append(img);
-          }
-        } catch {}
-      }
+      const icon=document.createElement('span');
+      icon.className='letter-entry-icon';icon.setAttribute('aria-hidden','true');
+      link.append(icon);
+      const title=document.createElement('span');
+      title.className='letter-entry-title';title.textContent=entry.title;
+      link.append(title);
+      const arrow=document.createElement('span');
+      arrow.className='letter-entry-arrow';arrow.textContent='↗';arrow.setAttribute('aria-hidden','true');
+      link.append(arrow);
       box.append(link);
     }
     if (status) note(status);
+    if (isPaper) {
+      const sign=document.createElement('div');sign.className='letter-paper-signoff';
+      const intro=document.createElement('span');intro.textContent='with love,';
+      const names=document.createElement('span');names.className='letter-signature';names.textContent='Ella & Blair ♡';
+      sign.append(intro,names);box.append(sign);
+    }
   }
   function render() {
     const days = 1 + (Date.parse(today) - Date.parse(start)) / 86400000;

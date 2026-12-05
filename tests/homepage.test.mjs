@@ -76,11 +76,14 @@ test('completed Workshop games share their date with journal entries and link to
   assert.equal(envelope.textContent, 'Open our love letter');
   envelope.onclick();
   assert.equal(nodes.get('day-details').children.filter(item => item.href)[0].hidden, false);
+  assert.equal(nodes.get('day-details').attributes['data-letter-state'], 'paper');
+  assert.ok(nodes.get('day-details').children.some(item => item.className === 'letter-postage'));
+  assert.ok(nodes.get('day-details').children.some(item => item.className === 'letter-paper-signoff'));
   assert.ok(!nodes.get('day-details').children.some(item => item.className === 'love-envelope-toggle'));
   day.onclick();
   assert.ok(!nodes.get('day-details').children.some(item => item.className === 'love-envelope-toggle'));
   assert.equal(nodes.get('day-details').children.filter(item => item.href)[0].hidden, false);
-  assert.equal(links[1].textContent, 'Finished: Our finished game');
+  assert.equal(links[1].children.find(item => item.className === 'letter-entry-title').textContent, 'Our finished game');
   assert.equal(links[1].href, 'https://ellablair.github.io/our-little-life/workshop/breakout/');
 });
 
