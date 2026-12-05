@@ -193,3 +193,6 @@
 .journal-welcome-page .journal-mascot{border-radius:var(--radius-card)}
 .journal-welcome-page .journal-home-link{margin-top:var(--space-xl)}
 .journal-welcome-page .entry-grid{row-gap:var(--space-xl)}
+
+/* Blend the matching journal illustration into the paper texture. */
+.journal-welcome-page .journal-mascot{border-radius:0;mix-blend-mode:darken;filter:brightness(1.008)}
