@@ -186,7 +186,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   check(%w[title description completed_on source download_name cover layout].all? { |name| projects['fields'].any? { |field| field['name'] == name } }, 'Project editing must preserve files and expose completion dates.')
 
   journal_archive = File.read(File.join(output, 'journal', 'index.html'))
-  check(journal_archive.include?('data-post-id="section-journal"') && journal_archive.include?('data-extended-thread="true"'), 'Journal archive must have its own Notes thread.')
+  check(!journal_archive.include?('id="comments"') && !journal_archive.include?('data-post-id="section-journal"'), 'Journal archive must not show a Notes section.')
   workshop = File.read(File.join(output, 'workshop', 'index.html'))
   check(workshop.include?('data-post-id="section-workshop"') && workshop.include?('data-extended-thread="true"'), 'Workshop archive must have its own Notes thread.')
   check(index.match?(/class="workshop-entry"[^>]*data-entry-title="Calendar game"[^>]*data-date="2000-01-03"/), 'Completed games must supply their real dates to the calendar.')
