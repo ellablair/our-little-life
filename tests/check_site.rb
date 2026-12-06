@@ -144,6 +144,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   check(post.include?("media-src 'self'"), 'Published posts must allow their own uploaded videos.')
   check(post.include?('viewBox="10 5 60 40"'), 'The chosen crop must render on the published post.')
   check(post.include?('<h2 id="comments-heading">Notes</h2>'), 'Every post must include its comment section.')
+  check(post.include?('class="button comment-signin" type="button"') && post.include?('class="comment-signin-note"') && post.include?('<span>Sign in to comment</span>'), 'The illustrated sign-in must remain an accessible real button.')
   check(post.scan('class="notes-unified-logo"').length == 1 && !post.include?('class="notes-reading-bunnies"'), 'Notes must use one unified left-side illustration.')
   check(post.include?('Everyone can read these notes. Only Ella and Blair can sign in and leave a comment.'), 'Comment permissions must be explained in full.')
   check(post.include?('A note with &lt;script&gt;'), 'Comment text must render safely as text.')

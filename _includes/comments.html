@@ -15,7 +15,28 @@
     {% endif %}{% endfor %}
   </ol>
   <p class="comments-empty"{% if visible_notes > 0 %} hidden{% endif %}><span class="empty-note-bunny" aria-hidden="true"></span><span>No comments yet.</span><span class="empty-note-heart" aria-hidden="true">♡</span></p>
-  <button class="button comment-signin" type="button">Sign in to comment</button>
+  <button class="button comment-signin" type="button">
+    <svg class="comment-signin-note" viewBox="0 0 72 66" aria-hidden="true" focusable="false">
+      <g transform="rotate(-18 30 35)" stroke="#a66b72" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="9" y="9" width="45" height="51" rx="8" fill="#fff5e6"/>
+        <path d="M9 24h5M9 36h5M9 48h5" fill="none"/>
+        <path d="M25 27c-5-7-4-12 0-12 3 0 5 4 6 8 0-7 3-10 6-9 4 1 4 6 2 11 7 2 8 9 3 13-5 4-15 4-19-1-3-4-2-7 2-10Z" fill="#fff7eb"/>
+        <g fill="#a66b72" stroke="none"><circle cx="29" cy="31" r="1.4"/><circle cx="37" cy="31" r="1.4"/><circle cx="33" cy="34" r="1.2"/></g>
+        <path d="M23 45h21M23 51h16" stroke="#dfa6a7" stroke-width="3.6" fill="none"/>
+      </g>
+      <g transform="rotate(29 56 38)" stroke="#a66b72" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M50 20a7 7 0 0 1 14 0v28l-7 11-7-11Z" fill="#efa6a9"/>
+        <path d="M50 22v-3a7 7 0 0 1 14 0v3Z" fill="#fff1df"/>
+        <path d="M50 48h14l-7 11Z" fill="#fff1df"/>
+        <path d="m55 56 2 3 2-3" fill="#a66b72"/>
+        <path d="M54 27v16" stroke="#ffd5cd" stroke-width="3"/>
+      </g>
+      <path d="m7 10-4-4M13 5l-1-4M3 18l-3-1" stroke="#ffe4b9" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+    </svg>
+    <span>Sign in to comment</span>
+    <svg class="comment-signin-rays rays-left" viewBox="0 0 23 52" aria-hidden="true" focusable="false"><path d="M19 12 7 2M15 26 1 23M19 40 6 49" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg>
+    <svg class="comment-signin-rays rays-right" viewBox="0 0 23 52" aria-hidden="true" focusable="false"><path d="M4 12 16 2M8 26 22 23M4 40 17 49" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg>
+  </button>
   <label class="comment-remember" hidden><input class="comment-remember-check" type="checkbox" checked> Remember me for 30 days</label>
   <div class="comment-session" hidden><span class="comment-identity"></span><button type="button" class="comment-signout">Sign out</button></div>
   <form class="comment-form" hidden>

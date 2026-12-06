@@ -393,3 +393,27 @@ body>footer.love-footer .footer-with-love{order:0;width:auto;margin:0;color:#855
 
 /* Compact comment session controls, consistent with the paper palette. */
 .love-notes .comment-remember{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px auto 0;color:#85556a;font-size:.76rem;line-height:1.4}.love-notes .comment-remember-check{accent-color:#ad7883;width:15px;height:15px;margin:0}.love-notes .comment-session{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 8px;color:#85556a;font-size:.84rem}.love-notes .comment-identity{background:#f4e4e5;padding:5px 10px;border-radius:999px}.love-notes .comment-signout{appearance:none;border:0;background:transparent;color:#85556a;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit;min-height:32px}.love-notes .comment-signin:disabled,.love-notes .comment-signout:disabled{opacity:.6;cursor:not-allowed}.love-notes [hidden]{display:none!important}
+
+/* Illustrated stationery sign-in capsule: real button, live text and crisp SVG. */
+.love-notes .comment-signin{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  gap:10px;width:max-content;max-width:calc(100% - 54px);min-height:52px;
+  margin:16px auto 8px;padding:4px 20px 4px 13px;
+  border:1px solid #b47d83;border-radius:999px;
+  background:linear-gradient(110deg,#bc858a 0%,#b87c82 55%,#b27a81 100%);
+  box-shadow:0 3px 0 #d5a7aa;color:#fff6e8;
+  font:italic 400 clamp(1rem,2.8vw,1.22rem)/1.15 Georgia,serif;
+  white-space:normal;text-align:center;
+  transition:background .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.love-notes .comment-signin:before{content:none;display:none}
+.love-notes .comment-signin .comment-signin-note{width:50px;height:46px;flex:0 0 50px;overflow:visible;fill:none;stroke:none}
+.love-notes .comment-signin .comment-signin-rays{position:absolute;top:50%;width:19px;height:44px;transform:translateY(-50%);color:#d6a2a6;pointer-events:none;overflow:visible}
+.love-notes .comment-signin .rays-left{left:-27px}
+.love-notes .comment-signin .rays-right{right:-27px}
+.love-notes .comment-signin:not(:disabled):hover{background:linear-gradient(110deg,#b77e85,#a96e79);transform:translateY(-1px);box-shadow:0 4px 0 #d5a7aa}
+.love-notes .comment-signin:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 #d5a7aa}
+.love-notes .comment-signin:focus-visible{outline:2px solid #85556a;outline-offset:4px}
+.love-notes .comment-signin[hidden]{display:none!important}
+@media(max-width:420px){.love-notes .comment-signin{gap:7px;padding-inline:10px 13px;font-size:1rem;max-width:calc(100% - 42px)}.love-notes .comment-signin .comment-signin-note{width:39px;height:40px;flex-basis:39px}.love-notes .comment-signin .comment-signin-rays{width:15px;height:35px}.love-notes .comment-signin .rays-left{left:-21px}.love-notes .comment-signin .rays-right{right:-21px}}
+@media(prefers-reduced-motion:reduce){.love-notes .comment-signin{transition:none}}
