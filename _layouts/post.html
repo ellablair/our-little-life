@@ -25,7 +25,7 @@ layout: default
         {% include cover-photo.html photo=page.photo crop=page.photo_crop alt=page.photo_alt title=page.title class='post-photo' %}
       {% endif %}
     {% endif %}
-    <div class="post-copy">{% assign visible_story = story_body | strip %}{% unless visible_story == '' %}<div class="post-body">{{ story_body }}</div>{% endunless %}<div class="post-signature">with love, {{ page.author | escape }} <span aria-hidden="true">♡</span></div></div>
+    {% assign visible_story = story_body | strip %}{% unless visible_story == '' %}<div class="post-copy"><div class="post-body">{{ story_body }}</div></div>{% endunless %}
   </article>
   {% assign editor_collection = 'journal' %}{% if page.kind == 'moment' %}{% assign editor_collection = 'moments' %}{% endif %}
   {% assign entry_slug = page.path | split: '/' | last | remove: '.md' | uri_escape %}

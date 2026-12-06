@@ -29,8 +29,8 @@
   function finishEdit() {
     editing = null;
     input.value = draft; draft = '';
-    label.textContent = 'A note from you';
-    send.textContent = 'Send with love ♡';
+    label.textContent = 'Your comment';
+    send.textContent = 'Post comment';
     cancel.hidden = true;
     setBusy(busy);
   }
@@ -47,7 +47,7 @@
         editing = { id: item.dataset.commentId, revision: item.dataset.revision };
         input.value = item.querySelector('.comment-body').textContent;
         label.textContent = 'Edit your comment'; send.textContent = 'Save changes'; cancel.hidden = false;
-        status.textContent = 'Update your note, then save your changes.';
+        status.textContent = 'Update your comment, then save your changes.';
         setBusy(false); input.focus();
       });
       const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Delete';
@@ -124,9 +124,9 @@
         signIn.hidden = true;
         form.hidden = false;
         refreshActions();
-        status.textContent = 'Signed in. You can leave a note or edit/delete your own comments.';
+        status.textContent = 'Signed in. You can post, edit or delete your own comments.';
         input.focus();
-      } catch (error) { status.textContent = error.message || 'Sign in to leave a comment.'; }
+      } catch (error) { status.textContent = error.message || 'Sign in to comment.'; }
       finish();
     };
     window.addEventListener('message', receive);
@@ -149,7 +149,7 @@
     const payload = editing ? { ...editing, action: 'update', body } : pending;
     const wasEditing = Boolean(editing);
     setBusy(true);
-    status.textContent = wasEditing ? 'Saving your changes…' : 'Saving your note…';
+    status.textContent = wasEditing ? 'Saving your changes…' : 'Saving your comment…';
     try {
       const data = await request(payload);
       renderComment(data.comment, payload.id);
