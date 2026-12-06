@@ -115,3 +115,36 @@ test('author selector writes the real author field and retains a legacy author u
   assert.equal(nodes(legacy).find(node => node.tag === 'select').props.disabled, true);
   assert.ok(nodes(legacy).some(node => node.tag === 'option' && node.props.value === 'A previous author'));
 });
+
+test('new photos open the native picker once, and existing photos do not auto-open it', () => {
+  let opened = 0, scheduled = 0;
+  const { widgets } = setup({ requestAnimationFrame: fn => { scheduled++; fn(); return 1; } });
+  const media = widgets.get('story-media').controlComponent;
+  const props = { isNewEditorComponent: true, field: { get: () => [{ get: () => 'image' }] },
+    value: { toJS: () => ({}) } };
+  const instance = { props, element: { isConnected: true, querySelectorAll: () => [
+    { textContent: 'Choose an image', disabled: false, click: () => opened++ },
+    { textContent: 'Cancel insertion', click: () => assert.fail('Must not cancel insertion') },
+  ] }, choosePhoto: media.choosePhoto };
+  media.componentDidMount.call(instance);
+  assert.equal(scheduled, 1); assert.equal(opened, 1);
+  media.componentDidMount.call({ ...instance, props: { ...props, isNewEditorComponent: false } });
+  media.componentDidMount.call({ ...instance, props: { ...props, value: { toJS: () => ({ image: '/assets/photos/old.jpg' }) } } });
+  assert.equal(opened, 1);
+});
+test('removing a photo leaves no visible undo card and retains the original file reference', () => {
+  const media = setup().widgets.get('story-media').controlComponent;
+  const data = { image: '/assets/photos/memory.jpg', caption: 'A memory' };
+  const writes = [];
+  const props = { value: { toJS: () => data, set: (key, value) => ({ ...data, [key]: value }) },
+    field: { get: key => key === 'id' ? 'image' : { toArray: () => [] } },
+    getAsset: value => value, onChange: value => writes.push(value) };
+  const tree = media.render.call({ props, state: { editing: false } });
+  nodes(tree).find(node => node.props?.className === 'integrated-media-remove').props.onClick();
+  assert.equal(writes[0].removed, true);
+  assert.equal(writes[0].image, data.image);
+  const hidden = media.render.call({ props: { ...props, value: { toJS: () => writes[0] } }, state: { editing: false } });
+  assert.equal(hidden.props.hidden, true);
+  assert.equal(nodes(hidden).some(node => node.tag === 'button' && node.children.includes('Undo')), false);
+  assert.equal(nodes(hidden).some(node => node.tag === 'figure'), false);
+});

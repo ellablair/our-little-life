@@ -183,3 +183,11 @@ test('shortcut clicks do not immediately trigger the native menu outside-click d
   for (const button of buttons) button.props.onClick({ stopPropagation: () => actions.push('stop outside click') });
   assert.deepEqual(actions, ['stop outside click', 'Image', 'stop outside click', 'Video']);
 });
+
+test('the media and bunny tools share the sticky toolbar without changing native writing control', () => {
+  const control = loadPreviews().widgets.get('richtext').controlComponent;
+  const wrapper = control.render.call({ props: {} });
+  const toolbar = nodes(wrapper).find(node => node.props?.role === 'toolbar');
+  assert.ok(toolbar.props.className.includes('integrated-sticky-tools'));
+  assert.equal(wrapper.children[0].tag, 'NativeControl');
+});

@@ -136,6 +136,28 @@
   const objectControl = CMS.getWidget('object').control;
   const Media = window.createClass({
     getInitialState() { return { editing: false }; },
+    componentDidMount() {
+      // A new photo opens the real Decap media picker once, after its
+      // embedded file control has mounted. Existing photos never auto-open.
+      const data = this.props.value?.toJS?.() || this.props.value || {};
+      if (this.props.isNewEditorComponent && !this.props.isDisabled && !data.removed
+          && !data.image && this.props.field.get('fields').some(field => field.get('name') === 'image')) {
+        this.openFrame = requestAnimationFrame(() => {
+          if (this.element?.isConnected) this.choosePhoto(false);
+        });
+      }
+    },
+    componentWillUnmount() { if (this.openFrame !== undefined) cancelAnimationFrame(this.openFrame); },
+    choosePhoto(replace) {
+      if (this.props.isDisabled) return false;
+      const label = replace ? 'chooseDifferent' : 'choose';
+      const expected = this.props.t?.('editor.editorWidgets.image.' + label) || (replace ? 'Choose different image' : 'Choose an image');
+      const button = Array.from(this.element?.querySelectorAll('.integrated-media-fields button') || [])
+        .find(item => !item.disabled && item.textContent.trim() === expected);
+      if (!button) return false;
+      button.click();
+      return true;
+    },
     shouldComponentUpdate() { return true; },
     getWrappedInstance() { return this.control || this; },
     getValidateValue() { return this.props.value; },
@@ -147,14 +169,15 @@
       const removed = !!data.removed;
       const editing = this.state.editing || !available;
       const getAsset = (path, field) => this.props.getAsset(typeof path === 'string' ? path.replace(/^\/(?:our-little-life\/)?assets\/photos\//, '') : path, field);
-      return h('div', { className: 'integrated-media' + (removed ? ' is-removed' : ''), 'data-media-type': id },
+      return h('div', { className: 'integrated-media' + (removed ? ' is-removed' : ''), 'data-media-type': id,
+        ref: element => { this.element = element; }, hidden: removed },
         !removed && available && definition ? h('div', { className: 'integrated-media-preview', onClick: id === 'image' ? () => this.setState({ editing: !editing }) : undefined },
           definition.toPreview(data, getAsset, this.props.field.get('fields').toArray())) : null,
         !removed ? h('div', { className: 'integrated-media-actions' },
-          available ? h('button', { type: 'button', className: 'integrated-media-edit', onClick: () => this.setState({ editing: !editing }) }, editing ? 'Done editing' : id === 'image' ? 'Edit photo' : 'Edit video') : null,
-          h('button', { type: 'button', className: 'integrated-media-remove', onClick: () => this.props.onChange(this.props.value.set('removed', true)) }, id === 'image' ? 'Remove photo' : 'Remove video')) : null,
-        removed ? h('p', { className: 'integrated-media-removed', role: 'status' }, id === 'image' ? 'Photo removed. ' : 'Video removed. ',
-          h('button', { type: 'button', onClick: () => this.props.onChange(this.props.value.delete('removed')) }, 'Undo')) : null,
+          id === 'image' && available && !editing ? h('button', { type: 'button', className: 'integrated-media-edit integrated-photo-replace',
+            disabled: this.props.isDisabled, onClick: () => { if (!this.choosePhoto(true)) this.setState({ editing: true }); } }, 'Replace photo') : null,
+          available ? h('button', { type: 'button', className: 'integrated-media-edit', disabled: this.props.isDisabled, onClick: () => this.setState({ editing: !editing }) }, editing ? 'Done editing' : id === 'image' ? 'Crop & edit' : 'Edit video') : null,
+          h('button', { type: 'button', className: 'integrated-media-remove', disabled: this.props.isDisabled, onClick: () => this.props.onChange(this.props.value.set('removed', true)) }, available ? (id === 'image' ? 'Remove photo' : 'Remove video') : 'Cancel insertion')) : null,
         h('div', { className: 'integrated-media-fields', hidden: !editing || removed },
           h(objectControl, { ...this.props, ref: control => { this.control = control; } }),
           id === 'image' && available && window.OursCrop?.Control ? h(window.OursCrop.Control, {

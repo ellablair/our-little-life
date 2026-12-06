@@ -81,17 +81,28 @@ document.addEventListener('DOMContentLoaded', () => {
           this.setState({ insertError: 'Switch to Rich Text to insert a photo or video.' });
           return;
         }
-        this.setState({ insertError: '' });
-        // Use the pinned native command so Slate keeps its cursor, undo history and media placeholder.
-        const item = () => Array.from(this.element.querySelectorAll('[role="menuitem"]')).find(element => element.textContent.trim() === label);
-        const open = item();
-        if (open) { open.click(); return; }
-        button.click();
-        requestAnimationFrame(() => {
-          const option = item();
-          if (option) option.click();
-          else this.setState({ insertError: 'Click in your story, then try inserting the media again.' });
-        });
+        this.setState({ insertError: '', emojiOpen: false });
+        // Keep the native Slate insertion command; restore the previous cursor
+        // when the sticky toolbar is reached by scrolling or keyboard focus.
+        const openMenu = () => {
+          const item = () => Array.from(this.element.querySelectorAll('[role="menuitem"]')).find(element => element.textContent.trim() === label);
+          const open = item();
+          if (open) { open.click(); return; }
+          button.click();
+          requestAnimationFrame(() => {
+            const option = item();
+            if (option) option.click();
+            else this.setState({ insertError: 'Click in your story, then try inserting the media again.' });
+          });
+        };
+        const cursor = window.OursBunnyEmoji;
+        if (cursor && !cursor.capture(this.element)) {
+          if (!cursor.restore(this.element, this.emojiRange)) {
+            this.setState({ insertError: 'Click in your story where the photo or video should go.' });
+            return;
+          }
+          requestAnimationFrame(openMenu);
+        } else openMenu();
       },
       getWrappedInstance() { return this.control || this; },
       getValidateValue() {
@@ -106,9 +117,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         return name === 'richtext'
           ? h('div', { className: 'integrated-writing', ref: element => { this.element = element; }, onPointerDownCapture: isolateMediaForm, onFocusCapture: isolateMediaForm }, nativeControl,
-            h('div', { className: 'integrated-media-shortcuts', role: 'toolbar', 'aria-label': 'Insert at cursor' },
-              h('button', { type: 'button', disabled: this.props.isDisabled || this.state?.reading, onMouseDown: event => event.preventDefault(), onClick: event => { event.stopPropagation(); this.insertMedia('Image'); } }, '+ Photo'),
-              h('button', { type: 'button', disabled: this.props.isDisabled || this.state?.reading, onMouseDown: event => event.preventDefault(), onClick: event => { event.stopPropagation(); this.insertMedia('Video'); } }, '+ Video'),
+            h('div', { className: 'integrated-media-shortcuts integrated-sticky-tools', role: 'toolbar', 'aria-label': 'Insert at cursor' },
+              h('button', { type: 'button', disabled: this.props.isDisabled || this.state?.reading, onPointerDown: this.rememberEmojiCursor, onMouseDown: event => event.preventDefault(), onClick: event => { event.stopPropagation(); this.insertMedia('Image'); } }, '+ Photo'),
+              h('button', { type: 'button', disabled: this.props.isDisabled || this.state?.reading, onPointerDown: this.rememberEmojiCursor, onMouseDown: event => event.preventDefault(), onClick: event => { event.stopPropagation(); this.insertMedia('Video'); } }, '+ Video'),
               window.OursBunnyEmoji ? h('button', { type: 'button', className: 'bunny-emoji-toggle',
                 disabled: this.props.isDisabled || this.state?.reading, 'aria-expanded': !!this.state?.emojiOpen,
                 onPointerDown: this.rememberEmojiCursor, onMouseDown: event => event.preventDefault(),

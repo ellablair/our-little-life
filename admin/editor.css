@@ -167,3 +167,35 @@ body:has(.ours-publishing) .Toastify__toast--success{display:none}
 .publishing-tools button{border-radius:999px;background:#a87482;border-color:#a87482;box-shadow:0 3px 0 #e4c4ca;padding-inline:24px}
 .publishing-tools button:not(:disabled):active{box-shadow:none;transform:translateY(2px)}
 @media(max-width:650px){#nc-root .integrated-fields:not([data-view="details"]){width:calc(100% - 16px);margin:10px auto 22px;padding:19px 15px 30px;border-radius:14px}.integrated-page-tools{gap:8px;margin-bottom:20px}.integrated-monogram{font-size:29px}.integrated-editor-subtitle{font-size:10px}.integrated-page-tools button{padding:7px 10px;font-size:11px;min-height:44px}.integrated-author-copy{gap:5px}.integrated-author{padding:5px 8px;gap:7px}#nc-root .integrated-author select{font-size:16px;min-height:40px}.integrated-media-shortcuts>span{margin-left:0}#nc-root .integrated-fields .slate-editor{min-height:270px;font-size:18px}}
+
+/* Keep the insertion tools in reach throughout a long story. The native
+   ControlPaneContainer is the scrollport, not the page or publishing header. */
+#nc-root .integrated-fields[data-view="write"] .integrated-sticky-tools{
+  position:sticky;top:8px;z-index:120;align-self:stretch;flex-shrink:0;
+  box-shadow:0 3px 12px #73515d14;background:#f8efed;
+}
+#nc-root .integrated-fields .integrated-sticky-tools .bunny-emoji-panel{
+  max-height:min(50vh,340px);overflow-y:auto;overscroll-behavior:contain;
+}
+#nc-root .integrated-fields .integrated-sticky-tools [role="alert"]{
+  flex-basis:100%;margin:0;color:#984b57
+}
+#nc-root .integrated-media-actions{flex-wrap:wrap;gap:7px;margin:6px 0 12px}
+#nc-root .integrated-media-actions .integrated-media-edit,
+#nc-root .integrated-media-actions .integrated-media-remove{
+  margin:0;padding:6px 12px;min-height:38px;border-radius:999px;
+  border:1px solid #e3cdd3;text-decoration:none;background:#fffaf5
+}
+#nc-root .integrated-media-actions .integrated-media-remove{color:#98606a}
+#nc-root .integrated-media-actions button:hover:not(:disabled){background:#f5e6e9}
+#nc-root .integrated-media.is-removed{display:none!important}
+/* Collapse the native shortcode control chrome as well, but keep Slate's
+   node mounted until its existing empty serialization is saved. */
+#nc-root .integrated-writing [data-slate-node="element"]:has(> [contenteditable="false"] .integrated-media.is-removed),
+#nc-root .integrated-writing [data-slate-node="element"][contenteditable="false"]:has(.integrated-media.is-removed),
+#nc-root .integrated-writing .slate-shortcode:has(.integrated-media.is-removed){
+  min-height:0!important;height:0!important;margin:0!important;padding:0!important;
+  border:0!important;overflow:hidden!important;line-height:0!important;
+}
+#nc-root .integrated-writing .integrated-media.is-removed[hidden]{display:none!important}
+@media(max-width:650px){#nc-root .integrated-fields[data-view="write"] .integrated-sticky-tools{top:4px;padding:6px;gap:5px}#nc-root .integrated-sticky-tools .bunny-emoji-panel{max-height:42vh}#nc-root .integrated-media-actions button{min-height:44px}}
