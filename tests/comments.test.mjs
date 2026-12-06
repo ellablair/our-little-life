@@ -188,3 +188,40 @@ test('invalid actions and revisions are rejected, and an expired token requests 
   assert.equal(response.status, 401);
   assert.match((await response.json()).error, /Sign in/);
 });
+
+
+test('section and project Notes use independent published targets and keep existing authorization rules', async () => {
+  for (const [post_id, target] of [
+    ['section-journal', 'journal/index.html'],
+    ['section-workshop', 'workshop/index.html'],
+    ['project-breakout', '_projects/breakout.md'],
+    ['project-bunny-sweets', '_projects/bunny-sweets.md'],
+  ]) {
+    let stored;
+    let published = true;
+    const fetcher = async (url, options = {}) => {
+      if (url.endsWith('/user')) return json({ id: 125933835 });
+      if (url.endsWith('/our-little-life')) return json({ permissions: { push: true } });
+      if (url.endsWith('/contents/' + target + '?ref=main')) return json({}, published ? 200 : 404);
+      assert.ok(url.includes('/contents/_data/comments/' + post_id + '/' + id + '.json'));
+      if (!options.method) return stored ? json({ sha: 'a'.repeat(40), content: Buffer.from(JSON.stringify(stored)).toString('base64') }) : json({}, 404);
+      if (options.method === 'DELETE') { stored = undefined; return json({}); }
+      stored = JSON.parse(Buffer.from(JSON.parse(options.body).content, 'base64').toString());
+      return json({}, 201);
+    };
+    const first = await handleRequest(request({ ...input, post_id }), {}, fetcher);
+    assert.equal(first.status, 201);
+    assert.equal(stored.post_id, post_id);
+    const update = await handleRequest(request({ ...input, post_id, action: 'update', revision: stored.created_at, body: 'Edited note' }), {}, fetcher);
+    assert.equal(update.status, 200);
+    assert.equal(stored.body, 'Edited note');
+    const remove = await handleRequest(request({ ...input, post_id, action: 'delete', revision: stored.updated_at }), {}, fetcher);
+    assert.equal(remove.status, 200);
+    assert.equal(stored, undefined);
+    published = false;
+    assert.equal((await handleRequest(request({ ...input, post_id }), {}, fetcher)).status, 404);
+  }
+  for (const post_id of ['section-other', 'project-', 'project-../secret', 'project-x%2Fy', 'project-x/y', 'project-x.md']) {
+    assert.equal((await handleRequest(request({ ...input, post_id }), {}, () => assert.fail('Invalid targets must not access GitHub'))).status, 400);
+  }
+});

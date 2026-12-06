@@ -15,5 +15,6 @@ title: 宝箱怪Mimic
   <div class="moments-bow-divider" aria-hidden="true"><svg viewBox="0 0 66 46"><path d="M32 19C21-2 3 0 5 12c1 9 14 12 27 7M34 19C45-2 63 0 61 12c-1 9-14 12-27 7M29 24 17 42l-2-11-9-1 22-9M36 24l13 18 1-11 10-1-23-9" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="28" y="13" width="10" height="12" rx="4" fill="var(--color-paper)" stroke="currentColor" stroke-width="3"/></svg></div>
   {% assign projects = site.projects | sort: 'title' %}
   {% include workshop-gallery.html %}
+  {% include comments.html thread_id='section-workshop' %}
   <a class="text-link workshop-home-link" href="{{ '/' | relative_url }}#workshop">← Back home</a>
 </main>

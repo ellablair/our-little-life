@@ -124,12 +124,18 @@ async function comments(request, fetcher) {
     let input;
     try { input = JSON.parse(text); } catch { return reply({ error: 'The comment could not be read.' }, 400); }
     const { post_id: post, body, id, revision, action = 'create' } = input || {};
-    if (typeof post !== 'string' || post.length > 200 || !/^\d{4}-\d{2}-\d{2}-[A-Za-z0-9._~\-\u00a0-\u{10ffff}]*$/u.test(post)
+    const target = typeof post === 'string' && post.length <= 200 ? (
+      post === 'section-journal' ? 'journal/index.html' :
+      post === 'section-workshop' ? 'workshop/index.html' :
+      /^project-[A-Za-z0-9_-]+$/.test(post) ? '_projects/' + post.slice(8) + '.md' :
+      /^\d{4}-\d{2}-\d{2}-[A-Za-z0-9._~\-\u00a0-\u{10ffff}]*$/u.test(post) ? '_posts/' + post + '.md' : null
+    ) : null;
+    if (!target
       || typeof id !== 'string' || !/^\d{13}-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)
       || !['create', 'update', 'delete'].includes(action)
       || (action !== 'delete' && (typeof body !== 'string' || !body.trim() || body.length > 4000))
       || (action !== 'create' && (typeof revision !== 'string' || !revision || revision.length > 64))) {
-      return reply({ error: 'Use a valid comment on a published post, with up to 4,000 characters.' }, 400);
+      return reply({ error: 'Use a valid comment on a published page, with up to 4,000 characters.' }, 400);
     }
     const user = await github('https://api.github.com/user', token, fetcher);
     if (!EDITORS.has(String(user.id))) return reply({ error: 'Only Ella and Blair can leave comments.' }, 403);
@@ -137,8 +143,8 @@ async function comments(request, fetcher) {
     if (repo.permissions?.push !== true) return reply({ error: 'Your account needs writing permission for Ours.' }, 403);
     const apiHeaders = { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`, 'User-Agent': 'Ours-comments' };
     const file = path => `https://api.github.com/repos/${REPOSITORY}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
-    const published = await fetcher(file(`_posts/${post}.md`) + '?ref=main', { headers: apiHeaders, signal: AbortSignal.timeout(10000) });
-    if (published.status === 404) return reply({ error: 'Publish this post before leaving comments.' }, 404);
+    const published = await fetcher(file(target) + '?ref=main', { headers: apiHeaders, signal: AbortSignal.timeout(10000) });
+    if (published.status === 404) return reply({ error: 'Publish this page before leaving comments.' }, 404);
     if (!published.ok) throw new Error();
     const thread = /^[A-Za-z0-9_-]+$/.test(post) ? post : 'post-' + Array.from(
       new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(post))), byte => byte.toString(16).padStart(2, '0'),
@@ -199,7 +205,7 @@ export async function handleRequest(request, env, fetcher = fetch) {
   const url = new URL(request.url);
   if (url.pathname === '/comments') return comments(request, fetcher);
   if (request.method !== 'GET') return response('Method not allowed', 405, { Allow: 'GET' });
-  if (url.pathname === '/health') return response(JSON.stringify({ ready: Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET) }), 200, { 'Content-Type': 'application/json' });
+  if (url.pathname === '/health') return response(JSON.stringify({ ready: Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET), extended_comments: true }), 200, { 'Content-Type': 'application/json' });
   if (!['/', '/auth', '/callback'].includes(url.pathname)) return response('Not found', 404);
   if (url.pathname === '/') return response('Ours editor sign-in service. Open https://ellablair.github.io/our-little-life/admin/ to write.');
   if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET) return response('Editor sign-in has not been connected yet.', 503);

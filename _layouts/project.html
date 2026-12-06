@@ -17,5 +17,7 @@ layout: default
   </section>
   <p id="project-save-status" class="workshop-note" role="status">Progress saves automatically in this browser on this device.</p>
   <noscript><p>Enable JavaScript to play here, or download the code and open the HTML file.</p></noscript>
+  {% assign project_thread = page.path | split: '/' | last | remove: '.md' | prepend: 'project-' %}
+  {% include comments.html thread_id=project_thread %}
 </main>
 <script type="module" src="{{ '/assets/workshop-player.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

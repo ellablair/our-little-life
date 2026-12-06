@@ -19,6 +19,19 @@
   };
   section.querySelectorAll('time').forEach(formatTime);
 
+  // Older deployed sign-in services support stories only. Do not offer a
+  // sign-in flow on new page types until the server supports their IDs.
+  if (section.dataset.extendedThread === 'true') {
+    signIn.disabled = true;
+    fetch(new URL('/health', service), { signal: AbortSignal.timeout(8000), cache: 'no-store' })
+      .then(result => result.ok ? result.json() : null)
+      .then(data => {
+        if (data?.ready && data.extended_comments === true) { signIn.disabled = false; return; }
+        status.textContent = 'Comments on this page will be available after the sign-in service is updated.';
+      })
+      .catch(() => { status.textContent = 'Comment sign-in is temporarily unavailable. Refresh to try again.'; });
+  }
+
   function setBusy(value) {
     busy = value;
     input.disabled = cancel.disabled = signIn.disabled = busy;

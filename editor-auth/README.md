@@ -42,3 +42,7 @@ The editor provides journal posts, photo moments, and homepage text. New drafts 
 This repository is public. Draft branches and uploaded photographs are readable through GitHub before publication. Photos up to 10 MB can be uploaded; supported formats are resized to at most 2400 pixels wide and have metadata removed before saving.
 
 The browser keeps the editor's GitHub token as part of Decap's normal sign-in. Use **Log out** on shared devices. Removing an account's repository access stops it saving; revoke the app under GitHub **Settings → Applications** to invalidate its token.
+
+### Notes on collection and project pages
+
+The shared Notes component also supports `section-journal`, `section-workshop` and `project-<filename>` threads. The Worker verifies the corresponding published archive or project file on main, and retains the existing account, repository, ownership and revision checks. Existing story threads and comments are unchanged. Deploy the updated `editor-auth/worker.mjs` to the existing Cloudflare Worker (preserving its encrypted secrets). The public `/health` endpoint advertises `extended_comments: true` after deployment; the new pages keep sign-in disabled until that capability is present. No new credentials are required.

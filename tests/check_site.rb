@@ -185,11 +185,15 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   check(projects && projects['folder'] == '_projects' && projects['create'] == false, 'The editor must allow existing Workshop projects to be edited.')
   check(%w[title description completed_on source download_name cover layout].all? { |name| projects['fields'].any? { |field| field['name'] == name } }, 'Project editing must preserve files and expose completion dates.')
 
+  journal_archive = File.read(File.join(output, 'journal', 'index.html'))
+  check(journal_archive.include?('data-post-id="section-journal"') && journal_archive.include?('data-extended-thread="true"'), 'Journal archive must have its own Notes thread.')
   workshop = File.read(File.join(output, 'workshop', 'index.html'))
+  check(workshop.include?('data-post-id="section-workshop"') && workshop.include?('data-extended-thread="true"'), 'Workshop archive must have its own Notes thread.')
   check(index.match?(/class="workshop-entry"[^>]*data-entry-title="Calendar game"[^>]*data-date="2000-01-03"/), 'Completed games must supply their real dates to the calendar.')
   check(workshop.include?('宝箱怪Mimic') && workshop.include?('Breakout') && workshop.include?('兔兔甜点雨'), 'Workshop must list the imported games.')
   %w[breakout bunny-sweets].each do |name|
     player = File.read(File.join(output, 'workshop', name, 'index.html'))
+    check(player.include?('data-post-id="project-' + name + '"') && player.include?('data-extended-thread="true"'), 'Each project must have its own Notes thread.')
     check(player.include?('/admin/#/collections/projects/entries/' + name), 'Each game must link directly to its editor.')
     check(player.include?('sandbox="allow-scripts allow-forms"') && !player.include?('allow-same-origin'), 'Game scripts must stay isolated from editor sessions.')
     path = File.join('workshop', 'files', name + '.html.txt')

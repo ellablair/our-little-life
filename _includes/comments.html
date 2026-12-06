@@ -1,11 +1,11 @@
-{% assign post_id = page.path | split: '/' | last | remove: '.md' %}
+{% if include.thread_id %}{% assign post_id = include.thread_id %}{% else %}{% assign post_id = page.path | split: '/' | last | remove: '.md' %}{% endif %}
 {% assign thread = site.data.comments[post_id] %}
 {% unless thread %}{% for candidate in site.data.comments %}
   {% assign first_comment = candidate[1] | first %}
   {% if first_comment[1].post_id == post_id %}{% assign thread = candidate[1] %}{% break %}{% endif %}
 {% endfor %}{% endunless %}
 {% if thread %}{% assign thread = thread | sort %}{% else %}{% assign thread = '' | split: ',' %}{% endif %}
-<section id="comments" class="post-comments love-notes" data-post-id="{{ post_id | escape }}" data-auth-url="{{ site.data.editor.auth_url | escape }}" aria-labelledby="comments-heading">
+<section id="comments" class="post-comments love-notes" data-post-id="{{ post_id | escape }}"{% if include.thread_id %} data-extended-thread="true"{% endif %} data-auth-url="{{ site.data.editor.auth_url | escape }}" aria-labelledby="comments-heading">
   <div class="love-notes-heading"><span class="notes-unified-logo" aria-hidden="true"><img src="{{ '/assets/notes-bunny-paper.webp' | relative_url }}" width="244" height="264" alt="" decoding="async"></span><div><h2 id="comments-heading">Notes</h2></div></div>
   <div class="notes-heart-rule" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S2 15 2 8a5 5 0 0 1 10-1A5 5 0 0 1 22 8c0 7-10 13-10 13Z" fill="currentColor" stroke="none"/></svg></div>
   {% assign visible_notes = 0 %}
