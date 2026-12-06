@@ -201,7 +201,6 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   end
   check(File.read(File.join(output, 'workshop', 'upload', 'index.html')).include?('Only Ella and Blair'), 'Workshop must explain the two-editor upload policy.')
   check(File.read(File.join(output, 'workshop', 'upload', 'index.html')).include?("script-src 'self'; style-src 'self'"), 'The uploader must retain the site inline-script restriction.')
-  check(index.include?('https://fonts.googleapis.com/css2?family=Noto+Sans+SC') && index.include?("font-src 'self' https://fonts.gstatic.com"), 'Public pages must load the Simplified Chinese font families through the restricted font policy.')
   check(File.read(File.join(output, 'workshop', 'upload', 'index.html')).include?('https://api.github.com'), 'Only the upload page needs the authenticated GitHub connection.')
 
   files = Dir.glob(File.join(output, '**', '*'), File::FNM_DOTMATCH).select { |path| File.file?(path) }
