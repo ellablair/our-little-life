@@ -378,3 +378,8 @@ body>footer.love-footer .footer-with-love{order:0;width:auto;margin:0;color:#855
 .love-notes .comment header:before,.love-notes .empty-note-bunny{background:transparent url("./notes-bunny-avatar-v3.webp") center/contain no-repeat;mix-blend-mode:normal;image-rendering:auto}
 .love-notes .empty-note-bunny{width:42px;height:43px}
 @container(max-width:480px){.love-notes .notes-paper-logo{flex-basis:38px}.love-notes .notes-paper-logo svg{width:38px}.love-notes .notes-reading-bunnies{flex-basis:43%}.love-notes .love-notes-heading{gap:7px;min-height:46px}}
+
+/* Compact transparent stationery bunny for the Notes header. */
+.love-notes .notes-reading-bunnies{flex:0 1 118px;max-width:118px;align-self:center}
+.love-notes .notes-reading-bunnies img{display:block;width:100%;height:auto;max-height:128px;object-fit:contain;mix-blend-mode:normal;background:transparent;mask-image:none}
+@container(max-width:480px){.love-notes .notes-reading-bunnies{flex-basis:76px;max-width:76px}.love-notes .notes-reading-bunnies img{max-height:83px}}
