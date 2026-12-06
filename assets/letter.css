@@ -375,6 +375,6 @@ body>footer.love-footer .footer-with-love{order:0;width:auto;margin:0;color:#855
 .love-notes .notes-paper-logo svg{width:51px;height:auto;overflow:visible}
 .love-notes .notes-reading-bunnies{flex:0 1 43%;max-width:240px;align-self:center}
 .love-notes .notes-reading-bunnies img{display:block;width:100%;height:auto;mix-blend-mode:normal;mask-image:none;background:transparent;border-radius:0;image-rendering:auto}
-.love-notes .comment header:before,.love-notes .empty-note-bunny{background:transparent url("./notes-bunny-avatar.webp") center/contain no-repeat;mix-blend-mode:multiply}
+.love-notes .comment header:before,.love-notes .empty-note-bunny{background:transparent url("./notes-bunny-avatar-v3.webp") center/contain no-repeat;mix-blend-mode:normal;image-rendering:auto}
 .love-notes .empty-note-bunny{width:42px;height:43px}
 @container(max-width:480px){.love-notes .notes-paper-logo{flex-basis:38px}.love-notes .notes-paper-logo svg{width:38px}.love-notes .notes-reading-bunnies{flex-basis:43%}.love-notes .love-notes-heading{gap:7px;min-height:46px}}
