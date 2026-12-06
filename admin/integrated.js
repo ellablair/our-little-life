@@ -72,7 +72,13 @@
         this.pane.setAttribute('aria-label', 'Post details');
       } else for (const name of ['role', 'aria-modal', 'aria-label']) this.pane.removeAttribute(name);
       if (changed) this.pane.dispatchEvent(new CustomEvent('ours-editor-view', { bubbles: true, detail: { view, pane: this.pane } }));
-      if (this.input) { this.input.style.height = '0px'; this.input.style.height = this.input.scrollHeight + 'px'; }
+      // Do not collapse and re-expand the title on unrelated draft changes.
+      // Its natural height only needs recalculation when text or width changes.
+      if (this.input && (this.measuredTitle !== this.input.value || this.measuredWidth !== this.input.clientWidth)) {
+        this.measuredTitle = this.input.value; this.measuredWidth = this.input.clientWidth;
+        this.input.style.height = '0px';
+        this.input.style.height = this.input.scrollHeight + 'px';
+      }
     },
     dialogKeys(event) {
       if (this.state.view !== 'details') return;

@@ -161,7 +161,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   check(index.include?('/our-little-life/admin/'), 'The homepage must link to the website editor.')
   admin = File.read(File.join(output, 'admin', 'index.html'))
   check(admin.include?('data-auth-url='), 'The editor must use its configured sign-in service.')
-  check(admin.include?('publishing.js?') && File.file?(File.join(output, 'admin', 'publishing.js')), 'The editor must load autosave and single-step publishing.')
+  check(admin.include?('publishing.js?') && File.file?(File.join(output, 'admin', 'publishing.js')), 'The editor must load explicit draft saving and single-step publishing.')
   check(admin.include?("connect-src 'self' blob:"), 'The editor must be able to save selected local photographs.')
   check(admin.include?("media-src 'self' blob:"), 'Draft videos must be playable from local uploaded blobs.')
   check(File.exist?(File.join(output, 'admin', 'config.yml')), 'The editor content fields must be published.')
@@ -174,7 +174,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   check(!File.exist?(File.join(output, 'editor-auth')), 'The authentication service source must be excluded from the website.')
   check(!File.exist?(File.join(output, 'design.md')) && !File.exist?(File.join(output, '.hallmark')), 'Local design notes and review artifacts must not be published.')
   editor = YAML.safe_load(File.read(File.join(root, 'admin', 'config.yml')))
-  check(editor['publish_mode'] == 'editorial_workflow', 'Autosave must keep drafts off the live publication branch.')
+  check(editor['publish_mode'] == 'editorial_workflow', 'Draft saving must keep drafts off the live publication branch.')
   check(editor.dig('slug', 'encoding') == 'unicode', 'Chinese upload filenames must not be stripped to an empty name.')
   check(editor['public_folder'] == '/our-little-life/assets/photos', 'Embedded photographs must retain the website project path.')
   editor['collections'].select { |collection| collection['folder'] == '_posts' }.each do |collection|

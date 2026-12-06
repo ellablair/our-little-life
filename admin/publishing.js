@@ -10,24 +10,24 @@
     async function save() {
       const before = actions.current();
       if (!before?.hasChanged) return;
-      if (!actions.online()) throw new Error('Offline. Keep this tab open; changes will save when you reconnect.');
+      if (!actions.online()) throw new Error('Offline. Keep this tab open and choose Save draft when reconnected.');
       actions.notify('Saving draft…');
       let newer;
       const stop = actions.watch(entry => {
-        if (entry?.hasChanged && entry.collection === before.collection && fingerprint(entry) !== fingerprint(before)) newer = entry;
+        if (entry?.hasChanged && (sameEntry(before, entry) || (before.newRecord && entry.newRecord && !before.path && !entry.path && entry.collection === before.collection)) && fingerprint(entry) !== fingerprint(before)) newer = entry;
       });
       try { await actions.save(); } finally { stop(); }
       const after = actions.current();
       if (!sameEntry(before, after) && !(newer && sameEntry(newer, after))) throw new Error('The open entry changed. Check its saved draft before publishing.');
       // Decap clears its dirty flag when a save completes, even if typing continued during that save.
       if (newer) actions.restore(newer, before);
-      actions.notify(newer ? 'New changes waiting to autosave.' : 'Draft saved to GitHub.');
+      actions.notify(newer ? 'New edits — save again to sync to GitHub.' : 'Draft saved to GitHub.');
     }
     return {
       get busy() { return !!(saving || publishing); },
-      autosave() {
+      saveDraft() {
         if (saving || publishing || !actions.current()?.hasChanged) return saving;
-        if (missingRequired(actions.current())) { actions.notify('Complete required fields to autosave.'); return; }
+        if (missingRequired(actions.current())) { actions.notify('Complete required fields to save the draft.'); return; }
         saving = save().catch(error => actions.notify(error.message, true)).finally(() => { saving = null; });
         return saving;
       },
@@ -64,7 +64,7 @@
     const toolbar = () => document.querySelector('[class*="-EditorContainer "] > [class*="-ToolbarContainer "]');
     const native = name => toolbar()?.querySelector(`[class*="-${name}"]`);
     const words = CMS.getLocale('en').editor;
-    let tools, message = 'Drafts autosave every 30 seconds.', error = false, locked = false, composing = false;
+    let tools, message = 'No unsaved changes.', error = false, locked = false, savingDraft = false, composing = false;
     const notify = (text, failed = false) => { if (message === text && error === failed) return; message = text; error = failed; refresh(); };
     const wait = (done, failed) => new Promise((resolve, reject) => {
       const started = Date.now();
@@ -142,11 +142,17 @@
       const status = tools.querySelector('[role="status"]');
       if (status.textContent !== message) status.textContent = message;
       tools.dataset.error = String(error);
-      const button = tools.querySelector('button');
-      button.disabled = locked || !editor.getCurrentEntry();
-      const label = locked ? 'Publishing…' : 'Publish';
+      const entry = editor.getCurrentEntry();
+      const save = tools.querySelector('.publishing-save');
+      const button = tools.querySelector('.publishing-publish');
+      save.disabled = locked || publisher.busy || composing || !navigator.onLine || !entry?.hasChanged;
+      button.disabled = locked || publisher.busy || composing || !navigator.onLine || !entry;
+      const saveLabel = savingDraft ? 'Saving…' : 'Save draft';
+      const label = locked && !savingDraft ? 'Publishing…' : 'Publish';
+      if (save.textContent !== saveLabel) save.textContent = saveLabel;
       if (button.textContent !== label) button.textContent = label;
-      button.setAttribute('aria-busy', String(locked));
+      save.setAttribute('aria-busy', String(savingDraft));
+      button.setAttribute('aria-busy', String(locked && !savingDraft));
     }
     function mount() {
       const header = toolbar();
@@ -159,15 +165,27 @@
       if (!native('SaveButton')) return;
       header.classList.add('ours-publishing');
       if (locked) actions.lock(true);
-      if (tools?.isConnected) return;
-      if (!publisher.busy) { message = editor.getCurrentEntry().hasChanged ? 'Drafts autosave every 30 seconds.' : 'No unsaved changes.'; error = false; }
+      if (tools?.isConnected && header.contains(tools)) { refresh(); return; }
+      tools?.remove();
+      if (!publisher.busy && !locked) { message = editor.getCurrentEntry().hasChanged ? 'Local recovery enabled · Save draft to sync' : 'No unsaved changes.'; error = false; }
       tools = document.createElement('div');
       tools.className = 'publishing-tools';
       const status = document.createElement('span');
       status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+      const save = document.createElement('button');
+      save.type = 'button'; save.className = 'publishing-save';
+      save.addEventListener('click', async event => {
+        event.stopPropagation();
+        if (locked || publisher.busy || composing || !editor.getCurrentEntry()?.hasChanged) return;
+        savingDraft = true;
+        actions.lock(true);
+        try { await publisher.saveDraft(); }
+        finally { savingDraft = false; actions.lock(false); refresh(); }
+      });
       const button = document.createElement('button');
-      button.type = 'button'; button.addEventListener('click', event => { event.stopPropagation(); publisher.publish(); });
-      tools.append(status, button);
+      button.type = 'button'; button.className = 'publishing-publish';
+      button.addEventListener('click', event => { event.stopPropagation(); if (!locked && !publisher.busy && !composing) publisher.publish(); });
+      tools.append(status, save, button);
       header.querySelector('[class*="-ToolbarSectionMain-"]').append(tools);
       refresh();
     }
@@ -175,17 +193,22 @@
     let frame;
     new MutationObserver(() => { if (!frame) frame = requestAnimationFrame(() => { frame = null; mount(); }); })
       .observe(document.getElementById('nc-root') || document.body, { childList: true, subtree: true });
+    // Decap 3.18 already debounces local draft backups (including media)
+    // by two seconds. Never invoke its remote persist action from timers,
+    // tab switches, editor-change callbacks or network-reconnect events.
+    // Remote persistence can remount the editor or redirect the entry route.
+    let lastDirty;
     editor.onEditorChange(entry => {
+      if (onEditorRoute() && supported() && !publisher.busy && !locked && lastDirty !== entry?.hasChanged) {
+        notify(entry?.hasChanged ? 'Local recovery enabled · Save draft to sync' : 'No unsaved changes.');
+      }
+      lastDirty = entry?.hasChanged;
       refresh();
-      if (supported() && !publisher.busy && entry?.hasChanged) notify('Changes waiting to autosave.');
     });
-    document.addEventListener('compositionstart', () => { composing = true; });
-    document.addEventListener('compositionend', () => { composing = false; });
-    const autosave = () => { if (supported() && !composing) publisher.autosave(); };
-    setInterval(autosave, 30000);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) autosave(); });
-    window.addEventListener('online', autosave);
-    window.addEventListener('offline', () => { if (supported()) notify('Offline. Keep this tab open; changes will save when you reconnect.', true); });
+    document.addEventListener('compositionstart', () => { composing = true; refresh(); });
+    document.addEventListener('compositionend', () => { composing = false; refresh(); });
+    window.addEventListener('online', () => { if (onEditorRoute() && supported() && !publisher.busy && !locked) notify(editor.getCurrentEntry()?.hasChanged ? 'Online · Save draft to sync' : 'Online · No unsaved changes.'); });
+    window.addEventListener('offline', () => { if (onEditorRoute() && supported()) notify('Offline · Local recovery enabled. Save draft when online.', true); });
     mount();
   });
 })();
