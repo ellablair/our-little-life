@@ -1,0 +1,31 @@
+/* Ours · tiny single-bunny expressions, deliberately sized like characters.
+   The selector is scoped to the dedicated sticker directory so photographs keep their layout. */
+.post-body img[src*="/assets/bunny-emojis/"],
+.integrated-writing [data-slate-editor] img[src*="/assets/bunny-emojis/"] {
+  display:inline-block!important;
+  width:1.25em!important;height:1.25em!important;max-width:1.25em!important;max-height:1.25em!important;
+  margin:0 .08em!important;padding:0!important;border:0!important;border-radius:0!important;
+  vertical-align:-.22em!important;object-fit:contain;box-shadow:none!important;background:transparent!important;
+}
+.integrated-media-shortcuts .bunny-emoji-toggle {
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+}
+.integrated-media-shortcuts .bunny-emoji-toggle img {display:block;width:24px;height:24px;object-fit:contain}
+.bunny-emoji-panel {
+  flex:0 0 min(100%,400px);max-width:100%;box-sizing:border-box;
+  padding:12px;border:1px solid #dfc9ca;border-radius:14px;background:#fffbf5;
+  box-shadow:0 5px 18px #76554918;color:#85556a;
+}
+.bunny-emoji-heading {display:flex;justify-content:space-between;align-items:center;gap:8px;font:italic 19px/1.3 Georgia,serif}
+.integrated-media-shortcuts .bunny-emoji-close {min-width:32px;min-height:32px;padding:3px 8px;border:0;background:transparent;font:22px/1 Georgia,serif}
+.bunny-emoji-hint {font:12px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#967782;margin:3px 0 10px}
+.bunny-emoji-grid {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.integrated-media-shortcuts .bunny-emoji-option {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-height:65px;padding:4px 2px;border:1px solid transparent;border-radius:9px;
+  background:#f8f0ed;font-size:11px;line-height:1.25;color:#85556a;white-space:nowrap;
+}
+.integrated-media-shortcuts .bunny-emoji-option img {display:block;width:36px;height:36px;object-fit:contain}
+.integrated-media-shortcuts .bunny-emoji-option:hover,
+.integrated-media-shortcuts .bunny-emoji-option:focus-visible {background:#f2e2e5;border-color:#d8aeb7;outline:none}
+@media(max-width:460px){.bunny-emoji-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.bunny-emoji-panel{flex-basis:100%}}

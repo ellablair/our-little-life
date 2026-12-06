@@ -157,3 +157,17 @@ test('sanitized previews restore only same-origin blob video URLs without state 
   assert.deepEqual(writes, [['src', source]]);
   window.OursMedia.restoreVideoPreviews(null);
 });
+
+
+test('standalone and inline bunny emojis never become large photo blocks or fail upload validation', () => {
+  const image = components.get('image');
+  const sticker = '![开心](https://ellablair.github.io/our-little-life/assets/bunny-emojis/happy.svg)';
+  assert.equal(image.pattern.test(sticker), false);
+  assert.equal(image.pattern.test(sticker.replace('https://ellablair.github.io', '')), false);
+  assert.equal(image.pattern.test('![Original](/our-little-life/assets/photos/中文.jpg)'), true);
+  for (const body of [sticker, '今天好开心' + sticker + '明天见。']) {
+    for (const name of ['preSave', 'prePublish']) {
+      assert.doesNotThrow(() => events.get(name)({ entry: { getIn: () => body } }));
+    }
+  }
+});

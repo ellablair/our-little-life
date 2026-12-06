@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ...english.editor.editorToolbar, save: 'Save draft', saving: 'Saving draft…', changesSaved: 'Draft saved',
   } } });
   // Root-relative site URLs bypass Decap's draft asset lookup.
-  const draftAsset = getAsset => (path, field) => getAsset(
+  const draftAsset = getAsset => (path, field) => window.OursBunnyEmoji?.isAsset(path) ? path : getAsset(
     typeof path === 'string' ? path.replace(/^\/(?:our-little-life\/)?assets\/photos\//, '') : path,
     field,
   );
@@ -33,11 +33,47 @@ document.addEventListener('DOMContentLoaded', () => {
   for (const name of ['image', 'file', 'richtext']) {
     const { control, preview: widgetPreview, ...options } = CMS.getWidget(name);
     const controlComponent = window.createClass({
-      getInitialState() { return { reading: false, insertError: '' }; },
-      componentDidMount() { if (name === 'richtext') document.addEventListener('ours-editor-view', this.changeView); },
-      componentWillUnmount() { if (name === 'richtext') document.removeEventListener('ours-editor-view', this.changeView); },
+      getInitialState() { return { reading: false, insertError: '', emojiOpen: false }; },
+      componentDidMount() {
+        if (name !== 'richtext') return;
+        document.addEventListener('ours-editor-view', this.changeView);
+        document.addEventListener('selectionchange', this.rememberEmojiCursor);
+      },
+      componentWillUnmount() {
+        if (name !== 'richtext') return;
+        document.removeEventListener('ours-editor-view', this.changeView);
+        document.removeEventListener('selectionchange', this.rememberEmojiCursor);
+        this.emojiRange = null;
+      },
+      rememberEmojiCursor() {
+        const range = window.OursBunnyEmoji?.capture(this.element);
+        if (range) this.emojiRange = range;
+      },
+      toggleEmoji() {
+        this.rememberEmojiCursor();
+        this.setState({ emojiOpen: !this.state.emojiOpen, insertError: '' });
+      },
+      insertEmoji(id) {
+        if (this.props.isDisabled || this.state.reading) return;
+        const emoji = window.OursBunnyEmoji;
+        const range = emoji.capture(this.element) || this.emojiRange;
+        const target = emoji.restore(this.element, range);
+        if (!target) {
+          this.setState({ insertError: '请先点击正文中想插入表情的位置，再选择兔兔。' });
+          return;
+        }
+        // Allow Slate to synchronize the restored DOM selection before paste.
+        requestAnimationFrame(() => {
+          if (!this.element?.isConnected) return;
+          let inserted = false;
+          try { inserted = emoji.paste(this.element, target, id); } catch { /* report a safe retry */ }
+          this.setState(inserted
+            ? { emojiOpen: false, insertError: '' }
+            : { insertError: '没有插入成功。请点击正文，再试一次。' });
+        });
+      },
       changeView(event) {
-        if (event.detail.pane.contains(this.element)) this.setState({ reading: event.detail.view === 'read' });
+        if (event.detail.pane.contains(this.element)) this.setState({ reading: event.detail.view === 'read', emojiOpen: false });
       },
       insertMedia(label) {
         const button = this.element.querySelector('button[title="Add Component"]');
@@ -73,8 +109,15 @@ document.addEventListener('DOMContentLoaded', () => {
             h('div', { className: 'integrated-media-shortcuts', role: 'toolbar', 'aria-label': 'Insert at cursor' },
               h('button', { type: 'button', disabled: this.props.isDisabled || this.state?.reading, onMouseDown: event => event.preventDefault(), onClick: event => { event.stopPropagation(); this.insertMedia('Image'); } }, '+ Photo'),
               h('button', { type: 'button', disabled: this.props.isDisabled || this.state?.reading, onMouseDown: event => event.preventDefault(), onClick: event => { event.stopPropagation(); this.insertMedia('Video'); } }, '+ Video'),
+              window.OursBunnyEmoji ? h('button', { type: 'button', className: 'bunny-emoji-toggle',
+                disabled: this.props.isDisabled || this.state?.reading, 'aria-expanded': !!this.state?.emojiOpen,
+                onPointerDown: this.rememberEmojiCursor, onMouseDown: event => event.preventDefault(),
+                onClick: event => { event.stopPropagation(); this.toggleEmoji(); } },
+                h('img', { src: window.OursBunnyEmoji.definitions[0].url, alt: '', width: 24, height: 24 }), '兔兔表情') : null,
               h('span', null, 'At your cursor'),
-              this.state?.insertError ? h('span', { role: 'alert' }, this.state.insertError) : null),
+              this.state?.insertError ? h('span', { role: 'alert' }, this.state.insertError) : null,
+              this.state?.emojiOpen && !this.state?.reading && window.OursBunnyEmoji
+                ? window.OursBunnyEmoji.picker(h, this.insertEmoji, () => this.setState({ emojiOpen: false }), this.rememberEmojiCursor) : null),
             window.OursWriting?.footer(this.props.value))
           : nativeControl;
       },
@@ -112,6 +155,7 @@ document.addEventListener('DOMContentLoaded', () => {
           h('p', { className: 'post-signature' }, 'with love, ', entry.getIn(['data', 'author']) || 'Ella & Blair'))));
   };
   CMS.registerPreviewStyle('../assets/style.css');
+  CMS.registerPreviewStyle('../assets/bunny-emojis.css');
   CMS.registerPreviewTemplate('journal', preview);
   CMS.registerPreviewTemplate('moments', preview);
   notice.hidden = true;
