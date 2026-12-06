@@ -7,6 +7,16 @@ const origin = 'https://ours-editor-auth.example.workers.dev';
 const start = origin + '/auth?provider=github&site_id=ellablair.github.io&scope=repo';
 const json = data => Response.json(data);
 
+test('the website can read comment capabilities without exposing sign-in secrets', async () => {
+  for (const configured of [env, {}]) {
+    const result = await handleRequest(new Request(origin + '/health', { headers: { Origin: 'https://ellablair.github.io' } }), configured);
+    assert.equal(result.status, 200);
+    assert.equal(result.headers.get('Access-Control-Allow-Origin'), 'https://ellablair.github.io');
+    assert.equal(result.headers.get('Cache-Control'), 'no-store');
+    assert.deepEqual(await result.json(), { ready: Boolean(configured.GITHUB_CLIENT_ID), extended_comments: true });
+  }
+});
+
 async function begin() {
   const response = await handleRequest(new Request(start), env);
   assert.equal(response.status, 302);

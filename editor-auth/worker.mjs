@@ -205,7 +205,10 @@ export async function handleRequest(request, env, fetcher = fetch) {
   const url = new URL(request.url);
   if (url.pathname === '/comments') return comments(request, fetcher);
   if (request.method !== 'GET') return response('Method not allowed', 405, { Allow: 'GET' });
-  if (url.pathname === '/health') return response(JSON.stringify({ ready: Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET), extended_comments: true }), 200, { 'Content-Type': 'application/json' });
+  if (url.pathname === '/health') return response(JSON.stringify({ ready: Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET), extended_comments: true }), 200, {
+    'Content-Type': 'application/json',
+    'Access-Control-Allow-Origin': SITE_ORIGIN,
+  });
   if (!['/', '/auth', '/callback'].includes(url.pathname)) return response('Not found', 404);
   if (url.pathname === '/') return response('Ours editor sign-in service. Open https://ellablair.github.io/our-little-life/admin/ to write.');
   if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET) return response('Editor sign-in has not been connected yet.', 503);
