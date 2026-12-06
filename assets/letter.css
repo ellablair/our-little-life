@@ -368,3 +368,13 @@ body>footer.love-footer .footer-with-love{order:0;width:auto;margin:0;color:#855
 @container(max-width:480px){.love-notes .comment-list{grid-template-columns:minmax(0,1fr);gap:16px;padding-inline:4px}.love-notes .comment{--note-angle:-.65deg}.love-notes .comment[data-author-id="125933835"]{--note-angle:.65deg}.love-notes .notes-reading-bunnies{flex-basis:32%}.love-notes .notes-envelope{flex-basis:35px}.love-notes .notes-envelope svg{width:35px;height:auto}}
 @container(max-width:290px){.love-notes .notes-reading-bunnies{display:none}}
 @media(prefers-reduced-motion:reduce){.love-notes .comment{animation:none}}
+
+/* Use the approved illustration rather than a vector approximation. */
+.love-notes .love-notes-heading{min-height:58px;gap:12px;align-items:center}
+.love-notes .notes-paper-logo{transform:none;flex-basis:51px}
+.love-notes .notes-paper-logo svg{width:51px;height:auto;overflow:visible}
+.love-notes .notes-reading-bunnies{flex:0 1 43%;max-width:240px;align-self:center}
+.love-notes .notes-reading-bunnies img{display:block;width:100%;height:auto;mix-blend-mode:multiply;mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent);border-radius:0}
+.love-notes .comment header:before,.love-notes .empty-note-bunny{background:transparent url("./notes-bunny-avatar.webp") center/contain no-repeat;mix-blend-mode:multiply}
+.love-notes .empty-note-bunny{width:42px;height:43px}
+@container(max-width:480px){.love-notes .notes-paper-logo{flex-basis:38px}.love-notes .notes-paper-logo svg{width:38px}.love-notes .notes-reading-bunnies{flex-basis:43%}.love-notes .love-notes-heading{gap:7px;min-height:46px}}
