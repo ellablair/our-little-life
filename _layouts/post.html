@@ -1,18 +1,45 @@
 ---
 layout: default
 ---
-<main id="main" class="post-page">
-  <a class="text-link post-back" href="{{ '/' | relative_url }}#{{ page.kind | replace: 'journal', 'journal' | replace: 'moment', 'moments' }}">Back to our {{ page.kind | replace: 'journal', 'journal' | replace: 'moment', 'moments' }}</a>
+<main id="main" class="post-page{% if page.kind == 'moment' %} moment-detail{% endif %}">
+  <a class="text-link post-back" href="{% if page.kind == 'moment' %}{{ '/moments/' | relative_url }}{% else %}{{ '/journal/' | relative_url }}{% endif %}">← Back to {% if page.kind == 'moment' %}moments{% else %}journal{% endif %}</a>
   <article>
     <header class="post-heading">
-      <h1>{{ page.title | escape }}</h1>
+      <h1>{{ page.title | escape }}</h1>{% if page.kind == 'moment' %}<div class="moment-title-rule" aria-hidden="true">♡</div>{% endif %}
       <div class="post-meta"><time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%B %-d, %Y' }}</time>{% if page.location and page.location != '' %}<span>{{ page.location | escape }}</span>{% endif %}</div>
     </header>
-    {% if page.photo %}{% include cover-photo.html photo=page.photo crop=page.photo_crop alt=page.photo_alt title=page.title class='post-photo' %}{% endif %}
-    <div class="post-copy"><div class="post-body">{{ content }}</div><div class="post-signature">with love, {{ page.author | escape }} <span aria-hidden="true">♡</span></div></div>
+    {% assign story_body = content %}
+    {% assign show_cover = page.photo %}
+    {% if page.kind == 'moment' and page.photo and page.photo != '' %}
+      {% assign cover_url = page.photo | relative_url | escape %}
+      {% capture duplicate_figure %}<figure class="story-image"><img src="{{ cover_url }}" alt="" loading="lazy"></figure>{% endcapture %}
+      {% assign story_body = story_body | remove: duplicate_figure %}
+      {% capture cover_src %}src="{{ cover_url }}"{% endcapture %}
+      {% capture raw_src %}src="{{ page.photo | escape }}"{% endcapture %}
+      {% if story_body contains cover_src or story_body contains raw_src %}{% assign show_cover = false %}{% endif %}
+    {% endif %}
+    {% if show_cover and page.photo != '' %}
+      {% if page.kind == 'moment' %}
+        <figure class="moment-polaroid"><a class="moment-original" href="{{ page.photo | relative_url | escape }}" target="_blank" rel="noopener" aria-label="View original photo">{% include cover-photo.html photo=page.photo alt=page.photo_alt title=page.title class='post-photo' %}</a><figcaption>{{ page.title | escape }} <span aria-hidden="true">♡</span></figcaption></figure>
+      {% else %}
+        {% include cover-photo.html photo=page.photo crop=page.photo_crop alt=page.photo_alt title=page.title class='post-photo' %}
+      {% endif %}
+    {% endif %}
+    <div class="post-copy">{% assign visible_story = story_body | strip %}{% unless visible_story == '' %}<div class="post-body">{{ story_body }}</div>{% endunless %}<div class="post-signature">with love, {{ page.author | escape }} <span aria-hidden="true">♡</span></div></div>
   </article>
   {% assign editor_collection = 'journal' %}{% if page.kind == 'moment' %}{% assign editor_collection = 'moments' %}{% endif %}
   {% assign entry_slug = page.path | split: '/' | last | remove: '.md' | uri_escape %}
   <a class="text-link post-edit" href="{{ '/admin/' | relative_url }}#/collections/{{ editor_collection }}/entries/{{ entry_slug }}">{% include icon.html name='pen' %} Edit this entry</a>
   {% include comments.html %}
+  {% if page.kind == 'moment' %}
+    {% assign photos = site.posts | where: 'kind', 'moment' | sort: 'date' %}
+    {% for memory in photos %}{% if memory.url == page.url %}
+      {% assign prior_index = forloop.index0 | minus: 1 %}{% assign next_index = forloop.index0 | plus: 1 %}
+      <nav class="moment-pager" aria-label="Browse moments">
+        {% unless forloop.first %}{% assign prior = photos[prior_index] %}<a href="{{ prior.url | relative_url }}">← {{ prior.title | escape }}</a>{% endunless %}
+        <a href="{{ '/moments/' | relative_url }}">All moments</a>
+        {% unless forloop.last %}{% assign following = photos[next_index] %}<a href="{{ following.url | relative_url }}">{{ following.title | escape }} →</a>{% endunless %}
+      </nav>
+    {% break %}{% endif %}{% endfor %}
+  {% endif %}
 </main>

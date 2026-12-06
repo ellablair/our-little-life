@@ -30,7 +30,7 @@
     editing = null;
     input.value = draft; draft = '';
     label.textContent = 'A note from you';
-    send.textContent = 'Send comment';
+    send.textContent = 'Send with love ♡';
     cancel.hidden = true;
     setBusy(busy);
   }

@@ -111,6 +111,7 @@ test('editing saves the correct comment and restores a new note; cancellation pr
   assert.equal(p.list.children[0].dataset.revision, '2026-12-01T09:00:00.000Z');
   assert.equal(p.input.value, 'A new unsent note');
   assert.equal(p.cancel.hidden, true);
+  assert.equal(p.send.textContent, 'Send with love ♡');
   await p.buttons()[0].fire('click');
   p.input.value = 'An edit that is cancelled';
   await p.cancel.fire('click');
