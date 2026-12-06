@@ -383,3 +383,10 @@ body>footer.love-footer .footer-with-love{order:0;width:auto;margin:0;color:#855
 .love-notes .notes-reading-bunnies{flex:0 1 118px;max-width:118px;align-self:center}
 .love-notes .notes-reading-bunnies img{display:block;width:100%;height:auto;max-height:128px;object-fit:contain;mix-blend-mode:normal;background:transparent;mask-image:none}
 @container(max-width:480px){.love-notes .notes-reading-bunnies{flex-basis:76px;max-width:76px}.love-notes .notes-reading-bunnies img{max-height:83px}}
+
+/* One stationery-bunny mark beside Notes; no separate right-side artwork. */
+.love-notes .love-notes-heading{display:flex;justify-content:flex-start;align-items:center;gap:10px;min-height:0}
+.love-notes .notes-unified-logo{display:block;flex:0 0 64px;width:64px;align-self:center}
+.love-notes .notes-unified-logo img{display:block;width:100%;height:auto;object-fit:contain;background:transparent;mix-blend-mode:normal;border:0;border-radius:0;box-shadow:none}
+.post-comments.love-notes .love-notes-heading h2{margin:0}
+@container(max-width:480px){.love-notes .notes-unified-logo{flex-basis:48px;width:48px}.love-notes .love-notes-heading{gap:8px}}
