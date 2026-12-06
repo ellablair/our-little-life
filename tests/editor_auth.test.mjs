@@ -13,7 +13,7 @@ test('the website can read comment capabilities without exposing sign-in secrets
     assert.equal(result.status, 200);
     assert.equal(result.headers.get('Access-Control-Allow-Origin'), 'https://ellablair.github.io');
     assert.equal(result.headers.get('Cache-Control'), 'no-store');
-    assert.deepEqual(await result.json(), { ready: Boolean(configured.GITHUB_CLIENT_ID), extended_comments: true });
+    assert.deepEqual(await result.json(), { ready: Boolean(configured.GITHUB_CLIENT_ID), extended_comments: true, comment_sessions: true });
   }
 });
 
@@ -164,4 +164,31 @@ test('long, repeated and headerless throttles stop instead of hammering GitHub a
   const response = await handleRequest(callback(session), env, async () => { requests++; return new Response('', { status: 429, headers: { 'Retry-After': '0' } }); });
   assert.equal(requests, 2);
   assert.match(await response.text(), /Please wait 1 second/);
+});
+
+test('comment-specific OAuth returns an encrypted credential, not a raw GitHub token', async () => {
+  const first = await handleRequest(new Request(start + '&purpose=comments&remember=1'), env);
+  const session = { redirect: new URL(first.headers.get('Location')), cookie: first.headers.get('Set-Cookie').split(';')[0] };
+  const fetcher = async (url, options) => {
+    if (url.endsWith('/access_token')) return json({ access_token: 'private-github-token' });
+    assert.equal(options.headers.Authorization, 'Bearer private-github-token');
+    if (url.endsWith('/user')) return json({ id: 125933835 });
+    return json({ permissions: { push: true } });
+  };
+  const result = await handleRequest(callback(session), env, fetcher);
+  const body = await result.text();
+  assert.equal(result.status, 200);
+  assert.doesNotMatch(body, /private-github-token/);
+  const credential = body.match(/cs1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/)[0];
+  const verify = (token, site = 'https://ellablair.github.io') => handleRequest(new Request(origin + '/comment-session', {method:'POST', headers:{Origin:site,Authorization:'Bearer '+token}}), env, fetcher);
+  const restored = await verify(credential);
+  assert.equal(restored.status, 200);
+  const data = await restored.json();
+  assert.equal(data.user_id, '125933835');
+  assert.ok(data.expires_at > Date.now() + 29 * 86400000);
+  assert.equal((await verify(credential + 'x')).status, 401);
+  assert.equal((await verify(credential, 'https://attacker.example')).status, 403);
+  const now = Date.now;
+  try { Date.now = () => now() + 31 * 86400000; assert.equal((await verify(credential)).status, 401); }
+  finally { Date.now = now; }
 });

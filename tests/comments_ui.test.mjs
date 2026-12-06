@@ -37,7 +37,7 @@ const id = '1796100000000-ca83e855-5d3e-4bfa-843f-2babf66b8801';
 const created = '2026-12-01T08:44:00.000Z';
 const original = { id, author_id: '125933835', author: 'Blair', body: 'An original note ♡', created_at: created };
 
-function page(comments = [original]) {
+function page(comments = [original], stored = new Map()) {
   const section = new Element('section');
   section.dataset = { authUrl: 'https://ours-editor-auth.example', postId: '2026-12-01-' };
   const list = new Element('ol', 'comment-list');
@@ -59,7 +59,9 @@ function page(comments = [original]) {
   const messages = new Map(), calls = [];
   const popup = { closed: false, postMessage() {} };
   const state = { confirm: true, failure: 0 };
+  const memory = { getItem: key => stored.get(key) || null, setItem: (key, value) => stored.set(key, value), removeItem: key => stored.delete(key) };
   const window = {
+    sessionStorage: memory,
     location: { hostname: 'ellablair.github.io' }, open: () => popup, confirm: () => state.confirm,
     addEventListener: (name, handler) => messages.set(name, handler), removeEventListener: name => messages.delete(name),
   };
@@ -67,6 +69,7 @@ function page(comments = [original]) {
     window, URL, URLSearchParams, AbortSignal, crypto, setInterval: () => 1, clearInterval() {},
     document: { getElementById: () => section, createElement: tag => new Element(tag) },
     fetch: async (_url, options) => {
+      if (String(_url).endsWith('/health')) return Response.json({ ready: true, extended_comments: true });
       assert.equal(options.headers.Authorization, 'Bearer test-token');
       const payload = JSON.parse(options.body); calls.push(payload);
       if (state.failure) return Response.json({ error: 'Please retry or sign in.' }, { status: state.failure });
@@ -78,6 +81,7 @@ function page(comments = [original]) {
   return {
     section, list, empty, form, label, signIn, input, send, cancel, status, calls, state,
     async login(userId = '125933835') {
+      await new Promise(resolve => setImmediate(resolve));
       await signIn.fire('click');
       messages.get('message')({ origin: section.dataset.authUrl, source: popup,
         data: 'authorization:github:success:' + JSON.stringify({ token: 'test-token', user_id: userId }) });
@@ -155,4 +159,17 @@ test('new comments immediately get ownership controls; expired sign-in preserves
   await p.login();
   assert.equal(p.input.value, 'An unsent note');
   assert.equal(p.send.disabled, false);
+});
+
+test('a legacy sign-in survives navigation in the same tab without another OAuth popup', async () => {
+  const stored = new Map();
+  const first = page([original], stored); await first.login();
+  const next = page([original], stored);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(next.signIn.hidden, true);
+  assert.equal(next.form.hidden, false);
+  assert.equal(next.buttons().length, 2);
+  next.input.value = 'A remembered note';
+  await next.form.fire('submit');
+  assert.equal(next.calls[0].body, 'A remembered note');
 });

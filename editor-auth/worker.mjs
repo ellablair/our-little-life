@@ -96,7 +96,50 @@ async function revoke(token, env, fetcher) {
   } catch { /* A rejected token is never returned to the browser. */ }
 }
 
-async function comments(request, fetcher) {
+// An encrypted, purpose-limited comment credential; never expose its GitHub token
+// to persistent browser storage. Admin OAuth continues using its existing flow.
+const COMMENT_LIFETIME = 30 * 24 * 60 * 60 * 1000;
+async function commentKey(env) {
+  if (!env.GITHUB_CLIENT_SECRET) throw new Error('Session service unavailable');
+  const material = await crypto.subtle.digest('SHA-256', encoder.encode('ours-comment-session-v1:' + env.GITHUB_CLIENT_SECRET));
+  return crypto.subtle.importKey('raw', material, 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+async function sealComment(token, userId, remember, env) {
+  const expires_at = Date.now() + (remember ? COMMENT_LIFETIME : 8 * 60 * 60 * 1000);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: encoder.encode('ours-comments-only-v1') }, await commentKey(env), encoder.encode(JSON.stringify({ token, userId, expires_at })));
+  return { session: 'cs1.' + base64(iv) + '.' + base64(new Uint8Array(encrypted)), expires_at };
+}
+async function openComment(value, env) {
+  if (!value?.startsWith('cs1.')) return null;
+  try {
+    const [prefix, iv, encrypted, extra] = value.split('.');
+    if (prefix !== 'cs1' || !iv || !encrypted || extra || value.length > 4096) return null;
+    const raw = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: decode(iv), additionalData: encoder.encode('ours-comments-only-v1') }, await commentKey(env), decode(encrypted));
+    const data = JSON.parse(new TextDecoder().decode(raw));
+    if (!EDITORS.has(data.userId) || typeof data.token !== 'string' || !data.token || !Number.isFinite(data.expires_at) || data.expires_at <= Date.now() || data.expires_at > Date.now() + COMMENT_LIFETIME) return null;
+    return data;
+  } catch { return null; }
+}
+async function commentSession(request, env, fetcher) {
+  const headers = { 'Content-Type': 'application/json; charset=utf-8', Vary: 'Origin' };
+  const reply = (data, status = 200) => response(JSON.stringify(data), status, headers);
+  if (request.headers.get('Origin') !== SITE_ORIGIN) return reply({ error: 'Not allowed.' }, 403);
+  headers['Access-Control-Allow-Origin'] = SITE_ORIGIN;
+  headers['Access-Control-Allow-Methods'] = 'POST, OPTIONS';
+  headers['Access-Control-Allow-Headers'] = 'Authorization, Content-Type';
+  if (request.method === 'OPTIONS') return response(null, 204, headers);
+  if (request.method !== 'POST') return reply({ error: 'Method not allowed.' }, 405);
+  const session = await openComment(request.headers.get('Authorization')?.match(/^Bearer ([^\s]+)$/)?.[1], env);
+  if (!session) return reply({ error: 'Sign in again.' }, 401);
+  try {
+    const user = await github('https://api.github.com/user', session.token, fetcher);
+    const repo = await github('https://api.github.com/repos/' + REPOSITORY, session.token, fetcher);
+    if (String(user.id) !== session.userId || !EDITORS.has(String(user.id)) || repo.permissions?.push !== true) return reply({ error: 'Sign in again.' }, 403);
+    return reply({ user_id: session.userId, expires_at: session.expires_at });
+  } catch (error) { return reply({ error: 'Could not verify sign-in.' }, error?.status === 401 ? 401 : 502); }
+}
+async function comments(request, env, fetcher) {
   const headers = { 'Content-Type': 'application/json; charset=utf-8', Vary: 'Origin' };
   const reply = (data, status = 200) => response(JSON.stringify(data), status, headers);
   if (request.headers.get('Origin') !== SITE_ORIGIN) return reply({ error: 'Comments are only available on Ours.' }, 403);
@@ -105,7 +148,9 @@ async function comments(request, fetcher) {
   headers['Access-Control-Allow-Headers'] = 'Authorization, Content-Type';
   if (request.method === 'OPTIONS') return response(null, 204, headers);
   if (request.method !== 'POST') return reply({ error: 'Method not allowed.' }, 405);
-  const token = request.headers.get('Authorization')?.match(/^Bearer ([^\s]{1,512})$/)?.[1];
+  const credential = request.headers.get('Authorization')?.match(/^Bearer ([^\s]{1,4096})$/)?.[1];
+  const session = credential?.startsWith('cs1.') ? await openComment(credential, env) : null;
+  const token = credential?.startsWith('cs1.') ? session?.token : credential;
   if (!token) return reply({ error: 'Sign in with GitHub to leave a comment.' }, 401);
   if (!request.headers.get('Content-Type')?.startsWith('application/json')) return reply({ error: 'Send a JSON comment.' }, 415);
   if (Number(request.headers.get('Content-Length')) > 20000) return reply({ error: 'This comment is too long.' }, 413);
@@ -138,7 +183,7 @@ async function comments(request, fetcher) {
       return reply({ error: 'Use a valid comment on a published page, with up to 4,000 characters.' }, 400);
     }
     const user = await github('https://api.github.com/user', token, fetcher);
-    if (!EDITORS.has(String(user.id))) return reply({ error: 'Only Ella and Blair can leave comments.' }, 403);
+    if (!EDITORS.has(String(user.id)) || (session && session.userId !== String(user.id))) return reply({ error: 'Only Ella and Blair can leave comments.' }, 403);
     const repo = await github(`https://api.github.com/repos/${REPOSITORY}`, token, fetcher);
     if (repo.permissions?.push !== true) return reply({ error: 'Your account needs writing permission for Ours.' }, 403);
     const apiHeaders = { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`, 'User-Agent': 'Ours-comments' };
@@ -203,9 +248,10 @@ async function comments(request, fetcher) {
 
 export async function handleRequest(request, env, fetcher = fetch) {
   const url = new URL(request.url);
-  if (url.pathname === '/comments') return comments(request, fetcher);
+  if (url.pathname === '/comments') return comments(request, env, fetcher);
+  if (url.pathname === '/comment-session') return commentSession(request, env, fetcher);
   if (request.method !== 'GET') return response('Method not allowed', 405, { Allow: 'GET' });
-  if (url.pathname === '/health') return response(JSON.stringify({ ready: Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET), extended_comments: true }), 200, {
+  if (url.pathname === '/health') return response(JSON.stringify({ ready: Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET), extended_comments: true, comment_sessions: true }), 200, {
     'Content-Type': 'application/json',
     'Access-Control-Allow-Origin': SITE_ORIGIN,
   });
@@ -217,7 +263,7 @@ export async function handleRequest(request, env, fetcher = fetch) {
     if (url.searchParams.get('provider') !== 'github' || url.searchParams.get('site_id') !== 'ellablair.github.io') return response('This sign-in is only for the Ours editor.', 400);
     const state = base64(crypto.getRandomValues(new Uint8Array(32)));
     const verifier = base64(crypto.getRandomValues(new Uint8Array(32)));
-    const data = base64(encoder.encode(JSON.stringify({ state, verifier, issued: Date.now() })));
+    const data = base64(encoder.encode(JSON.stringify({ state, verifier, issued: Date.now(), comment: url.searchParams.get('purpose') === 'comments', remember: url.searchParams.get('remember') === '1' })));
     const signed = `${data}.${base64(await signature(data, env.GITHUB_CLIENT_SECRET))}`;
     const challenge = base64(new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(verifier))));
     const authorize = new URL('https://github.com/login/oauth/authorize');
@@ -257,6 +303,7 @@ export async function handleRequest(request, env, fetcher = fetch) {
     if (!EDITORS.has(String(user.id))) throw new Error('Only Ella and Blair can use this editor.');
     const repo = await github(`https://api.github.com/repos/${REPOSITORY}`, token, fetcher);
     if (repo.permissions?.push !== true) throw new Error('Your GitHub account needs writing permission for the Ours repository.');
+    if (session.comment) return popup({ ...await sealComment(token, String(user.id), session.remember, env), provider: 'github', user_id: String(user.id) });
     return popup({ token, provider: 'github', user_id: String(user.id) });
   } catch (error) {
     if (token) await revoke(token, env, fetcher);

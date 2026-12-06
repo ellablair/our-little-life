@@ -390,3 +390,6 @@ body>footer.love-footer .footer-with-love{order:0;width:auto;margin:0;color:#855
 .love-notes .notes-unified-logo img{display:block;width:100%;height:auto;object-fit:contain;background:transparent;mix-blend-mode:normal;border:0;border-radius:0;box-shadow:none}
 .post-comments.love-notes .love-notes-heading h2{margin:0}
 @container(max-width:480px){.love-notes .notes-unified-logo{flex-basis:48px;width:48px}.love-notes .love-notes-heading{gap:8px}}
+
+/* Compact comment session controls, consistent with the paper palette. */
+.love-notes .comment-remember{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px auto 0;color:#85556a;font-size:.76rem;line-height:1.4}.love-notes .comment-remember-check{accent-color:#ad7883;width:15px;height:15px;margin:0}.love-notes .comment-session{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 8px;color:#85556a;font-size:.84rem}.love-notes .comment-identity{background:#f4e4e5;padding:5px 10px;border-radius:999px}.love-notes .comment-signout{appearance:none;border:0;background:transparent;color:#85556a;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit;min-height:32px}.love-notes .comment-signin:disabled,.love-notes .comment-signout:disabled{opacity:.6;cursor:not-allowed}.love-notes [hidden]{display:none!important}

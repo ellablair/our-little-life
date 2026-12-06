@@ -16,6 +16,8 @@
   </ol>
   <p class="comments-empty"{% if visible_notes > 0 %} hidden{% endif %}><span class="empty-note-bunny" aria-hidden="true"></span><span>No comments yet.</span><span class="empty-note-heart" aria-hidden="true">♡</span></p>
   <button class="button comment-signin" type="button">Sign in to comment</button>
+  <label class="comment-remember" hidden><input class="comment-remember-check" type="checkbox" checked> Remember me for 30 days</label>
+  <div class="comment-session" hidden><span class="comment-identity"></span><button type="button" class="comment-signout">Sign out</button></div>
   <form class="comment-form" hidden>
     <label for="comment-body">Your comment</label>
     <textarea id="comment-body" name="body" maxlength="4000" required placeholder="Write a comment…"></textarea>
