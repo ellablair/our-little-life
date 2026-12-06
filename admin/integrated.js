@@ -89,10 +89,12 @@
       const line = this.state.byline ?? byline({ author: data.getIn(['data', 'author']), date: data.getIn(['data', 'date']), location: data.getIn(['data', 'location']) });
       return h('div', { className: 'integrated-title', ref: element => { this.element = element; } },
         h('div', { className: 'integrated-page-tools' },
-          h('span', { className: 'integrated-monogram' }, 'E&B ♡'),
+          h('div', { className: 'integrated-editor-brand' },
+            h('span', { className: 'integrated-monogram' }, 'Ours ♡'),
+            h('span', { className: 'integrated-editor-subtitle' }, 'Our little writing room')),
           h('div', null,
-            h('button', { type: 'button', onClick: () => this.setView(this.state.view === 'read' ? 'write' : 'read') }, this.state.view === 'read' ? 'Back to writing' : 'Read view'),
-            h('button', { type: 'button', ref: element => { this.detailsButton = element; }, onClick: () => this.setView('details') }, 'Post details'))),
+            h('button', { type: 'button', className: 'integrated-read-toggle', 'aria-pressed': this.state.view === 'read', onClick: () => this.setView(this.state.view === 'read' ? 'write' : 'read') }, this.state.view === 'read' ? 'Back to writing' : 'Read view'),
+            h('button', { type: 'button', className: 'integrated-settings-toggle', ref: element => { this.detailsButton = element; }, onClick: () => this.setView('details') }, 'Post details'))),
         h('div', { className: 'integrated-details-heading' }, h('h2', null, 'Post details'),
           h('button', { type: 'button', ref: element => { this.closeButton = element; }, onClick: () => this.setView('write'), 'aria-label': 'Close post details' }, 'Done')),
         h('div', { className: 'integrated-title-copy' },
@@ -106,6 +108,30 @@
     },
   });
   CMS.registerWidget({ name: 'journal-title', controlComponent: Title, schema: CMS.getWidget('string').schema });
+
+  // This is the actual Decap author field, not a second UI-only author value.
+  const authors = ['Ella', 'Blair', 'Ella & Blair'];
+  const Author = window.createClass({
+    getValidateValue() { return this.props.value; },
+    focus() { this.input?.focus(); },
+    render() {
+      const value = this.props.value || '';
+      const tone = value === 'Ella' ? 'ella' : value === 'Blair' ? 'blair' : 'together';
+      const options = value && !authors.includes(value) ? [...authors, value] : authors;
+      return h('div', { className: 'integrated-author', 'data-author-tone': tone },
+        h('img', { src: '/our-little-life/assets/notes-bunny-avatar-v3.webp', alt: '', width: 30, height: 30, 'aria-hidden': 'true' }),
+        h('div', { className: 'integrated-author-copy' },
+          h('label', { htmlFor: this.props.forID }, 'Written by'),
+          h('select', { id: this.props.forID, ref: element => { this.input = element; }, value,
+            disabled: this.props.isDisabled, required: this.props.field?.get('required') !== false,
+            onFocus: this.props.setActiveStyle, onBlur: this.props.setInactiveStyle,
+            onChange: event => { if (authors.includes(event.target.value)) this.props.onChange(event.target.value); } },
+            !value ? h('option', { value: '', disabled: true }, 'Choose an author') : null,
+            ...options.map(name => h('option', { key: name, value: name }, name)))),
+        h('span', { className: 'integrated-author-heart', 'aria-hidden': 'true' }, '♡'));
+    },
+  });
+  CMS.registerWidget({ name: 'story-author', controlComponent: Author, schema: CMS.getWidget('string').schema });
 
   const objectControl = CMS.getWidget('object').control;
   const Media = window.createClass({

@@ -41,11 +41,11 @@ collections:
     summary: '{{title}} · {{date}}'
     fields:
       - {name: title, label: Title, widget: journal-title}
+      - {name: author, label: Written by, widget: story-author, options: [Ella, Blair, 'Ella & Blair'], default: 'Ella & Blair'}
       - {name: body, label: Our story, widget: richtext, editor_components: [image, video], sanitize_preview: true}
       - {name: date, label: Date, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false, default: '{{now}}', hint: 'The day this memory happened. Publishing makes it live immediately; this date does not schedule it.'}
       - {name: kind, widget: hidden, default: journal}
       - {name: layout, widget: hidden, default: post}
-      - {name: author, label: Written by, widget: select, options: ['Ella & Blair', Ella, Blair], default: 'Ella & Blair'}
       - {name: location, label: Place, widget: string, required: false, hint: 'Where this memory happened—for example, Shanghai, a favorite café, or at home. Leave blank to hide it.'}
       - name: photo
         label: Cover photograph
@@ -71,11 +71,11 @@ collections:
     summary: '{{title}} · {{date}}'
     fields:
       - {name: title, label: Title, widget: journal-title}
+      - {name: author, label: Written by, widget: story-author, options: [Ella, Blair, 'Ella & Blair'], default: 'Ella & Blair'}
       - {name: body, label: A few words, widget: richtext, required: false, editor_components: [image, video], sanitize_preview: true}
       - {name: date, label: Date, widget: datetime, format: YYYY-MM-DD, date_format: YYYY-MM-DD, time_format: false, default: '{{now}}', hint: 'The day this memory happened. Publishing makes it live immediately; this date does not schedule it.'}
       - {name: kind, widget: hidden, default: moment}
       - {name: layout, widget: hidden, default: post}
-      - {name: author, label: Written by, widget: select, options: ['Ella & Blair', Ella, Blair], default: 'Ella & Blair'}
       - name: photo
         label: Photograph
         widget: image

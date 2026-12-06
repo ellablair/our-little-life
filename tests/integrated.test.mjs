@@ -95,3 +95,23 @@ test('screen-size changes resize the title, and leaving the editor removes the l
   title.componentWillUnmount.call(control);
   assert.deepEqual(removed, [['resize', control.syncView]]);
 });
+
+test('author selector writes the real author field and retains a legacy author until deliberately changed', () => {
+  const author = setup().widgets.get('story-author').controlComponent;
+  for (const [value, tone] of [['Ella','ella'], ['Blair','blair'], ['Ella & Blair','together']]) {
+    const writes = [];
+    const props = { value, forID: 'author', onChange: next => writes.push(next) };
+    const tree = author.render.call({ props });
+    const select = nodes(tree).find(node => node.tag === 'select');
+    assert.equal(tree.props['data-author-tone'], tone);
+    assert.equal(select.props.value, value);
+    assert.deepEqual(Array.from(nodes(tree).filter(node => node.tag === 'option'), node => node.props.value), ['Ella', 'Blair', 'Ella & Blair']);
+    select.props.onChange({ target: { value: 'Blair' } });
+    select.props.onChange({ target: { value: 'Unexpected author' } });
+    assert.deepEqual(writes, ['Blair']);
+    assert.equal(author.getValidateValue.call({ props }), value);
+  }
+  const legacy = author.render.call({ props: { value: 'A previous author', isDisabled: true } });
+  assert.equal(nodes(legacy).find(node => node.tag === 'select').props.disabled, true);
+  assert.ok(nodes(legacy).some(node => node.tag === 'option' && node.props.value === 'A previous author'));
+});

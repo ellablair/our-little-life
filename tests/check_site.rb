@@ -180,7 +180,9 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   editor['collections'].select { |collection| collection['folder'] == '_posts' }.each do |collection|
     photo = collection['fields'].find { |field| field['name'] == 'photo' }
     body = collection['fields'].find { |field| field['name'] == 'body' }
-    check(collection['fields'][0]['name'] == 'title' && collection['fields'][1]['name'] == 'body', 'The title and story must come before optional post details.')
+    check(collection['fields'].first(3).map { |field| field['name'] } == %w[title author body], 'Title, author choice and story must come before optional post details.')
+    author = collection['fields'][1]
+    check(author['widget'] == 'story-author' && author['options'] == ['Ella', 'Blair', 'Ella & Blair'] && author['default'] == 'Ella & Blair', 'The writing canvas must offer three author choices while preserving the existing default.')
     check(collection.dig('editor', 'preview') == false && collection['fields'][0]['widget'] == 'journal-title', 'Journal entries must use one integrated writing canvas.')
     check(body['editor_components'].include?('image') && body['editor_components'].include?('video'), 'Stories must allow images and videos between paragraphs.')
     check(body['sanitize_preview'] == true, 'Media support must keep Markdown preview sanitization enabled.')
