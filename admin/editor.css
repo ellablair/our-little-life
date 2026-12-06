@@ -32,7 +32,8 @@ body{margin:0;background:#faf5f1;color:#654753;font-family:system-ui,sans-serif}
 #nc-root .integrated-fields{max-width:760px;margin:0 auto;padding:22px 34px 70px;color:#523e45}
 #nc-root .integrated-fields > div:has(.integrated-title),#nc-root .integrated-fields > [aria-label="richtext field"]{margin:0;padding:0}
 #nc-root .integrated-fields > div:has(.integrated-title) > [class*="-ControlTopbar "] label,#nc-root .integrated-fields > [aria-label="richtext field"] > [class*="-ControlTopbar "] label{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#nc-root .integrated-fields:not([data-view="details"]) > div:not(:has(.integrated-title)):not([aria-label="richtext field"]){display:none}
+#nc-root .integrated-fields:not([data-view="details"]) > div:not(:has(.integrated-title)):not([aria-label="richtext field"]):not(:has(.integrated-author)){display:none}
+#nc-root .integrated-fields[data-view="read"] > div:has(.integrated-author){display:none}
 .integrated-page-tools{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 0 38px;font:13px/1.5 system-ui,sans-serif}
 .integrated-monogram{font:italic 22px Georgia,serif;color:#85556a}
 .integrated-page-tools>div{display:flex;gap:8px;flex-wrap:wrap}
