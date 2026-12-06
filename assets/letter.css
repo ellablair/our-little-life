@@ -288,3 +288,14 @@
 .love-calendar #day-details[data-letter-state="paper"] .love-letter-note{padding:4px 0;margin:0}
 @keyframes love-paper-open{from{opacity:0;transform:translateY(-5px) scaleY(.96)}to{opacity:1;transform:translateY(0) scaleY(1)}}
 @media(prefers-reduced-motion:reduce){.love-calendar #day-details[data-letter-state="paper"],.love-calendar #day-details[data-letter-state="paper"] .love-letter-entry{animation:none}}
+
+/* A quiet, centered handwritten closing for every public page. */
+body>footer.love-footer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border-top:0;padding-block:18px 30px;background:transparent;text-align:center}
+.love-footer .footer-heart-rule{display:flex;align-items:center;gap:18px;width:100%;margin:0 0 14px;color:#bd8998}
+.love-footer .footer-heart-rule:before,.love-footer .footer-heart-rule:after{content:"";flex:1;border-top:1px dashed #c49ba6}
+.love-footer .footer-heart-rule svg{display:block;width:16px;height:16px;flex:none;fill:currentColor;stroke:none}
+.love-footer .footer-love-signoff{display:flex;flex-direction:column;align-items:center;gap:3px;max-width:100%}
+body>footer.love-footer .footer-with-love{order:0;width:auto;margin:0;color:#85556a;font:italic 400 clamp(1.05rem,1.6vw,1.35rem)/1.2 "Instrument Serif",Georgia,serif;letter-spacing:.055em}
+.love-footer .footer-handwritten{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;color:#b17c8b;font:400 clamp(2.75rem,5vw,4.4rem)/1.12 "Explora","Cormorant Garamond",Georgia,serif;letter-spacing:0;white-space:nowrap;-webkit-text-stroke:.22px currentColor}
+.love-footer .footer-handwritten svg{display:block;width:clamp(23px,3vw,34px);height:auto;overflow:visible;align-self:center;color:#b17c8b;flex:none;margin-left:-2px;transform:rotate(-8deg)}
+@media(max-width:40rem){body>footer.love-footer{padding-block:12px 22px}.love-footer .footer-heart-rule{gap:12px;margin-bottom:10px}.love-footer .footer-handwritten{font-size:clamp(2.45rem,10vw,3.5rem)}}
