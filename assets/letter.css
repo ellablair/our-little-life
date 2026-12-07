@@ -113,7 +113,7 @@
   max-width: 100%;
   min-height: 50px;
   padding: .3rem .9rem .3rem .55rem;
-  gap: .48rem;
+  gap: .52rem;
   color: #fffaf3;
   background: #996576;
   border: 1px solid #996576;
@@ -129,12 +129,13 @@
 .hero-letter .letter-cta .letter-cta-bunny {
   display: block;
   flex: 0 0 auto;
-  width: 37px;
-  height: 37px;
+  width: 40px;
+  height: 40px;
   object-fit: contain;
   border: 0;
   background: transparent;
-  filter: drop-shadow(0 1px 1px #67414e36);
+  image-rendering: auto;
+  filter: none;
 }
 .hero-letter .letter-cta-label { min-width: 0; }
 .hero-letter .letter-cta-heart {
