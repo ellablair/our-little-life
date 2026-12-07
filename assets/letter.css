@@ -104,23 +104,63 @@
   letter-spacing: .012em;
   text-wrap: pretty;
 }
+/* A small invitation into our scrapbook — scoped to the homepage CTA. */
 .hero-letter .letter-cta {
-  min-height: 46px;
-  padding: .67em 1.13em;
-  gap: .68em;
-  color: #fffbf5;
-  background: #784558;
-  border: 1px solid #784558;
-  border-radius: 8px;
-  box-shadow: none;
-  font: italic 400 1.22rem/1.15 "Instrument Serif", Georgia, serif;
-  letter-spacing: .025em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 50px;
+  padding: .3rem .9rem .3rem .55rem;
+  gap: .48rem;
+  color: #fffaf3;
+  background: #996576;
+  border: 1px solid #996576;
+  border-radius: 999px;
+  box-shadow: 0 4px 0 #d5aeb6;
+  font: italic 400 clamp(1.15rem, 1.65vw, 1.38rem)/1.15 "Instrument Serif", Georgia, serif;
+  letter-spacing: .005em;
+  white-space: normal;
+  text-align: center;
+  text-decoration: none;
+  transition: background .18s ease, box-shadow .18s ease, transform .18s ease;
 }
-.hero-letter .letter-cta svg { width: 1.18em; height: 1.18em; stroke-width: 1.65; }
+.hero-letter .letter-cta .letter-cta-bunny {
+  display: block;
+  flex: 0 0 auto;
+  width: 37px;
+  height: 37px;
+  object-fit: contain;
+  border: 0;
+  background: transparent;
+  filter: drop-shadow(0 1px 1px #67414e36);
+}
+.hero-letter .letter-cta-label { min-width: 0; }
+.hero-letter .letter-cta-heart {
+  color: #f9dce0;
+  font: 400 1.2rem/1 Georgia, serif;
+  flex: none;
+}
 @media (hover:hover) {
-  .hero-letter .letter-cta:hover { background: #603347; border-color: #603347; }
+  .hero-letter .letter-cta:hover {
+    color: #fffaf3;
+    background: #8b5668;
+    border-color: #8b5668;
+    box-shadow: 0 5px 0 #d5aeb6;
+    transform: translateY(-1px);
+  }
 }
-.hero-letter .letter-cta:focus-visible { outline: 2px solid #6e344a; outline-offset: 4px; }
+.hero-letter .letter-cta:active { transform: translateY(3px); box-shadow: 0 1px 0 #d5aeb6; }
+.hero-letter .letter-cta:focus-visible { outline: 2px solid #6e344a; outline-offset: 5px; }
+@media (max-width: 24rem) {
+  .hero-letter .letter-cta { padding-inline: .4rem .7rem; gap: .35rem; }
+  .hero-letter .letter-cta .letter-cta-bunny { width: 32px; height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-letter .letter-cta { transition: none; }
+  .hero-letter .letter-cta:hover, .hero-letter .letter-cta:active { transform: none; }
+}
 .letter-signoff { display: flex; flex-wrap: wrap; align-items: baseline; gap: .18rem .55rem; margin-top: 1.5rem; }
 .signoff-intro { font: italic 400 1.13rem/1.4 "Instrument Serif", Georgia, serif; color: #72545e; }
 .signoff-names {

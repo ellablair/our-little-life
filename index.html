@@ -20,7 +20,11 @@ layout: default
         {%- endif %}
       </h1>
       <p class="letter-lede">{{ profile.description | escape }}</p>
-      <a class="button letter-cta" href="#journal">{% include icon.html name='book' %}Come on in</a>
+      <a class="button letter-cta" href="#journal">
+        <img class="letter-cta-bunny" src="{{ '/assets/bunny-emojis/love.svg' | relative_url }}" width="40" height="40" alt="" aria-hidden="true">
+        <span class="letter-cta-label">Step into our little world</span>
+        <span class="letter-cta-heart" aria-hidden="true">♡</span>
+      </a>
       <div class="letter-signoff"><span class="signoff-intro">with love,</span> <span class="signoff-names">{{ profile.names | escape }}</span><span class="signoff-heart" aria-hidden="true">♡</span></div>
     </div>
     {% assign keepsake_photos = site.posts | where_exp: 'entry', 'entry.photo != nil' | where_exp: 'entry', 'entry.photo != ""' | slice: 0, 2 %}
