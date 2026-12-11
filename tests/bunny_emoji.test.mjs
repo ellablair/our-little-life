@@ -25,7 +25,7 @@ function setup(visual = true) {
   vm.runInNewContext(readFileSync(new URL('../admin/bunny-emojis.js', import.meta.url), 'utf8'), { window, DataTransfer, ClipboardEvent });
   return { emoji: window.OursBunnyEmoji, root, editor, range, selection, get dispatched() { return dispatched; } };
 }
-test('the picker contains 36 distinct published transparent vector sticker assets', () => {
+test('the picker contains 36 distinct published high-resolution transparent sticker assets', () => {
   const { emoji } = setup();
   assert.equal(emoji.definitions.length, 36);
   assert.equal(new Set(emoji.definitions.map(item => item.id)).size, 36);
@@ -33,8 +33,17 @@ test('the picker contains 36 distinct published transparent vector sticker asset
     assert.ok(existsSync(new URL('../assets/bunny-emojis/' + item.id + '.svg', import.meta.url)));
     assert.equal(emoji.isAsset(item.url), true);
     const svg = readFileSync(new URL('../assets/bunny-emojis/' + item.id + '.svg', import.meta.url), 'utf8');
-    assert.match(svg, /viewBox="0 0 96 96"/);
-    assert.doesNotMatch(svg, /<image\b|data:image|<script\b/);
+    assert.match(svg, /viewBox="0 0 128 128"/);
+    assert.doesNotMatch(svg, /<script\b/);
+    const embedded = svg.match(/data:image\/webp;base64,([A-Za-z0-9+/=]+)"/);
+    assert.ok(embedded, 'Each sticker must contain its own transparent HD image');
+    const raw = Buffer.from(embedded[1], 'base64');
+    assert.equal(raw.toString('ascii', 0, 4), 'RIFF');
+    assert.equal(raw.toString('ascii', 8, 16), 'WEBPVP8X');
+    assert.ok(raw[20] & 16, 'The WebP must include alpha');
+    assert.equal(raw.readUIntLE(24, 3) + 1, 128);
+    assert.equal(raw.readUIntLE(27, 3) + 1, 128);
+    assert.equal(raw.readUInt32LE(4) + 8, raw.length);
   }
   assert.equal(emoji.isAsset('https://evil.example/happy.svg'), false);
 });

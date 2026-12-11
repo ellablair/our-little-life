@@ -26,6 +26,8 @@ test('the integrated title uses existing post data and becomes read-only in read
   const data = { author: 'Ella', date: '2026-12-02', location: 'At home' };
   const props = { value: 'Our <shared> memory', forID: 'title', entry: { getIn: ([, key]) => data[key] } };
   const write = title.render.call({ props, state: { view: 'write' } });
+  assert.ok(nodes(write).some(node => node.props?.className === 'integrated-editor-subtitle' && node.children[0] === 'Journal Room'));
+  assert.ok(nodes(write).some(node => node.props?.className === 'integrated-writing-logo' && node.props.src.endsWith('/journal-room-logo.webp')));
   const input = nodes(write).find(node => node.tag === 'textarea');
   assert.equal(input.props.value, props.value);
   assert.equal(input.props.readOnly, false);
