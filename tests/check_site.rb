@@ -114,7 +114,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
     Jekyll::Site.new(config).process
   end
   index = File.read(File.join(output, 'index.html'))
-  check(index.include?('class="button letter-cta" href="#journal"') && index.include?('class="letter-cta-label">Open our story</span>') && index.include?('class="letter-cta-bunny" src="/our-little-life/assets/notes-bunny-avatar-v3.webp"'), 'The homepage invitation must retain its Journal destination and show the matching bunny and new wording.')
+  check(index.include?('class="button letter-cta" href="/our-little-life/journal/"') && index.include?('class="letter-cta-label">Open our story</span>') && index.include?('class="letter-cta-bunny letter-cta-ella" src="/our-little-life/assets/ella-bunny-bow.webp"') && index.include?('class="letter-cta-bunny letter-cta-blair" src="/our-little-life/assets/blair-bunny-glasses-v2.webp"') && !index.include?('class="letter-cta-heart"'), 'The homepage invitation must open the Journal archive with both bunny avatars and no extra heart.')
   check(index.include?('A &lt;shared&gt; story'), "Post titles must be escaped. Rendered headings: #{index.scan(/<h3>.*?<\/h3>/m).join(' ')}")
   check(index.include?('A photo moment'), 'Photo moments must be included.')
   check(index.scan('class="love-calendar"').size == 1, 'The redesign must keep one working calendar, including on phones.')
