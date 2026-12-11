@@ -1,3 +1,4 @@
+import { MEMES } from './memes.mjs';
 export const PEOPLE = { '125933835': 'Blair', '362587048': 'Ella' };
 export const CROPS = {
   carrot: { name: '胡萝卜', minutes: 2, buy: 2, sell: 5 },
@@ -62,6 +63,13 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
   const pay = cost => { for (const [key, n] of Object.entries(cost)) requireThat((key === 'coins' ? world.coins : world.inventory[key] || 0) >= n, '还需要一些金币或材料。'); for (const [key, n] of Object.entries(cost)) { if (key === 'coins') world.coins -= n; else add(key, -n); } };
   const plot = () => { requireThat(Number.isInteger(command.plot) && world.plots[command.plot], '菜地不存在。'); const target = world.plots[command.plot]; near(target, 2.2); return target; };
   switch (command.action) {
+    case 'meme': {
+      requireThat(Object.hasOwn(MEMES, command.meme), '请选择一只兔兔表情。');
+      const messages = world.memes || [], last = messages.findLast(message => message.actor === actor);
+      requireThat(!last || now - last.createdAt >= 2000, '慢一点，等两秒再发表情。');
+      world.memes = [...messages, { id: command.id, actor, meme: command.meme, createdAt: now }].slice(-12);
+      break;
+    }
     case 'plant': { const target = plot(); requireThat(!target.crop && CROPS[command.crop], '这里不能播种。'); requireThat(world.inventory['seed:' + command.crop] > 0, '这种种子用完啦，去种子铺看看。'); add('seed:' + command.crop, -1); target.crop = command.crop; target.wateredAt = null; break; }
     case 'water': { const target = plot(); requireThat(target.crop && !target.wateredAt, '这块菜地不需要浇水。'); target.wateredAt = now; break; }
     case 'harvest': { const target = plot(); requireThat(target.crop && target.wateredAt && now >= target.wateredAt + CROPS[target.crop].minutes * 60000, '蔬菜还在慢慢长大。'); add('crop:' + target.crop, 1); target.crop = null; target.wateredAt = null; break; }

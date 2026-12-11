@@ -36,3 +36,10 @@ The production entrypoint loads `render-forest-v3.mjs`, `interior-forest-v3.mjs`
 ## Automatic sign-in
 
 A successful game sign-in is remembered in this browser automatically. Existing valid tab-only credentials migrate to persistent storage when the updated client opens. Each socket ticket request rechecks the GitHub identity and repository write permission, then rotates the encrypted game credential for another 30 days. An expired or revoked GitHub grant requires sign-in again. Sign-out clears both browser storage areas. The shared world is independent of browser credentials and is never reset by sign-out.
+
+
+## In-game memes
+
+The game reuses the journal's 36 bunny stickers. The in-game 表情包 button opens a picker in the 2D world, lakeside, fullscreen or 3D cottage. Only the two authenticated controllers can send. Everyone watching can see sent stickers. Incoming stickers appear briefly over the game; the most recent 12 stay in the shared save and appear in the picker after reopening.
+
+Meme sends use the existing idempotent command/save pipeline. The server allows only catalog IDs and one send every two seconds per player. Sending does not consume resources or move a character. Custom image uploads and external meme searches are outside this small addition.
