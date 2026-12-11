@@ -108,6 +108,16 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
     id: 'first', post_id: '2000-01-04-中文照片', author_id: '362587048', author: 'Ella', created_at: '2026-12-01T08:00:00Z', body: '中文留言也要保留'
   }))
 
+  image_manifest = JSON.parse(File.read(File.join(source, '_data', 'image_variants.json')))
+  responsive_source, responsive_image = image_manifest.first
+  File.write(File.join(source, '_posts', '2000-01-05-responsive.md'), <<~POST)
+    ---
+    title: Responsive media fixture
+    kind: journal
+    ---
+    <img src="/our-little-life#{responsive_source}" alt="A responsive inline memory">
+    <svg viewBox="10 20 60 40"><image href="/our-little-life#{responsive_source}" width="2400" height="1800" /></svg>
+  POST
   Dir.chdir(source) do
     config = Jekyll.configuration('source' => source, 'destination' => output, 'quiet' => true,
                                   'time' => Time.new(2026, 11, 30, 23, 0, 0, '-08:00'))
@@ -115,6 +125,13 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   end
   index = File.read(File.join(output, 'index.html'))
   check(index.include?('class="button letter-cta" href="/our-little-life/journal/"') && index.include?('class="letter-cta-label">Open our story</span>') && index.include?('class="letter-cta-bunny letter-cta-ella" src="/our-little-life/assets/ella-bunny-bow.webp"') && index.include?('class="letter-cta-bunny letter-cta-blair" src="/our-little-life/assets/blair-bunny-glasses-v2.webp"') && !index.include?('class="letter-cta-heart"'), 'The homepage invitation must open the Journal archive with both bunny avatars and no extra heart.')
+  calendar_index = index[/<template id="calendar-entries">(.*?)<\/template>/m, 1]
+  check(calendar_index && calendar_index.include?('A &lt;shared&gt; story') && calendar_index.include?('Published across time zones') && calendar_index.include?('data-entry-kind="project"'), 'The calendar must index all published entries, independent of homepage preview limits.')
+  check(index.scan('class="entry-card"').size <= 2 && index.scan('class="moment"').size <= 4, 'Homepage previews must stay short.')
+  %w[preview assets/local-preview.mjs assets/rabbit-village/preview-refinement.mjs admin/preview.mjs admin/preview.css].each do |private_preview|
+    check(!File.exist?(File.join(output, private_preview)), "Local preview files must not be published: #{private_preview}")
+  end
+  check(!index.include?('Local preview') && !index.include?('local-preview.mjs'), 'The public shell must not load local preview controls.')
   check(index.include?('A &lt;shared&gt; story'), "Post titles must be escaped. Rendered headings: #{index.scan(/<h3>.*?<\/h3>/m).join(' ')}")
   check(index.include?('A photo moment'), 'Photo moments must be included.')
   check(index.scan('class="love-calendar"').size == 1, 'The redesign must keep one working calendar, including on phones.')
@@ -125,15 +142,20 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   prints = index.scan(/<a class="keepsake-print[^\"]*".*?<\/a>/m)
   check(prints.size == 2 && prints.all? { |print| print.include?('cover-image') && print.include?('/our-little-life/stories/') }, 'Scrapbook prints must use real uploaded covers and link to their posts.')
   check(index.include?('Published across time zones'), 'Explicitly published entries must not be hidden by a later calendar date.')
-  check(index.include?('<span class="paper-title">Published across time zones</span>'), 'The cover card must use the post title when no photograph was selected.')
+  journal_archive = File.read(File.join(output, 'journal', 'index.html'))
+  check(journal_archive.include?('<span class="paper-title">Published across time zones</span>'), 'The cover card must use the post title when no photograph was selected.')
   check(File.file?(File.join(output, 'stories', '2026', '12', '01', 'time-zone', 'index.html')), 'Published future-dated entries must have a working story page.')
   check(File.file?(File.join(output, 'assets', 'photos', '回忆.svg')), 'Photographs with Chinese filenames must be published.')
   check(File.file?(File.join(output, 'stories', '2000', '01', '04', '中文照片', 'index.html')), 'Chinese post filenames must produce working story pages.')
   chinese_post = File.read(File.join(output, 'stories', '2000', '01', '04', '中文照片', 'index.html'))
   check(chinese_post.include?('data-post-id="2000-01-04-中文照片"') && chinese_post.include?('中文留言也要保留'), 'Comments must render below posts with Chinese filenames.')
   check(index.include?('/our-little-life/assets/style.css'), 'Stylesheet must use the project path.')
-  check(index.include?('/our-little-life/assets/photos/public.svg'), 'Photographs must use the project path.')
+  check(journal_archive.include?('/our-little-life/assets/photos/public.svg'), 'Photographs must use the project path.')
   check(!index.match?(/\/api\/|\/auth\/|\/studio/), 'The static site must not require the old server.')
+  responsive_post = File.read(File.join(output, 'stories', '2000', '01', '05', 'responsive', 'index.html'))
+  check(responsive_post.include?('srcset="/our-little-life/assets/optimized/') && responsive_post.include?('A responsive inline memory'), 'Inline uploads must use responsive copies without changing their alternative text.')
+  check(responsive_post.include?('viewBox="10 20 60 40"') && responsive_post.include?('width="2400" height="1800"'), 'Optimized inline crops must preserve original source coordinates.')
+  check(responsive_post.include?(responsive_image['variants'].last['path']), 'Inline crop textures must use the generated copy.')
   post = File.read(File.join(output, 'stories', '2000', '01', '01', 'check', 'index.html'))
   check(post.index('<h1>') < post.index('class="cover-image'), 'A post title must appear before its cover photograph.')
   check(post.include?('<strong>shared</strong>'), 'Posts must render Markdown.')
@@ -252,5 +274,16 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
       check(File.file?(file) || File.file?(File.join(file, 'index.html')), "Broken local link: #{target}")
     end
   end
+  preview_output = File.join(temp, 'preview-output')
+  config = Jekyll.configuration('source' => source, 'destination' => preview_output, 'quiet' => true,
+    'config' => [File.join(source, '_config.yml'), File.join(source, 'tests', 'refinement-preview.yml')])
+  Dir.chdir(source) { Jekyll::Site.new(config).process }
+  preview_home = File.read(File.join(preview_output, 'index.html'))
+  preview_editor = File.read(File.join(preview_output, 'admin', 'index.html'))
+  preview_game = File.read(File.join(preview_output, 'rabbit-village', 'index.html'))
+  check(preview_home.include?("connect-src 'self';") && !preview_home.include?('/assets/comments.js'), "The local shell must block remote connections. Preview=#{config['local_preview'].inspect}; CSP=#{preview_home[/connect-src[^;]+/]}; live comments=#{preview_home.include?('/assets/comments.js')}")
+  check(preview_editor.include?('preview.mjs') && !preview_editor.include?('src="publishing.js') && !preview_editor.include?('src="editor.js'), 'The local writing room must never load the real GitHub publisher.')
+  check(preview_game.include?('data-preview="true"') && preview_game.include?('data-preview-world="refinement"'), 'The local game must use its isolated save adapter.')
+  check(File.file?(File.join(preview_output, 'preview', 'index.html')), 'The local review guide must be available.')
 end
 puts 'Passed: Markdown, journal and photo pages, project-path links, and draft/secret exclusion.'

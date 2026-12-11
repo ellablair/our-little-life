@@ -6,7 +6,7 @@ permalink: /journal/
 {% assign journal = site.posts | where: 'kind', 'journal' | sort: 'date' | reverse %}
 <main id="main" class="workshop-page journal-archive journal-welcome-page">
   <header class="moments-hero" aria-labelledby="journal-hero-title">
-    <img class="moments-hero-art" src="{{ '/assets/journal-mascot-hd.webp' | relative_url }}" alt="Two little bunnies writing memories together in a scrapbook" width="846" height="564" fetchpriority="high">
+    <img class="moments-hero-art" src="{{ '/assets/journal-mascot-hd.webp' | relative_url }}" {% include image-sources.html photo='/assets/journal-mascot-hd.webp' sizes='(max-width: 600px) 120px, 280px' %} alt="Two little bunnies writing memories together in a scrapbook" width="846" height="564" fetchpriority="high">
     <div class="moments-hero-copy">
       <h1 id="journal-hero-title">From our journal</h1>
       {% include heading-heart-line.html %}

@@ -25,4 +25,4 @@ workshop_upload: true
   </form>
   <noscript><p>Enable JavaScript to sign in and upload your project.</p></noscript>
 </main>
-<script type="module" src="{{ '/assets/workshop-upload.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+{% unless site.local_preview %}<script type="module" src="{{ '/assets/workshop-upload.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>{% endunless %}

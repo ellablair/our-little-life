@@ -15,7 +15,7 @@ The GitHub app needs to be connected once before sign-in works; setup instructio
 1. Choose **Journal posts → New Journal post**.
 2. Write directly on one page, with the title and formatted story together. **Read view** shows that same page without editing controls. **Post details** opens the date, author, place and cover settings. The formatting toolbar supports headings, bold text, lists, and links. A word count and approximate reading time appear underneath, with English and Chinese text supported.
 3. Optionally choose a cover photograph and add its description. Use the image component inside the story for more photographs.
-4. Drafts **autosave every 30 seconds** once required fields are filled. The save indicator confirms when changes reach GitHub. When finished, choose **Publish**; it saves the latest edits and publishes in one step. If offline or saving fails, keep the tab open and reconnect; autosave resumes, and the editor keeps the changes marked as unsaved.
+4. Draft recovery saves automatically on this device. **Save draft** synchronizes a private draft to GitHub when you want a backup there. **Publish** saves the latest edits and publishes in one step. If offline or saving fails, keep the tab open, reconnect, and retry; the editor preserves your unsaved changes.
 
 GitHub Pages rebuilds after publication. The new entry then appears in the journal and on its calendar date. Publishing takes effect regardless of the chosen date, including when one of us is already on the next day in another time zone. Open an existing entry in the editor to revise it; each published story also has an **Edit this entry** link.
 
@@ -23,7 +23,7 @@ GitHub Pages rebuilds after publication. The new entry then appears in the journ
 
 Open **宝箱怪Mimic → Add project**, sign in with GitHub as Ella or Blair, and choose a self-contained `.html` or `.htm` file up to 5 MB. Give it a title and optional description, then choose **Publish project**. The project and code are published together; GitHub Pages rebuilds before its page becomes available. Keep CSS, JavaScript, images, and sounds inside that one file. Multi-file folders and ZIP archives are not supported.
 
-To change a project's title, description, or completion date, open its page and choose **Edit project**, or open **Write & edit → 宝箱怪Mimic projects**. Changes autosave every 30 seconds; choose **Publish** when finished, as with journal entries. This editor preserves the game's code file, download name, cover, address, and browser saves.
+To change a project's title, description, or completion date, open its page and choose **Edit project**, or open **Write & edit → 宝箱怪Mimic projects**. Recovery saves automatically on this device; choose **Publish** when finished, as with journal entries. This editor preserves the game's code file, download name, cover, address, and browser saves.
 
 **Completed on** means the day you finished making the project. Set it when uploading or editing a game to include it on the homepage calendar, beside journal posts and photographs. Selecting its day opens a link labelled **Finished: [project title]**. Leave the date blank when it is unknown; upload dates are not treated as completion dates.
 
@@ -37,7 +37,7 @@ Bunny Sweets preserves coins, room decorations, records, character selection, an
 
 1. Choose **Photo moments → New Photo moment**.
 2. Add the title, date, photograph, and a description of the photograph. Add a place and caption if you want.
-3. Changes autosave every 30 seconds after the required fields are filled. Choose **Publish** when finished.
+3. Recovery saves automatically on this device. Choose **Save draft** to sync privately to GitHub, or **Publish** when finished.
 
 The photograph appears in **Collected moments** and is linked from its calendar date. Image uploads are limited to 10 MB. Supported photographs are resized and have metadata removed before saving. Choose JPG, PNG, or WebP for broad browser support.
 
@@ -102,3 +102,9 @@ node --test tests/*.test.mjs
 ```
 
 The public site is at `http://localhost:4000/our-little-life/`. The authentication Worker and tests are excluded from the published website. The GitHub workflow checks page rendering, links, publication boundaries, and sign-in access.
+
+## Responsive photographs and local design review
+
+`node scripts/build-image-variants.mjs` creates 480/960/1600 px WebP copies and updates `_data/image_variants.json`. It requires ImageMagick (`magick`, or Ubuntu's `convert`). Originals remain downloadable, alpha is preserved, and saved crop coordinates remain in their original source dimensions. The prepared `publish-pages.yml` workflow runs this before every public build, including new uploads; entries without generated copies fall back to the original image. After local approval, switch the repository’s Pages source to GitHub Actions when releasing this workflow. No Pages settings have been changed during the preview.
+
+For the isolated scrapbook review, build with `bundle exec jekyll build --config _config.yml,tests/refinement-preview.yml --destination data/refinement-site`, then run `OURS_PREVIEW_ROOT=data/refinement-site python3 scripts/serve-preview.py` and open `http://127.0.0.1:8767/our-little-life/preview/`. The preview disables remote connections and replaces comments, uploads, the editor and shared game sessions with local demonstrations. Its draft, note and village storage keys are separate from the live site. Production builds exclude these preview routes and modules.

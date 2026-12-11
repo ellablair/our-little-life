@@ -2,8 +2,14 @@
 layout: default
 ---
 {% assign profile = site.data.profile %}
-{% assign journal = site.posts | where: 'kind', 'journal' %}
-{% assign moments = site.posts | where: 'kind', 'moment' %}
+{% assign all_journal = site.posts | where: 'kind', 'journal' %}
+{% assign journal = all_journal | slice: 0, 2 %}
+{% assign all_moments = site.posts | where: 'kind', 'moment' %}
+{% assign moments = all_moments | slice: 0, 4 %}
+<template id="calendar-entries">
+{% for entry in site.posts %}<a href="{{ entry.url | relative_url }}" data-date="{{ entry.date | date: '%Y-%m-%d' }}" data-entry-kind="{{ entry.kind | escape }}" data-entry-title="{{ entry.title | escape }}"></a>{% endfor %}
+{% for entry in site.projects %}{% if entry.completed_on and entry.completed_on != '' %}<a href="{{ entry.url | relative_url }}" data-date="{{ entry.completed_on | date: '%Y-%m-%d' }}" data-entry-kind="project" data-entry-title="{{ entry.title | escape }}"></a>{% endif %}{% endfor %}
+</template>
 <main id="main" class="scrapbook-home">
   <section class="hero scrapbook-book">
     <span class="book-ribbon" aria-hidden="true"></span>
@@ -27,6 +33,7 @@ layout: default
         </span>
         <span class="letter-cta-label">Open our story</span>
       </a>
+      <a class="text-link play-together-link" href="{{ "/rabbit-village/" | relative_url }}">Play together {% include icon.html name="heart" %}</a>
       <div class="letter-signoff"><span class="signoff-intro">with love,</span> <span class="signoff-names">{{ profile.names | escape }}</span><span class="signoff-heart" aria-hidden="true">♡</span></div>
     </div>
     {% assign keepsake_photos = site.posts | where_exp: 'entry', 'entry.photo != nil' | where_exp: 'entry', 'entry.photo != ""' | slice: 0, 2 %}
@@ -38,7 +45,7 @@ layout: default
         <span class="print-caption">{{ post.title | escape }}</span>
       </a>
       {% endfor %}
-      <img class="reading-sticker" alt="Frieren and Himmel reading together among blue flowers" src="{{ '/assets/frieren-himmel.png' | relative_url }}" width="960" height="640" fetchpriority="high">
+      <img class="reading-sticker" alt="Frieren and Himmel reading together among blue flowers" src="{{ '/assets/frieren-himmel.png' | relative_url }}" {% include image-sources.html photo='/assets/frieren-himmel.png' sizes='(max-width: 600px) 75vw, 450px' %} width="960" height="640" fetchpriority="high">
       <span class="collage-doodle" aria-hidden="true">{% include icon.html name='heart' %}</span>
     </div>
     <aside class="calendar-column" aria-label="Our days together">
@@ -75,15 +82,18 @@ layout: default
   <section id="journal" class="section journal-section">
       <div class="section-heading"><div class="section-title"><h2><a class="journal-heading-link" href="{{ '/journal/' | relative_url }}">From our journal</a></h2></div><a class="button secondary section-add" href="{{ '/admin/' | relative_url }}#/collections/journal/new" aria-label="Add a journal post"><span aria-hidden="true">+</span> Add</a></div>
       {% include journal-gallery.html %}
+      <a class="text-link archive-link" href="{{ "/journal/" | relative_url }}">All journal entries →</a>
     </section>
   <section id="moments" class="section moments-section">
     <div class="section-heading"><div class="section-title"><h2><a class="moments-heading-link" href="{{ '/moments/' | relative_url }}">Moments</a></h2></div><a class="button secondary section-add" href="{{ '/admin/' | relative_url }}#/collections/moments/new" aria-label="Add a photo moment"><span aria-hidden="true">+</span> Add</a></div>
     {% include moments-gallery.html %}
+    <a class="text-link archive-link" href="{{ "/moments/" | relative_url }}">All moments →</a>
   </section>
   <section id="workshop" class="section workshop-section" aria-labelledby="workshop-title">
     <div class="section-heading"><div class="section-title"><h2 id="workshop-title"><a href="{{ '/workshop/' | relative_url }}">宝箱怪Mimic</a></h2></div><a class="button secondary section-add" href="{{ '/workshop/upload/' | relative_url }}">+ Add project</a></div>
-    {% assign projects = site.projects | sort: 'title' %}
+    {% assign projects = site.projects | sort: 'title' | slice: 0, 2 %}
     {% include workshop-gallery.html %}
+    <a class="text-link archive-link" href="{{ "/workshop/" | relative_url }}">All projects →</a>
   </section>
   <section class="village-home-entry" aria-labelledby="village-entry-title"><img src="{{ '/assets/rabbit-village/forest-v1/lakeside.jpg' | relative_url }}" width="1536" height="1024" alt="一张面朝山间湖泊的双人长椅" loading="lazy"><div><h2 id="village-entry-title">谈情说菜</h2><p>种一点菜，搭一间屋，和你坐着看湖。</p></div><a class="button secondary" href="{{ '/rabbit-village/' | relative_url }}">去小村看看</a></section>
 </main>

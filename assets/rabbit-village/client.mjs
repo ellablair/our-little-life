@@ -12,15 +12,15 @@ function tell(text,error=false){$('village-status').textContent=text;$('village-
 function clearCredential(){clearSession();credential=null;}
 function renderIdentity(){
   $('village-signin').hidden=Boolean(userId)||restoring;$('village-signout').hidden=!userId;$('village-takeover').hidden=!userId||controller||!connected;
-  $('village-connection').textContent=preview?'本地试玩，非真实存档':restoring?'正在恢复登录…':!connected?'正在重新连接…':controller?PEOPLE[userId]+' 正在家园里':userId?'另一个窗口正在操作':'访客观看中';
+  $('village-connection').textContent=preview?(userId?PEOPLE[userId]+' · 本机预览存档':'本地访客预览'):restoring?'正在恢复登录…':!connected?(navigator.onLine?'正在重新连接…':'离线，操作已暂停'):controller?(pending.size?'正在保存…':PEOPLE[userId]+' 正在家园里'):userId?'另一个窗口正在操作':'访客观看中';
   $('village-presence').textContent=online.length?online.map(id=>PEOPLE[id]).join(' 和 ')+' 在村里':'小兔们暂时在休息';
   renderMemes();
 }
 function accept(data){
   if(data.serverTime)clockOffset=data.serverTime-Date.now();
   if(data.type==='identity'){restoring=false;userId=data.user_id;controller=data.controller;tell(userId?'欢迎回家。':'可以拖动地图观看；Ella 和 Blair 登录后可以一起玩。');renderIdentity();renderPanel(true);return;}
-  if(data.type==='ack'){pending.delete(data.id);tell(preview?'本地试玩已更新，线上存档未改动。':'已经保存到我们的共享家园。');return;}
-  if(data.type==='error'){pending.delete(data.id);if(data.code==='expired'){clearCredential();pending.clear();userId=null;controller=false;socket?.close();}if(data.player&&me()){Object.assign(me(),data.player);walkPath=[];}tell(data.message,true);renderPanel(true);return;}
+  if(data.type==='ack'){pending.delete(data.id);renderIdentity();tell(preview?'已保存在本机预览中，线上存档未改动。':'已经保存到我们的共享家园。');return;}
+  if(data.type==='error'){pending.delete(data.id);renderIdentity();if(data.code==='expired'){clearCredential();pending.clear();userId=null;controller=false;socket?.close();}if(data.player&&me()){Object.assign(me(),data.player);walkPath=[];}tell(data.message,true);renderPanel(true);return;}
   if(data.type==='world'){
     if(data.world?.version!==1){tell('这份存档需要更新后的游戏版本。请刷新页面。',true);return;}
     const old=me(),next=data.world.players[userId];
@@ -49,7 +49,7 @@ function command(action,detail={}){
   if(!canPlay()){tell('登录后才能操作。访客可以继续观看。',true);return;}
   const input={action,...detail,id:crypto.randomUUID()};
   if(preview){previewAdapter.send(input);return;}
-  pending.set(input.id,input);socket.send(JSON.stringify(input));tell('正在保存…');
+  pending.set(input.id,input);renderIdentity();socket.send(JSON.stringify(input));tell('正在保存…');
   setTimeout(()=>{if(pending.has(input.id)&&connected){tell('保存确认还在路上，正在重新核对…');connect();}},8000);
 }
 function button(text,fn,disabled=false){const b=node('button',text);b.type='button';b.disabled=disabled;b.addEventListener('click',fn);return b;}
@@ -71,8 +71,8 @@ function renderMemes(){
     if(lastMemeId!==undefined&&latest&&now()-latest.createdAt<10000){clearTimeout(memeTimer);memePopup.replaceChildren(memeImage(latest.meme,64),node('span',PEOPLE[latest.actor]+' · '+MEMES[latest.meme].label));memePopup.hidden=false;memeTimer=setTimeout(()=>{memePopup.hidden=true;},6000);}
     lastMemeId=id;
   }
-  const signature=memeCategory+':'+canPlay();if(signature===memeSignature)return;memeSignature=signature;
-  $('village-meme-hint').textContent=canPlay()?'点一只兔兔，就会送到对方的游戏里。访客也能看到。':'只有 Ella 和 Blair 登录后可以发送，访客可以看。';
+  const signature=memeCategory+':'+canPlay()+':'+connected+':'+userId;if(signature===memeSignature)return;memeSignature=signature;
+  $('village-meme-hint').textContent=canPlay()?'点一只兔兔，就会送到对方的游戏里。访客也能看到。':!connected?'连接恢复后就能发送，已有表情还在。':userId?'另一个窗口正在操作。接管此窗口后就能发送。':'只有 Ella 和 Blair 登录后可以发送，访客可以看。';
   const categories=$('village-meme-categories');categories.replaceChildren();for(const[id,label]of Object.entries(MEME_CATEGORIES)){const b=button(label,()=>{memeCategory=id;renderMemes();categories.querySelector('[aria-pressed=true]').focus({preventScroll:true});});b.setAttribute('aria-pressed',String(id===memeCategory));categories.append(b);}
   const picker=$('village-meme-picker');picker.replaceChildren();for(const[id,meme]of Object.entries(MEMES)){if(meme.category!==memeCategory)continue;const b=button('',()=>command('meme',{meme:id}),!canPlay());b.setAttribute('aria-label','发送'+meme.label+'兔兔');b.append(memeImage(id,52),node('span',meme.label));picker.append(b);}
 }
@@ -140,7 +140,12 @@ function renderPanel(force=false){
     else if(target?.kind==='exit')append(node('p','再去村里走走，或者留在家里看一会儿。'),actions(action('出门','exit')),button('布置小屋',()=>{tab='home';setTab();}));
     else if(target?.kind==='furniture')append(node('p','这是我们一起选的 '+FURNITURE[target.item.item].name+'。'),actions(action('收回背包','pack',{furniture:target.item.id})));
     const nearby=targets().sort((a,b)=>distance(player||renderer.camera,a)-distance(player||renderer.camera,b)).slice(0,5);append(node('h3','看看附近'));for(const t of nearby)append(row(t.title,null,button('选择',()=>{selected=t;renderPanel(true);})));}
-  panel.replaceChildren(fragment);if(focusText){const match=[...panel.querySelectorAll('button')].find(b=>b.textContent===focusText&&!b.disabled);match?.focus({preventScroll:true});}
+  panel.replaceChildren(fragment);
+  const quick = tab==='nearby'?[...panel.querySelectorAll('button')].find(b=>!b.disabled && b.textContent!=='选择'):null;
+  $('village-target').textContent = target?.title || (player?.zone==='inside'?'我们的小屋':'走近看看');
+  $('village-use').textContent = tab==='nearby'?(quick?.textContent || '互动'):'查看附近';
+  $('village-use').disabled = !canPlay() || (tab==='nearby'&&!quick);
+if(focusText){const match=[...panel.querySelectorAll('button')].find(b=>b.textContent===focusText&&!b.disabled);match?.focus({preventScroll:true});}
   $('village-wallet').textContent='金币 '+world.coins+'　木头 '+(world.inventory.wood||0)+'　石头 '+(world.inventory.stone||0);
   $('village-view').hidden=player?.zone!=='inside'||!controller;$('village-scene-caption').hidden=player?.zone!=='lakeside';$('village-scene-caption').textContent=(MOODS[world.mood]||'')+'，和你坐一会儿。';
   if(!view3d)$('village-controls').textContent=placing?'点击地板摆放家具；可旋转或取消。':'方向键 / WASD 移动，E 互动；点击地图选择物品。访客可以拖动地图观看。';
@@ -150,10 +155,34 @@ page.querySelector('.village-tabs').addEventListener('keydown',event=>{if(!['Arr
 for(const b of page.querySelectorAll('[data-tab]'))b.addEventListener('click',()=>{tab=b.dataset.tab;setTab();});
 function stop3D(message){view3d?.dispose();view3d=null;$('village-three').hidden=true;canvas.hidden=false;$('village-view').textContent='3D 第一视角';$('village-controls').textContent='方向键 / WASD 移动，E 互动；点击地图选择物品。访客可以拖动地图观看。';if(message)tell(message,true);}
 $('village-view').addEventListener('click',async()=>{if(view3d){stop3D();return;}if(modeLoading||me()?.zone!=='inside')return;modeLoading=true;$('village-view').disabled=true;$('village-view').setAttribute('aria-busy','true');try{const {InteriorView}=await import('./interior-forest-v3.mjs');if(me()?.zone!=='inside')return;view3d=new InteriorView($('village-three'),stop3D);view3d.yaw=me().heading;canvas.hidden=true;$('village-three').hidden=false;$('village-view').textContent='返回 2D';$('village-controls').textContent='WASD 移动，点击画面用鼠标看四周，Escape 释放鼠标。手机拖动右侧看四周。';view3d.renderer.domElement.focus({preventScroll:true});}catch{stop3D('这台设备暂时不能打开 3D，仍可继续玩 2D。');}finally{modeLoading=false;$('village-view').disabled=false;$('village-view').removeAttribute('aria-busy');}});
-$('village-fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await page.querySelector('.village-stage').requestFullscreen();}catch{tell('浏览器暂时不支持全屏，可以继续在这里玩。');}});
+const stage=page.querySelector('.village-stage');
+let focusReturn;
+function focusMode(active){
+  if(active)focusReturn=document.activeElement;
+  stage.classList.toggle('village-focus',active);
+  document.body.classList.toggle('village-focused',active);
+  for(const child of document.body.children)if(!child.contains(stage))child.inert=active;
+  for(const child of page.children)if(!child.contains(stage))child.inert=active;
+  const drawer=page.querySelector('.village-tool-drawer');if(drawer)drawer.inert=active;
+  $('village-fullscreen').textContent=active?'退出全屏':'全屏';
+  $('village-fullscreen').focus({preventScroll:true});
+  if(!active)focusReturn?.focus({preventScroll:true});
+}
+$('village-fullscreen').addEventListener('click',async()=>{
+  if(stage.classList.contains('village-focus')){focusMode(false);return;}
+  if(document.fullscreenElement){await document.exitFullscreen();return;}
+  if(preview&&new URLSearchParams(location.search).get('focus')==='page'){focusMode(true);return;}
+  try{if(!stage.requestFullscreen)throw new Error();await stage.requestFullscreen();}catch{focusMode(true);}
+});
+document.addEventListener('fullscreenchange',()=>{$('village-fullscreen').textContent=document.fullscreenElement?'退出全屏':'全屏';});
+window.addEventListener('keydown',event=>{if(event.key==='Escape'&&stage.classList.contains('village-focus')){event.preventDefault();focusMode(false);}});
+const drawer=page.querySelector('.village-tool-drawer');
+const compactTools=matchMedia('(max-width:900px)');
+if(drawer){drawer.open=!compactTools.matches;compactTools.addEventListener('change',event=>{drawer.open=!event.matches;});}
+
 $('village-takeover').addEventListener('click',()=>socket?.send(JSON.stringify({action:'takeover'})));
-$('village-signout').addEventListener('click',()=>{clearCredential();pending.clear();userId=null;controller=false;stop3D();connect();});
-$('village-signin').addEventListener('click',()=>{
+$('village-signout').addEventListener('click',()=>{if(preview){location.search='?user=visitor';return;}clearCredential();pending.clear();userId=null;controller=false;stop3D();connect();});
+$('village-signin').addEventListener('click',()=>{if(preview){location.search='?user=ella';return;}
   const url=new URL('/auth',service);url.search=new URLSearchParams({provider:'github',site_id:location.hostname,purpose:'rabbit-home',remember:'1'});
   const popup=window.open(url,'ours-rabbit-home-signin','popup,width=640,height=740');if(!popup){tell('请允许登录弹窗，再试一次。',true);return;}
   $('village-signin').disabled=true;let timer;
@@ -161,7 +190,7 @@ $('village-signin').addEventListener('click',()=>{
   const receive=e=>{if(e.origin!==service.origin||e.source!==popup||typeof e.data!=='string')return;if(e.data==='authorizing:github'){popup.postMessage('authorizing:github',service.origin);return;}const success='authorization:github:success:',failure='authorization:github:error:';if(!e.data.startsWith(success)&&!e.data.startsWith(failure))return;try{const d=JSON.parse(e.data.slice(e.data.startsWith(success)?success.length:failure.length));if(!e.data.startsWith(success)||!d.session?.startsWith('rh1.')||!PEOPLE[d.user_id]||d.expires_at<=Date.now())throw new Error(d.message||'没有完成登录，请再试一次。');credential={session:d.session,user_id:d.user_id,expires_at:d.expires_at};if(!rememberSession(credential))tell('本次登录有效，但浏览器阻止了自动记住登录。');connect();}catch(error){tell(error.message,true);}finish();};
   window.addEventListener('message',receive);const start=Date.now();timer=setInterval(()=>{if(popup.closed||Date.now()-start>300000){finish();tell('登录窗口已关闭，可以再试一次。');}},1000);
 });
-function use(){if(!canPlay())return;const target=nearest();selected=target;tab='nearby';setTab();const b=[...panel.querySelectorAll('button')].find(b=>!b.disabled&&!['选择','走近这里'].includes(b.textContent));b?.click();}
+function use(){if(!canPlay())return;const openNearby=tab!=='nearby';selected=selected||nearest();tab='nearby';setTab();if(openNearby)return;const b=[...panel.querySelectorAll('button')].find(b=>!b.disabled&&b.textContent!=='选择');b?.click();}
 $('village-use').addEventListener('click',use);
 const typing=target=>target?.closest('input,textarea,select,[contenteditable=true]');
 window.addEventListener('keydown',e=>{if(typing(e.target)||!page.contains(document.activeElement))return;const key=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(key)){e.preventDefault();keys[key]=true;walkPath=[];}if(key==='e'&&!e.repeat){e.preventDefault();use();}if(key==='Escape'&&placing){placing=null;renderPanel(true);}});
@@ -191,5 +220,5 @@ function frame(time){
 }
 setInterval(()=>{if(socket?.readyState===WebSocket.OPEN)socket.send('ping');},25000);
 window.addEventListener('pagehide',()=>{disposed=true;clearTimeout(reconnectTimer);socket?.close();view3d?.dispose();});
-if(preview){const {createPreview}=await import('./preview.mjs');previewAdapter=createPreview(accept);previewAdapter.start();}else{credential=readSession();connect();}
+if(preview){const {createPreview}=page.dataset.previewWorld==='refinement'?await import('./preview-refinement.mjs'):await import('./preview.mjs');previewAdapter=createPreview(accept);previewAdapter.start();}else{credential=readSession();connect();}
 requestAnimationFrame(frame);

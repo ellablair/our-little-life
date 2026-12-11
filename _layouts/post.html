@@ -6,7 +6,7 @@ layout: default
   <article>
     <header class="post-heading">
       <h1>{{ page.title | escape }}</h1>{% if page.kind == 'moment' %}<div class="moment-title-rule" aria-hidden="true">♡</div>{% endif %}
-      <div class="post-meta"><time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%B %-d, %Y' }}</time>{% if page.location and page.location != '' %}<span>{{ page.location | escape }}</span>{% endif %}</div>
+      <div class="post-meta">{% if page.author and page.author != "" %}<span class="post-author">{{ page.author | escape }}</span>{% endif %}<time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%B %-d, %Y' }}</time>{% if page.location and page.location != '' %}<span>{{ page.location | escape }}</span>{% endif %}</div>
     </header>
     {% assign story_body = content %}
     {% assign show_cover = page.photo %}
@@ -25,21 +25,19 @@ layout: default
         {% include cover-photo.html photo=page.photo crop=page.photo_crop alt=page.photo_alt title=page.title class='post-photo' %}
       {% endif %}
     {% endif %}
-    {% assign visible_story = story_body | strip %}{% unless visible_story == '' %}<div class="post-copy"><div class="post-body">{{ story_body }}</div></div>{% endunless %}
+    {% assign visible_story = story_body | strip %}{% unless visible_story == '' %}<div class="post-copy"><div class="post-body">{{ story_body | responsive_media }}</div></div>{% endunless %}
   </article>
   {% assign editor_collection = 'journal' %}{% if page.kind == 'moment' %}{% assign editor_collection = 'moments' %}{% endif %}
   {% assign entry_slug = page.path | split: '/' | last | remove: '.md' | uri_escape %}
   <a class="text-link post-edit" href="{{ '/admin/' | relative_url }}#/collections/{{ editor_collection }}/entries/{{ entry_slug }}">{% include icon.html name='pen' %} Edit this entry</a>
   {% include comments.html %}
-  {% if page.kind == 'moment' %}
-    {% assign photos = site.posts | where: 'kind', 'moment' | sort: 'date' %}
-    {% for memory in photos %}{% if memory.url == page.url %}
-      {% assign prior_index = forloop.index0 | minus: 1 %}{% assign next_index = forloop.index0 | plus: 1 %}
-      <nav class="moment-pager" aria-label="Browse moments">
-        {% unless forloop.first %}{% assign prior = photos[prior_index] %}<a href="{{ prior.url | relative_url }}">← {{ prior.title | escape }}</a>{% endunless %}
-        <a href="{{ '/moments/' | relative_url }}">All moments</a>
-        {% unless forloop.last %}{% assign following = photos[next_index] %}<a href="{{ following.url | relative_url }}">{{ following.title | escape }} →</a>{% endunless %}
-      </nav>
-    {% break %}{% endif %}{% endfor %}
-  {% endif %}
+  {% assign siblings = site.posts | where: 'kind', page.kind | sort: 'date' %}
+  {% for memory in siblings %}{% if memory.url == page.url %}
+    {% assign prior_index = forloop.index0 | minus: 1 %}{% assign next_index = forloop.index0 | plus: 1 %}
+    <nav class="moment-pager story-pager" aria-label="Browse {% if page.kind == 'moment' %}moments{% else %}journal{% endif %}">
+      {% unless forloop.first %}{% assign prior = siblings[prior_index] %}<a href="{{ prior.url | relative_url }}">← {{ prior.title | escape }}</a>{% endunless %}
+      <a href="{% if page.kind == 'moment' %}{{ '/moments/' | relative_url }}{% else %}{{ '/journal/' | relative_url }}{% endif %}">All {% if page.kind == 'moment' %}moments{% else %}journal entries{% endif %}</a>
+      {% unless forloop.last %}{% assign following = siblings[next_index] %}<a href="{{ following.url | relative_url }}">{{ following.title | escape }} →</a>{% endunless %}
+    </nav>
+  {% break %}{% endif %}{% endfor %}
 </main>

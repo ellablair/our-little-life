@@ -1,0 +1,66 @@
+/* Shared refinements to the approved scrapbook. Existing art and tokens stay intact. */
+.site-header.letter-header{min-height:108px;padding-block:12px 18px;gap:20px}
+.letter-header .brand{flex-basis:300px}
+.site-header .letter-nav{gap:4px}
+.site-header .letter-nav a{font-size:17px;padding-inline:11px;min-height:46px}
+.play-together-link{display:inline-flex;gap:8px;align-items:center;margin:16px 0 0 16px;min-height:44px;font-size:15px}
+.play-together-link svg{width:18px;height:18px}
+.archive-link{display:inline-flex;align-items:center;min-height:44px;margin-top:20px}
+.section-heading{gap:16px;flex-wrap:wrap}
+.workshop-project-copy>p:first-of-type{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;line-height:1.7}
+.workshop-player-tools .project-secondary{display:inline-flex;min-height:44px;align-items:center;padding:8px 4px;font-size:15px}
+.workshop-heading h1{max-width:22ch;text-wrap:balance;overflow-wrap:anywhere}
+.project-description{max-width:720px;margin:40px 0}
+.project-description h2{font:400 28px/1.2 var(--font-outlier);margin-bottom:12px}
+.project-description p{font-size:18px;line-height:1.85;white-space:pre-line;overflow-wrap:anywhere}
+.post-meta{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center}
+.post-author{color:var(--color-accent)}
+.story-pager{gap:12px 24px;flex-wrap:wrap}
+.story-pager a{min-height:44px;display:inline-flex;align-items:center;max-width:100%;overflow-wrap:anywhere}
+:is(.moments-welcome-page,.journal-welcome-page,.workshop-welcome-page) .moments-hero{grid-template-columns:minmax(160px,.65fr) minmax(0,1fr) auto;margin-block:8px 16px;gap:24px}
+.moments-hero-art{max-width:280px;max-height:210px;object-fit:contain}
+.moments-hero-copy h1,.journal-welcome-page .moments-hero-copy h1{font-size:clamp(40px,4.8vw,68px);letter-spacing:-.025em;text-wrap:balance;max-width:18ch}
+.moments-bow-divider{margin-block:16px 28px}
+.cal-day{scroll-margin-block:24px}
+.preview-bar{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;padding:8px 16px;background:var(--color-paper-2);font:13px/1.5 var(--font-body);color:var(--color-ink)}
+.preview-bar a{font-weight:600;text-underline-offset:3px;min-height:28px;display:inline-flex;align-items:center}
+.preview-guide{max-width:1000px;margin:40px auto;padding:0 24px}
+.preview-guide h1{font:italic 48px/1.1 var(--font-display)}
+.preview-guide>p{max-width:65ch;margin:16px 0 28px;line-height:1.8}
+.preview-routes{list-style:none;padding:0;margin:24px 0;display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.preview-routes li{padding:18px 0;border-block-end:1px solid var(--color-rule)}
+.preview-routes a{font-size:22px;display:inline-flex;min-height:44px;align-items:center}
+.preview-routes p{font-size:15px;line-height:1.7;margin:4px 0}
+.preview-controls{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0}
+.preview-controls a{padding:8px 12px;min-height:44px;border:1px solid var(--color-rule);border-radius:8px;display:inline-flex;align-items:center;font-size:14px}
+@media(max-width:1000px){.letter-header .brand{flex-basis:240px}.site-header .letter-nav a{font-size:15px;padding-inline:7px;gap:5px}}
+@media(max-width:760px){
+ .site-header.letter-header{flex-direction:column;gap:4px;padding:8px var(--gutter) 14px;min-height:0}
+ .letter-header .brand{flex:none;width:210px;max-width:65vw}
+ .site-header .letter-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px 4px;width:100%;max-width:540px}
+ .site-header .letter-nav a{grid-column:span 2;flex-direction:row;justify-content:center;font-size:14px;min-height:44px;padding:7px 4px;max-width:none;gap:5px;border-radius:8px}
+ .site-header .letter-nav a:nth-last-child(-n+2){grid-column:span 3;font-size:14px}
+ .site-header .letter-nav svg{width:18px;height:18px;flex:none}
+ .site-header .letter-nav a[aria-current]:after{display:none}
+ :is(.moments-welcome-page,.journal-welcome-page,.workshop-welcome-page) .moments-hero{grid-template-columns:100px minmax(0,1fr);gap:8px 16px;text-align:left;justify-items:stretch;margin:4px 0 12px}
+ .moments-hero-art,.journal-welcome-page .moments-hero-art{grid-row:1 / span 2;width:100px;max-height:140px;align-self:center}
+ .moments-hero-copy{align-self:end}
+ .moments-hero-copy h1,.journal-welcome-page .moments-hero-copy h1{font-size:clamp(32px,7.8vw,48px);max-width:16ch;line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
+ .moments-heart-line{width:100%;max-width:140px;margin:6px 0}
+ .moments-hero-copy .lead{font-size:16px;line-height:1.45;margin:4px 0;max-width:28ch}
+ :is(.moments-welcome-page,.journal-welcome-page,.workshop-welcome-page) .moments-add{grid-column:2;justify-self:start;align-self:start;min-height:44px;font-size:15px;padding:8px 14px;margin:4px 0}
+ .moments-add svg{width:20px;height:20px}
+ .moments-bow-divider{margin-block:12px 24px}
+ .moments-bow-divider svg{width:44px;height:32px}
+ .workshop-heading{margin-top:18px;margin-bottom:12px}
+ .workshop-heading h1{font-size:clamp(36px,8vw,54px);line-height:1.15}
+ .workshop-player-tools{gap:8px 18px}
+ .workshop-player-tools .button{padding-inline:22px}
+ .workshop-intro{font-size:15px;margin-block:12px}
+ .project-description{margin-top:28px}
+ .project-description p{font-size:17px}
+ .preview-bar span{display:none}
+ .preview-bar{padding-block:4px}
+ .preview-routes{grid-template-columns:1fr}
+}
+@media(max-width:360px){.site-header .letter-nav a,.site-header .letter-nav a:nth-last-child(-n+2){font-size:13px}.letter-header .brand{width:190px}}

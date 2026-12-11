@@ -1,0 +1,328 @@
+{
+  "/assets/photos/1abe95de-5efc-4195-b9ae-f17cd2703635.webp": {
+    "width": 2400,
+    "height": 3200,
+    "variants": [
+      {
+        "width": 480,
+        "path": "/assets/optimized/e4eebbfe9deea4ec-480.webp"
+      },
+      {
+        "width": 960,
+        "path": "/assets/optimized/e4eebbfe9deea4ec-960.webp"
+      },
+      {
+        "width": 1600,
+        "path": "/assets/optimized/e4eebbfe9deea4ec-1600.webp"
+      }
+    ]
+  },
+  "/assets/photos/20261130230108_11133_28.jpg": {
+    "width": 2400,
+    "height": 3200,
+    "variants": [
+      {
+        "width": 480,
+        "path": "/assets/optimized/6c4bfcadda582389-480.webp"
+      },
+      {
+        "width": 960,
+        "path": "/assets/optimized/6c4bfcadda582389-960.webp"
+      },
+      {
+        "width": 1600,
+        "path": "/assets/optimized/6c4bfcadda582389-1600.webp"
+      }
+    ]
+  },
+  "/assets/photos/65ded2c3-5f14-421e-9c77-aa8ff9ff2912.webp": {
+    "width": 2400,
+    "height": 1600,
+    "variants": [
+      {
+        "width": 480,
+        "path": "/assets/optimized/4b0435d342012402-480.webp"
+      },
+      {
+        "width": 960,
+        "path": "/assets/optimized/4b0435d342012402-960.webp"
+      },
+      {
+        "width": 1600,
+        "path": "/assets/optimized/4b0435d342012402-1600.webp"
+      }
+    ]
+  },
+  "/assets/photos/ac9072e1-5ec6-47cf-a0ef-cc523237e4cd.webp": {
+    "width": 2400,
+    "height": 1800,
+    "variants": [
+      {
+        "width": 480,
+        "path": "/assets/optimized/23851e6cec1a7173-480.webp"
+      },
+      {
+        "width": 960,
+        "path": "/assets/optimized/23851e6cec1a7173-960.webp"
+      },
+      {
+        "width": 1600,
+        "path": "/assets/optimized/23851e6cec1a7173-1600.webp"
+      }
+    ]
+  },
+  "/assets/photos/b8e7173f-099b-4aef-ae88-94f6f846e2cc.webp": {
+    "width": 2400,
+    "height": 1800,
+    "variants": [
+      {
+        "width": 480,
+        "path": "/assets/optimized/1b290bf7bc0ab7a0-480.webp"
+      },
+      {
+        "width": 960,
+        "path": "/assets/optimized/1b290bf7bc0ab7a0-960.webp"
+      },
+      {
+        "width": 1600,
+        "path": "/assets/optimized/1b290bf7bc0ab7a0-1600.webp"
+      }
+    ]
+  },
+  "/assets/photos/be8737c6-18cd-4c45-b576-0d1901cd84b9.webp": {
+    "width": 2400,
+    "height": 1800,
+    "variants": [
+      {
+        "width": 480,
+        "path": "/assets/optimized/8ec010776983679f-480.webp"
+      },
+      {
+        "width": 960,
+        "path": "/assets/optimized/8ec010776983679f-960.webp"
+      },
+      {
+        "width": 1600,
+        "path": "/assets/optimized/8ec010776983679f-1600.webp"
+      }
+    ]
+  },
+  "/assets/photos/d9049ce5-8d44-46a5-aa1d-2c6ae534d5ec.webp": {
+    "width": 2400,
+    "height": 3200,
+    "variants": [
+      {
+        "width": 480,
+        "path": "/assets/optimized/12eebb920505606f-480.webp"
+      },
+      {
+        "width": 960,
+        "path": "/assets/optimized/12eebb920505606f-960.webp"
+      },
+      {
+        "width": 1600,
+        "path": "/assets/optimized/12eebb920505606f-1600.webp"
+      }
+    ]
+  },
+  "/assets/photos/e6fd0337-6bc9-47bc-97e4-8995cb000872.webp": {
+    "width": 2400,
+    "height": 1800,
+    "variants": [
+      {
+        "width": 480,
+        "path": "/assets/optimized/c40748c1f60bb56d-480.webp"
+      },
+      {
+        "width": 960,
+        "path": "/assets/optimized/c40748c1f60bb56d-960.webp"
+      },
+      {
+        "width": 1600,
+        "path": "/assets/optimized/c40748c1f60bb56d-1600.webp"
+      }
+    ]
+  },
+  "/assets/photos/ella-report-2026-12-01.jpg": {
+    "width": 2400,
+    "height": 2400,
+    "variants": [
+      {
+        "width": 480,
+        "path": "/assets/optimized/83e3884d261d1a78-480.webp"
+      },
+      {
+        "width": 960,
+        "path": "/assets/optimized/83e3884d261d1a78-960.webp"
+      },
+      {
+        "width": 1600,
+        "path": "/assets/optimized/83e3884d261d1a78-1600.webp"
+      }
+    ]
+  },
+  "/assets/photos/fe78ef43-c700-4da0-96a1-6b4f8a72767f.png": {
+    "width": 2400,
+    "height": 1800,
+    "variants": [
+      {
+        "width": 480,
+        "path": "/assets/optimized/dec65487fc24b995-480.webp"
+      },
+      {
+        "width": 960,
+        "path": "/assets/optimized/dec65487fc24b995-960.webp"
+      },
+      {
+        "width": 1600,
+        "path": "/assets/optimized/dec65487fc24b995-1600.webp"
+      }
+    ]
+  },
+  "/assets/photos/pindou.jpg": {
+    "width": 2400,
+    "height": 4267,
+    "variants": [
+      {
+        "width": 480,
+        "path": "/assets/optimized/df13fa07138fab68-480.webp"
+      },
+      {
+        "width": 960,
+        "path": "/assets/optimized/df13fa07138fab68-960.webp"
+      },
+      {
+        "width": 1600,
+        "path": "/assets/optimized/df13fa07138fab68-1600.webp"
+      }
+    ]
+  },
+  "/assets/photos/pindou2.jpg": {
+    "width": 2400,
+    "height": 3201,
+    "variants": [
+      {
+        "width": 480,
+        "path": "/assets/optimized/32778316264ce4aa-480.webp"
+      },
+      {
+        "width": 960,
+        "path": "/assets/optimized/32778316264ce4aa-960.webp"
+      },
+      {
+        "width": 1600,
+        "path": "/assets/optimized/32778316264ce4aa-1600.webp"
+      }
+    ]
+  },
+  "/assets/photos/雨中稻田的三十天约定.png": {
+    "width": 2400,
+    "height": 1800,
+    "variants": [
+      {
+        "width": 480,
+        "path": "/assets/optimized/2e830a90f5ea171a-480.webp"
+      },
+      {
+        "width": 960,
+        "path": "/assets/optimized/2e830a90f5ea171a-960.webp"
+      },
+      {
+        "width": 1600,
+        "path": "/assets/optimized/2e830a90f5ea171a-1600.webp"
+      }
+    ]
+  },
+  "/assets/workshop/breakout-cover.jpg": {
+    "width": 1200,
+    "height": 800,
+    "variants": [
+      {
+        "width": 480,
+        "path": "/assets/optimized/32ddd6d85303eaab-480.webp"
+      },
+      {
+        "width": 960,
+        "path": "/assets/optimized/32ddd6d85303eaab-960.webp"
+      },
+      {
+        "width": 1200,
+        "path": "/assets/optimized/32ddd6d85303eaab-1200.webp"
+      }
+    ]
+  },
+  "/assets/workshop/bunny-sweets-cover.jpg": {
+    "width": 1200,
+    "height": 800,
+    "variants": [
+      {
+        "width": 480,
+        "path": "/assets/optimized/c3abbd4186b99806-480.webp"
+      },
+      {
+        "width": 960,
+        "path": "/assets/optimized/c3abbd4186b99806-960.webp"
+      },
+      {
+        "width": 1200,
+        "path": "/assets/optimized/c3abbd4186b99806-1200.webp"
+      }
+    ]
+  },
+  "/assets/frieren-himmel.png": {
+    "width": 960,
+    "height": 640,
+    "variants": [
+      {
+        "width": 480,
+        "path": "/assets/optimized/7252b61ccc98f9d5-480.webp"
+      },
+      {
+        "width": 960,
+        "path": "/assets/optimized/7252b61ccc98f9d5-960.webp"
+      }
+    ]
+  },
+  "/assets/mimic-rescue.png": {
+    "width": 576,
+    "height": 384,
+    "variants": [
+      {
+        "width": 480,
+        "path": "/assets/optimized/4eba580bc43991f5-480.webp"
+      },
+      {
+        "width": 576,
+        "path": "/assets/optimized/4eba580bc43991f5-576.webp"
+      }
+    ]
+  },
+  "/assets/journal-mascot-hd.webp": {
+    "width": 846,
+    "height": 564,
+    "variants": [
+      {
+        "width": 480,
+        "path": "/assets/optimized/a32c0749d8726a4e-480.webp"
+      },
+      {
+        "width": 846,
+        "path": "/assets/optimized/a32c0749d8726a4e-846.webp"
+      }
+    ]
+  },
+  "/assets/moments-mascot-hd.webp": {
+    "width": 846,
+    "height": 596,
+    "variants": [
+      {
+        "width": 480,
+        "path": "/assets/optimized/ce3d16fe228e8ece-480.webp"
+      },
+      {
+        "width": 846,
+        "path": "/assets/optimized/ce3d16fe228e8ece-846.webp"
+      }
+    ]
+  }
+}

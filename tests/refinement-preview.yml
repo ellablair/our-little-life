@@ -1,0 +1,16 @@
+url: http://127.0.0.1:8767
+local_preview: true
+exclude:
+  - design.md
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - tests
+  - editor-auth
+  - .env
+  - data
+  - vendor
+  - node_modules
+  - package.json
+  - package-lock.json
+  - scripts

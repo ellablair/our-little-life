@@ -55,7 +55,9 @@ function refreshPublishedEntries(doc) {
   }
   function collect(root, base) {
     const result = new Map();
-    for (const card of root.querySelectorAll('#journal .entry-card, #moments .moment, #workshop .workshop-entry[data-date]')) {
+    const index = root.getElementById('calendar-entries');
+    const cards = index ? index.content.querySelectorAll('a[data-date]') : root.querySelectorAll('#journal .entry-card, #moments .moment, #workshop .workshop-entry[data-date]');
+    for (const card of cards) {
       const day = card.dataset.date;
       if (!day) continue;
       const url = new URL(card.getAttribute('href'), base);
@@ -136,6 +138,7 @@ function refreshPublishedEntries(doc) {
     el('love-days').textContent = Number.isFinite(days) ? Math.max(0, days) : '—';
     el('month').textContent = month.toLocaleDateString('en-US',{month:'long',year:'numeric'});
     const grid = el('days');
+    const focusedDay = grid.contains(document.activeElement) ? document.activeElement.dataset.day : null;
     grid.replaceChildren();
     const count = new Date(month.getFullYear(), month.getMonth()+1, 0).getDate();
     for (let n=1; n<=count; n++) {
@@ -143,6 +146,8 @@ function refreshPublishedEntries(doc) {
       const items = entries.get(day), special=milestone(day);
       const cell = document.createElement('button');
       cell.type='button';
+      cell.dataset.day=day;
+      cell.tabIndex = day === (selected || (today.slice(0,7) === key(month).slice(0,7) ? today : key(month))) ? 0 : -1;
       cell.className = 'cal-day' + (items ? ' has-entry' : '') + (day === start ? ' first' : '');
       const number=document.createElement('span');number.textContent=n;cell.append(number);
       const markers=document.createElement('span');markers.className='love-day-markers';
@@ -160,17 +165,33 @@ function refreshPublishedEntries(doc) {
           grid.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
           cell.setAttribute('aria-pressed','true');
           if (selected!==day) opened=false;
-          selected = day; details();
+          selected = day;
+          for (const button of grid.querySelectorAll('button')) button.tabIndex = button === cell ? 0 : -1;
+          details();
         };
       }
       grid.append(cell);
     }
+    if (focusedDay) grid.querySelector('[data-day="'+focusedDay+'"]')?.focus({preventScroll:true});
     details(); updateMilestone();
   }
   function move(step) {
     month = new Date(month.getFullYear(),month.getMonth()+step,1);
     selected = ''; opened=false; render();
   }
+  el('days').addEventListener('keydown', event => {
+    const cell = event.target.closest?.('button[data-day]');
+    if (!cell || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)) return;
+    event.preventDefault();
+    const date = new Date(cell.dataset.day+'T12:00:00');
+    const offset = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Home:-date.getDay(),End:6-date.getDay()}[event.key];
+    date.setDate(date.getDate()+offset);
+    const target = key(date);
+    if (date.getMonth() !== month.getMonth() || date.getFullYear() !== month.getFullYear()) { month=firstOfMonth(date); render(); }
+    const next = el('days').querySelector('[data-day="'+target+'"]');
+    for (const button of el('days').querySelectorAll('button')) button.tabIndex=button===next?0:-1;
+    next?.focus();
+  });
   el('prev').onclick = () => move(-1);
   el('next').onclick = () => move(1);
   entries = collect(document, home);

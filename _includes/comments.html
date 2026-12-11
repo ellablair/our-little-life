@@ -49,4 +49,4 @@
   <p class="comments-status" role="status" aria-live="polite"></p>
   <noscript><p>Enable JavaScript to sign in and comment.</p></noscript>
 </section>
-<script defer src="{{ '/assets/comments.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+{% unless site.local_preview %}<script defer src="{{ '/assets/comments.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>{% endunless %}
