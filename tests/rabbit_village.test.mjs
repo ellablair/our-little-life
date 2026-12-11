@@ -53,6 +53,20 @@ test('only verified couple accounts with write access can receive game tickets',
  assert.equal((await homeRoute(request(undefined,'cs1.invalid'),{...env,RABBIT_HOME:binding},fetcher)).status,401);
  const denied=async url=>Response.json(url.endsWith('/user')?{id:E}:{permissions:{push:false}});assert.equal((await homeRoute(request(),{...env,RABBIT_HOME:binding},denied)).status,403);assert.equal(calls,1);
 });
+test('both accounts renew their game login only after GitHub identity and write access are rechecked',async()=>{
+ for(const actor of [E,B]){
+  const original=await sealHome('private-'+actor,actor,false,env);let tickets=0;
+  const binding={idFromName:n=>n,get:()=>({fetch:async request=>{tickets++;assert.equal(request.headers.get('X-Home-Actor'),actor);const expires_at=Number(request.headers.get('X-Home-Expires'));assert.ok(expires_at>Date.now()+29*86400000);return Response.json({ticket:'one-use',user_id:actor,expires_at});}})};
+  const request=()=>new Request(origin+'/rabbit-home/ticket',{method:'POST',headers:{Origin:'https://ellablair.github.io',Authorization:'Bearer '+original.session}});
+  const fetcher=async url=>Response.json(url.endsWith('/user')?{id:actor}:{permissions:{push:true}});
+  const response=await homeRoute(request(),{...env,RABBIT_HOME:binding},fetcher),body=await response.text(),renewed=JSON.parse(body);
+  assert.equal(response.status,200);assert.equal(renewed.user_id,actor);assert.equal(renewed.ticket,'one-use');assert.notEqual(renewed.session,original.session);assert.ok(!body.includes('private-'+actor));
+  const opened=await openHome(renewed.session,env);assert.equal(opened.user_id,actor);assert.equal(opened.token,'private-'+actor);assert.equal(opened.expires_at,renewed.expires_at);
+  const mismatch=async url=>Response.json(url.endsWith('/user')?{id:actor===E?B:E}:{permissions:{push:true}});
+  assert.equal((await homeRoute(request(),{...env,RABBIT_HOME:binding},mismatch)).status,403);
+  const revoked=async()=>new Response('{}',{status:401});assert.equal((await homeRoute(request(),{...env,RABBIT_HOME:binding},revoked)).status,401);assert.equal(tickets,1);
+ }
+});
 test('public viewing exposes no editing identity and a missing service fails without resetting data',async()=>{
  assert.equal((await homeRoute(new Request(origin+'/rabbit-home/world'),env)).status,503);
  const binding={idFromName:n=>n,get:()=>({fetch:async req=>{assert.equal(req.headers.get('X-Home-Actor'),null);return Response.json({world:newWorld()});}})};

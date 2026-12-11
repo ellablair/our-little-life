@@ -1,22 +1,22 @@
 import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SITES, NODES, SHOP, BENCH, BUILD_COST, UPGRADE_COST, roomSize, footprint, houseDoor, blocked, distance } from './model.mjs';
 import { WorldRenderer } from './render-forest-v3.mjs';
+import { readSession, rememberSession, clearSession } from './session.mjs';
 const page=document.querySelector('.village-page'),$=id=>document.getElementById(id),canvas=$('village-canvas'),renderer=new WorldRenderer(canvas),panel=$('village-panel-body');
-const service=new URL(page.dataset.service),storageKey='ours-rabbit-home-session-v1';
+const service=new URL(page.dataset.service);
 const preview=page.dataset.preview==='true'&&['localhost','127.0.0.1'].includes(location.hostname);
-let world,userId=null,controller=false,connected=false,socket,credential,previewAdapter,online=[],clockOffset=0,reconnectTimer,retry=0,tab='nearby',selected=null,walkPath=[],placing=null,rotation=0,view3d=null,modeLoading=false,lastSend=0,lastPanel=0,panelSignature='',pending=new Map(),keys=Object.create(null),lastFrame=0,disposed=false;
+let world,userId=null,controller=false,connected=false,restoring=false,socket,credential,previewAdapter,online=[],clockOffset=0,reconnectTimer,retry=0,tab='nearby',selected=null,walkPath=[],placing=null,rotation=0,view3d=null,modeLoading=false,lastSend=0,lastPanel=0,panelSignature='',pending=new Map(),keys=Object.create(null),lastFrame=0,disposed=false;
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 const me=()=>world?.players[userId],canPlay=()=>Boolean(controller&&connected&&userId),now=()=>Date.now()+clockOffset;
 function tell(text,error=false){$('village-status').textContent=text;$('village-status').dataset.error=String(error);}
-function readCredential(){for(const storage of [sessionStorage,localStorage])try{const saved=JSON.parse(storage.getItem(storageKey)||'null');if(saved?.session?.startsWith('rh1.')&&saved.expires_at>Date.now()&&PEOPLE[saved.user_id])return saved;}catch{}return null;}
-function clearCredential(){for(const storage of [sessionStorage,localStorage])try{storage.removeItem(storageKey);}catch{}credential=null;}
+function clearCredential(){clearSession();credential=null;}
 function renderIdentity(){
-  $('village-signin').hidden=Boolean(userId);$('village-remember-label').hidden=Boolean(userId);$('village-signout').hidden=!userId;$('village-takeover').hidden=!userId||controller||!connected;
-  $('village-connection').textContent=preview?'本地试玩，非真实存档':!connected?'正在重新连接…':controller?PEOPLE[userId]+' 正在家园里':userId?'另一个窗口正在操作':'访客观看中';
+  $('village-signin').hidden=Boolean(userId)||restoring;$('village-signout').hidden=!userId;$('village-takeover').hidden=!userId||controller||!connected;
+  $('village-connection').textContent=preview?'本地试玩，非真实存档':restoring?'正在恢复登录…':!connected?'正在重新连接…':controller?PEOPLE[userId]+' 正在家园里':userId?'另一个窗口正在操作':'访客观看中';
   $('village-presence').textContent=online.length?online.map(id=>PEOPLE[id]).join(' 和 ')+' 在村里':'小兔们暂时在休息';
 }
 function accept(data){
   if(data.serverTime)clockOffset=data.serverTime-Date.now();
-  if(data.type==='identity'){userId=data.user_id;controller=data.controller;renderIdentity();renderPanel(true);return;}
+  if(data.type==='identity'){restoring=false;userId=data.user_id;controller=data.controller;tell(userId?'欢迎回家。':'可以拖动地图观看；Ella 和 Blair 登录后可以一起玩。');renderIdentity();renderPanel(true);return;}
   if(data.type==='ack'){pending.delete(data.id);tell(preview?'本地试玩已更新，线上存档未改动。':'已经保存到我们的共享家园。');return;}
   if(data.type==='error'){pending.delete(data.id);if(data.code==='expired'){clearCredential();pending.clear();userId=null;controller=false;socket?.close();}if(data.player&&me()){Object.assign(me(),data.player);walkPath=[];}tell(data.message,true);renderPanel(true);return;}
   if(data.type==='world'){
@@ -31,17 +31,17 @@ function accept(data){
 async function connect(){
   clearTimeout(reconnectTimer);if(disposed||preview)return;
   if(socket){socket.onclose=null;socket.close();}
-  connected=false;renderIdentity();
+  connected=false;controller=false;restoring=Boolean(credential);renderIdentity();
   try{
     const result=await fetch(new URL('/rabbit-home/world',service),{cache:'no-store',signal:AbortSignal.timeout(10000)}),data=await result.json();if(!result.ok)throw new Error(data.error||'家园暂时离线。');accept(data);
     const url=new URL('/rabbit-home/socket',service);url.protocol='wss:';const protocols=['rabbit-home.v1'];
-    if(credential){const r=await fetch(new URL('/rabbit-home/ticket',service),{method:'POST',headers:{Authorization:'Bearer '+credential.session},signal:AbortSignal.timeout(12000)});const t=await r.json();if(!r.ok){if([401,403].includes(r.status)){clearCredential();userId=null;}throw new Error(t.error||'请重新登录。');}protocols.push('ticket.'+t.ticket);}
+    if(credential){const r=await fetch(new URL('/rabbit-home/ticket',service),{method:'POST',headers:{Authorization:'Bearer '+credential.session},signal:AbortSignal.timeout(12000)});const t=await r.json();if(!r.ok){if([401,403].includes(r.status)){clearCredential();userId=null;}throw new Error(t.error||'请重新登录。');}if(t.session){credential={session:t.session,user_id:t.user_id,expires_at:t.expires_at};rememberSession(credential);}protocols.push('ticket.'+t.ticket);}
     socket=new WebSocket(url,protocols);
-    socket.onopen=()=>{connected=true;renderIdentity();tell(userId?'欢迎回家。':'可以拖动地图观看；Ella 和 Blair 登录后可以一起玩。');};
+    socket.onopen=()=>{connected=true;renderIdentity();};
     socket.onmessage=e=>{if(e.data==='pong')return;try{const d=JSON.parse(e.data);accept(d);if(d.type==='identity'&&d.controller)for(const command of pending.values())socket.send(JSON.stringify(command));}catch{tell('暂时无法读取家园更新，请重新连接。',true);}};
-    socket.onclose=()=>{connected=false;controller=false;keys=Object.create(null);walkPath=[];renderIdentity();tell('连接断开了，操作已暂停。正在重新连接，保存的进度还在。',true);reconnectTimer=setTimeout(connect,Math.min(15000,1000*2**Math.min(retry++,4)));};
+    socket.onclose=()=>{connected=false;restoring=false;controller=false;keys=Object.create(null);walkPath=[];renderIdentity();tell('连接断开了，操作已暂停。正在重新连接，保存的进度还在。',true);reconnectTimer=setTimeout(connect,Math.min(15000,1000*2**Math.min(retry++,4)));};
     socket.onerror=()=>socket.close();
-  }catch(error){connected=false;renderIdentity();tell(error.message+' 会自动重试。',true);reconnectTimer=setTimeout(connect,Math.min(15000,2000*2**Math.min(retry++,3)));renderPanel(true);}
+  }catch(error){connected=false;restoring=false;renderIdentity();tell(error.message+' 会自动重试。',true);reconnectTimer=setTimeout(connect,Math.min(15000,2000*2**Math.min(retry++,3)));renderPanel(true);}
 }
 function command(action,detail={}){
   if(!canPlay()){tell('登录后才能操作。访客可以继续观看。',true);return;}
@@ -131,11 +131,11 @@ $('village-fullscreen').addEventListener('click',async()=>{try{if(document.fulls
 $('village-takeover').addEventListener('click',()=>socket?.send(JSON.stringify({action:'takeover'})));
 $('village-signout').addEventListener('click',()=>{clearCredential();pending.clear();userId=null;controller=false;stop3D();connect();});
 $('village-signin').addEventListener('click',()=>{
-  const url=new URL('/auth',service);url.search=new URLSearchParams({provider:'github',site_id:location.hostname,purpose:'rabbit-home',remember:$('village-remember').checked?'1':'0'});
+  const url=new URL('/auth',service);url.search=new URLSearchParams({provider:'github',site_id:location.hostname,purpose:'rabbit-home',remember:'1'});
   const popup=window.open(url,'ours-rabbit-home-signin','popup,width=640,height=740');if(!popup){tell('请允许登录弹窗，再试一次。',true);return;}
   $('village-signin').disabled=true;let timer;
   const finish=()=>{clearInterval(timer);window.removeEventListener('message',receive);$('village-signin').disabled=false;};
-  const receive=e=>{if(e.origin!==service.origin||e.source!==popup||typeof e.data!=='string')return;if(e.data==='authorizing:github'){popup.postMessage('authorizing:github',service.origin);return;}const success='authorization:github:success:',failure='authorization:github:error:';if(!e.data.startsWith(success)&&!e.data.startsWith(failure))return;try{const d=JSON.parse(e.data.slice(e.data.startsWith(success)?success.length:failure.length));if(!e.data.startsWith(success)||!d.session?.startsWith('rh1.')||!PEOPLE[d.user_id]||d.expires_at<=Date.now())throw new Error(d.message||'没有完成登录，请再试一次。');credential={session:d.session,user_id:d.user_id,expires_at:d.expires_at};try{const store=$('village-remember').checked?localStorage:sessionStorage;store.setItem(storageKey,JSON.stringify(credential));}catch{tell('本次登录有效，但浏览器不能记住它。');}connect();}catch(error){tell(error.message,true);}finish();};
+  const receive=e=>{if(e.origin!==service.origin||e.source!==popup||typeof e.data!=='string')return;if(e.data==='authorizing:github'){popup.postMessage('authorizing:github',service.origin);return;}const success='authorization:github:success:',failure='authorization:github:error:';if(!e.data.startsWith(success)&&!e.data.startsWith(failure))return;try{const d=JSON.parse(e.data.slice(e.data.startsWith(success)?success.length:failure.length));if(!e.data.startsWith(success)||!d.session?.startsWith('rh1.')||!PEOPLE[d.user_id]||d.expires_at<=Date.now())throw new Error(d.message||'没有完成登录，请再试一次。');credential={session:d.session,user_id:d.user_id,expires_at:d.expires_at};if(!rememberSession(credential))tell('本次登录有效，但浏览器阻止了自动记住登录。');connect();}catch(error){tell(error.message,true);}finish();};
   window.addEventListener('message',receive);const start=Date.now();timer=setInterval(()=>{if(popup.closed||Date.now()-start>300000){finish();tell('登录窗口已关闭，可以再试一次。');}},1000);
 });
 function use(){if(!canPlay())return;const target=nearest();selected=target;tab='nearby';setTab();const b=[...panel.querySelectorAll('button')].find(b=>!b.disabled&&!['选择','走近这里'].includes(b.textContent));b?.click();}
@@ -168,5 +168,5 @@ function frame(time){
 }
 setInterval(()=>{if(socket?.readyState===WebSocket.OPEN)socket.send('ping');},25000);
 window.addEventListener('pagehide',()=>{disposed=true;clearTimeout(reconnectTimer);socket?.close();view3d?.dispose();});
-if(preview){const {createPreview}=await import('./preview.mjs');previewAdapter=createPreview(accept);previewAdapter.start();}else{credential=readCredential();connect();}
+if(preview){const {createPreview}=await import('./preview.mjs');previewAdapter=createPreview(accept);previewAdapter.start();}else{credential=readSession();connect();}
 requestAnimationFrame(frame);
