@@ -9,7 +9,7 @@ permalink: /moments/
     <img class="moments-hero-art" src="{{ '/assets/moments-mascot-hd.webp' | relative_url }}" alt="Two fluffy bunnies with a camera, keepsake photographs, flowers and a sleeping cat" width="846" height="596" fetchpriority="high">
     <div class="moments-hero-copy">
       <h1 id="moments-hero-title">Moments</h1>
-      <svg class="moments-heart-line" viewBox="0 0 360 36" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><path d="M5 25C82 8 153 32 226 24S304 20 329 15C310 1 302 15 329 30C356 10 350 0 340 8C335 11 332 15 329 19" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      {% include heading-heart-line.html %}
       <p class="lead">All the little moments we want to keep.</p>
     </div>
     <a class="button moments-add" href="{{ '/admin/' | relative_url }}#/collections/moments/new" aria-label="Add a photo moment"><span aria-hidden="true">+</span><span>Add moment</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="14" r="4"/></svg></a>

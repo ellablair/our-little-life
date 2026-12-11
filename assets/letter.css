@@ -251,7 +251,8 @@
 .moments-hero-art{display:block;width:100%;max-width:475px;height:auto;mix-blend-mode:darken;justify-self:center}
 .moments-hero-copy{min-width:0}
 .moments-hero-copy h1{font:italic 400 clamp(3.4rem,6.4vw,6rem)/1.02 var(--font-display);letter-spacing:-.055em;color:var(--color-ink);max-width:none;text-wrap:nowrap}
-.moments-heart-line{display:block;width:min(100%,360px);height:auto;margin-top:-.12rem;color:#cc929b}
+.moments-heart-line{display:block;width:min(100%,360px);height:auto;margin-top:-.12rem;color:#c4919e}
+.moments-heart-line .heading-rule-stroke{opacity:.88}
 .moments-hero-copy .lead{font:italic 400 clamp(1rem,1.55vw,1.3rem)/1.55 var(--font-outlier);color:var(--color-muted);margin-top:.35rem;max-width:30ch}
 :is(.moments-welcome-page,.journal-welcome-page,.workshop-welcome-page) .moments-add{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 19px;min-height:54px;border:1px solid #ad7883;border-radius:999px;background:#ad7883;color:#fff9ed;font:italic 400 clamp(1rem,1.5vw,1.25rem)/1.2 var(--font-outlier);box-shadow:0 5px 0 #e9c8c7;white-space:nowrap}
 .moments-add>span:first-child{font:400 1.65em/1 var(--font-body)}

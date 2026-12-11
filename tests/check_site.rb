@@ -199,6 +199,11 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   journal_archive = File.read(File.join(output, 'journal', 'index.html'))
   check(!journal_archive.include?('id="comments"') && !journal_archive.include?('data-post-id="section-journal"'), 'Journal archive must not show a Notes section.')
   workshop = File.read(File.join(output, 'workshop', 'index.html'))
+  moments_archive = File.read(File.join(output, 'moments', 'index.html'))
+  dividers = [journal_archive, moments_archive, workshop].map do |page|
+    page[/<svg class="moments-heart-line"[^>]*>.*?<\/svg>/m]
+  end
+  check(dividers.all? { |svg| svg && svg.include?('class="heading-rule-stroke"') && svg.include?('class="heading-rule-heart"') } && dividers.uniq.length == 1, 'All three collection headings must use the same separated line and heart decoration.')
   check(!workshop.include?('id="comments"') && !workshop.include?('data-post-id="section-workshop"'), 'Workshop archive must not show a Notes section.')
   check(index.match?(/class="workshop-entry"[^>]*data-entry-title="Calendar game"[^>]*data-date="2000-01-03"/), 'Completed games must supply their real dates to the calendar.')
   check(workshop.include?('宝箱怪Mimic') && workshop.include?('Breakout') && workshop.include?('兔兔甜点雨'), 'Workshop must list the imported games.')
