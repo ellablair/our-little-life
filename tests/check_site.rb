@@ -139,7 +139,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   check(post.include?('<strong>shared</strong>'), 'Posts must render Markdown.')
   check(post.match?(/<p>今天好开心<img[^>]*bunny-emojis\/happy\.svg[^>]*>还想亲亲<img[^>]*bunny-emojis\/kiss\.svg[^>]*>明天见。<\/p>/), 'Bunny emojis must render inside the same paragraph as Chinese text.')
   check(post.include?('/our-little-life/assets/bunny-emojis.css'), 'Published stories need inline emoji sizing.')
-  %w[happy kiss shy sad angry sleep love excited confused cheer wink snack].each do |emoji|
+  %w[love kiss shy hug miss cuddle blush goodmorning sleep date sweetheart promise happy sad angry excited confused cheer wink laugh cry sulk surprised proud snack coffee work study tired sorry thanks ok wait bored sick goodjob].each do |emoji|
     check(File.file?(File.join(output, 'assets', 'bunny-emojis', emoji + '.svg')), 'Every bunny emoji must be published as its own static image.')
   end
   check(post.include?('Our [little] tree') && post.include?('A photo caption &amp; a memory'), 'Photo descriptions and visible captions must render.')
@@ -166,6 +166,14 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   check(admin.include?("connect-src 'self' blob:"), 'The editor must be able to save selected local photographs.')
   check(admin.include?("media-src 'self' blob:"), 'Draft videos must be playable from local uploaded blobs.')
   check(File.exist?(File.join(output, 'admin', 'config.yml')), 'The editor content fields must be published.')
+  # Verify the patched browser bundle is byte-for-byte the pinned runtime plus the two deletion guards.
+  upstream_runtime = File.binread(File.join(root, 'admin', 'vendor', 'decap-3.18.0', 'decap-cms.js'))
+  expected_runtime = upstream_runtime.sub("m=0===f[0],y=f[0]===n.children.length-1||t.isVoid(n.children[f[0]+1])", "m=!!f&&f.length===1&&0===f[0]&&!!n.children[0],y=!!f&&f.length===1&&f[0]>=0&&f[0]<n.children.length&&!!n.children[f[0]]&&(f[0]===n.children.length-1||!!n.children[f[0]+1]&&t.isVoid(n.children[f[0]+1]))").sub("const a=0===i[0],s=r.children[i[0]+1],l=i[0]===r.children.length-1||r.isVoid(s)", "const a=!!i&&i.length===1&&0===i[0]&&!!r.children[0],s=i?r.children[i[0]+1]:void 0,l=!!i&&i.length===1&&i[0]>=0&&i[0]<r.children.length&&!!r.children[i[0]]&&(i[0]===r.children.length-1||!!s&&r.isVoid(s))")
+  fixed_runtime_path = File.join(output, 'admin', 'vendor', 'decap-3.18.0', 'decap-cms-delete-fix.js')
+  check(File.file?(fixed_runtime_path), 'The deletion-safe editor runtime must be published.')
+  actual_runtime = File.binread(fixed_runtime_path)
+  check(actual_runtime == expected_runtime || actual_runtime == expected_runtime + "\n", 'The fixed runtime must contain only the two expected deletion guards.')
+  check(admin.include?('src="vendor/decap-3.18.0/decap-cms-delete-fix.js?v=1"'), 'The editor must load the deletion-safe runtime.')
   manifest = JSON.parse(File.read(File.join(root, 'admin', 'vendor', 'manifest.json')))
   manifest['files'].each do |asset|
     path = File.join(output, 'admin', 'vendor', asset['path'])

@@ -208,3 +208,42 @@ body:has(.ours-publishing) .Toastify__toast--success{display:none}
 .publishing-tools .publishing-save:hover:not(:disabled){background:#f2e3e7}
 .publishing-tools .publishing-save:disabled{opacity:.55;cursor:default}
 @media(max-width:650px){.publishing-tools{flex-wrap:wrap;justify-content:flex-end;gap:6px;padding:7px 10px}.publishing-tools [role="status"]{flex-basis:100%;max-width:none;min-height:17px}.publishing-tools button{min-height:40px;padding-inline:15px}}
+
+/* Writing room v2: use the public site's actual letter logo and paper palette.
+   Do not modify Decap's route, save lifecycle, editor node or scroll container. */
+@font-face{font-family:OursEditorSans;src:url("../assets/fonts/dm-sans.woff2") format("woff2");font-weight:400 650;font-display:swap}
+#nc-root [class*="-EditorContainer "]:has(.integrated-fields),
+#nc-root [class*="-PreviewPaneContainer-ControlPaneContainer "]:has(.integrated-fields){background:#f8f2ee url("../assets/paper-grain.svg")}
+#nc-root .integrated-fields:not([data-view="details"]){width:min(900px,calc(100% - 40px));max-width:900px;margin:22px auto 36px;padding:26px clamp(24px,4.5vw,58px) 42px;background:#fffaf4;border:1px solid #e6d6d0;border-radius:16px;box-shadow:0 5px 26px #73515d0b}
+.integrated-page-tools{gap:16px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px dashed #d9bfc5}
+.integrated-page-tools .integrated-editor-brand{flex-direction:column;align-items:flex-start;gap:4px;flex-wrap:nowrap;min-width:0}
+.integrated-writing-logo{display:block;width:clamp(142px,22vw,196px);height:auto;max-width:100%;object-fit:contain;background:transparent;mix-blend-mode:normal;image-rendering:auto}
+.integrated-editor-subtitle{font:italic 400 17px/1.2 OursEditorSerif,Georgia,serif;letter-spacing:.025em;padding-left:4px;color:#85556a}
+.integrated-page-tools button,.integrated-details-heading button{font:400 14px/1.35 OursEditorSans,system-ui,sans-serif;border:1px solid #dfc5cd;background:#fffaf4;border-radius:999px;color:#85556a;min-height:38px;padding:8px 15px;box-shadow:none}
+.integrated-page-tools .integrated-settings-toggle{background:#f2e5e6}
+.integrated-title-copy .integrated-eyebrow{font:500 10px/1.5 OursEditorSans,system-ui,sans-serif;letter-spacing:.15em;color:#916778;margin-bottom:9px}
+#nc-root textarea.integrated-title-input{font:400 clamp(32px,4.4vw,44px)/1.18 OursEditorSerif,Georgia,"Songti SC",STSong,serif;letter-spacing:-.02em;color:#493238}
+.integrated-byline{font:400 13px/1.6 OursEditorSans,system-ui,sans-serif;margin:9px 0 16px;color:#80666e}
+.integrated-author{border-radius:999px;padding:5px 12px;gap:8px}
+.integrated-author-avatars{display:inline-flex;align-items:center;flex:none;gap:0}
+.integrated-author-avatars img{display:block;width:28px;height:30px;object-fit:contain}
+.integrated-author-avatars img+img{margin-left:-5px}
+.integrated-author-heart{display:none}
+.integrated-media-shortcuts{padding:7px;gap:6px;border-radius:12px;background:#f5eae7;border:1px solid #e8d7d4}
+#nc-root .integrated-fields[data-view="write"] .integrated-sticky-tools{background:#f5eae7;box-shadow:0 3px 12px #73515d12}
+.integrated-media-shortcuts>button{font:400 13px/1.4 OursEditorSans,system-ui,sans-serif;border-radius:9px;background:#fffaf4;border-color:#dfccd0;min-height:40px;padding:7px 12px}
+.integrated-media-shortcuts>.bunny-emoji-toggle{background:#f0dfe3;border-color:#d9b7c0}
+.integrated-media-shortcuts>.bunny-emoji-toggle[aria-expanded="true"]{background:#e8ced6}
+#nc-root .integrated-fields .integrated-sticky-tools .bunny-emoji-panel{max-height:min(54vh,390px);overflow:auto;overscroll-behavior:contain}
+#nc-root .integrated-fields .cms-editor-visual [class*="-EditorControlBar "]{background:#fffaf4}
+#nc-root .integrated-fields .slate-editor{color:#493238;line-height:1.9}
+.publishing-tools .publishing-publish{background:#996576;border-color:#996576;box-shadow:none}
+.publishing-tools .publishing-publish:hover:not(:disabled){background:#85556a}
+@media(max-width:650px){
+ #nc-root .integrated-fields:not([data-view="details"]){width:calc(100% - 16px);margin:9px auto 22px;padding:17px 14px 30px;border-radius:12px}
+ .integrated-page-tools{gap:10px;margin-bottom:18px;flex-wrap:wrap}
+ .integrated-writing-logo{width:148px}
+ .integrated-page-tools button{font-size:12px;min-height:40px;padding:7px 11px}
+ .integrated-editor-subtitle{font-size:15px}
+ #nc-root .integrated-fields .integrated-sticky-tools .bunny-emoji-panel{max-height:46vh}
+}

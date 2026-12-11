@@ -165,7 +165,9 @@ test('standalone and inline bunny emojis never become large photo blocks or fail
   assert.equal(image.pattern.test(sticker), false);
   assert.equal(image.pattern.test(sticker.replace('https://ellablair.github.io', '')), false);
   assert.equal(image.pattern.test('![Original](/our-little-life/assets/photos/中文.jpg)'), true);
-  for (const body of [sticker, '今天好开心' + sticker + '明天见。']) {
+  const newSticker = '![抱抱](https://ellablair.github.io/our-little-life/assets/bunny-emojis/hug.svg)';
+  assert.equal(image.pattern.test(newSticker), false);
+  for (const body of [sticker, newSticker, '今天好开心' + sticker + '明天见。', '想你' + newSticker]) {
     for (const name of ['preSave', 'prePublish']) {
       assert.doesNotThrow(() => events.get(name)({ entry: { getIn: () => body } }));
     }

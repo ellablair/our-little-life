@@ -96,8 +96,8 @@
       return h('div', { className: 'integrated-title', ref: element => { this.element = element; } },
         h('div', { className: 'integrated-page-tools' },
           h('div', { className: 'integrated-editor-brand' },
-            h('span', { className: 'integrated-monogram' }, 'Ours ♡'),
-            h('span', { className: 'integrated-editor-subtitle' }, 'Our little writing room')),
+            h('img', { className: 'integrated-writing-logo', src: '/our-little-life/assets/journal-room-logo.webp', alt: 'Ella & Blair', width: 1100, height: 314 }),
+            h('span', { className: 'integrated-editor-subtitle' }, 'Journal Room')),
           h('div', null,
             h('button', { type: 'button', className: 'integrated-read-toggle', 'aria-pressed': this.state.view === 'read', onClick: () => this.setView(this.state.view === 'read' ? 'write' : 'read') }, this.state.view === 'read' ? 'Back to writing' : 'Read view'),
             h('button', { type: 'button', className: 'integrated-settings-toggle', ref: element => { this.detailsButton = element; }, onClick: () => this.setView('details') }, 'Post details'))),
@@ -125,7 +125,9 @@
       const tone = value === 'Ella' ? 'ella' : value === 'Blair' ? 'blair' : 'together';
       const options = value && !authors.includes(value) ? [...authors, value] : authors;
       return h('div', { className: 'integrated-author', 'data-author-tone': tone },
-        h('img', { src: '/our-little-life/assets/notes-bunny-avatar-v3.webp', alt: '', width: 30, height: 30, 'aria-hidden': 'true' }),
+        h('span', { className: 'integrated-author-avatars', 'aria-hidden': 'true' },
+          ...(tone === 'blair' ? ['blair-bunny-glasses-v2.webp'] : tone === 'ella' ? ['ella-bunny-bow.webp'] : ['ella-bunny-bow.webp','blair-bunny-glasses-v2.webp']).map(asset =>
+            h('img', { key: asset, src: '/our-little-life/assets/' + asset, alt: '', width: 28, height: 30 }))),
         h('div', { className: 'integrated-author-copy' },
           h('label', { htmlFor: this.props.forID }, 'Written by'),
           h('select', { id: this.props.forID, ref: element => { this.input = element; }, value,

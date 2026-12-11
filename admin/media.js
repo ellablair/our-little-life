@@ -29,7 +29,7 @@
       { name: 'title', label: 'Title (tooltip)', widget: 'string', required: false,
         hint: 'Optional text shown when a mouse rests on the photograph.' },
     ],
-    pattern: /^<figure class="story-image">\s*<img src="([^"]*)" alt="([^"]*)"(?: title="([^"]*)")? loading="lazy">\s*(?:<figcaption>([\s\S]*?)<\/figcaption>)?\s*<\/figure>$|^(?![^\n]*\]\((?:https:\/\/ellablair\.github\.io)?\/our-little-life\/assets\/bunny-emojis\/(?:happy|kiss|shy|sad|angry|sleep|love|excited|confused|cheer|wink|snack)\.svg(?:[\s)]))!\[((?:\\.|[^\]\\])*)\]\((.+?)(?:\s+"((?:\\.|[^"\\])*)")?\)\s*$|^<figure class="story-image-crop" data-photo="([^"]*)" data-alt="([^"]*)" data-title="([^"]*)" data-crop="([^"]*)">[\s\S]*?(?:<figcaption>([\s\S]*?)<\/figcaption>)?<\/figure>$/,
+    pattern: /^<figure class="story-image">\s*<img src="([^"]*)" alt="([^"]*)"(?: title="([^"]*)")? loading="lazy">\s*(?:<figcaption>([\s\S]*?)<\/figcaption>)?\s*<\/figure>$|^(?![^\n]*\]\((?:https:\/\/ellablair\.github\.io)?\/our-little-life\/assets\/bunny-emojis\/(?:love|kiss|shy|hug|miss|cuddle|blush|goodmorning|sleep|date|sweetheart|promise|happy|sad|angry|excited|confused|cheer|wink|laugh|cry|sulk|surprised|proud|snack|coffee|work|study|tired|sorry|thanks|ok|wait|bored|sick|goodjob)\.svg(?:[\s)]))!\[((?:\\.|[^\]\\])*)\]\((.+?)(?:\s+"((?:\\.|[^"\\])*)")?\)\s*$|^<figure class="story-image-crop" data-photo="([^"]*)" data-alt="([^"]*)" data-title="([^"]*)" data-crop="([^"]*)">[\s\S]*?(?:<figcaption>([\s\S]*?)<\/figcaption>)?<\/figure>$/,
     fromBlock: match => match[8] !== undefined
       ? { image: unescape(match[8]), alt: unescape(match[9]), title: unescape(match[10]), crop: parseCrop(match[11]), caption: unescape(match[12]) }
       : match[1] !== undefined
