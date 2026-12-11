@@ -215,6 +215,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   check(client.include?("'./render-forest-v3.mjs'") && client.include?("'./interior-forest-v3.mjs'"), 'Both game views must use the approved characters and walking animation.')
   check(File.file?(File.join(output, 'assets', 'rabbit-village', 'forest-v2', 'ella-white.png')), 'The approved white Ella sprite must be published.')
   check(!File.exist?(File.join(output, 'assets', 'rabbit-village', 'preview.mjs')), 'Local preview identities must not be published.')
+  check(!village.include?('id="village-remember"') && File.file?(File.join(output, 'assets', 'rabbit-village', 'session.mjs')), 'Game sign-in must be remembered automatically with the published session helper.')
   workshop = File.read(File.join(output, 'workshop', 'index.html'))
   moments_archive = File.read(File.join(output, 'moments', 'index.html'))
   dividers = [journal_archive, moments_archive, workshop].map do |page|

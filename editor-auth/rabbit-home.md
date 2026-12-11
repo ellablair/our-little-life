@@ -31,3 +31,8 @@ Three.js 0.187.0 is pinned and served locally; its MIT license is included besid
 ## Approved release appearance
 
 The production entrypoint loads `render-forest-v3.mjs`, `interior-forest-v3.mjs` and `game-forest-v2.css` directly. Forest scenery is in `forest-v1/`; Ella's white ear atlas is `forest-v2/ella-white.png`. Blair uses the original forest spirit atlas. All earlier style files are retained. The shared `walk-motion.mjs` animates only real movement and leaves the first-person camera stable.
+
+
+## Automatic sign-in
+
+A successful game sign-in is remembered in this browser automatically. Existing valid tab-only credentials migrate to persistent storage when the updated client opens. Each socket ticket request rechecks the GitHub identity and repository write permission, then rotates the encrypted game credential for another 30 days. An expired or revoked GitHub grant requires sign-in again. Sign-out clears both browser storage areas. The shared world is independent of browser credentials and is never reset by sign-out.

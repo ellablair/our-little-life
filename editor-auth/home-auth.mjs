@@ -26,6 +26,7 @@ export async function homeRoute(request, env, fetcher = fetch) {
   const path = url.pathname.slice('/rabbit-home'.length);
   const internal = new URL('https://rabbit.internal' + path);
   const forwarded = new Headers();
+  let renewed;
   if (path === '/ticket' && request.method === 'POST') {
     const value = request.headers.get('Authorization')?.match(/^Bearer (.+)$/)?.[1], session = await openHome(value, env);
     if (!session) return reply({ error: '请重新登录。' }, 401);
@@ -35,7 +36,8 @@ export async function homeRoute(request, env, fetcher = fetch) {
       if (!userResult.ok || !repoResult.ok) return reply({ error: '暂时无法验证登录，请重试。' }, userResult.status === 401 ? 401 : 502);
       const user = await userResult.json(), repo = await repoResult.json();
       if (String(user.id) !== session.user_id || !ids.includes(String(user.id)) || repo.permissions?.push !== true) return reply({ error: '只有 Ella 和 Blair 可以操作家园。' }, 403);
-      forwarded.set('X-Home-Actor', session.user_id); forwarded.set('X-Home-Expires', String(session.expires_at));
+      renewed = await sealHome(session.token, session.user_id, true, env);
+      forwarded.set('X-Home-Actor', session.user_id); forwarded.set('X-Home-Expires', String(renewed.expires_at));
     } catch { return reply({ error: '暂时无法验证登录，请重试。' }, 502); }
   } else if (path === '/socket' && request.method === 'GET') {
     forwarded.set('Upgrade', request.headers.get('Upgrade') || '');
@@ -44,6 +46,7 @@ export async function homeRoute(request, env, fetcher = fetch) {
   try {
     const result = await env.RABBIT_HOME.get(env.RABBIT_HOME.idFromName('ella-blair-v1')).fetch(new Request(internal, { method: request.method, headers: forwarded }));
     if (result.status === 101) return result;
+    if (renewed && result.ok) return reply({ ...await result.json(), session: renewed.session }, result.status);
     return new Response(result.body, { status: result.status, headers: { ...headers, 'Content-Type': 'application/json' } });
   } catch { return reply({ error: '家园暂时离线，已保存的进度不会丢失。' }, 503); }
 }
