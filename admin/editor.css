@@ -247,3 +247,6 @@ body:has(.ours-publishing) .Toastify__toast--success{display:none}
  .integrated-editor-subtitle{font-size:15px}
  #nc-root .integrated-fields .integrated-sticky-tools .bunny-emoji-panel{max-height:46vh}
 }
+/* Publish is the primary action; draft sync remains available without a status step. */
+.publishing-tools .publishing-save{background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.publishing-tools .publishing-publish{min-height:44px}

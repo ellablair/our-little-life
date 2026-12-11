@@ -38,3 +38,8 @@ exclude:
   - package-lock.json
   - scripts
   - assets/rabbit-village/preview.mjs
+  - preview
+  - assets/local-preview.mjs
+  - assets/rabbit-village/preview-refinement.mjs
+  - admin/preview.mjs
+  - admin/preview.css

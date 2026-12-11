@@ -1,0 +1,15 @@
+<div class="editor-preview-banner"><a href="{{ '/preview/' | relative_url }}">← Local review guide</a><span>Local editor demonstration · Nothing publishes to GitHub</span></div>
+<header class="preview-editor-header"><a href="{{ '/' | relative_url }}"><img src="{{ '/assets/journal-room-logo.webp' | relative_url }}" width="1100" height="314" alt="Ella &amp; Blair"></a><div class="publishing-tools"><span id="preview-save-status" role="status" aria-live="polite">Recovery saves on this device.</span><button id="preview-draft" class="publishing-save" type="button">Save draft</button><button id="preview-publish" class="publishing-publish" type="button">Publish</button></div></header>
+<main id="main" class="preview-editor">
+  <div class="preview-editor-tools"><p>Our writing room</p><div><button id="preview-read" type="button" aria-pressed="false">Read</button><button id="preview-details" type="button">Details</button></div></div>
+  <p id="preview-byline">Ella · December 11, 2026</p>
+  <label class="preview-field-label" for="preview-title">Title</label><input id="preview-title" maxlength="200" required value="把今天的小事，写给你。" autocomplete="off">
+  <div id="preview-writing"><label class="preview-field-label" for="preview-body">Story</label><textarea id="preview-body" rows="14">今天也想和你一起种一点菜，等一场落日。
+
+Write a little here, then refresh to try local recovery. Choose Read to see the story without the writing tools.</textarea></div>
+  <article id="preview-reading" hidden></article>
+  <p class="preview-editor-help">Recovery saves automatically on this device. Save draft syncs privately to GitHub on the real site. Publish saves your latest edits and publishes in one step.</p>
+  <details class="preview-state-tools"><summary>Try preview states</summary><label><input id="preview-offline" type="checkbox"> Simulate an offline connection</label><button id="preview-reset" type="button">Reset this local draft</button></details>
+</main>
+<dialog id="preview-details-dialog" aria-labelledby="preview-details-heading"><form method="dialog"><header><h2 id="preview-details-heading">Story details</h2><button type="submit" aria-label="Close story details">×</button></header><label for="preview-author">Written by</label><select id="preview-author"><option>Ella</option><option>Blair</option><option>Ella &amp; Blair</option></select><label for="preview-date">Memory date</label><input id="preview-date" type="date" value="2026-12-11"><label for="preview-location">Location</label><input id="preview-location" placeholder="Somewhere together" maxlength="120"><p>These details belong to the local demonstration.</p><button type="submit">Done</button></form></dialog>
+<script type="module" src="preview.mjs"></script>

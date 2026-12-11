@@ -1,0 +1,34 @@
+/* Local-only interactive demonstration. The real Decap editor is never initialized. */
+:root{--preview-paper:#fbf4ef;--preview-ink:#523e45;--preview-rose:#85556a;--preview-rule:#dfc9ca}
+body{margin:0;background:var(--preview-paper);color:var(--preview-ink);font-family:OursEditorSans,system-ui,sans-serif}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:9px 16px;border:1px solid var(--preview-rule);border-radius:9px;background:#fffaf4}
+:focus-visible{outline:2px solid #754158;outline-offset:3px}
+.editor-preview-banner{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 16px;background:#f4e6e6;font-size:13px}
+.editor-preview-banner a{color:var(--preview-rose);min-height:28px;display:inline-flex;align-items:center}
+.preview-editor-header{display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:1200px;padding:16px 24px;margin:auto}
+.preview-editor-header>a{flex:0 1 240px}.preview-editor-header img{width:100%;height:auto;display:block}
+.publishing-tools{display:flex;align-items:center;gap:10px}
+.publishing-tools [role=status]{color:#735f66;max-width:34ch;font-size:13px;line-height:1.5}
+.publishing-tools .publishing-publish{background:var(--preview-rose);color:#fffcf7}
+.preview-editor{max-width:900px;margin:12px auto 56px;padding:28px 40px 36px;background:#fffaf4;border:1px solid #e8d9d1;border-radius:16px}
+.preview-editor-tools{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.preview-editor-tools p{font:italic 28px/1.2 Georgia,serif;margin:0}
+.preview-editor-tools>div{display:flex;gap:8px}
+#preview-byline{font-size:14px;color:#735f66;margin:20px 0}
+.preview-field-label{display:block;font-size:13px;margin-top:20px;margin-bottom:8px;color:#735f66}
+#preview-title{border:0;border-bottom:1px solid #e8d9d1;background:transparent;width:100%;font:400 34px/1.35 Georgia,'Songti SC',serif;padding:12px 0}
+#preview-body{width:100%;resize:vertical;min-height:340px;border:0;background:transparent;font:18px/1.9 Georgia,'Songti SC',serif;padding:12px 0}
+#preview-reading{white-space:pre-wrap;overflow-wrap:anywhere;font:18px/1.9 Georgia,'Songti SC',serif;min-height:340px;padding:24px 0}
+.preview-editor-help,.preview-state-tools{font-size:13px;line-height:1.7;color:#735f66;border-top:1px solid #e8d9d1;padding-top:16px}
+.preview-state-tools summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.preview-state-tools label{display:block;margin:12px 0}
+#preview-details-dialog{border:1px solid #dfc9ca;border-radius:12px;background:#fffaf4;color:#523e45;padding:24px;width:min(460px,calc(100% - 32px))}
+#preview-details-dialog::backdrop{background:#523e4566}
+#preview-details-dialog header{display:flex;justify-content:space-between;gap:12px;align-items:center}
+#preview-details-dialog h2{font:400 28px Georgia,serif;margin:0}
+#preview-details-dialog label{display:block;margin:20px 0 8px;font-size:14px}
+#preview-details-dialog input,#preview-details-dialog select{width:100%;min-height:44px;border:1px solid #dfc9ca;border-radius:8px;background:#fffaf4;padding:8px}
+#preview-details-dialog p{font-size:13px;line-height:1.7;color:#735f66}
+@media(max-width:650px){.editor-preview-banner span{display:none}.preview-editor-header{flex-direction:column;gap:8px;padding:12px 16px}.preview-editor-header>a{flex:auto;width:175px}.publishing-tools{width:100%;flex-wrap:wrap;justify-content:flex-end;min-height:0;padding:0}.publishing-tools [role=status]{flex-basis:100%;max-width:none;font-size:12px}.preview-editor{margin:4px 8px 24px;padding:22px 16px}.preview-editor-tools p{font-size:23px}#preview-title{font-size:28px}.preview-editor-tools>div{gap:4px}.preview-editor-tools button{padding-inline:12px}}

@@ -1,0 +1,23 @@
+---
+layout: default
+title: Local review
+---
+<main id="main" class="preview-guide">
+  <h1>A little more room for our story.</h1>
+  <p>This is the local scrapbook refinement for Ella and Blair to review. Your published website is unchanged. Comments, editor actions and the village use separate local fixtures. No sign-in is needed here.</p>
+  {% assign story = site.posts | where: 'kind', 'journal' | first %}{% assign project = site.projects | first %}
+  <ul class="preview-routes">
+    <li><a href="{{ '/' | relative_url }}">Home →</a><p>A smaller header, shorter collection previews, and a complete calendar. Use arrow keys to move between calendar dates.</p></li>
+    <li><a href="{{ '/journal/' | relative_url }}">Journal →</a><p>The familiar rabbits in a smaller archive heading. The first story appears sooner on a phone.</p></li>
+    <li><a href="{{ story.url | relative_url }}">Read a story &amp; leave a local note →</a><p>Author, reading space, archive navigation, and the approved comment avatars.</p></li>
+    <li><a href="{{ '/moments/' | relative_url }}">Moments →</a><p>Full archive, saved cover crops, and lighter images. Original photographs remain available.</p></li>
+    <li><a href="{{ '/workshop/' | relative_url }}">宝箱怪Mimic →</a><p>Approved covers and Frieren with Himmel; descriptions take less space in the gallery.</p></li>
+    <li><a href="{{ project.url | relative_url }}">Play a project →</a><p>Play comes first; the full story behind the project follows the player. Browser saves remain separate from the live site.</p></li>
+    <li><a href="{{ '/admin/' | relative_url }}">Writing room →</a><p>Interactive local demonstration of writing, recovery, details, reading, and publishing feedback. It cannot publish to GitHub.</p></li>
+    <li><a href="{{ '/rabbit-village/' | relative_url }}?user=ella">谈情说菜 →</a><p>Compact phone controls, folding tools, accessible focus mode, and isolated local progress.</p></li>
+  </ul>
+  <h2>Try the village scenes</h2>
+  <div class="preview-controls"><a href="{{ '/rabbit-village/' | relative_url }}?user=blair" target="_blank" rel="noopener">Open Blair in a second tab</a><a href="{{ '/rabbit-village/' | relative_url }}?user=ella&amp;view=lake">Lakeside</a><a href="{{ '/rabbit-village/' | relative_url }}?user=ella&amp;view=inside">Cottage &amp; 3D</a><a href="{{ '/rabbit-village/' | relative_url }}?user=visitor">Visitor view</a><a href="{{ "/rabbit-village/" | relative_url }}?user=ella&amp;focus=page">Try in-page focus mode</a></div>
+  <button class="button secondary" id="preview-reset-village" type="button">Reset local village</button><p id="preview-reset-status" role="status"></p>
+  <p>The two local tabs share a preview save in this browser. Try sending a bunny meme, collecting materials, then refreshing. This checks the preview layout and local interactions; it does not replace a later live multiplayer check.</p>
+</main>

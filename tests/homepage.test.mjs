@@ -5,18 +5,24 @@ import vm from 'node:vm';
 
 class Element {
   constructor() { this.children = []; this.attributes = {}; this.style = {}; this.dataset = {}; this.textContent = ''; }
+  addEventListener(type, handler) { this.listeners ||= {}; this.listeners[type] = handler; }
   append(...children) { this.children.push(...children); }
   replaceChildren(...children) { this.children = children; this.replacements = (this.replacements || 0) + 1; if (children[0]?.html) this.innerHTML = children[0].html; }
   hasChildNodes() { return this.children.length > 0; }
   setAttribute(name, value) { this.attributes[name] = value; }
   getAttribute(name) { return this.attributes[name]; }
   removeAttribute(name) { delete this.attributes[name]; }
-  querySelector() { return null; }
-  querySelectorAll() { return this.children.flatMap(child => child.links || []); }
+  closest() { return this; }
+  focus() { this.focused = true; }
+  querySelector(selector) {
+    if (selector.startsWith('[data-day=')) return this.children.find(child => child.dataset.day === selector.split('"')[1]) || null;
+    return null;
+  }
+  querySelectorAll(selector) { return selector === 'button' ? this.children : this.children.flatMap(child => child.links || []); }
   contains(element) { return this.querySelectorAll().includes(element); }
 }
 
-async function homepage({ unchanged = false, offline = false, start = '2020-01-01', project = false } = {}) {
+async function homepage({ unchanged = false, offline = false, start = '2020-01-01', project = false, indexed = false } = {}) {
   const nodes = new Map(['love-days', 'month', 'days', 'day-details', 'prev', 'next', 'journal', 'moments', 'workshop', 'love-milestone', 'milestone-title', 'milestone-date', 'milestone-left', 'milestone-bar'].map(id => [id, new Element()]));
   const link = href => ({ getAttribute: () => href, closest() { return this; }, focus() { this.focused = true; } });
   const oldLink = link('/our-little-life/stories/old/');
@@ -27,9 +33,10 @@ async function homepage({ unchanged = false, offline = false, start = '2020-01-0
   freshJournal.childNodes = [{ html: freshJournal.innerHTML, links: [restoredLink, link('/our-little-life/stories/new/')] }];
   const card = { dataset: { date: '2026-12-02' }, getAttribute: () => '/our-little-life/stories/new/', querySelector: () => ({ textContent: '新的故事' }) };
   const projectCard = { dataset: { date: '2026-12-02', entryTitle: 'Our finished game', entryKind: 'project' }, getAttribute: () => '/our-little-life/workshop/breakout/', querySelector: () => null };
-  const fresh = { getElementById: id => id === 'journal' ? freshJournal : nodes.get(id), querySelector: () => ({}), querySelectorAll: () => project ? [card, projectCard] : [card] };
+  const calendarIndex = indexed ? { content: { querySelectorAll: () => [card, projectCard] } } : null;
+  const fresh = { getElementById: id => id === 'calendar-entries' ? calendarIndex : id === 'journal' ? freshJournal : nodes.get(id), querySelector: () => ({}), querySelectorAll: () => project ? [card, projectCard] : [card] };
   const document = {
-    activeElement: oldLink, getElementById: id => nodes.get(id),
+    activeElement: oldLink, getElementById: id => id === 'calendar-entries' ? calendarIndex : nodes.get(id),
     createElement: () => new Element(), importNode: node => node,
     querySelector: selector => selector === '.love-calendar' ? { dataset: { start } } : { href: 'https://ellablair.github.io/our-little-life/' },
     querySelectorAll: () => [],
@@ -108,4 +115,27 @@ test('empty dates and milestones without posts do not show an envelope', async (
   assert.ok(details.children.some(item=>item.textContent.includes('30 days together') && !item.hidden));
   cells.find(day=>day.attributes['aria-label']?.includes('entries')).onclick();
   assert.ok(details.children.some(item=>item.textContent==='Open our love letter'));
+});
+
+
+test('the complete calendar index takes precedence over limited visible previews, including after refresh', async () => {
+  const { nodes } = await homepage({ indexed: true });
+  const day = nodes.get('days').children.find(day => day.attributes['aria-label']?.includes('2 entries'));
+  assert.ok(day, 'both indexed entries should appear even when visible cards are limited');
+  day.onclick();
+  assert.equal(nodes.get('day-details').children.filter(item => item.href).length, 2);
+});
+
+test('calendar arrow keys cross a month boundary and retain one keyboard entry point', async () => {
+  const { nodes } = await homepage();
+  const grid = nodes.get('days');
+  const last = grid.children.find(day => day.dataset.day === '2026-12-31');
+  let prevented = false;
+  grid.listeners.keydown({ target: last, key: 'ArrowRight', preventDefault() { prevented = true; } });
+  assert.equal(prevented, true);
+  assert.match(nodes.get('month').textContent, /January 2027/);
+  const first = grid.children.find(day => day.dataset.day === '2027-01-01');
+  assert.equal(first.focused, true);
+  assert.equal(grid.children.filter(day => day.tabIndex === 0).length, 1);
+  assert.equal(first.tabIndex, 0);
 });

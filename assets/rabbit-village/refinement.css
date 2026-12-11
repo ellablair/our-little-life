@@ -1,0 +1,37 @@
+.village-back{display:inline-flex;min-height:44px;align-items:center;font-size:14px;margin-bottom:8px}
+.village-tool-drawer{min-width:0}
+.village-tool-drawer>summary{display:none;min-height:48px;cursor:pointer;padding:12px 16px;border:1px solid var(--color-rule);border-radius:8px;background:var(--color-sheet);font-size:15px}
+.village-tool-drawer .village-panel{height:100%}
+.village-target{font-size:14px;color:var(--color-ink);max-width:20ch;text-wrap:balance}
+body.village-focused{overflow:hidden}
+.village-stage.village-focus{position:fixed;inset:0;z-index:1000;background:var(--color-paper);padding:12px;display:flex;flex-direction:column;justify-content:center}
+.village-stage.village-focus .village-canvas-wrap{height:calc(100dvh - 140px);width:100%}
+.village-stage:is(.village-focus,:fullscreen) .village-view-controls{z-index:6}
+.village-stage:is(.village-focus,:fullscreen) .village-controls{font-size:13px;margin:6px 0}
+@media(max-width:900px){
+ .village-tool-drawer>summary{display:list-item;list-style-position:inside}
+ .village-tool-drawer .village-panel{margin-top:12px}
+ .village-canvas-wrap{height:clamp(280px,48dvh,500px)}
+ .village-touch{padding:8px 4px 0;gap:12px}
+ .village-stick{width:80px;height:80px;flex:none}
+ .village-stick span{left:18px;top:18px}
+ #village-use{min-width:88px;max-width:42%;min-height:48px;font-size:14px;padding:10px}
+ .village-stage:is(.village-focus,:fullscreen) .village-canvas-wrap{height:calc(100dvh - 155px)}
+}
+@media(max-width:760px){
+ .village-site .site-header{display:none}
+ .village-page{padding:8px 16px 32px}
+ .village-back{margin:0;min-height:40px;font-size:13px}
+ .village-heading{margin:4px 0 12px;gap:8px}
+ .village-heading h1{font-size:30px;margin:0}
+ .village-heading p{font-size:13px;max-width:26ch;line-height:1.5;margin-top:5px}
+ .village-login .button{font-size:13px;min-height:44px;padding:10px 14px}
+ .village-toolbar{gap:6px 10px;padding:8px 0;margin-bottom:12px;line-height:1.4}
+ #village-presence{width:auto}
+ #village-wallet{order:3;width:100%}
+ .village-controls{font-size:12px;margin:6px 0 12px}
+ .village-view-controls{top:8px;right:8px;gap:4px}
+ .village-view-controls button{min-height:44px;font-size:13px;padding:8px 10px}
+ .village-memes{max-height:calc(100% - 68px);top:58px}
+ .village-status{font-size:13px}
+}

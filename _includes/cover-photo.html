@@ -1,9 +1,12 @@
 {%- assign crop = include.crop -%}
 {%- assign description = include.alt | default: include.title -%}
+{%- assign image = site.data.image_variants[include.photo] -%}
 {%- assign right = crop.x | plus: crop.width -%}
 {%- assign bottom = crop.y | plus: crop.height -%}
 {%- if crop.source == include.photo and crop.x >= 0 and crop.y >= 0 and crop.width > 0 and crop.height > 0 and crop.source_width > 0 and crop.source_height > 0 and right <= crop.source_width and bottom <= crop.source_height -%}
-<svg class="cover-image cover-image-cropped {{ include.class | escape }}" viewBox="{{ crop.x | plus: 0 }} {{ crop.y | plus: 0 }} {{ crop.width | plus: 0 }} {{ crop.height | plus: 0 }}" role="img" aria-label="{{ description | escape }}"><image href="{{ include.photo | relative_url | escape }}" width="{{ crop.source_width | plus: 0 }}" height="{{ crop.source_height | plus: 0 }}" /></svg>
+{%- assign thumb = include.photo -%}
+{%- if image -%}{%- assign variant = image.variants | last -%}{%- unless include.class == 'post-photo' -%}{%- assign variant = image.variants[1] | default: variant -%}{%- endunless -%}{%- assign thumb = variant.path -%}{%- endif -%}
+<svg class="cover-image cover-image-cropped {{ include.class | escape }}" viewBox="{{ crop.x | plus: 0 }} {{ crop.y | plus: 0 }} {{ crop.width | plus: 0 }} {{ crop.height | plus: 0 }}" role="img" aria-label="{{ description | escape }}"><image href="{{ thumb | relative_url | escape }}" width="{{ crop.source_width | plus: 0 }}" height="{{ crop.source_height | plus: 0 }}" /></svg>
 {%- else -%}
-<img class="cover-image {{ include.class | escape }}" src="{{ include.photo | relative_url | escape }}" alt="{{ description | escape }}"{% if include.loading %} loading="{{ include.loading | escape }}"{% endif %}>
+<img class="cover-image {{ include.class | escape }}" src="{{ include.photo | relative_url | escape }}" alt="{{ description | escape }}"{% if image %} width="{{ image.width }}" height="{{ image.height }}" srcset="{% for variant in image.variants %}{{ variant.path | relative_url }} {{ variant.width }}w{% unless forloop.last %}, {% endunless %}{% endfor %}" sizes="{% if include.class == 'post-photo' %}(max-width: 768px) calc(100vw - 32px), 720px{% else %}(max-width: 600px) calc(100vw - 64px), (max-width: 1000px) 45vw, 600px{% endif %}"{% endif %} decoding="async"{% if include.loading %} loading="{{ include.loading | escape }}"{% endif %}>
 {%- endif -%}

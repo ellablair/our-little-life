@@ -6,7 +6,7 @@ permalink: /moments/
 {% assign moments = site.posts | where: 'kind', 'moment' | sort: 'date' | reverse %}
 <main id="main" class="workshop-page moments-archive moments-welcome-page">
   <header class="moments-hero" aria-labelledby="moments-hero-title">
-    <img class="moments-hero-art" src="{{ '/assets/moments-mascot-hd.webp' | relative_url }}" alt="Two fluffy bunnies with a camera, keepsake photographs, flowers and a sleeping cat" width="846" height="596" fetchpriority="high">
+    <img class="moments-hero-art" src="{{ '/assets/moments-mascot-hd.webp' | relative_url }}" {% include image-sources.html photo='/assets/moments-mascot-hd.webp' sizes='(max-width: 600px) 120px, 280px' %} alt="Two fluffy bunnies with a camera, keepsake photographs, flowers and a sleeping cat" width="846" height="596" fetchpriority="high">
     <div class="moments-hero-copy">
       <h1 id="moments-hero-title">Moments</h1>
       {% include heading-heart-line.html %}

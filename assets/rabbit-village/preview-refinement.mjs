@@ -1,0 +1,24 @@
+// Isolated design-review world. Never imported by a production build.
+import { createPreview as seedPreview } from './preview.mjs';
+import { applyCommand, movePlayer } from './model.mjs';
+const KEY='ours-refinement-village-v1';
+export function createPreview(receive){
+  if(!['127.0.0.1','localhost'].includes(location.hostname))throw new Error('Local preview only');
+  const query=new URLSearchParams(location.search),actor=query.get('user')==='visitor'?null:query.get('user')==='blair'?'125933835':'362587048';
+  let seeded;
+  seedPreview(data=>{if(data.type==='world')seeded=data.world;}).start();
+  let storageAvailable=true;
+  const read=()=>{try{const saved=JSON.parse(localStorage.getItem(KEY));return saved?.version===1?saved:null;}catch{return null;}};
+  let world=read()||seeded;
+  if(query.get('view'))for(const id of Object.keys(world.players))Object.assign(world.players[id],seeded.players[id]);
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(world));}catch{storageAvailable=false;receive({type:'error',message:'本机存储不可用。预览可以继续，关闭页面后不会保留。'});}};
+  const snapshot=()=>receive({type:'world',world:structuredClone(world),online:Object.keys(world.players),serverTime:Date.now()});
+  let queue=Promise.resolve();
+  const update=fn=>{queue=queue.then(()=>navigator.locks?navigator.locks.request(KEY,fn):fn()).catch(error=>receive({type:'error',message:error.message}));return queue;};
+  addEventListener('storage',event=>{if(event.key===KEY){world=read()||world;snapshot();}});
+  return {
+    start(){save();receive({type:'identity',user_id:actor,controller:Boolean(actor)});snapshot();if(!storageAvailable)receive({type:'error',message:'本机存储不可用。此预览的进度不会保留。'});},
+    send(input){return update(()=>{if(!actor)return;try{world=applyCommand(read()||world,actor,input);save();receive({type:'ack',id:input.id});snapshot();}catch(error){receive({type:'error',id:input.id,message:error.message,player:world.players[actor]});}});},
+    move(input){if(!actor)return;return update(()=>{world=read()||world;try{world.players[actor]=movePlayer(world,actor,input,Date.now());save();}catch{}});}
+  };
+}

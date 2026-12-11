@@ -167,7 +167,7 @@
       if (locked) actions.lock(true);
       if (tools?.isConnected && header.contains(tools)) { refresh(); return; }
       tools?.remove();
-      if (!publisher.busy && !locked) { message = editor.getCurrentEntry().hasChanged ? 'Local recovery enabled · Save draft to sync' : 'No unsaved changes.'; error = false; }
+      if (!publisher.busy && !locked) { message = editor.getCurrentEntry().hasChanged ? 'Device recovery on · Publish when ready' : 'No unsaved changes.'; error = false; }
       tools = document.createElement('div');
       tools.className = 'publishing-tools';
       const status = document.createElement('span');
@@ -200,14 +200,14 @@
     let lastDirty;
     editor.onEditorChange(entry => {
       if (onEditorRoute() && supported() && !publisher.busy && !locked && lastDirty !== entry?.hasChanged) {
-        notify(entry?.hasChanged ? 'Local recovery enabled · Save draft to sync' : 'No unsaved changes.');
+        notify(entry?.hasChanged ? 'Device recovery on · Publish when ready' : 'No unsaved changes.');
       }
       lastDirty = entry?.hasChanged;
       refresh();
     });
     document.addEventListener('compositionstart', () => { composing = true; refresh(); });
     document.addEventListener('compositionend', () => { composing = false; refresh(); });
-    window.addEventListener('online', () => { if (onEditorRoute() && supported() && !publisher.busy && !locked) notify(editor.getCurrentEntry()?.hasChanged ? 'Online · Save draft to sync' : 'Online · No unsaved changes.'); });
+    window.addEventListener('online', () => { if (onEditorRoute() && supported() && !publisher.busy && !locked) notify(editor.getCurrentEntry()?.hasChanged ? 'Online · Publish when ready' : 'Online · No unsaved changes.'); });
     window.addEventListener('offline', () => { if (onEditorRoute() && supported()) notify('Offline · Local recovery enabled. Save draft when online.', true); });
     mount();
   });
