@@ -139,7 +139,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   check(post.include?('<strong>shared</strong>'), 'Posts must render Markdown.')
   check(post.match?(/<p>今天好开心<img[^>]*bunny-emojis\/happy\.svg[^>]*>还想亲亲<img[^>]*bunny-emojis\/kiss\.svg[^>]*>明天见。<\/p>/), 'Bunny emojis must render inside the same paragraph as Chinese text.')
   check(post.include?('/our-little-life/assets/bunny-emojis.css'), 'Published stories need inline emoji sizing.')
-  %w[happy kiss shy sad angry sleep love excited confused cheer wink snack].each do |emoji|
+  %w[love kiss shy hug miss cuddle blush goodmorning sleep date sweetheart promise happy sad angry excited confused cheer wink laugh cry sulk surprised proud snack coffee work study tired sorry thanks ok wait bored sick goodjob].each do |emoji|
     check(File.file?(File.join(output, 'assets', 'bunny-emojis', emoji + '.svg')), 'Every bunny emoji must be published as its own static image.')
   end
   check(post.include?('Our [little] tree') && post.include?('A photo caption &amp; a memory'), 'Photo descriptions and visible captions must render.')

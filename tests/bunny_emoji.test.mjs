@@ -25,14 +25,16 @@ function setup(visual = true) {
   vm.runInNewContext(readFileSync(new URL('../admin/bunny-emojis.js', import.meta.url), 'utf8'), { window, DataTransfer, ClipboardEvent });
   return { emoji: window.OursBunnyEmoji, root, editor, range, selection, get dispatched() { return dispatched; } };
 }
-test('the picker contains twelve distinct published transparent sticker assets', () => {
+test('the picker contains 36 distinct published transparent vector sticker assets', () => {
   const { emoji } = setup();
-  assert.equal(emoji.definitions.length, 12);
-  assert.equal(new Set(emoji.definitions.map(item => item.id)).size, 12);
+  assert.equal(emoji.definitions.length, 36);
+  assert.equal(new Set(emoji.definitions.map(item => item.id)).size, 36);
   for (const item of emoji.definitions) {
     assert.ok(existsSync(new URL('../assets/bunny-emojis/' + item.id + '.svg', import.meta.url)));
     assert.equal(emoji.isAsset(item.url), true);
-    assert.match(readFileSync(new URL('../assets/bunny-emojis/' + item.id + '.svg', import.meta.url), 'utf8'), /viewBox="0 0 40 40"/);
+    const svg = readFileSync(new URL('../assets/bunny-emojis/' + item.id + '.svg', import.meta.url), 'utf8');
+    assert.match(svg, /viewBox="0 0 96 96"/);
+    assert.doesNotMatch(svg, /<image\b|data:image|<script\b/);
   }
   assert.equal(emoji.isAsset('https://evil.example/happy.svg'), false);
 });
@@ -56,4 +58,24 @@ test('insertion fails safely rather than appending to the article when a cursor 
   assert.equal(p.emoji.capture(p.root), null);
   assert.equal(p.emoji.paste(p.root, p.editor, 'happy'), false);
   assert.equal(p.emoji.restore(p.root, { startContainer: {}, endContainer: {} }), null);
+});
+
+test('the picker shows twelve stickers per category and changes categories without inserting a sticker', () => {
+  const { emoji } = setup();
+  const h = (tag, props, ...children) => ({tag, props, children});
+  const nodes = value => value && typeof value === 'object' ? [value, ...(value.children || []).flatMap(nodes)] : [];
+  for (const category of emoji.categories) {
+    const insertions = [], changes = [];
+    const tree = emoji.picker(h, id => insertions.push(id), () => {}, () => {}, category.id, id => changes.push(id));
+    const options = nodes(tree).filter(node => node.props?.className === 'bunny-emoji-option');
+    assert.equal(options.length, 12);
+    const categories = nodes(tree).filter(node => node.props?.className === 'bunny-emoji-category');
+    assert.equal(categories.length, 3);
+    assert.equal(categories.filter(node => node.props['aria-pressed']).length, 1);
+    categories[2].props.onClick({stopPropagation(){}});
+    assert.deepEqual(changes, ['daily']);
+    assert.deepEqual(insertions, []);
+    options[0].props.onClick({stopPropagation(){}});
+    assert.equal(insertions[0], emoji.definitions.find(item => item.category === category.id).id);
+  }
 });

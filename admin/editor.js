@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
   for (const name of ['image', 'file', 'richtext']) {
     const { control, preview: widgetPreview, ...options } = CMS.getWidget(name);
     const controlComponent = window.createClass({
-      getInitialState() { return { reading: false, insertError: '', emojiOpen: false }; },
+      getInitialState() { return { reading: false, insertError: '', emojiOpen: false, emojiCategory: 'love' }; },
       componentDidMount() {
         if (name !== 'richtext') return;
         document.addEventListener('ours-editor-view', this.changeView);
@@ -124,11 +124,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 disabled: this.props.isDisabled || this.state?.reading, 'aria-expanded': !!this.state?.emojiOpen,
                 onPointerDown: this.rememberEmojiCursor, onMouseDown: event => event.preventDefault(),
                 onClick: event => { event.stopPropagation(); this.toggleEmoji(); } },
-                h('img', { src: window.OursBunnyEmoji.definitions[0].url, alt: '', width: 24, height: 24 }), '兔兔表情') : null,
+                h('img', { src: window.OursBunnyEmoji.definitions.find(item => item.id === 'happy').url, alt: '', width: 28, height: 28 }), '兔兔表情') : null,
               h('span', null, 'At your cursor'),
               this.state?.insertError ? h('span', { role: 'alert' }, this.state.insertError) : null,
               this.state?.emojiOpen && !this.state?.reading && window.OursBunnyEmoji
-                ? window.OursBunnyEmoji.picker(h, this.insertEmoji, () => this.setState({ emojiOpen: false }), this.rememberEmojiCursor) : null),
+                ? window.OursBunnyEmoji.picker(h, this.insertEmoji, () => this.setState({ emojiOpen: false }), this.rememberEmojiCursor, this.state.emojiCategory, emojiCategory => this.setState({ emojiCategory })) : null),
             window.OursWriting?.footer(this.props.value))
           : nativeControl;
       },

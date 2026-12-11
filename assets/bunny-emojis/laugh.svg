@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 96 96"><title>大笑兔兔</title><g stroke="#9a7770" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M24 37C11 22 15 5 26 4C37 3 44 17 45 31C46 32 49 32 51 31C52 15 60 3 71 4C82 5 85 23 72 38C80 44 85 53 83 64Q80 83 48 85Q16 83 13 64C11 53 16 44 24 37Z" fill="#fff5e8"/>
+ <path d="M27 31C20 21 21 12 27 12C33 12 37 21 38 32Z" fill="#ebc3bd" stroke="none"/><path d="M58 32C59 20 64 12 70 12C76 12 76 22 69 32Z" fill="#ebc3bd" stroke="none"/>
+ <ellipse cx="25" cy="65" rx="6" ry="3.8" fill="#edbdba" stroke="none"/><ellipse cx="71" cy="65" rx="6" ry="3.8" fill="#edbdba" stroke="none"/><ellipse cx="48" cy="62" rx="2.6" ry="1.8" fill="#be8e8d" stroke="none"/><path d="M28 58Q34 50 40 58M56 58Q62 50 68 58" fill="none" stroke="#765650" stroke-width="3.4"/><path d="M39 65Q48 69 57 65Q55 79 48 79Q41 79 39 65Z" fill="#dfabb2" stroke="#765650"/><path d="M10 42 4 38M11 50 3 51M84 39 91 34M86 48 94 49" fill="none" stroke="#dfabb2" stroke-width="3"/>
+ </g></svg>
