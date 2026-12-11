@@ -1,5 +1,5 @@
 import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SITES, NODES, SHOP, BENCH, BUILD_COST, UPGRADE_COST, roomSize, footprint, houseDoor, blocked, distance } from './model.mjs';
-import { WorldRenderer } from './render-forest-v3.mjs';
+import { WorldRenderer } from './render-forest-v3.mjs?v=gameplay-20261211';
 import { readSession, rememberSession, clearSession } from './session.mjs';
 import { MEMES, MEME_CATEGORIES } from './memes.mjs';
 import { gardenSummary, primaryInteraction, destination, missingCost, actionFeedback, interactionRange } from './gameplay.mjs';
