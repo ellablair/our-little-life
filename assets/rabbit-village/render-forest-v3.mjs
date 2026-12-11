@@ -65,10 +65,10 @@ export class WorldRenderer {
       for(const[id,player]of Object.entries(world.players)){if(player.zone!=='lakeside')continue;g.save();g.translate((player.seat===0?350:525)/1536*img.naturalWidth,735/1024*img.naturalHeight);const rabbitScale=175/1536*img.naturalWidth;g.scale(rabbitScale,rabbitScale);this.bunny({x:0,y:0,heading:Math.PI},id,1,true,time);g.restore();}g.restore();}
   }
 
-  draw(world,actor,selected,time=0) {
+  draw(world,actor,selected,time=0,path=[]) {
     const {w,h}=this.size(),g=this.g,p=this.p,me=world.players[actor];g.clearRect(0,0,w,h);
     if(me?.zone==='lakeside'){this.scenic(world,w,h,time);return;}
-    const inside=me?.zone==='inside', room=roomSize(world), scale=inside?Math.min(w/(room.w+1.5),h/(room.h+1.5)):(w>=700?Math.min(w/32,h/22):Math.max(40,Math.min(w/20,h/14)));
+    const inside=me?.zone==='inside', room=roomSize(world), scale=inside?Math.min(w/(room.w+1.5),h/(room.h+1.5)):(w>=700?Math.max(w/32,h/22):Math.max(40,Math.min(w/20,h/14)));
     if(inside)this.camera={x:room.w/2,y:room.h/2};else if(me)this.camera={x:me.x,y:me.y};
     const cx=inside?room.w/2:w/scale>=32?16:Math.max(w/(2*scale),Math.min(32-w/(2*scale),this.camera.x)),cy=inside?room.h/2:h/scale>=22?11:Math.max(h/(2*scale),Math.min(22-h/(2*scale),this.camera.y));
     const tx=w/2-cx*scale,ty=h/2-cy*scale;this.transform={scale,x:tx,y:ty};g.save();g.translate(tx,ty);g.scale(scale,scale);
@@ -104,6 +104,9 @@ export class WorldRenderer {
       this.rect(BENCH.x-.8,BENCH.y-.4,2.3,.8,.08,p.wood,p['wood-dark']);for(let i=0;i<3;i++)this.rect(BENCH.x-.7,BENCH.y-.3+i*.2,2.1,.1,.02,p.path);this.label('一起看湖',BENCH.x+.3,BENCH.y+.95,.34,p.ink);
       if(world.house.level)this.house(world);
       for(let i=0;i<32;i++){const x=17+(i*2.73)%4,y=2+(i*1.67)%7;this.ellipse(x,y,.07,.08,p.flower);this.ellipse(x+.1,y+.05,.07,.08,p.petal);}
+    }
+    if(path.length&&world.players[actor]&&world.players[actor].zone!=='lakeside'){
+      const player=world.players[actor];g.save();g.lineWidth=.075;g.strokeStyle=p.paper;g.setLineDash([.15,.14]);g.beginPath();g.moveTo(player.x,player.y);for(const step of path)g.lineTo(step.x,step.y);g.stroke();g.restore();
     }
     for(const [id,player] of Object.entries(world.players).sort((a,b)=>a[1].y-b[1].y)){if((inside&&player.zone!=='inside')||(!inside&&player.zone!=='outside'))continue;this.bunny(player,id,1,false,time);this.label(PEOPLE[id],player.x,player.y+.55,.28,id===actor?p.accent:p['wood-dark']);}
     if(selected?.x!=null){g.strokeStyle=p.accent;g.lineWidth=.06;g.setLineDash([.12,.1]);g.beginPath();g.ellipse(selected.x,selected.y,.65,.4,0,0,Math.PI*2);g.stroke();g.setLineDash([]);}
