@@ -216,6 +216,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   check(File.file?(File.join(output, 'assets', 'rabbit-village', 'forest-v2', 'ella-white.png')), 'The approved white Ella sprite must be published.')
   check(!File.exist?(File.join(output, 'assets', 'rabbit-village', 'preview.mjs')), 'Local preview identities must not be published.')
   check(!village.include?('id="village-remember"') && File.file?(File.join(output, 'assets', 'rabbit-village', 'session.mjs')), 'Game sign-in must be remembered automatically with the published session helper.')
+  check(village.include?('id="village-meme-toggle"') && village.include?('id="village-memes"') && File.file?(File.join(output, 'assets', 'rabbit-village', 'memes.mjs')), 'The game must publish its in-game meme picker and allowed sticker catalog.')
   workshop = File.read(File.join(output, 'workshop', 'index.html'))
   moments_archive = File.read(File.join(output, 'moments', 'index.html'))
   dividers = [journal_archive, moments_archive, workshop].map do |page|

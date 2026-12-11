@@ -35,3 +35,17 @@ test('real Durable Object sockets enforce read-only viewers, controller takeover
  for(const c of [e,b,viewer,second])c.ws.close();
  const restored=await join(stub,B);assert.equal((await restored.m.wait(d=>d.type==='world')).world.inventory['seed:carrot'],8);restored.ws.close();
 });
+
+test('memes reach the other player, reject viewers and repeat spam, and survive reconnects',async t=>{
+ const mf=runtime();t.after(()=>mf.dispose());const ns=await mf.getDurableObjectNamespace('RABBIT_HOME'),stub=ns.get(ns.idFromName('meme-world'));
+ const e=await join(stub,E),b=await join(stub,B),viewer=await join(stub),second=await join(stub,E);
+ viewer.ws.send(JSON.stringify({action:'meme',meme:'hug',id:'meme-viewer-123'}));assert.match((await viewer.m.wait(d=>d.type==='error'&&d.id==='meme-viewer-123')).message,/登录/);
+ second.ws.send(JSON.stringify({action:'meme',meme:'hug',id:'meme-tab-123'}));assert.match((await second.m.wait(d=>d.type==='error'&&d.id==='meme-tab-123')).message,/另一个窗口/);
+ const first={action:'meme',meme:'hug',id:'meme-ella-123'};e.ws.send(JSON.stringify(first));await e.m.wait(d=>d.type==='ack'&&d.id===first.id);
+ const received=await b.m.wait(d=>d.type==='world'&&d.world.memes?.[0]?.id===first.id);assert.equal(received.world.memes[0].actor,E);
+ e.ws.send(JSON.stringify(first));e.ws.send(JSON.stringify({action:'meme',meme:'kiss',id:'meme-fast-123'}));assert.match((await e.m.wait(d=>d.type==='error'&&d.id==='meme-fast-123')).message,/两秒/);
+ b.ws.send(JSON.stringify({action:'meme',meme:'love',id:'meme-blair-123'}));await b.m.wait(d=>d.type==='ack'&&d.id==='meme-blair-123');
+ const shared=await e.m.wait(d=>d.type==='world'&&d.world.memes?.length===2);assert.equal(shared.world.coins,20);assert.equal(shared.world.revision,2);
+ for(const c of [e,b,viewer,second])c.ws.close();await mf.unsafeEvictDurableObject('rabbit-test','RabbitHome',{name:'meme-world',webSockets:'hibernate'});
+ const reopened=await join(stub,E);assert.deepEqual((await reopened.m.wait(d=>d.type==='world')).world.memes.map(m=>m.meme),['hug','love']);reopened.ws.close();
+});

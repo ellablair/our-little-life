@@ -1,6 +1,7 @@
 import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SITES, NODES, SHOP, BENCH, BUILD_COST, UPGRADE_COST, roomSize, footprint, houseDoor, blocked, distance } from './model.mjs';
 import { WorldRenderer } from './render-forest-v3.mjs';
 import { readSession, rememberSession, clearSession } from './session.mjs';
+import { MEMES, MEME_CATEGORIES } from './memes.mjs';
 const page=document.querySelector('.village-page'),$=id=>document.getElementById(id),canvas=$('village-canvas'),renderer=new WorldRenderer(canvas),panel=$('village-panel-body');
 const service=new URL(page.dataset.service);
 const preview=page.dataset.preview==='true'&&['localhost','127.0.0.1'].includes(location.hostname);
@@ -13,6 +14,7 @@ function renderIdentity(){
   $('village-signin').hidden=Boolean(userId)||restoring;$('village-signout').hidden=!userId;$('village-takeover').hidden=!userId||controller||!connected;
   $('village-connection').textContent=preview?'本地试玩，非真实存档':restoring?'正在恢复登录…':!connected?'正在重新连接…':controller?PEOPLE[userId]+' 正在家园里':userId?'另一个窗口正在操作':'访客观看中';
   $('village-presence').textContent=online.length?online.map(id=>PEOPLE[id]).join(' 和 ')+' 在村里':'小兔们暂时在休息';
+  renderMemes();
 }
 function accept(data){
   if(data.serverTime)clockOffset=data.serverTime-Date.now();
@@ -53,6 +55,27 @@ function command(action,detail={}){
 function button(text,fn,disabled=false){const b=node('button',text);b.type='button';b.disabled=disabled;b.addEventListener('click',fn);return b;}
 function action(text,kind,details={},enabled=true){return button(text,()=>command(kind,details),!canPlay()||!enabled);}
 function row(title,description,control){const r=node('div',null,'village-item'),label=node('span',title);if(description)label.append(node('small',description));r.append(label);if(control)r.append(control);return r;}
+const memePanel=$('village-memes'),memeToggle=$('village-meme-toggle'),memePopup=$('village-meme-pop');
+let memeCategory='love',memeSignature='',lastMemeId,memeTimer;
+function memeImage(id,size){const img=node('img');img.src=new URL('../bunny-emojis/'+id+'.svg',import.meta.url).href;img.alt=MEMES[id].label;img.width=img.height=size;return img;}
+function toggleMemes(open){memePanel.hidden=!open;memeToggle.setAttribute('aria-expanded',String(open));if(open){keys=Object.create(null);walkPath=[];document.exitPointerLock?.();renderMemes();$('village-meme-close').focus({preventScroll:true});}else memeToggle.focus({preventScroll:true});}
+memeToggle.addEventListener('click',()=>toggleMemes(memePanel.hidden));$('village-meme-close').addEventListener('click',()=>toggleMemes(false));memePopup.addEventListener('click',()=>{memePopup.hidden=true;toggleMemes(true);});
+memePanel.addEventListener('keydown',event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();toggleMemes(false);}});
+function renderMemes(){
+  if(!world)return;
+  const history=(world.memes||[]).filter(message=>Object.hasOwn(MEMES,message.meme)&&Object.hasOwn(PEOPLE,message.actor)),latest=history.at(-1),id=latest?.id||null;
+  if(lastMemeId!==id){
+    const list=$('village-meme-history');list.replaceChildren();
+    for(const message of [...history].reverse()){const item=node('li'),caption=node('span',PEOPLE[message.actor]+' · '+MEMES[message.meme].label);caption.append(node('small',new Date(message.createdAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})));item.append(memeImage(message.meme,56),caption);list.append(item);}
+    if(!history.length)list.append(node('li','还没有表情，先送一个抱抱吧。'));
+    if(lastMemeId!==undefined&&latest&&now()-latest.createdAt<10000){clearTimeout(memeTimer);memePopup.replaceChildren(memeImage(latest.meme,64),node('span',PEOPLE[latest.actor]+' · '+MEMES[latest.meme].label));memePopup.hidden=false;memeTimer=setTimeout(()=>{memePopup.hidden=true;},6000);}
+    lastMemeId=id;
+  }
+  const signature=memeCategory+':'+canPlay();if(signature===memeSignature)return;memeSignature=signature;
+  $('village-meme-hint').textContent=canPlay()?'点一只兔兔，就会送到对方的游戏里。访客也能看到。':'只有 Ella 和 Blair 登录后可以发送，访客可以看。';
+  const categories=$('village-meme-categories');categories.replaceChildren();for(const[id,label]of Object.entries(MEME_CATEGORIES)){const b=button(label,()=>{memeCategory=id;renderMemes();categories.querySelector('[aria-pressed=true]').focus({preventScroll:true});});b.setAttribute('aria-pressed',String(id===memeCategory));categories.append(b);}
+  const picker=$('village-meme-picker');picker.replaceChildren();for(const[id,meme]of Object.entries(MEMES)){if(meme.category!==memeCategory)continue;const b=button('',()=>command('meme',{meme:id}),!canPlay());b.setAttribute('aria-label','发送'+meme.label+'兔兔');b.append(memeImage(id,52),node('span',meme.label));picker.append(b);}
+}
 function targets(){if(!world)return[];if(me()?.zone==='inside')return[{kind:'exit',title:'小屋门口',x:roomSize(world).w/2,y:roomSize(world).h-1},...world.house.furniture.map(f=>({kind:'furniture',title:FURNITURE[f.item].name,x:f.x+.5,y:f.y+.5,item:f}))];return[
   ...world.plots.map((p,i)=>({kind:'plot',title:'菜地 '+(i+1),x:p.x,y:p.y,plot:i})),...NODES.map(n=>({...n,kind:'node',title:n.kind==='wood'?'木头':'石头',node:n.id})),{...SHOP,kind:'shop',title:'种子铺'},{...BENCH,kind:'bench',title:'湖边双人长椅'},{kind:'fish',title:'钓鱼湖岸',x:20.8,y:14.8},
   ...(world.house.level?[{...houseDoor(world),kind:'house',title:'我们的小屋'}]:SITES.map((s,i)=>({kind:'site',title:'小屋空地 '+(i+1),x:s.x+2.5,y:s.y+4.7,site:i})))];}
