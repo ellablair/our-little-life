@@ -15,3 +15,6 @@ if(upload){document.getElementById('workshop-signin').onclick=()=>{upload.hidden
 
 const resetVillage=document.getElementById('preview-reset-village');
 if(resetVillage)resetVillage.onclick=()=>{try{localStorage.removeItem('ours-refinement-village-v1');document.getElementById('preview-reset-status').textContent='Local village reset. Open a village scene to start again. Your real shared save is unchanged.';}catch{document.getElementById('preview-reset-status').textContent='Device storage is unavailable.';}};
+
+const resetGame=document.getElementById('preview-reset-game');
+if(resetGame)resetGame.onclick=()=>{try{for(const scenario of ['new','garden','fishing','inside','lake'])localStorage.removeItem('ours-village-game-design-v1-'+scenario);document.getElementById('preview-reset-status').textContent='Game review scenes reset. Open a scene again; the real village is unchanged.';}catch{document.getElementById('preview-reset-status').textContent='Device storage is unavailable.';}};

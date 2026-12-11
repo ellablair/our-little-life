@@ -1,16 +1,27 @@
 // Isolated design-review world. Never imported by a production build.
 import { createPreview as seedPreview } from './preview.mjs';
-import { applyCommand, movePlayer } from './model.mjs';
-const KEY='ours-refinement-village-v1';
+import { applyCommand, movePlayer, newWorld } from './model.mjs';
 export function createPreview(receive){
   if(!['127.0.0.1','localhost'].includes(location.hostname))throw new Error('Local preview only');
   const query=new URLSearchParams(location.search),actor=query.get('user')==='visitor'?null:query.get('user')==='blair'?'125933835':'362587048';
+  const gameReview=query.get('review')==='game-design',scenario=['new','garden','fishing','inside','lake'].includes(query.get('scenario'))?query.get('scenario'):'garden';
+  const KEY=gameReview?'ours-village-game-design-v1-'+scenario:'ours-refinement-village-v1';
   let seeded;
   seedPreview(data=>{if(data.type==='world')seeded=data.world;}).start();
+  if(gameReview){
+    const id=actor||'362587048';
+    if(scenario==='new')seeded=newWorld();
+    else if(scenario==='garden'){
+      seeded.plots.forEach((p,i)=>Object.assign(p,{crop:i<3?'carrot':null,wateredAt:i===0?Date.now()-121000:i===2?Date.now():null}));
+      Object.assign(seeded.players[id],{x:6,y:14.5});
+    }else if(scenario==='fishing')Object.assign(seeded.players[id],{x:20.8,y:14.8});
+    else if(scenario==='inside')Object.assign(seeded.players[id],{zone:'inside',x:7,y:7.5,heading:Math.PI});
+    else if(scenario==='lake')for(const[person,p]of Object.entries(seeded.players))Object.assign(p,{zone:'lakeside',seat:person==='362587048'?0:1});
+  }
   let storageAvailable=true;
   const read=()=>{try{const saved=JSON.parse(localStorage.getItem(KEY));return saved?.version===1?saved:null;}catch{return null;}};
   let world=read()||seeded;
-  if(query.get('view'))for(const id of Object.keys(world.players))Object.assign(world.players[id],seeded.players[id]);
+  if(!gameReview&&query.get('view'))for(const id of Object.keys(world.players))Object.assign(world.players[id],seeded.players[id]);
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(world));}catch{storageAvailable=false;receive({type:'error',message:'本机存储不可用。预览可以继续，关闭页面后不会保留。'});}};
   const snapshot=()=>receive({type:'world',world:structuredClone(world),online:Object.keys(world.players),serverTime:Date.now()});
   let queue=Promise.resolve();
