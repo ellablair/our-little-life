@@ -166,6 +166,14 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   check(admin.include?("connect-src 'self' blob:"), 'The editor must be able to save selected local photographs.')
   check(admin.include?("media-src 'self' blob:"), 'Draft videos must be playable from local uploaded blobs.')
   check(File.exist?(File.join(output, 'admin', 'config.yml')), 'The editor content fields must be published.')
+  # Verify the patched browser bundle is byte-for-byte the pinned runtime plus the two deletion guards.
+  upstream_runtime = File.binread(File.join(root, 'admin', 'vendor', 'decap-3.18.0', 'decap-cms.js'))
+  expected_runtime = upstream_runtime.sub("m=0===f[0],y=f[0]===n.children.length-1||t.isVoid(n.children[f[0]+1])", "m=!!f&&f.length===1&&0===f[0]&&!!n.children[0],y=!!f&&f.length===1&&f[0]>=0&&f[0]<n.children.length&&!!n.children[f[0]]&&(f[0]===n.children.length-1||!!n.children[f[0]+1]&&t.isVoid(n.children[f[0]+1]))").sub("const a=0===i[0],s=r.children[i[0]+1],l=i[0]===r.children.length-1||r.isVoid(s)", "const a=!!i&&i.length===1&&0===i[0]&&!!r.children[0],s=i?r.children[i[0]+1]:void 0,l=!!i&&i.length===1&&i[0]>=0&&i[0]<r.children.length&&!!r.children[i[0]]&&(i[0]===r.children.length-1||!!s&&r.isVoid(s))")
+  fixed_runtime_path = File.join(output, 'admin', 'vendor', 'decap-3.18.0', 'decap-cms-delete-fix.js')
+  check(File.file?(fixed_runtime_path), 'The deletion-safe editor runtime must be published.')
+  actual_runtime = File.binread(fixed_runtime_path)
+  check(actual_runtime == expected_runtime || actual_runtime == expected_runtime + "\n", 'The fixed runtime must contain only the two expected deletion guards.')
+  check(admin.include?('src="vendor/decap-3.18.0/decap-cms-delete-fix.js?v=1"'), 'The editor must load the deletion-safe runtime.')
   manifest = JSON.parse(File.read(File.join(root, 'admin', 'vendor', 'manifest.json')))
   manifest['files'].each do |asset|
     path = File.join(output, 'admin', 'vendor', asset['path'])
