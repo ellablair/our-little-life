@@ -130,8 +130,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 0;
   flex: none;
+  isolation: isolate;
+  padding-inline: 2px;
 }
 .hero-letter .letter-cta .letter-cta-bunny {
   display: block;
@@ -145,6 +147,20 @@
   image-rendering: auto;
   filter: none;
   box-shadow: none;
+}
+/* A small cheek-to-cheek pose, not two separate profile icons. */
+.hero-letter .letter-cta .letter-cta-ella {
+  position: relative;
+  z-index: 2;
+  transform-origin: 55% 65%;
+  transform: translateY(1px) rotate(10deg);
+}
+.hero-letter .letter-cta .letter-cta-blair {
+  position: relative;
+  z-index: 1;
+  margin-left: -8px;
+  transform-origin: 45% 65%;
+  transform: translateY(-2px) rotate(-9deg);
 }
 .hero-letter .letter-cta-label { min-width: 0; }
 @media (hover:hover) {
@@ -161,6 +177,7 @@
 @media (max-width: 24rem) {
   .hero-letter .letter-cta { padding-inline: .55rem .8rem; gap: .45rem; }
   .hero-letter .letter-cta .letter-cta-bunny { width: 29px; height: 33px; }
+  .hero-letter .letter-cta .letter-cta-blair { margin-left: -7px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-letter .letter-cta { transition: none; }
