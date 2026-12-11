@@ -490,3 +490,8 @@ body>footer.love-footer .footer-with-love{order:0;width:auto;margin:0;color:#855
 /* Blair's matching mist-blue stationery and cream bunny with a little blue bow tie. */
 .love-notes .comment[data-author-id="125933835"] .comment-body{color:#4f6074}
 .love-notes .comment[data-author-id="125933835"] header:before{width:30px;height:34px;border-radius:0;background:transparent url("./blair-bunny-glasses-v2.webp") center/contain no-repeat;mix-blend-mode:normal;image-rendering:auto}
+
+/* Five destinations keep their full labels and touch targets at narrow widths. */
+.site-header .letter-nav{flex-wrap:wrap;flex-shrink:1}
+@media(max-width:1050px){.site-header.letter-header{flex-wrap:wrap;justify-content:center}.site-header .letter-nav{justify-content:center}}
+@media(max-width:540px){.site-header .letter-nav{gap:var(--space-xs)}.site-header .letter-nav a{flex:0 1 calc((100% - 2*var(--space-xs))/3);max-width:none}}

@@ -33,3 +33,8 @@ exclude:
   - .env
   - data
   - vendor
+  - node_modules
+  - package.json
+  - package-lock.json
+  - scripts
+  - assets/rabbit-village/preview.mjs

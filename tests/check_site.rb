@@ -17,7 +17,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   FileUtils.mkdir_p(source)
   root = File.expand_path('..', __dir__)
   Dir.children(root).each do |name|
-    next if %w[.git _site .jekyll-cache .bundle vendor].include?(name)
+    next if %w[.git _site .jekyll-cache .bundle vendor node_modules data .wrangler].include?(name)
     FileUtils.cp_r(File.join(root, name), source)
   end
   File.write(File.join(source, '_posts', '2000-01-01-check.md'), <<~POST)
@@ -206,6 +206,15 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
 
   journal_archive = File.read(File.join(output, 'journal', 'index.html'))
   check(!journal_archive.include?('id="comments"') && !journal_archive.include?('data-post-id="section-journal"'), 'Journal archive must not show a Notes section.')
+  village = File.read(File.join(output, 'rabbit-village', 'index.html'))
+  check(village.include?('谈情说菜') && village.include?('village-canvas') && village.include?('village-three'), 'Rabbit village must render the shared game and interior view controls.')
+  check(village.include?('wss://ours-editor-auth.blairgeng.workers.dev') && village.include?('data-service="https://ours-editor-auth.blairgeng.workers.dev"'), 'The game must connect only to the existing sign-in host.')
+  check(!File.exist?(File.join(output, 'node_modules')) && !File.exist?(File.join(output, 'package-lock.json')), 'Game tooling must not be published.')
+  check(village.include?('game-forest-v2.css') && !village.include?('type="importmap"'), 'The approved forest release must load under the strict production CSP.')
+  client = File.read(File.join(output, 'assets', 'rabbit-village', 'client.mjs'))
+  check(client.include?("'./render-forest-v3.mjs'") && client.include?("'./interior-forest-v3.mjs'"), 'Both game views must use the approved characters and walking animation.')
+  check(File.file?(File.join(output, 'assets', 'rabbit-village', 'forest-v2', 'ella-white.png')), 'The approved white Ella sprite must be published.')
+  check(!File.exist?(File.join(output, 'assets', 'rabbit-village', 'preview.mjs')), 'Local preview identities must not be published.')
   workshop = File.read(File.join(output, 'workshop', 'index.html'))
   moments_archive = File.read(File.join(output, 'moments', 'index.html'))
   dividers = [journal_archive, moments_archive, workshop].map do |page|

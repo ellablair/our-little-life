@@ -11,3 +11,7 @@ Gemfile.lock
 .dev.vars
 .wrangler/
 .hallmark/
+
+node_modules/
+
+__pycache__/

@@ -1,0 +1,112 @@
+// Separate forest art option. The previous renderer and its assets stay intact.
+import { WalkMotion } from './walk-motion.mjs';
+import { CROPS, PEOPLE, SITES, NODES, SHOP, BENCH, FURNITURE, roomSize, footprint } from './model.mjs';
+export function gamePalette() {
+  const style = getComputedStyle(document.documentElement), colors = {};
+  for (const key of ['grass','grass-deep','grass-light','path','soil','soil-dark','water','water-light','water-deep','wood','wood-dark','leaf','leaf-light','flower','petal','roof','wall','blue','stone','shadow','orange','tomato','night','aurora','sky','curtain','window-frame','wood-light','clay','sunlight','clear','glasses','ella-white']) colors[key] = style.getPropertyValue('--rv-' + key).trim();
+  colors.ink = style.getPropertyValue('--color-ink').trim(); colors.paper = style.getPropertyValue('--color-sheet').trim(); colors.accent = style.getPropertyValue('--color-accent').trim(); colors.butter = style.getPropertyValue('--color-butter').trim(); colors.font = style.getPropertyValue('--font-body').trim();
+  return colors;
+}
+const image = path => { const img = new Image(); img.src = new URL(path, import.meta.url); return img; };
+export class WorldRenderer {
+  constructor(canvas) {
+    this.walkMotion = new WalkMotion(); this.canvas = canvas; this.g = canvas.getContext('2d'); this.p = gamePalette(); this.sprite = image('./forest-v1/spirits.png'); this.ellaSprite = image('./forest-v2/ella-white.png'); this.ellaRows = [[34,396],[408,765],[770,1130],[1149,1518]]; this.heads = {'362587048':image('../ella-bunny-bow.webp'),'125933835':image('../blair-bunny-glasses-v2.webp')}; this.scenery = null; this.terrain = image('./forest-v1/terrain.jpg'); this.cottage = image('./forest-v1/cottage.png'); this.garden = image('./forest-v1/garden.png'); this.camera = { x: 16, y: 11 }; this.transform = { scale: 30, x: 0, y: 0 }; this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  size() {
+    const { width, height } = this.canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    if (this.canvas.width !== Math.round(width * dpr) || this.canvas.height !== Math.round(height * dpr)) { this.canvas.width = Math.round(width * dpr); this.canvas.height = Math.round(height * dpr); }
+    this.g.setTransform(dpr, 0, 0, dpr, 0, 0); return { w: width, h: height };
+  }
+  point(clientX, clientY) { const box = this.canvas.getBoundingClientRect(), t = this.transform; return { x: (clientX - box.left - t.x) / t.scale, y: (clientY - box.top - t.y) / t.scale }; }
+  ellipse(x,y,rx,ry,color) { const g=this.g; g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill(); }
+  rect(x,y,w,h,r,color,stroke) { const g=this.g;g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=color;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=.045;g.stroke();} }
+  label(text,x,y,size=.34,color=this.p.ink) { const g=this.g;g.font=`${size}px ${this.p.font}`;g.textAlign='center';g.fillStyle=color;g.fillText(text,x,y); }
+  tree(x,y,size=1) { const p=this.p;this.ellipse(x,y+.2,.7*size,.25*size,p.shadow);this.rect(x-.13,y-.7,.26,1,.08,p.wood);this.ellipse(x,y-1,.7*size,.85*size,p.leaf);this.ellipse(x-.35,y-1.25,.5*size,.58*size,p['leaf-light']);this.ellipse(x+.3,y-1.2,.45*size,.55*size,p['grass-deep']); }
+  bunny(player,id,size=1,back=false,time=performance.now()) {
+    const g=this.g,p=this.p,x=player.x,y=player.y,pose=this.walkMotion.sample(id,player,time,this.reduced);this.ellipse(x,y+.13,.29*size,.11*size,p.shadow);
+    g.save();g.translate(x+pose.x*size,y+.23*size+pose.y*size);g.rotate(pose.rotation);g.scale(pose.scaleX,pose.scaleY);g.translate(-x,-y-.23*size);
+    let row=0;if(back)row=3;else if(Math.cos(player.heading)<-.55)row=3;else if(Math.sin(player.heading)<-.55)row=1;else if(Math.sin(player.heading)>.55)row=2;
+    const ella=id==='362587048',sprite=ella?this.ellaSprite:this.sprite;
+    if(sprite.complete&&sprite.naturalWidth){const w=sprite.naturalWidth/2,cellHeight=sprite.naturalHeight/4,[sourceY,endY]=ella?this.ellaRows[row]:[row*cellHeight,(row+1)*cellHeight],h=endY-sourceY,drawWidth=ella?2.05*size:1.54*size*w/h,drawHeight=ella?drawWidth*h/w:1.54*size;g.drawImage(sprite,ella?0:w,sourceY,w,h,x-drawWidth/2,y+.26*size-drawHeight,drawWidth,drawHeight);}
+    else if(ella){this.ellipse(x,y-.25,.28*size,.38*size,p['ella-white']);for(const side of [-1,1]){this.ellipse(x+side*.13*size,y-.8,.065*size,.24*size,p['ella-white']);this.ellipse(x+side*.09*size,y-.4,.022*size,.025*size,p.ink);}}
+    else {this.ellipse(x,y-.2,.25*size,.33*size,p.wall);const head=this.heads[id];if(head?.complete&&head.naturalWidth)g.drawImage(head,x-.37*size,y-1.1*size,.74*size,.82*size);this.rect(x-.16*size,y-.36*size,.32*size,.12*size,.04,p.blue);}
+    g.restore();
+  }
+  furniture(item) {
+    const p=this.p,g=this.g,f=footprint(item),{x,y}=item, kind=item.item;
+    if(kind==='rug'){this.rect(x+.07,y+.08,f.w-.14,f.h-.16,.16,p.flower,p.wall);this.ellipse(x+f.w/2,y+f.h/2,.22,.19,p.wall);return;}
+    this.ellipse(x+f.w/2,y+f.h-.02,f.w*.48,.13,p.shadow);
+    if(kind==='bed'){this.rect(x+.06,y+.05,f.w-.12,f.h-.1,.12,p.wood);this.rect(x+.13,y+.16,f.w-.26,f.h-.32,.13,p.roof);this.rect(x+.2,y+.2,f.w-.4,.42,.08,p.paper);}
+    else if(kind==='plant'){this.rect(x+.25,y+.52,.5,.38,.1,p.soil);for(let i=0;i<5;i++)this.ellipse(x+.5+Math.sin(i*2)*.2,y+.43+Math.cos(i*2)*.17,.16,.26,p[i%2?'leaf-light':'leaf']);}
+    else if(kind==='lamp'){this.rect(x+.46,y+.15,.08,.65,.03,p.wood);this.ellipse(x+.5,y+.84,.3,.1,p.wood);this.rect(x+.12,y+.12,.76,.37,.12,p.butter,p.wood);}
+    else if(kind==='shelf'){this.rect(x+.05,y+.08,f.w-.1,f.h-.16,.06,p.wood);for(let i=0;i<6;i++)this.rect(x+.15+i*.28,y+.25,.19,.4,.02,[p.roof,p.blue,p['leaf-light']][i%3]);}
+    else if(kind==='sofa'){this.rect(x+.05,y+.1,f.w-.1,f.h-.2,.2,p.blue,p['wood-dark']);this.rect(x+.15,y+.25,f.w-.3,f.h-.45,.12,p['water-light']);}
+    else {this.rect(x+.07,y+.07,f.w-.14,f.h-.14,.12,p.wood,p['wood-dark']);this.rect(x+.14,y+.13,f.w-.28,f.h-.27,.08,kind==='chair'?p.butter:p.wall);}
+  }
+  house(world) {
+    if(this.cottage.complete&&this.cottage.naturalWidth){const s=SITES[world.house.site];this.g.drawImage(this.cottage,s.x-.5,s.y-1.25,6,5.7);return;}
+    const p=this.p,g=this.g,s=SITES[world.house.site];this.rect(s.x-.18,s.y-.1,5.36,4.45,.2,p.shadow);this.rect(s.x,s.y,5,4,.13,p.wall,p.wood);
+    g.beginPath();g.moveTo(s.x-.35,s.y+1);g.lineTo(s.x+2.5,s.y-1.1);g.lineTo(s.x+5.35,s.y+1);g.closePath();g.fillStyle=p.roof;g.fill();g.strokeStyle=p['wood-dark'];g.lineWidth=.06;g.stroke();
+    for(let i=0;i<2;i++){this.rect(s.x+.65+i*2.9,s.y+1.55,.8,.9,.1,p.blue,p.wood);g.beginPath();g.moveTo(s.x+1.05+i*2.9,s.y+1.6);g.lineTo(s.x+1.05+i*2.9,s.y+2.4);g.strokeStyle=p.wall;g.stroke();}
+    this.rect(s.x+2.05,s.y+2.5,.9,1.5,.35,p.wood,p['wood-dark']);this.ellipse(s.x+2.7,s.y+3.3,.06,.06,p.butter);this.label(world.house.level>1?'长大一点的家':'我们的小屋',s.x+2.5,s.y+.75,.32,p.paper);
+  }
+  scenic(world,w,h,time) {
+    const g=this.g,p=this.p,img=this.scenery||(this.scenery=image('./forest-v1/lakeside.jpg'));
+    g.fillStyle=p.water;g.fillRect(0,0,w,h);
+    const scale=img.naturalWidth?Math.max(w/img.naturalWidth,h/img.naturalHeight):1, ix=w/img.naturalWidth<h/img.naturalHeight?Math.max(w-img.naturalWidth*scale,Math.min(0,w*.4-img.naturalWidth*scale*.31)):(w-img.naturalWidth*scale)/2, iy=(h-img.naturalHeight*scale)/2;
+    if(img.complete&&img.naturalWidth)g.drawImage(img,ix,iy,img.naturalWidth*scale,img.naturalHeight*scale);
+    const night=['fireflies','stars','aurora'].includes(world.mood);
+    g.save();g.globalCompositeOperation='multiply';g.globalAlpha=night?.72:world.mood==='sunrise'?.18:world.mood==='sunset'?.2:0;g.fillStyle=night?p.night:world.mood==='sunrise'?p.flower:p.orange;g.fillRect(0,0,w,h);g.restore();
+    if(night){for(let i=0;i<75;i++){const x=((i*137.57)%997)/997*w,y=((i*83.19)%211)/211*h*.42;g.globalAlpha=.35+(i%5)/8;this.ellipse(x,y,i%6===0?1.5:.8,i%6===0?1.5:.8,p.paper);}g.globalAlpha=1;this.ellipse(w*.8,h*.16,18,18,p.petal);}
+    if(world.mood==='aurora'){g.save();g.globalAlpha=.3;g.strokeStyle=p.aurora;g.lineWidth=25;g.filter='blur(12px)';for(let j=0;j<3;j++){g.beginPath();for(let i=0;i<16;i++){const x=w*i/15,y=h*(.13+j*.045+Math.sin(i*.5+(this.reduced?0:time*.0001))*.09);i?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();}g.restore();}
+    if(world.mood==='fireflies'){for(let i=0;i<24;i++){const phase=this.reduced?0:time*.0006;g.globalAlpha=.4+Math.sin(i+phase)*.3;this.ellipse((i*67%997)/997*w+Math.sin(phase+i)*8,h*(.55+(i*13%41)/100),2.2,2.2,p.butter);}g.globalAlpha=1;}
+    // Use image coordinates so both rabbits stay on their seats on narrow screens.
+    if(img.naturalWidth){g.save();g.translate(ix,iy);g.scale(scale,scale);g.beginPath();g.rect(0,0,img.naturalWidth,638/1024*img.naturalHeight);g.clip();
+      for(const[id,player]of Object.entries(world.players)){if(player.zone!=='lakeside')continue;g.save();g.translate((player.seat===0?350:525)/1536*img.naturalWidth,735/1024*img.naturalHeight);const rabbitScale=175/1536*img.naturalWidth;g.scale(rabbitScale,rabbitScale);this.bunny({x:0,y:0,heading:Math.PI},id,1,true,time);g.restore();}g.restore();}
+  }
+
+  draw(world,actor,selected,time=0) {
+    const {w,h}=this.size(),g=this.g,p=this.p,me=world.players[actor];g.clearRect(0,0,w,h);
+    if(me?.zone==='lakeside'){this.scenic(world,w,h,time);return;}
+    const inside=me?.zone==='inside', room=roomSize(world), scale=inside?Math.min(w/(room.w+1.5),h/(room.h+1.5)):(w>=700?Math.min(w/32,h/22):Math.max(40,Math.min(w/20,h/14)));
+    if(inside)this.camera={x:room.w/2,y:room.h/2};else if(me)this.camera={x:me.x,y:me.y};
+    const cx=inside?room.w/2:w/scale>=32?16:Math.max(w/(2*scale),Math.min(32-w/(2*scale),this.camera.x)),cy=inside?room.h/2:h/scale>=22?11:Math.max(h/(2*scale),Math.min(22-h/(2*scale),this.camera.y));
+    const tx=w/2-cx*scale,ty=h/2-cy*scale;this.transform={scale,x:tx,y:ty};g.save();g.translate(tx,ty);g.scale(scale,scale);
+    if(inside){
+      g.fillStyle=p.roof;g.fillRect(-10,-10,40,40);this.rect(-.25,-.25,room.w+.5,room.h+.5,.2,p.wood);this.rect(0,0,room.w,room.h,.1,p['wood-light']);
+      g.strokeStyle=p.wood;g.lineWidth=.018;for(let y=0;y<room.h;y++){g.beginPath();g.moveTo(0,y);g.lineTo(room.w,y);g.stroke();for(let x=y%2;x<room.w;x+=2){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+1);g.stroke();}}
+      this.rect(room.w/2-.7,room.h-.1,1.4,.2,.02,p.path);this.rect(room.w/2-1,-.13,2,.25,.05,p.blue);this.label('回家以后，慢慢布置',room.w/2,.8,.3,p.accent);
+      for(const item of world.house.furniture.filter(f=>f.item==='rug'))this.furniture(item);
+      for(const item of world.house.furniture.filter(f=>f.item!=='rug'))this.furniture(item);
+    } else {
+      if(this.terrain.complete&&this.terrain.naturalWidth)g.drawImage(this.terrain,0,0,32,22);else{
+      g.fillStyle=p['grass-deep'];g.fillRect(-10,-10,55,45);this.rect(.2,.2,31.6,21.6,.7,p.grass);
+      for(let i=0;i<440;i++){const x=(i*13.13)%32,y=(i*7.77)%22;this.ellipse(x,y,.06+i%3*.015,.03,p[i%3?'grass-light':'grass-deep']);}
+      g.strokeStyle=p.path;g.lineCap='round';g.lineWidth=1.5;g.beginPath();g.moveTo(2,20);g.bezierCurveTo(13,19,11,14,21,19);g.stroke();g.lineWidth=1;g.beginPath();g.moveTo(13,18);g.quadraticCurveTo(12,10,12,7);g.stroke();
+      this.ellipse(26,11.5,5.55,6.65,p['grass-light']);this.ellipse(26,11.5,5.3,6.4,p.water);this.ellipse(27,11,3.4,4.8,p['water-light']);
+      g.strokeStyle=p['water-deep'];g.lineWidth=.03;for(let i=0;i<18;i++){const x=22+(i*1.37)%8,y=7+(i*1.91)%9;g.beginPath();g.ellipse(x,y,.32,.07,0,0,Math.PI);g.stroke();}
+      for(let i=0;i<32;i++)this.tree(i+.3,.8+(i%3)*.2,.85);for(let i=0;i<21;i++){this.tree(.4,i+1,.85);this.tree(31.8,i+1,.7);}
+      }
+      for(const [i,site] of SITES.entries()){if(world.house.level&&world.house.site===i)continue;g.setLineDash([.15,.18]);this.rect(site.x,site.y,5,4,.2,p.clear,p['wood-dark']);g.setLineDash([]);this.label('小屋空地 '+(i+1),site.x+2.5,site.y+2.2,.36,p['wood-dark']);}
+      // Twelve independent plots remain selectable over the painted soil bed.
+      this.rect(4.45,10.4,4.1,3.45,.12,p.soil,p['wood-dark']);
+      for(let i=0;i<12;i++){const plot=world.plots[i];this.rect(plot.x-.36,plot.y-.36,.73,.72,.04,plot.wateredAt?p['soil-dark']:p.soil);
+        g.strokeStyle=p['wood-light'];g.lineWidth=.025;for(let j=0;j<3;j++){g.beginPath();g.moveTo(plot.x-.3,plot.y-.23+j*.2);g.lineTo(plot.x+.3,plot.y-.23+j*.2);g.stroke();}
+        if(plot.crop){const grown=plot.wateredAt?Math.min(1,(Date.now()-plot.wateredAt)/(CROPS[plot.crop].minutes*60000)):.15,s=.45+grown*.55;
+          if(this.garden.complete&&this.garden.naturalWidth){const sw=this.garden.naturalWidth/2,sh=this.garden.naturalHeight/2,col=plot.crop==='lettuce'?1:0,row=plot.crop==='tomato'?1:0;g.drawImage(this.garden,col*sw,row*sh,sw,sh,plot.x-.53*s,plot.y-.83*s,1.06*s,1.06*s);}
+          else this.ellipse(plot.x,plot.y,.25*s,.2*s,p.leaf);
+          if(grown>=1)this.ellipse(plot.x+.32,plot.y-.55,.065,.065,p.butter);
+        }
+      }
+      for(const node of NODES){if((world.nodes[node.id]||0)>Date.now()){this.ellipse(node.x,node.y,.26,.1,p.shadow);continue;}if(node.kind==='wood'){this.rect(node.x-.45,node.y-.16,.9,.4,.12,p.wood,p['wood-dark']);this.ellipse(node.x-.3,node.y+.04,.11,.16,p.path);}else {this.ellipse(node.x,node.y,.42,.28,p.stone);this.ellipse(node.x-.2,node.y-.1,.23,.24,p.path);}}
+      if(this.garden.complete&&this.garden.naturalWidth){const sw=this.garden.naturalWidth/2,sh=this.garden.naturalHeight/2;g.drawImage(this.garden,sw,sh,sw,sh,SHOP.x-1.3,SHOP.y-1.9,2.6,2.6);}else this.rect(SHOP.x-.8,SHOP.y-.45,1.6,.9,.08,p.wood,p['wood-dark']);
+      this.rect(SHOP.x-.75,SHOP.y+.65,1.5,.5,.1,p.paper,p.wood);this.label('种子铺',SHOP.x,SHOP.y+1,.28,p['wood-dark']);
+      this.rect(BENCH.x-.8,BENCH.y-.4,2.3,.8,.08,p.wood,p['wood-dark']);for(let i=0;i<3;i++)this.rect(BENCH.x-.7,BENCH.y-.3+i*.2,2.1,.1,.02,p.path);this.label('一起看湖',BENCH.x+.3,BENCH.y+.95,.34,p.ink);
+      if(world.house.level)this.house(world);
+      for(let i=0;i<32;i++){const x=17+(i*2.73)%4,y=2+(i*1.67)%7;this.ellipse(x,y,.07,.08,p.flower);this.ellipse(x+.1,y+.05,.07,.08,p.petal);}
+    }
+    for(const [id,player] of Object.entries(world.players).sort((a,b)=>a[1].y-b[1].y)){if((inside&&player.zone!=='inside')||(!inside&&player.zone!=='outside'))continue;this.bunny(player,id,1,false,time);this.label(PEOPLE[id],player.x,player.y+.55,.28,id===actor?p.accent:p['wood-dark']);}
+    if(selected?.x!=null){g.strokeStyle=p.accent;g.lineWidth=.06;g.setLineDash([.12,.1]);g.beginPath();g.ellipse(selected.x,selected.y,.65,.4,0,0,Math.PI*2);g.stroke();g.setLineDash([]);}
+    g.restore();
+  }
+}

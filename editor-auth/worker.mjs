@@ -1,3 +1,5 @@
+import { homeRoute, sealHome } from './home-auth.mjs';
+export { RabbitHome } from './home-world.mjs';
 const SITE_ORIGIN = 'https://ellablair.github.io';
 const REPOSITORY = 'ellablair/our-little-life';
 const EDITORS = new Set(['125933835', '362587048']);
@@ -248,10 +250,11 @@ async function comments(request, env, fetcher) {
 
 export async function handleRequest(request, env, fetcher = fetch) {
   const url = new URL(request.url);
+  if (url.pathname.startsWith('/rabbit-home/')) return homeRoute(request, env, fetcher);
   if (url.pathname === '/comments') return comments(request, env, fetcher);
   if (url.pathname === '/comment-session') return commentSession(request, env, fetcher);
   if (request.method !== 'GET') return response('Method not allowed', 405, { Allow: 'GET' });
-  if (url.pathname === '/health') return response(JSON.stringify({ ready: Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET), extended_comments: true, comment_sessions: true }), 200, {
+  if (url.pathname === '/health') return response(JSON.stringify({ ready: Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET), extended_comments: true, comment_sessions: true, rabbit_home: Boolean(env.RABBIT_HOME) }), 200, {
     'Content-Type': 'application/json',
     'Access-Control-Allow-Origin': SITE_ORIGIN,
   });
@@ -263,7 +266,7 @@ export async function handleRequest(request, env, fetcher = fetch) {
     if (url.searchParams.get('provider') !== 'github' || url.searchParams.get('site_id') !== 'ellablair.github.io') return response('This sign-in is only for the Ours editor.', 400);
     const state = base64(crypto.getRandomValues(new Uint8Array(32)));
     const verifier = base64(crypto.getRandomValues(new Uint8Array(32)));
-    const data = base64(encoder.encode(JSON.stringify({ state, verifier, issued: Date.now(), comment: url.searchParams.get('purpose') === 'comments', remember: url.searchParams.get('remember') === '1' })));
+    const data = base64(encoder.encode(JSON.stringify({ state, verifier, issued: Date.now(), home: url.searchParams.get('purpose') === 'rabbit-home', comment: url.searchParams.get('purpose') === 'comments', remember: url.searchParams.get('remember') === '1' })));
     const signed = `${data}.${base64(await signature(data, env.GITHUB_CLIENT_SECRET))}`;
     const challenge = base64(new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(verifier))));
     const authorize = new URL('https://github.com/login/oauth/authorize');
@@ -303,6 +306,7 @@ export async function handleRequest(request, env, fetcher = fetch) {
     if (!EDITORS.has(String(user.id))) throw new Error('Only Ella and Blair can use this editor.');
     const repo = await github(`https://api.github.com/repos/${REPOSITORY}`, token, fetcher);
     if (repo.permissions?.push !== true) throw new Error('Your GitHub account needs writing permission for the Ours repository.');
+    if (session.home) return popup({ ...await sealHome(token, String(user.id), session.remember, env), provider: 'github', user_id: String(user.id) });
     if (session.comment) return popup({ ...await sealComment(token, String(user.id), session.remember, env), provider: 'github', user_id: String(user.id) });
     return popup({ token, provider: 'github', user_id: String(user.id) });
   } catch (error) {

@@ -87,3 +87,33 @@ The Mimic gallery welcomes visitors with `assets/mimic-rescue.png`, a transparen
 - Independent hero review: one phone composition finding, corrected and verified. Independent finish review: ship.
 - The separate automated render tier could not run because puppeteer-core is unavailable. Actual CUA browser captures and checks are recorded separately at 320/375, 768, 1280, 1440 and 1920px.
 - Publication approved with the Ella&Blair wordmark replacing the proposed stamp. Source posts, photos, comments, editor code and access policy remain unchanged.
+
+## 谈情说菜, December 10, 2026
+
+- A dedicated `/rabbit-village/` game uses the existing scrapbook shell, tokens and two distinct rabbits. Ella keeps her approved pink ear bow; Blair keeps his blue bow tie.
+- The playable map, real-time shared garden, home building and furnished interior lead the screen. Visitors watch; Ella and Blair control their own rabbits. The lakeside bench has two independently reserved seats and six shared scenic moods.
+- The cottage has a lazy-loaded, softly shaded first-person 3D view. Both views use the same furniture placements, collision footprints and online save. The UI keeps a visible return-to-2D control and supports keyboard, touch and reduced motion.
+- Original raster rabbit sprites and lakeside scenery were generated with the built-in image tool. The 3D room is real game geometry. Existing Workshop game files and their local saves remain unchanged.
+- Implementation/deployment notes and art descriptions are in `editor-auth/rabbit-home.md`.
+
+### Countryside visual revision, December 11, 2026
+
+- The user’s linked video sets the art direction: lush rural animation backgrounds, vivid green fields, wisteria and hydrangeas, warm timber and mint cottage windows. The new terrain, cottage, crop/stall atlas and lakeside are original generated assets. The rabbit identities remain consistent with Notes.
+- The 3D room now has timber panelling, curtains, garden window views, a flower rug, quilt patterns, rounded cushions, pottery and soft shadows. Furniture rotations and all movement still use the shared canonical floor plan.
+- Desktop and 375px Chrome checks cover the actual game, map selection, scenic mood changes and return from 3D. All 117 unit tests pass. Hallmark static sweep: 0 FAIL, 1 answered F4 WARN; its separate render tier remains unavailable locally. In-thread finish review resolved two visual findings: the lakeside crop and rabbit visibility behind the backrest.
+- A first-person mouse pointer-capture error found in the final check was fixed; entering, mouse capture, Escape and returning to 2D were rechecked without new browser errors.
+- Revised screenshots are saved outside the repository under `previews/rabbit-village/*-v2.jpg`. Visual approval and publication are pending. The full prompts and asset paths are in `editor-auth/rabbit-art-prompts.md`.
+
+### Rabbit character revision, December 11, 2026
+
+- Both game rabbits now use a Ghibli-inspired painted fur atlas, with fine ink contours and more expressive faces. Ella retains her tilted pink ear ribbon. Blair wears charcoal rounded rectangular glasses matching `blair-bunny-glasses-v2.webp`, plus his blue bow tie. Front, left, right and rear views are all supplied.
+- The 2D renderer preserves each frame’s natural proportions, and its loading fallback uses the correct existing comment avatar for each person. The 3D rabbits have matching glasses, fur materials and contour lines.
+- Browser checks cover the front and rear sprites, transparent edges, the 3D glasses and return to 2D, with no new browser errors. Source syntax and whitespace checks pass. The earlier 117-test run covers unchanged game logic; tests were not rerun for this art-only revision. Publication is still pending.
+- The asset and full built-in prompts are recorded in `editor-auth/rabbit-character-prompts.md`.
+
+
+### Approved forest release, December 11, 2026
+
+- The active game uses the forest ink illustrations and rounded spirit characters. Ella is white with long rabbit ears and no ribbon; Blair retains dark rectangular glasses and a blue bow tie. Earlier scenery, sprites and renderer variants are retained.
+- Both 2D and 3D use the approved gentle walking bob, lean and squash. They settle while idle, stop while seated and respect reduced motion. The first-person camera stays stable.
+- Publication is authorized. The release connects the approved forest renderer, matching cottage palette and stylesheet directly, with no inline import map. Shared-save deployment must precede the Pages release.

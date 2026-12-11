@@ -1,0 +1,19 @@
+{
+  "name": "ours-rabbit-village",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build:game": "node scripts/build-rabbit-vendor.mjs",
+    "dev:worker": "wrangler dev --config editor-auth/wrangler.toml --local --port 8787",
+    "deploy:worker": "wrangler deploy --config editor-auth/wrangler.toml",
+    "test:worker": "wrangler deploy --dry-run --config editor-auth/wrangler.toml --outdir data/rabbit-worker && node --test tests/rabbit_worker.integration.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.1",
+    "miniflare": "5.20261208.1"
+  }
+}

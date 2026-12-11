@@ -1,0 +1,33 @@
+# 谈情说菜
+
+The new `/rabbit-village/` page is a trusted first-party game. It does not run inside the uploaded-project sandbox. Its public snapshots and spectator sockets are read-only; only the existing Ella/Blair GitHub IDs with repository write permission can obtain a controlling connection.
+
+## Build and verify
+
+Use Node 24, then `npm ci --ignore-scripts`, `npm run build:game`, `npm test`, and `npm run test:worker`. The Worker integration test runs real SQLite Durable Objects and WebSockets locally with test identities. It never connects to the production saved world. Existing Jekyll rendering/link checks remain `bundle exec ruby tests/check_site.rb`.
+
+For a local visual preview: `python3 tests/rabbit-preview-server.py`, then open `http://127.0.0.1:8765/our-little-life/rabbit-village/?preview=1`. Add `&view=lake` or `&view=inside`. These fixtures are explicitly labeled and do not connect to the online world. The preview module is excluded from the published site.
+
+## Deploy
+
+Deploy the existing `ours-editor-auth` Worker with the checked-in Wrangler configuration using an authenticated Cloudflare session. Preserve its encrypted GitHub secrets. Migration `rabbit-home-v1` creates the new SQLite `RabbitHome` class and the `RABBIT_HOME` binding. Do not enable a paid plan. Do not delete or rename the namespace on subsequent releases.
+
+The existing `/health` endpoint reports `rabbit_home: true` after the binding exists. Deploy the Worker before releasing the website. Verify `/rabbit-home/world` and the allowed-origin WebSocket flow before publishing the new navigation entry.
+
+OAuth with `purpose=rabbit-home` returns an `rh1` encrypted game credential, never the GitHub bearer token. The game credential cannot be used for comments or editor operations. A successful permission recheck issues a single-use 30-second socket ticket, carried in `Sec-WebSocket-Protocol`, not a URL. Only one connection per identity controls a rabbit; a second window must explicitly take over.
+
+World `ella-blair-v1` is versioned and persisted before durable actions are acknowledged. Recent command IDs prevent retry duplication, and the previous committed snapshot is retained. Avatar positions survive hibernation in socket attachments and are stored on disconnect. Free visitors cannot reserve bench seats, change scenes, or alter inventory. No offline world fork is created.
+
+## Art and third-party code
+
+Original game assets were made with the built-in image-generation tool, then copied into `assets/rabbit-village/`:
+
+- `countryside-v2.jpg`, `cottage-v2.png`, `garden-v2.png` and `lakeside-v2.jpg`: richly painted countryside terrain, transparent cottage, transparent crop/market atlas and an empty lakeside bench. The user’s video supplied the visual direction. The game draws the live crops and rabbits and applies six scenic moods. The lakeside painting loads on arrival. Full built-in prompts are recorded in [rabbit-art-prompts.md](rabbit-art-prompts.md).
+- `rabbits-ghibli-v1.png`: transparent 2-column, 4-row painted atlas; Ella/pink ear ribbon on the left and Blair/charcoal rectangular glasses plus blue bow tie on the right. Front, left, right and back poses retain the comment-avatar identities. The earlier `rabbits.png` is retained as the visual-review source. Full prompts are in [rabbit-character-prompts.md](rabbit-character-prompts.md).
+
+Three.js 0.187.0 is pinned and served locally; its MIT license is included beside the two vendor modules. It is loaded only when a player requests 3D. Room and rabbit geometry are original code-native game models. Furniture placements and collision footprints are shared by the 2D renderer, the 3D renderer, and the server.
+
+
+## Approved release appearance
+
+The production entrypoint loads `render-forest-v3.mjs`, `interior-forest-v3.mjs` and `game-forest-v2.css` directly. Forest scenery is in `forest-v1/`; Ella's white ear atlas is `forest-v2/ella-white.png`. Blair uses the original forest spirit atlas. All earlier style files are retained. The shared `walk-motion.mjs` animates only real movement and leaves the first-person camera stable.

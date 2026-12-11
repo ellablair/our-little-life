@@ -5,16 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f2ee">
   <meta name="description" content="{{ page.description | default: page.excerpt | strip_html | normalize_whitespace | default: site.description | escape }}">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://ours-editor-auth.blairgeng.workers.dev{% if page.workshop_upload %} https://api.github.com{% endif %}; base-uri 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://ours-editor-auth.blairgeng.workers.dev{% if page.workshop_upload %} https://api.github.com{% endif %}{% if page.rabbit_village %} wss://ours-editor-auth.blairgeng.workers.dev{% endif %}; base-uri 'none'; object-src 'none'">
   <title>{% if page.title %}{{ page.title | escape }} · {% endif %}{{ site.title | escape }} · {{ site.data.profile.names | escape }}</title>
   <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}?v=pink" type="image/svg+xml">
   <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   <link rel="stylesheet" href="{{ '/assets/workshop.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   <link rel="stylesheet" href="{{ '/assets/letter.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   <link rel="stylesheet" href="{{ '/assets/bunny-emojis.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+  {% if page.url == '/' %}<link rel="stylesheet" href="{{ '/assets/rabbit-village/game.css' | relative_url }}?v={{ site.time | date: '%s' }}">{% endif %}
   <link rel="canonical" href="{{ page.url | absolute_url }}">
 </head>
-<body class="public-site">
+<body class="public-site{% if page.rabbit_village %} village-site{% endif %}">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header letter-header">
       <a aria-label="Ella and Blair, home" class="brand" href="{{ '/' | relative_url }}"><img alt="Ella &amp; Blair — two bunnies in a love letter stamp" class="letter-logo" height="314" src="{{ '/assets/ella-blair-letter-logo.webp' | relative_url }}" width="1100"/></a>
@@ -22,6 +23,7 @@
       <a href="{{ '/' | relative_url }}"{% if page.url == '/' %} aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h14V10M12 16c-4-2.5-3-5 0-3 3-2 4 .5 0 3Z"></path></svg><span>Home</span></a>
       <a href="{{ '/journal/' | relative_url }}"{% if page.url == '/journal/' %} aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24"><rect height="14" rx="3" width="18" x="3" y="5"></rect><path d="m4 7 8 6 8-6M12 16c-3-2-2-4 0-2 2-2 3 0 0 2Z"></path></svg><span>Journal</span></a>
       <a href="{{ '/moments/' | relative_url }}"{% if page.url == '/moments/' %} aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24"><rect height="18" rx="2" width="14" x="5" y="3"></rect><path d="M7 15h10M8 11c0-3 4-4 4-1 0-3 4-2 4 0 0 2-4 4-4 4s-4-2-4-3Z"></path></svg><span>Moments</span></a>
+      <a href="{{ '/rabbit-village/' | relative_url }}"{% if page.rabbit_village %} aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8M5 10v11h14V10M10 21v-6h4v6"/></svg><span>谈情说菜</span></a>
       <a href="{{ '/workshop/' | relative_url }}"{% if page.url contains '/workshop/' %} aria-current="page"{% endif %}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v3M3 11h18v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM8 4v7m8-7v7"></path><rect height="5" rx="1" width="4" x="10" y="10"></rect></svg><span>宝箱怪Mimic</span></a>
     </nav>
   </header>
