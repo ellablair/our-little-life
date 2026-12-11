@@ -1,0 +1,4 @@
+/* Hallmark · shape: app screen · genre: playful · theme: forest ink study · signature: Ella in white with rabbit ears · v2.0.0 */
+/* Critique: only Ella changes; the previous style files are retained. */
+@import url("./game-forest-v1.css");
+:root{--rv-ella-white:#fffefa}

@@ -1,0 +1,95 @@
+import { PEOPLE, newWorld, publicWorld, applyCommand, movePlayer } from '../assets/rabbit-village/model.mjs';
+
+export class RabbitHome {
+  constructor(ctx, env) {
+    this.ctx = ctx; this.env = env;
+    ctx.blockConcurrencyWhile(async () => {
+      this.world = await ctx.storage.get('world') || newWorld();
+      if (this.world.version !== 1) throw new Error('Unsupported saved world version');
+      for (const ws of ctx.getWebSockets()) {
+        const data = ws.deserializeAttachment();
+        if (data?.controller && PEOPLE[data.actor] && data.position?.movedAt > this.world.players[data.actor].movedAt) this.world.players[data.actor] = data.position;
+      }
+    });
+    if (typeof WebSocketRequestResponsePair !== 'undefined') ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+  }
+  send(ws, message) { try { ws.send(JSON.stringify(message)); } catch { /* The close event cleans up disconnected players. */ } }
+  broadcast(message) { for (const ws of this.ctx.getWebSockets()) this.send(ws, message); }
+  presence() { return Object.keys(PEOPLE).filter(id => this.ctx.getWebSockets().some(ws => { const a = ws.deserializeAttachment(); return a?.actor === id && a.controller && a.expires_at > Date.now(); })); }
+  snapshot() { return { type: 'world', world: publicWorld(this.world), online: this.presence(), serverTime: Date.now() }; }
+  async fetch(request) {
+    const url = new URL(request.url);
+    if (url.pathname === '/world') return Response.json(this.snapshot(), { headers: { 'Cache-Control': 'no-store' } });
+    if (url.pathname === '/ticket' && request.method === 'POST') {
+      const actor = request.headers.get('X-Home-Actor'), expires_at = Number(request.headers.get('X-Home-Expires'));
+      if (!PEOPLE[actor] || expires_at <= Date.now()) return new Response('Unauthorized', { status: 401 });
+      const ticket = crypto.randomUUID();
+      await this.ctx.storage.put('ticket:' + ticket, { actor, expires_at, until: Date.now() + 30000 });
+      // Expired one-use tickets must not accumulate indefinitely.
+      const tickets = await this.ctx.storage.list({ prefix: 'ticket:' });
+      const expired = [...tickets].filter(([, t]) => t.until < Date.now()).map(([key]) => key);
+      if (expired.length) await this.ctx.storage.delete(expired);
+      return Response.json({ ticket, user_id: actor, expires_at });
+    }
+    if (url.pathname !== '/socket' || request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return new Response('Not found', { status: 404 });
+    const protocols = (request.headers.get('Sec-WebSocket-Protocol') || '').split(',').map(s => s.trim());
+    if (!protocols.includes('rabbit-home.v1')) return new Response('Unsupported protocol', { status: 400 });
+    const ticket = protocols.find(s => s.startsWith('ticket.'))?.slice(7);
+    let identity = {};
+    if (ticket) {
+      if (!/^[a-f0-9-]{36}$/.test(ticket)) return new Response('Invalid ticket', { status: 401 });
+      identity = await this.ctx.storage.transaction(async tx => { const key = 'ticket:' + ticket, data = await tx.get(key); if (data) await tx.delete(key); return data; });
+      if (!identity || identity.until < Date.now() || identity.expires_at <= Date.now()) return new Response('Expired ticket', { status: 401 });
+    }
+    if (!identity.actor && this.ctx.getWebSockets().length >= 62) return new Response('The village is busy. Try again shortly.', { status: 429, headers: { 'Retry-After': '60' } });
+    const pair = new WebSocketPair(), [client, server] = Object.values(pair);
+    const controller = identity.actor && !this.ctx.getWebSockets().some(ws => { const a = ws.deserializeAttachment(); return a.actor === identity.actor && a.controller && a.expires_at > Date.now(); });
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({ actor: identity.actor || null, expires_at: identity.expires_at || 0, controller: Boolean(controller), lastMessage: 0 });
+    this.send(server, { type: 'identity', user_id: identity.actor || null, controller: Boolean(controller) });
+    this.broadcast(this.snapshot());
+    return new Response(null, { status: 101, webSocket: client, headers: { 'Sec-WebSocket-Protocol': 'rabbit-home.v1' } });
+  }
+  async webSocketMessage(ws, raw) {
+    let command;
+    const identity = ws.deserializeAttachment();
+    try {
+      if (typeof raw !== 'string' || raw.length > 4096) throw new Error('操作太大。');
+      command = JSON.parse(raw);
+      if (!identity.actor) throw new Error('请先登录，访客只能观看。');
+      if (identity.expires_at <= Date.now()) throw Object.assign(new Error('登录已过期，请重新登录并核对共享进度。'), { code: 'expired' });
+      if (command.action === 'takeover') {
+        for (const other of this.ctx.getWebSockets()) { const a = other.deserializeAttachment(); if (a.actor === identity.actor) { a.controller = other === ws; other.serializeAttachment(a); this.send(other, { type: 'identity', user_id: a.actor, controller: a.controller }); } }
+        return;
+      }
+      if (!identity.controller) throw new Error('另一个窗口正在操作。可以选择接管。');
+      if (command.action === 'move') {
+        if (Date.now() - identity.lastMessage < 70) return;
+        const player = movePlayer(this.world, identity.actor, command, Date.now());
+        this.world.players[identity.actor] = player; identity.position = player; identity.lastMessage = Date.now(); ws.serializeAttachment(identity);
+        this.broadcast({ type: 'positions', players: this.world.players, online: this.presence() }); return;
+      }
+      const next = applyCommand(this.world, identity.actor, command);
+      if (next !== this.world) {
+        await this.ctx.storage.put({ previous: this.world, world: next });
+        this.world = next;
+        identity.position = next.players[identity.actor]; ws.serializeAttachment(identity);
+      }
+      this.send(ws, { type: 'ack', id: command.id }); this.broadcast(this.snapshot());
+    } catch (error) {
+      this.send(ws, { type: 'error', id: command?.id, message: error.message, code: error.code, player: identity.actor ? this.world.players[identity.actor] : null });
+    }
+  }
+  async webSocketClose(ws) {
+    const data = ws.deserializeAttachment();
+    if (data?.controller && this.world.players[data.actor]) {
+      const p = this.world.players[data.actor];
+      if (p.zone === 'lakeside') Object.assign(p, { zone: 'outside', x: 21.5 + p.seat, y: 19.5, seat: null });
+      p.fishing = null;
+      await this.ctx.storage.put('world', this.world);
+    }
+    try { ws.close(1000, 'Goodbye'); } catch { /* Already closed. */ }
+    this.broadcast(this.snapshot());
+  }
+  async webSocketError(ws) { await this.webSocketClose(ws); }
+}

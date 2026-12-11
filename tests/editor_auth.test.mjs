@@ -13,7 +13,7 @@ test('the website can read comment capabilities without exposing sign-in secrets
     assert.equal(result.status, 200);
     assert.equal(result.headers.get('Access-Control-Allow-Origin'), 'https://ellablair.github.io');
     assert.equal(result.headers.get('Cache-Control'), 'no-store');
-    assert.deepEqual(await result.json(), { ready: Boolean(configured.GITHUB_CLIENT_ID), extended_comments: true, comment_sessions: true });
+    assert.deepEqual(await result.json(), { ready: Boolean(configured.GITHUB_CLIENT_ID), extended_comments: true, comment_sessions: true, rabbit_home: false });
   }
 });
 
@@ -191,4 +191,11 @@ test('comment-specific OAuth returns an encrypted credential, not a raw GitHub t
   const now = Date.now;
   try { Date.now = () => now() + 31 * 86400000; assert.equal((await verify(credential)).status, 401); }
   finally { Date.now = now; }
+});
+test('game-specific OAuth returns only a separate encrypted game credential', async () => {
+  const first = await handleRequest(new Request(start + '&purpose=rabbit-home'), env);
+  const session = { redirect: new URL(first.headers.get('Location')), cookie: first.headers.get('Set-Cookie').split(';')[0] };
+  const fetcher = async url => url.endsWith('/access_token') ? json({ access_token: 'game-private-github-token' }) : url.endsWith('/user') ? json({ id: 362587048 }) : json({ permissions: { push: true } });
+  const result = await handleRequest(callback(session), env, fetcher), body = await result.text();
+  assert.equal(result.status, 200);assert.doesNotMatch(body, /game-private-github-token/);assert.match(body, /rh1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/);assert.doesNotMatch(body, /cs1\./);
 });

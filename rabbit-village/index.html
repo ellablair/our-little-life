@@ -1,0 +1,22 @@
+---
+layout: default
+title: 谈情说菜
+rabbit_village: true
+---
+<link rel="stylesheet" href="../assets/rabbit-village/game-forest-v2.css">
+<main id="main" class="village-page" data-service="{{ site.data.editor.auth_url | escape }}">
+  <header class="village-heading"><div><h1>谈情说菜</h1><p>一间小屋，一畦青菜，还有一起发呆的湖边。</p></div><div class="village-login"><button id="village-signin" class="button" type="button">和你一起种田</button><label id="village-remember-label"><input id="village-remember" type="checkbox">记住这次登录</label><button id="village-signout" class="village-quiet" hidden type="button">退出登录</button></div></header>
+  <div class="village-toolbar" aria-label="家园状态"><span id="village-connection" role="status">正在连接家园…</span><span id="village-wallet">金币待连接</span><span id="village-presence">Ella 与 Blair 的共享家园</span><button class="village-quiet" id="village-takeover" hidden type="button">在此窗口操作</button></div>
+  <div class="village-workspace">
+    <section class="village-stage" aria-label="兔兔家园">
+      <div class="village-canvas-wrap"><canvas id="village-canvas" tabindex="0" aria-label="家园地图。使用方向键或 WASD 移动，E 与附近物品互动。">请启用 JavaScript 来探索家园。你可以种菜、钓鱼、布置小屋，或坐在湖边看风景。</canvas><div id="village-three" hidden></div><div class="village-view-controls"><button id="village-view" type="button" hidden>3D 第一视角</button><button id="village-fullscreen" type="button">全屏</button></div><div id="village-scene-caption" class="village-scene-caption" hidden></div></div>
+      <div class="village-touch" aria-label="触屏移动"><div id="village-stick" class="village-stick" tabindex="0" role="group" aria-label="移动摇杆，拖动移动；也可使用方向键"><span aria-hidden="true"></span></div><button id="village-use" type="button">互动</button></div>
+      <p class="village-controls" id="village-controls">方向键 / WASD 移动，E 互动；点击地图选择物品。访客可以拖动地图观看。</p>
+    </section>
+    <aside class="village-panel" aria-label="家园工具"><div class="village-tabs" role="tablist" aria-label="家园工具"><button id="tab-nearby" role="tab" aria-selected="true" aria-controls="village-panel-body" data-tab="nearby" type="button">附近</button><button id="tab-bag" role="tab" aria-selected="false" aria-controls="village-panel-body" data-tab="bag" type="button">背包</button><button id="tab-shop" role="tab" aria-selected="false" aria-controls="village-panel-body" data-tab="shop" type="button">种子铺</button><button id="tab-home" role="tab" aria-selected="false" aria-controls="village-panel-body" data-tab="home" type="button">小屋</button></div><div id="village-panel-body" role="tabpanel" aria-labelledby="tab-nearby"><h2>慢慢来，一起长大。</h2><p>正在打开这片小天地。</p></div></aside>
+  </div>
+  <p id="village-status" class="village-status" role="status" aria-live="polite"></p>
+  <details class="village-help"><summary>家园小手册</summary><p>走近菜地播种、浇一次水，之后安心等它长大。去树桩和石堆收集材料，在空地建小屋。鱼和蔬菜可以在种子铺换金币。湖边有两个座位，坐下来就能选一片风景。</p><p>小屋里可以摆家具，也可以切换 3D 第一视角。电脑使用 WASD 和鼠标，按 Escape 释放鼠标；手机左侧移动，右侧拖动看四周。返回 2D 按钮一直保留。</p><p>进度保存在共享家园中。只有 Ella 和 Blair 可以操作，大家都可以观看。离线时暂停操作，重新连接后继续。</p></details>
+  <noscript><p>这片家园需要 JavaScript。它有种菜、钓鱼、建房和双人湖边长椅，也支持小屋内的 3D 第一视角。</p><img src="{{ '/assets/rabbit-village/forest-v1/lakeside.jpg' | relative_url }}" width="1536" height="1024" alt="柳树环绕的山间湖泊与湖边双人长椅"></noscript>
+</main>
+<script type="module" src="{{ '/assets/rabbit-village/client.mjs' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

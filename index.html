@@ -85,5 +85,6 @@ layout: default
     {% assign projects = site.projects | sort: 'title' %}
     {% include workshop-gallery.html %}
   </section>
+  <section class="village-home-entry" aria-labelledby="village-entry-title"><img src="{{ '/assets/rabbit-village/forest-v1/lakeside.jpg' | relative_url }}" width="1536" height="1024" alt="一张面朝山间湖泊的双人长椅" loading="lazy"><div><h2 id="village-entry-title">谈情说菜</h2><p>种一点菜，搭一间屋，和你坐着看湖。</p></div><a class="button secondary" href="{{ '/rabbit-village/' | relative_url }}">去小村看看</a></section>
 </main>
 <script defer src="{{ '/assets/ours.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

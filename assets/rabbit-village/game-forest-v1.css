@@ -1,0 +1,8 @@
+/* Hallmark · shape: app screen · genre: playful · theme: forest ink study (user reference) · signature: two woodland spirits at home · v2.0.0 */
+/* Critique: cel-painted greens and simple spirit silhouettes carry the alternate world. */
+/* finish-review: in-thread · 2 visual findings · 2 resolved (mouth placement, ceiling shadows) · gap: none */
+/* waive: 80 — this is the real playable game and requested character art. */
+@import url("./game.css");
+:root{
+ --rv-grass:#a8b85d;--rv-grass-deep:#4c6f44;--rv-grass-light:#bed274;--rv-path:#bdbb78;--rv-soil:#8e7950;--rv-soil-dark:#6c6341;--rv-water:#5d8e7b;--rv-water-light:#a0bf92;--rv-water-deep:#396a62;--rv-wood:#aa7d45;--rv-wood-dark:#394836;--rv-leaf:#406748;--rv-leaf-light:#8fab55;--rv-flower:#ca9b98;--rv-petal:#e8e8c4;--rv-roof:#688557;--rv-wall:#f3efcc;--rv-blue:#6d9292;--rv-stone:#899774;--rv-shadow:#223d263b;--rv-orange:#d5aa48;--rv-tomato:#b86649;--rv-night:#162f39;--rv-aurora:#84bd89;--rv-sky:#cbd49b;--rv-glasses:#33463f;--rv-curtain:#f3edcf;--rv-window-frame:#50796c;--rv-wood-light:#c9b37b;--rv-clay:#9b7048;--rv-sunlight:#e6e3a0;
+}
