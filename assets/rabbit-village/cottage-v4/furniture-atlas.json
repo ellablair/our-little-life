@@ -1,0 +1,125 @@
+{
+  "size": [
+    1024,
+    1024
+  ],
+  "cells": {
+    "bed": [
+      {
+        "x": 31,
+        "y": 21,
+        "w": 194,
+        "h": 225
+      },
+      {
+        "x": 271,
+        "y": 55,
+        "w": 226,
+        "h": 191
+      }
+    ],
+    "table": [
+      {
+        "x": 527,
+        "y": 32,
+        "w": 225,
+        "h": 214
+      },
+      {
+        "x": 825,
+        "y": 21,
+        "w": 143,
+        "h": 225
+      }
+    ],
+    "chair": [
+      {
+        "x": 64,
+        "y": 277,
+        "w": 128,
+        "h": 224
+      },
+      {
+        "x": 313,
+        "y": 277,
+        "w": 143,
+        "h": 225
+      }
+    ],
+    "rug": [
+      {
+        "x": 528,
+        "y": 343,
+        "w": 225,
+        "h": 159
+      },
+      {
+        "x": 823,
+        "y": 276,
+        "w": 145,
+        "h": 226
+      }
+    ],
+    "lamp": [
+      {
+        "x": 78,
+        "y": 532,
+        "w": 101,
+        "h": 225
+      },
+      {
+        "x": 347,
+        "y": 532,
+        "w": 75,
+        "h": 226
+      }
+    ],
+    "shelf": [
+      {
+        "x": 531,
+        "y": 532,
+        "w": 218,
+        "h": 225
+      },
+      {
+        "x": 831,
+        "y": 532,
+        "w": 130,
+        "h": 225
+      }
+    ],
+    "plant": [
+      {
+        "x": 20,
+        "y": 789,
+        "w": 217,
+        "h": 224
+      },
+      {
+        "x": 272,
+        "y": 807,
+        "w": 227,
+        "h": 207
+      }
+    ],
+    "sofa": [
+      {
+        "x": 525,
+        "y": 859,
+        "w": 230,
+        "h": 155
+      },
+      {
+        "x": 796,
+        "y": 788,
+        "w": 196,
+        "h": 226
+      }
+    ]
+  },
+  "source": "generated with built-in image_gen",
+  "source_file": "editor-auth/cottage-v4/furniture-source.png",
+  "technical_checks_passed": true,
+  "approval": "visual QA complete; publication follows user direct-update instruction",
+  "normalization": "Crop equal cells, trim alpha bounds, fit preserving aspect, retain alpha."
+}
