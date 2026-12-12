@@ -1,5 +1,5 @@
 // Retain the established controls and rabbits; only the cottage art changes.
-import { InteriorView as PreviousInterior } from './interior-forest-v3.mjs';
+import { InteriorView as PreviousInterior } from './interior-forest-v3.mjs?v=look-20261212';
 import * as THREE from './vendor/three.module.js';
 import { FURNITURE, footprint, roomSize, PEOPLE } from './model.mjs';
 import { COTTAGE as C } from './scene-depth.mjs';
