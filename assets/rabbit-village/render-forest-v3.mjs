@@ -21,6 +21,11 @@ export class WorldRenderer {
     this.g.setTransform(dpr, 0, 0, dpr, 0, 0); return { w: width, h: height };
   }
   point(clientX, clientY) { const box = this.canvas.getBoundingClientRect(), t = this.transform; return { x: (clientX - box.left - t.x) / t.scale, y: (clientY - box.top - t.y) / t.scale }; }
+  anchor(world,id,actor){
+    const player=world.players[id],zone=world.players[actor]?.zone||'outside';if(!player||player.zone!==zone)return null;
+    if(zone==='lakeside'){const t=this.seatTransform;if(!t)return null;return{x:t.x+(player.seat===0?350:525)/1536*t.width*t.scale,y:t.y+(735/1024*t.height-1.5*175/1536*t.width)*t.scale};}
+    const t=this.transform;return{x:t.x+player.x*t.scale,y:t.y+(player.y-1.5)*t.scale};
+  }
   ellipse(x,y,rx,ry,color) { const g=this.g; g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill(); }
   rect(x,y,w,h,r,color,stroke) { const g=this.g;g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=color;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=.045;g.stroke();} }
   label(text,x,y,size=.34,color=this.p.ink) { const g=this.g;g.font=`${size}px ${this.p.font}`;g.textAlign='center';g.fillStyle=color;g.fillText(text,x,y); }
@@ -82,6 +87,7 @@ export class WorldRenderer {
     const g=this.g,p=this.p,img=this.scenery||(this.scenery=image('./forest-v1/lakeside.jpg'));
     g.fillStyle=p.water;g.fillRect(0,0,w,h);
     const scale=img.naturalWidth?Math.max(w/img.naturalWidth,h/img.naturalHeight):1, ix=w/img.naturalWidth<h/img.naturalHeight?Math.max(w-img.naturalWidth*scale,Math.min(0,w*.4-img.naturalWidth*scale*.31)):(w-img.naturalWidth*scale)/2, iy=(h-img.naturalHeight*scale)/2;
+    this.seatTransform=img.naturalWidth?{x:ix,y:iy,scale,width:img.naturalWidth,height:img.naturalHeight}:null;
     if(img.complete&&img.naturalWidth)g.drawImage(img,ix,iy,img.naturalWidth*scale,img.naturalHeight*scale);
     const night=['fireflies','stars','aurora'].includes(world.mood);
     g.save();g.globalCompositeOperation='multiply';g.globalAlpha=night?.72:world.mood==='sunrise'?.18:world.mood==='sunset'?.2:0;g.fillStyle=night?p.night:world.mood==='sunrise'?p.flower:p.orange;g.fillRect(0,0,w,h);g.restore();

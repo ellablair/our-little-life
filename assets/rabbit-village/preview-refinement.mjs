@@ -4,8 +4,8 @@ import { applyCommand, movePlayer, newWorld, publicWorld } from './model.mjs';
 export function createPreview(receive){
   if(!['127.0.0.1','localhost'].includes(location.hostname))throw new Error('Local preview only');
   const query=new URLSearchParams(location.search),actor=query.get('user')==='visitor'?null:query.get('user')==='blair'?'125933835':'362587048';
-  const lakesideReview=query.get('review')==='lake-details',inGameReview=lakesideReview||query.get('review')==='in-game',gameReview=inGameReview||query.get('review')==='game-design',scenario=['new','garden','fishing','inside','lake','gathering'].includes(query.get('scenario'))?query.get('scenario'):'garden';
-  const KEY=lakesideReview?'ours-village-lake-details-v1-'+scenario+'-'+(query.get('motion')==='reduce'?'reduce':'normal'):inGameReview?'ours-village-in-game-v1-'+scenario:gameReview?'ours-village-game-design-v1-'+scenario:'ours-refinement-village-v1';
+  const chatReview=query.get('review')==='chat-bubbles',lakesideReview=chatReview||query.get('review')==='lake-details',inGameReview=lakesideReview||query.get('review')==='in-game',gameReview=inGameReview||query.get('review')==='game-design',scenario=['new','garden','fishing','inside','lake','gathering'].includes(query.get('scenario'))?query.get('scenario'):'garden';
+  const KEY=chatReview?'ours-village-chat-review-v1-'+scenario:lakesideReview?'ours-village-lake-details-v1-'+scenario+'-'+(query.get('motion')==='reduce'?'reduce':'normal'):inGameReview?'ours-village-in-game-v1-'+scenario:gameReview?'ours-village-game-design-v1-'+scenario:'ours-refinement-village-v1';
   let seeded;
   seedPreview(data=>{if(data.type==='world')seeded=data.world;}).start();
   if(gameReview){
@@ -21,6 +21,9 @@ export function createPreview(receive){
   }
   if(lakesideReview&&scenario==='fishing'){
     Object.assign(seeded.players['362587048'],{x:24.5,y:18});Object.assign(seeded.players['125933835'],{x:25.6,y:18.7});
+  }
+  if(chatReview&&scenario==='inside'){
+    Object.assign(seeded.players['362587048'],{zone:'inside',x:7,y:7.5,heading:Math.PI});Object.assign(seeded.players['125933835'],{zone:'inside',x:7,y:9,heading:Math.PI});
   }
   let storageAvailable=true;
   const read=()=>{try{const saved=JSON.parse(localStorage.getItem(KEY));return saved?.version===1?saved:null;}catch{return null;}};
