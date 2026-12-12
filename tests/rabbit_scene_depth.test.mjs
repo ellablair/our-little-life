@@ -4,7 +4,7 @@ import * as THREE from '../assets/rabbit-village/vendor/three.module.js';
 import { compareDepth, occluders, furnitureBounds, COTTAGE } from '../assets/rabbit-village/scene-depth.mjs';
 import { FURNITURE_CELLS } from '../assets/rabbit-village/cottage-v4/cells.mjs';
 import { FURNITURE, footprint } from '../assets/rabbit-village/model.mjs';
-import { InteriorView } from '../assets/rabbit-village/interior-forest-v4.mjs';
+import { InteriorView } from '../assets/rabbit-village/interior-forest-v5.mjs';
 
 test('feet determine shared depth order, with stable ties independent of insertion order',()=>{
   const items=[{key:'player:ella',depth:4},{key:'furniture:chair',depth:3},{key:'player:blair',depth:4},{key:'house',depth:8}],saved=structuredClone(items);
