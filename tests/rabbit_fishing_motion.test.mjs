@@ -23,8 +23,11 @@ test('restored casts and reduced motion stay settled without replaying a cast',(
 });
 test('both players can fish, but only accepted catches create a brief pickup',()=>{
   const before=start(),one=cast(before),two=cast(one,B),fx=new FishingMotion();fx.observe(before,one,0);fx.observe(one,two,30);assert.equal(fx.sample(two,800,11000).casts.length,2);
-  assert.throws(()=>applyCommand(two,E,{action:'catch',id:'fishing-too-early'},11000),/还没/);assert.equal(fx.sample(two,900,11000).catches.length,0);
-  const caught=applyCommand(two,E,{action:'catch',id:'fishing-caught-ella'},13000,()=>0);fx.observe(two,caught,1000);fx.observe(two,caught,1010);assert.equal(fx.sample(caught,1100,13100).catches.length,1);
+  const missed=applyCommand(two,B,{action:'catch',castId:two.players[B].fishing.id,id:'fishing-too-early'},13010);
+  const caught=applyCommand(missed,E,{action:'catch',castId:two.players[E].fishing.id,id:'fishing-caught-ella'},13544);
+  // One snapshot includes both the partner's miss and Ella's successful reel.
+  fx.observe(two,caught,1000);fx.observe(two,caught,1010);
+  assert.deepEqual(fx.sample(caught,1100,13600).catches.map(c=>[c.id,c.fishId]),[[E,'minnow']]);
   assert.equal(fx.sample(caught,1200,13200,true).catches[0].showFish,false);assert.equal(fx.sample(caught,1200,13200,true).catches[0].lift,0);
   assert.equal(fx.sample(caught,2400,14000).catches.length,0);
   const left=structuredClone(two);Object.assign(left.players[E],{zone:'inside',fishing:null});const cancel=new FishingMotion();cancel.observe(null,two,0);cancel.observe(two,left,100);assert.equal(cancel.sample(left,200,12000).catches.length,0);

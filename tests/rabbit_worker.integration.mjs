@@ -36,6 +36,57 @@ test('real Durable Object sockets enforce read-only viewers, controller takeover
  const restored=await join(stub,B);assert.equal((await restored.m.wait(d=>d.type==='world')).world.inventory['seed:carrot'],8);restored.ws.close();
 });
 
+test('a missed reel consumes its cast and a timed reel awards one shared fish even after replay and hibernation',async t=>{
+ const mf=runtime();t.after(()=>mf.dispose());
+ const ns=await mf.getDurableObjectNamespace('RABBIT_HOME'),stub=ns.get(ns.idFromName('fishing-world'));
+ const e=await join(stub,E),b=await join(stub,B);
+ const send=input=>e.ws.send(JSON.stringify(input));
+ const partnerWorld=async revision=>(await b.m.wait(d=>d.type==='world'&&d.world.revision===revision)).world;
+ const initial=await partnerWorld(0);
+ // Walk to the bank within the real server's speed and movement rate limits.
+ for(let x=15;x<=20;x++){
+   if(x>15)await new Promise(resolve=>setTimeout(resolve,250));
+   send({action:'move',x,y:18.6,heading:0});
+   await e.m.wait(d=>d.type==='positions'&&d.players[E].x===x);
+ }
+ send({id:'cast-early',action:'cast'});
+ const first=(await partnerWorld(1)).players[E].fishing;
+ assert.equal(first.id,'cast-early');
+ send({id:'reel-early',action:'catch',castId:first.id});
+ const miss=await partnerWorld(2);
+ assert.equal(miss.players[E].fishing,null);
+ assert.equal(miss.players[E].lastReel.castId,first.id);
+ assert.equal(miss.players[E].lastReel.fish,null);
+ assert.deepEqual(miss.inventory,initial.inventory);
+
+ send({id:'cast-again',action:'cast'});
+ const cast=(await partnerWorld(3)).players[E].fishing;
+ assert.equal(cast.id,'cast-again');
+ send({id:'stale-reel',action:'catch',castId:first.id});
+ await e.m.wait(d=>d.type==='error'&&d.id==='stale-reel');
+ // Aim at the first crossing using this cast's clock and target, not a fixed bite delay.
+ const pressedAt=Math.round(cast.biteAt+cast.center*(cast.until-cast.biteAt)/2);
+ await new Promise(resolve=>setTimeout(resolve,Math.max(0,pressedAt-Date.now()+10)));
+ const reel={id:'reel-timed',action:'catch',castId:cast.id,pressedAt};
+ send(reel);
+ await e.m.wait(d=>d.type==='ack'&&d.id===reel.id);
+ const caught=await partnerWorld(4);
+ assert.equal(caught.players[E].fishing,null);
+ assert.equal(caught.players[E].lastReel.castId,cast.id);
+ assert.equal(caught.players[E].lastReel.fish,cast.fish);
+ assert.deepEqual(caught.inventory,{...initial.inventory,['fish:'+cast.fish]:1});
+
+ // Wait for a fresh acknowledgement so the replay has reached the worker before eviction.
+ const replay=messages(e.ws);
+ send(reel);
+ await replay.wait(d=>d.type==='ack'&&d.id===reel.id);
+ await mf.unsafeEvictDurableObject('rabbit-test','RabbitHome',{name:'fishing-world',webSockets:'hibernate'});
+ const saved=await(await stub.fetch('https://home/world')).json();
+ assert.equal(saved.world.revision,4);
+ assert.deepEqual(saved.world.inventory,caught.inventory);
+ e.ws.close();b.ws.close();
+});
+
 test('memes reach the other player, reject viewers and repeat spam, and survive reconnects',async t=>{
  const mf=runtime();t.after(()=>mf.dispose());const ns=await mf.getDurableObjectNamespace('RABBIT_HOME'),stub=ns.get(ns.idFromName('meme-world'));
  const e=await join(stub,E),b=await join(stub,B),viewer=await join(stub),second=await join(stub,E);

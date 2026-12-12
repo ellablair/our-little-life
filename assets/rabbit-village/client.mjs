@@ -1,12 +1,13 @@
-import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, blocked, distance } from './model.mjs?v=homestead-20261212';
-import { WorldRenderer } from './render-forest-v6.mjs?v=homestead-20261212';
-import { nearbyTarget, worldTargets, promptIcon } from './proximity.mjs?v=homestead-20261212';
+import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, blocked, distance } from './model.mjs?v=reel-20261212';
+import { WorldRenderer } from './render-forest-v6.mjs?v=reel-20261212';
+import { nearbyTarget, worldTargets, promptIcon } from './proximity.mjs?v=reel-20261212';
 import { createChat } from './chat-ui.mjs?v=chat-20261211';
 import { placeControl } from './control-position.mjs';
 import { icon } from './ui-icons.mjs';
+import { fishingAim, onShore } from './fishing-qte.mjs';
 import { readSession, rememberSession, clearSession } from './session.mjs';
 import { MEMES, MEME_CATEGORIES } from './memes.mjs';
-import { primaryInteraction, destination, missingCost, actionFeedback, interactionRange } from './gameplay.mjs?v=homestead-20261212';
+import { primaryInteraction, destination, missingCost, actionFeedback, interactionRange } from './gameplay.mjs?v=reel-20261212';
 import {WORKBENCH,PROJECTS,RECIPES,cropDuration,farmRank,upgrade,itemName,affordable,projectQuote} from './homestead.mjs';
 import {growthPanel,workbenchPanel,shopPanel,bagPanel,constructionPanel,growText,uiState} from './homestead-ui.mjs?v=painted-20261212';
 const page=document.querySelector('.village-page'),$=id=>document.getElementById(id),canvas=$('village-canvas'),renderer=new WorldRenderer(canvas),panel=$('village-panel-body'),sheet=$('village-sheet');
@@ -35,9 +36,10 @@ function renderIdentity(){
   renderMemes();chat.render(world,userId,connected,canPlay(),pending);renderContext();
 }
 function accept(data){
-  if(data.serverTime)clockOffset=data.serverTime-Date.now();
+  // Keep a sweep steady when the other player sends a world update.
+  if(data.serverTime&&!(me()?.fishing?.until>now()))clockOffset=data.serverTime-Date.now();
   if(data.type==='identity'){restoring=false;userId=data.user_id;controller=data.controller;tell(userId?'欢迎回家。':'可以拖动地图观看；Ella 和 Blair 登录后可以一起玩。');renderIdentity();renderPanel(true);return;}
-  if(data.type==='ack'){const input=pending.get(data.id);pending.delete(data.id);chat.ack(input);if(input?.action==='place'&&placing===input.item)placing=null;if(['plant','build','enter','exit'].includes(input?.action)&&!sheet.hidden)closeSheet();showFeedback(actionFeedback(input),false,['cast','catch'].includes(input?.action));renderIdentity();tell(preview?'已保存在本机预览中，线上存档未改动。':'已经保存到我们的共享家园。');return;}
+  if(data.type==='ack'){const input=pending.get(data.id);pending.delete(data.id);chat.ack(input);if(input?.action==='place'&&placing===input.item)placing=null;if(['plant','build','enter','exit'].includes(input?.action)&&!sheet.hidden)closeSheet();showFeedback(actionFeedback(input),false,input?.action==='cast');renderIdentity();tell(preview?'已保存在本机预览中，线上存档未改动。':'已经保存到我们的共享家园。');return;}
   if(data.type==='error'){chat.reject(pending.get(data.id),data.message);pending.delete(data.id);renderIdentity();if(data.code==='expired'){clearCredential();pending.clear();userId=null;controller=false;socket?.close();}if(data.player&&me()){Object.assign(me(),data.player);walkPath=[];}tell(data.message,true);renderPanel(true);return;}
   if(data.type==='world'){
     if(data.world?.version!==2){tell('这份存档需要更新后的游戏版本。请刷新页面。',true);return;}
@@ -45,12 +47,17 @@ function accept(data){
     renderer.fishingMotion.observe(world,data.world,performance.now());
     chat.observe(data.world,userId,now());
     const old=me(),next=data.world.players[userId];
+    const reel=next?.lastReel;
+    if(controller&&reel&&old?.fishing?.id===reel.castId){
+      const result=reel.fish?'钓到了'+FISH[reel.fish].name+'！':reel.timing==='early'?'收早了，鱼溜走了。':'收晚了，鱼溜走了。';
+      showFeedback(result,false,Boolean(reel.fish)); // The canvas already shows the catch.
+    }
     if(controller&&old&&next&&old.zone===next.zone&&distance(old,next)<.7&&!blocked(data.world,next.zone,old.x,old.y))Object.assign(next,{x:old.x,y:old.y,heading:old.heading});
     if(old&&next&&old.zone!==next.zone){selected=null;walkPath=[];placing=null;}
     const finished=world?.progress?.project&&!data.world.progress?.project&&(world.house.level<data.world.house.level||Object.keys(data.world.progress?.upgrades||{}).some(id=>upgrade(data.world,id)>upgrade(world,id))),rankBefore=world?farmRank(world):0,projectName=world?.progress?.project?PROJECTS[world.progress.project.id]?.name:'';
     world=data.world;if(finished){showFeedback(projectName+'完成啦！');if(!sheet.hidden&&sheetTarget?.kind==='site')closeSheet(false);}else if(rankBefore&&farmRank(world)>rankBefore)showFeedback('家园升到 Lv'+farmRank(world)+'，成长奖励已存入金币。');if(selected?.kind==='site'&&world.house.level)selected=null;if(selected?.kind==='furniture'&&!world.house.furniture.some(item=>item.id===selected.item.id))selected=null;online=data.online||[];connected=true;retry=0;if(view3d&&me()?.zone!=='inside')stop3D();renderIdentity();renderPanel(true);if(goalAfterExit&&me()?.zone==='outside'){const intent=goalAfterExit;goalAfterExit=null;chooseGoal(intent);}return;
   }
-  if(data.type==='positions'&&world){for(const[id,p]of Object.entries(data.players)){if(id!==userId||!controller)world.players[id]=p;}online=data.online||[];renderIdentity();}
+  if(data.type==='positions'&&world){for(const[id,p]of Object.entries(data.players)){if(id!==userId||!controller)world.players[id]=p;else me().fishing=p.fishing;}online=data.online||[];renderIdentity();}
 }
 async function connect(){
   clearTimeout(reconnectTimer);if(disposed||preview)return;
@@ -146,7 +153,7 @@ function renderPanel(force=false){
   const homesteadOptions={world,canPlay:canPlay(),reach:(target,radius)=>player?.zone==='outside'&&reach(target,radius),send:command,travel:intent=>{closeSheet(false);chooseGoal(intent);}};
   if(tab==='workbench'){append(workbenchPanel({...homesteadOptions,state:workbenchState,refresh:()=>renderPanel(true),section:workbenchSection,change:value=>{workbenchSection=value;renderPanel(true);}}));
   }else if(tab==='help'){
-    append(node('h2','家园小手册'),growthPanel(world),node('p','菜园旁的建设台可以合建、制作和查看作物图鉴；种子铺会不断收到新订单。小萝卜半分钟长成，草莓可以连采三轮。堆肥让一轮作物长得更快、多收一份；便当则为两个人接下来的收获加餐。'),node('p','轻点地图走过去，或用方向键 / WASD 移动。走近菜地、树桩、石堆、湖岸和小屋，会出现对应的互动图标。'),node('p','播种后浇一次水，离开也会继续长大。鱼和蔬菜可以在种子铺换金币。背包随时可以打开，小屋里可以布置家具和切到 3D 第一视角。'),node('p','按 E 互动、B 打开背包、Enter 开始聊天。输入消息时，小兔会停下；Escape 回到游戏。'),node('p','只有 Ella 和 Blair 可以操作家园、发送消息。文字消息只对你们两人可见，最近 40 条会保留。进度保存在共享家园，重新打开会自动恢复登录。'));
+    append(node('h2','家园小手册'),growthPanel(world),node('p','菜园旁的建设台可以合建、制作和查看作物图鉴；种子铺会不断收到新订单。小萝卜半分钟长成，草莓可以连采三轮。堆肥让一轮作物长得更快、多收一份；便当则为两个人接下来的收获加餐。'),node('p','轻点地图走过去，或用方向键 / WASD 移动。走近菜地、树桩、石堆、湖岸和小屋，会出现对应的互动图标。'),node('p','湖边抛竿后，等红白鱼漂进入亮框，按 E 或点「收竿」。鱼漂会往返一次，每竿只能按一次。'),node('p','播种后浇一次水，离开也会继续长大。鱼和蔬菜可以在种子铺换金币。背包随时可以打开，小屋里可以布置家具和切到 3D 第一视角。'),node('p','按 E 互动、B 打开背包、Enter 开始聊天。输入消息时，小兔会停下；Escape 回到游戏。'),node('p','只有 Ella 和 Blair 可以操作家园、发送消息。文字消息只对你们两人可见，最近 40 条会保留。进度保存在共享家园，重新打开会自动恢复登录。'));
   }else if(tab==='bag'){
     append(bagPanel({...homesteadOptions,state:bagState,refresh:()=>renderPanel(true),section:bagSection,change:value=>{bagSection=value;renderPanel(true);},furniture:FURNITURE,preferredSeed:selectedSeed,
       chooseSeed:id=>{selectedSeed=id;try{localStorage.setItem('ours-village-preferred-seed',id);}catch{}renderPanel(true);},inside:player?.zone==='inside',
@@ -211,6 +218,25 @@ $('village-signin').addEventListener('click',()=>{if(preview){previewIdentity('e
   const receive=e=>{if(e.origin!==service.origin||e.source!==popup||typeof e.data!=='string')return;if(e.data==='authorizing:github'){popup.postMessage('authorizing:github',service.origin);return;}const success='authorization:github:success:',failure='authorization:github:error:';if(!e.data.startsWith(success)&&!e.data.startsWith(failure))return;try{const d=JSON.parse(e.data.slice(e.data.startsWith(success)?success.length:failure.length));if(!e.data.startsWith(success)||!d.session?.startsWith('rh1.')||!PEOPLE[d.user_id]||d.expires_at<=Date.now())throw new Error(d.message||'没有完成登录，请再试一次。');credential={session:d.session,user_id:d.user_id,expires_at:d.expires_at};if(!rememberSession(credential))tell('本次登录有效，但浏览器阻止了自动记住登录。');connect();}catch(error){tell(error.message,true);}finish();};
   window.addEventListener('message',receive);const start=Date.now();timer=setInterval(()=>{if(popup.closed||Date.now()-start>300000){finish();tell('登录窗口已关闭，可以再试一次。');}},1000);
 });
+const prompt=$('village-prompt'),meter=$('village-fishing-meter'),useButton=$('village-use');
+let displayedReel=null;
+function drawFishingMeter(cast,time){
+  const aim=fishingAim(cast,time);
+  if(meter.dataset.cast!==cast.id){
+    meter.dataset.cast=cast.id;
+    meter.style.setProperty('--zone-start',aim.left*100+'%');
+    meter.style.setProperty('--zone-width',aim.width*100+'%');
+  }
+  meter.style.setProperty('--pointer',aim.position*100+'%');
+  if(fishingPhase!=='bite'||useButton.disabled)return;
+  displayedReel={castId:cast.id,time};
+  if(prompt.dataset.hit===String(aim.hit)&&meter.dataset.returning===String(aim.returning))return;
+  prompt.dataset.hit=String(aim.hit);
+  meter.dataset.returning=String(aim.returning);
+  labelButton(useButton,aim.hit?'现在收竿！':'收竿','fish');
+  $('village-context-hint').textContent=aim.returning?'← 回程 · 进框按 E 或点收竿':'去程 → 进框按 E 或点收竿';
+  $('village-fishing-announcement').textContent=aim.hit?'收竿！':aim.returning?'回程':'咬钩啦，等鱼漂进框。';
+}
 function renderContext(){
   if(!world)return;
   const target=currentTarget(),intent=localInteraction(target),busy=[...pending.values()].some(c=>!['chat','meme'].includes(c.action)),walking=walkPath.length>0;
@@ -223,8 +249,13 @@ function renderContext(){
   $('village-context-hint').textContent=intent.hint;$('village-stop').hidden=!walking;
   $('village-details').hidden=!(me()?.zone==='lakeside'||target?.kind==='plot'||target?.kind==='house'&&world.house.level===1);
   labelButton($('village-details'),me()?.zone==='lakeside'?'换片风景':target?.kind==='plot'?'菜地详情':'扩建小屋',me()?.zone==='lakeside'?'sky':'hammer');
-  $('village-fishing-meter').hidden=intent.progress==null;$('village-fishing-meter').value=intent.progress||0;page.dataset.fishing=intent.phase;
-  if(fishingPhase!==intent.phase){fishingPhase=intent.phase;$('village-fishing-announcement').textContent=intent.phase==='bite'?'咬钩啦！现在可以收竿。':'';}
+  if(fishingPhase==='bite'&&me()?.fishing?.until<now()&&!busy&&canPlay())showFeedback('这次鱼溜走了，再抛一竿吧。');
+  page.dataset.fishing=fishingPhase=intent.phase;
+  meter.hidden=fishingPhase!=='waiting'&&fishingPhase!=='bite';
+  displayedReel=null;
+  delete prompt.dataset.hit;
+  $('village-fishing-announcement').textContent='';
+  if(!meter.hidden)drawFishingMeter(me().fishing,now());
   $('village-view').disabled=modeLoading||Boolean(placing);
   $('village-placement').hidden=!placing;$('village-placement-name').textContent=placing?FURNITURE[placing].name+' · 点地板放下':'';
 }
@@ -239,6 +270,7 @@ function positionPrompt(){
     obstacles.push({...point,width:rect.width,height:rect.height});
   }
   const box=$('village-prompt');if(box.hidden||!promptTarget)return;
+  if(!meter.hidden&&renderer.floatRect)obstacles.push(renderer.floatRect);
   const p=me(),fixed=view3d||p?.zone==='lakeside',t=renderer.transform;
   const anchorX=promptTarget.x+(promptTarget.kind==='fish'?(p.x<=26?-2.2:2.2):0);
   const x=fixed?w/2:Math.max(125,Math.min(w-125,t.x+anchorX*t.scale));
@@ -259,12 +291,26 @@ $('village-details').addEventListener('click',()=>openSheet(me()?.zone==='lakesi
 function use(){
   if(!canPlay()||placing||!sheet.hidden||[...pending.values()].some(c=>!['chat','meme'].includes(c.action)))return;
   const target=currentTarget();if(!target)return;const intent=localInteraction(target);
+  if(fishingPhase==='bite'||intent.action==='catch'){
+    // Use the frame the player saw, never turn a late press into a new cast.
+    if(intent.action!=='catch'||displayedReel?.castId!==intent.detail.castId)return;
+    command('catch',{...intent.detail,pressedAt:displayedReel.time});
+    focusGame();
+    return;
+  }
   if(target.kind==='site'||intent.action==='plant'&&(!selectedSeed||!(world.inventory['seed:'+selectedSeed]>0))){openSheet('nearby',target);return;}
   if(!intent.enabled)return;
   if(intent.menu){openSheet(intent.menu,target);return;}
   if(intent.action){command(intent.action,intent.detail);focusGame();}
 }
-$('village-use').addEventListener('click',use);
+// React on contact. A delayed touch click must not cast again after the server replies.
+let reeledOnPress=false;
+useButton.addEventListener('pointerdown',event=>{
+  if(!event.isPrimary||event.button!==0)return;
+  reeledOnPress=fishingPhase==='bite'&&!useButton.disabled;
+  if(reeledOnPress){event.preventDefault();use();}
+});
+useButton.addEventListener('click',event=>{if(!reeledOnPress||event.detail===0)use();reeledOnPress=false;});
 const typing=target=>target?.closest('input,textarea,select,[contenteditable=true]');
 window.addEventListener('keydown',e=>{if(typing(e.target)||!sheet.hidden||!page.contains(document.activeElement))return;const key=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(key)){e.preventDefault();keys[key]=true;walkPath=[];selected=null;goalAfterExit=null;}if(key==='Enter'&&(document.activeElement===canvas||document.activeElement===view3d?.renderer.domElement)&&canPlay()){e.preventDefault();chat.open();}if(key==='b'&&!e.repeat){e.preventDefault();openSheet('bag');}if(key==='r'&&placing&&!e.repeat)rotation=rotation?0:1;if(key==='e'&&!e.repeat){e.preventDefault();use();}if(key==='Escape'){stopWalking();}});
 window.addEventListener('keyup',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=false;});window.addEventListener('blur',()=>{keys=Object.create(null);walkPath=[];renderContext();});
@@ -285,10 +331,15 @@ function frame(time){
     const length=Math.hypot(dx,dy)||1,x=p.x+dx/length*dt*2.6,y=p.y+dy/length*dt*2.6;
     if(!blocked(world,p.zone,x,y)){p.x=x;p.y=y;}else if(!blocked(world,p.zone,x,p.y))p.x=x;else if(!blocked(world,p.zone,p.x,y))p.y=y;
     if(view3d&&p.y>roomSize(world).h-.58&&Math.abs(p.x-roomSize(world).w/2)<.7&&![...pending.values()].some(c=>c.action==='exit')){command('exit');keys=Object.create(null);}
-    if(time-lastSend>120&&(dx||dy||view3d)){lastSend=time;const input={action:'move',x:p.x,y:p.y,heading:p.heading};if(preview)previewAdapter.move(input);else if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify(input));}
+    if(time-lastSend>120&&(dx||dy||view3d)){lastSend=time;const input={action:'move',x:p.x,y:p.y,heading:p.heading};if(p.fishing&&!onShore(p))p.fishing=null;if(preview)previewAdapter.move(input);else if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify(input));}
   }
   if(view3d&&p?.zone==='inside')view3d.draw(world,userId);else renderer.draw(world,userId,selected,time,walkPath,now());
-  positionPrompt();if(time-lastContext>100){lastContext=time;renderContext();}
+  const cast=p?.fishing,serverTime=now();
+  if(time-lastContext>100||(fishingPhase==='waiting'&&serverTime>=cast?.biteAt)||(fishingPhase==='bite'&&(!cast||serverTime>cast.until))){
+    lastContext=time;renderContext();
+  }
+  if(fishingPhase==='bite'&&cast&&!useButton.disabled)drawFishingMeter(cast,serverTime);
+  positionPrompt();
   chat.draw(world,userId,view3d||renderer,now());
   if(time-lastPanel>700){lastPanel=time;renderPanel();}}
   requestAnimationFrame(frame);

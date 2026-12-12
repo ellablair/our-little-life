@@ -1,6 +1,7 @@
-import { NODES, SITES, SHOP, BENCH, FURNITURE, houseDoor, roomSize, distance } from './model.mjs?v=homestead-20261212';
+import { NODES, SITES, SHOP, BENCH, FURNITURE, houseDoor, roomSize, distance } from './model.mjs?v=reel-20261212';
+import { onShore } from './fishing-qte.mjs';
 import {WORKBENCH} from './homestead.mjs';
-import { interactionRange } from './gameplay.mjs?v=homestead-20261212';
+import { interactionRange } from './gameplay.mjs?v=reel-20261212';
 
 export function worldTargets(world, actor) {
   if (!world) return [];
@@ -27,9 +28,9 @@ export function nearbyTarget(world, actor, selected = null, time = Date.now()) {
   if (player.fishing && time <= player.fishing.until) return fish;
   const close = target => target?.kind && !(target.kind === 'node' && (world.nodes[target.node] || 0) > time) && distance(player, target) <= interactionRange(target.kind);
   // A distant map selection gives a walking route, never a remote action prompt.
-  if (close(selected) && !(selected.kind === 'fish' && !(player.x > 19 && player.y > 5 && player.y < 19))) return selected;
+  if (close(selected) && (selected.kind !== 'fish' || onShore(player))) return selected;
   const reachable = worldTargets(world, actor).filter(t => t.kind !== 'fish' && close(t));
-  if (player.zone === 'outside' && player.x > 19 && player.y > 5 && player.y < 19) reachable.push(fish);
+  if (onShore(player)) reachable.push(fish);
   return reachable.sort((a, b) => distance(player, a) - distance(player, b))[0] || null;
 }
 
