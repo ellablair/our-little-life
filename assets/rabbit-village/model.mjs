@@ -60,7 +60,7 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
   const world = migrateWorld(current), p = world.players[actor];
   const near = (target, radius = 2.6) => requireThat(p.zone === 'outside' && distance(p, target) <= radius, '先走近一点，再试试。');
   const add = (key, n) => { world.inventory[key] = (world.inventory[key] || 0) + n; };
-  const pay = cost => { for (const [key, n] of Object.entries(cost)) requireThat((key === 'coins' ? world.coins : world.inventory[key] || 0) >= n, '还需要一些金币或材料。'); for (const [key, n] of Object.entries(cost)) { if (key === 'coins') world.coins -= n; else add(key, -n); } };
+  const pay = cost => { for (const [key, n] of Object.entries(cost)) requireThat((key === 'coins' ? world.coins : world.inventory[key] || 0) >= n, '还需要一些兔兔币或材料。'); for (const [key, n] of Object.entries(cost)) { if (key === 'coins') world.coins -= n; else add(key, -n); } };
   const plot = () => { requireThat(Number.isInteger(command.plot) && world.plots[command.plot], '菜地不存在。'); const target = world.plots[command.plot]; near(target, 2.2); return target; };
   if (!applyHomestead(world,actor,command,{near,add,pay,now})) switch (command.action) {
     case 'chat': {
