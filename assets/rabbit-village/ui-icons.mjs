@@ -1,4 +1,6 @@
 const paths={
+ move:'M8 5h1m6 0h1M8 12h1m6 0h1M8 19h1m6 0h1',
+ dock:'M4 16v5h16v-5M12 3v13m-5-5 5 5 5-5',
  bag:'M7 8V6a5 5 0 0 1 10 0v2M5 8h14l1 13H4L5 8ZM8 12v2m8-2v2M9 18h6',
  fish:'M4 5h12l3 3M16 5v11a4 4 0 0 1-8 0v-2m0 0-2 2m2-2 2 2M4 5l5 6',
  seed:'M12 21V10m0 5C5 16 3 12 3 8c6-1 9 2 9 7Zm0-4c0-6 4-9 9-9 1 5-2 9-9 9Z',

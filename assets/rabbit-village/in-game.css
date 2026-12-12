@@ -33,6 +33,13 @@
 .village-placement strong{font-size:12px;font-weight:400}.village-placement button{min-height:44px;flex:none;font-size:12px;padding:8px}
 .village-controls{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);z-index:1;max-width:calc(100% - 32px);width:max-content;padding:6px 10px;margin:0;border-radius:6px;background:var(--color-sheet);font-size:11px;line-height:1.5;text-align:center;pointer-events:none}
 .village-chat{position:absolute;z-index:4;bottom:max(12px,env(safe-area-inset-bottom));left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));max-width:650px;margin-inline:auto}
+.village-chat.chat-positioned{right:auto;bottom:auto;margin:0;padding-bottom:env(safe-area-inset-bottom)}
+.village-chat-header{display:flex;align-items:center;gap:4px;margin-bottom:4px;background:var(--color-sheet);border:1px solid var(--color-rule);border-radius:8px}
+.village-chat-header button{display:flex;align-items:center;gap:5px;min-height:32px;min-width:44px;padding:4px 8px;border:0;background:transparent;font-size:11px;box-shadow:none}
+#village-chat-move{flex:1;cursor:grab;touch-action:none;user-select:none;text-align:left}
+#village-chat-move svg{width:16px;height:20px}#village-chat-reset svg{width:17px;height:17px}
+.chat-dragging #village-chat-move{cursor:grabbing}.chat-dragging{user-select:none}
+@media(pointer:coarse){.village-chat-header button{min-height:44px}}
 #village-chat-form{display:flex;align-items:center;gap:4px;padding:5px;border:1px solid var(--color-rule);border-radius:10px;background:var(--color-sheet)}
 #village-chat-form:focus-within{outline:2px solid var(--color-accent);outline-offset:2px}
 #village-chat-form button{display:flex;align-items:center;justify-content:center;padding:8px;min-width:44px;min-height:44px;border-color:transparent;background:transparent}
@@ -63,6 +70,7 @@
 .village-stage:is(.village-focus,:fullscreen) .village-controls{margin:0;font-size:11px}
 @media(pointer:coarse),(max-width:900px){.village-stick{display:block}}
 @media(max-width:540px){
+ .village-chat-header button{min-height:44px}
  .village-page{padding:6px 10px 16px}.village-back{font-size:11px;min-height:30px}.village-heading{margin:0 0 8px}.village-heading h1{font-size:24px}.village-heading p{font-size:11px;max-width:none;line-height:1.4}
  .village-canvas-wrap{height:clamp(410px,calc(100dvh - 125px),850px);border-radius:12px}
  .village-hud{left:8px;right:8px;top:8px;gap:6px}

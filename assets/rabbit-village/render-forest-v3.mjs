@@ -1,6 +1,7 @@
 // Separate forest art option. The previous renderer and its assets stay intact.
 import { WalkMotion } from './walk-motion.mjs';
 import { GatherEffects } from './gather-effects.mjs';
+import { FishingMotion } from './fishing-motion.mjs';
 import { CROPS, PEOPLE, SITES, NODES, SHOP, BENCH, FURNITURE, roomSize, footprint } from './model.mjs';
 export function gamePalette() {
   const style = getComputedStyle(document.documentElement), colors = {};
@@ -11,6 +12,7 @@ export function gamePalette() {
 const image = path => { const img = new Image(); img.src = new URL(path, import.meta.url); return img; };
 export class WorldRenderer {
   constructor(canvas) {
+    this.fishingMotion = new FishingMotion(); this.bench = image('./forest-v1/bench-v1.webp');
     this.walkMotion = new WalkMotion(); this.gatherEffects = new GatherEffects(); this.resources = image('./forest-v1/resources-v1.png'); this.canvas = canvas; this.g = canvas.getContext('2d'); this.p = gamePalette(); this.sprite = image('./forest-v1/spirits.png'); this.ellaSprite = image('./forest-v2/ella-white.png'); this.ellaRows = [[34,396],[408,765],[770,1130],[1149,1518]]; this.heads = {'362587048':image('../ella-bunny-bow.webp'),'125933835':image('../blair-bunny-glasses-v2.webp')}; this.scenery = null; this.terrain = image('./forest-v1/terrain.jpg'); this.cottage = image('./forest-v1/cottage.png'); this.garden = image('./forest-v1/garden.png'); this.camera = { x: 16, y: 11 }; this.transform = { scale: 30, x: 0, y: 0 }; this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
   size() {
@@ -91,7 +93,28 @@ export class WorldRenderer {
       for(const[id,player]of Object.entries(world.players)){if(player.zone!=='lakeside')continue;g.save();g.translate((player.seat===0?350:525)/1536*img.naturalWidth,735/1024*img.naturalHeight);const rabbitScale=175/1536*img.naturalWidth;g.scale(rabbitScale,rabbitScale);this.bunny({x:0,y:0,heading:Math.PI},id,1,true,time);g.restore();}g.restore();}
   }
 
-  draw(world,actor,selected,time=0,path=[]) {
+  fishing(pose) {
+    const g=this.g,p=this.p;
+    for(const cast of pose.casts){
+      const {hand,tip,bobber,bite,progress,ripple}=cast;
+      g.save();g.lineCap='round';g.strokeStyle=p['wood-dark'];g.lineWidth=.075;g.beginPath();g.moveTo(hand.x,hand.y);g.quadraticCurveTo((hand.x+tip.x)/2,tip.y-.15,tip.x,tip.y);g.stroke();
+      g.lineWidth=.035;g.strokeStyle=p['wood-light'];g.stroke();
+      g.lineWidth=.025;g.strokeStyle=p.paper;g.beginPath();g.moveTo(tip.x,tip.y);g.quadraticCurveTo((tip.x+bobber.x)/2,(tip.y+bobber.y)/2+(bite?.03:.25),bobber.x,bobber.y);g.stroke();
+      if(progress===1){
+        for(let i=0;i<2;i++){const phase=(ripple+i*.5)%1;g.globalAlpha=(1-phase)*.65;g.strokeStyle=p.paper;g.lineWidth=.025;g.beginPath();g.ellipse(cast.target.x,cast.target.y,.18+phase*(bite?.8:.45),.06+phase*.2,0,0,Math.PI*2);g.stroke();}g.globalAlpha=1;
+        if(bite){const cueX=bobber.x+(Math.sin(cast.heading)>=0?.95:-.95);this.ellipse(bobber.x+.16,bobber.y+.2,.25,.08,p['water-deep']);this.rect(cueX-.55,bobber.y-.9,1.1,.45,.1,p.paper);this.label('咬钩啦',cueX,bobber.y-.58,.28,p['wood-dark']);}
+      }
+      this.ellipse(bobber.x,bobber.y,.115,.16,p.paper);g.save();g.beginPath();g.rect(bobber.x-.13,bobber.y-.2,.26,.2);g.clip();this.ellipse(bobber.x,bobber.y,.115,.16,bite?p.orange:p.tomato);g.restore();
+      g.strokeStyle=p['wood-dark'];g.lineWidth=.025;g.beginPath();g.ellipse(bobber.x,bobber.y,.115,.16,0,0,Math.PI*2);g.stroke();g.restore();
+    }
+    for(const effect of pose.catches){
+      g.save();g.globalAlpha=effect.alpha;
+      if(effect.showFish){g.save();g.translate(effect.fish.x,effect.fish.y);g.rotate(-.45);this.ellipse(0,0,.25,.12,p['water-light']);g.beginPath();g.moveTo(-.2,0);g.lineTo(-.36,-.15);g.lineTo(-.36,.15);g.closePath();g.fillStyle=p['water-light'];g.fill();this.ellipse(.12,-.025,.025,.025,p['wood-dark']);g.restore();}
+      this.rect(effect.x+.45,effect.y-1.2-effect.lift,1.3,.5,.12,p.paper);this.label('鱼儿 +1',effect.x+1.1,effect.y-.85-effect.lift,.3,p['wood-dark']);g.restore();
+    }
+  }
+
+  draw(world,actor,selected,time=0,path=[],serverTime=Date.now()) {
     const {w,h}=this.size(),g=this.g,p=this.p,me=world.players[actor];g.clearRect(0,0,w,h);
     if(me?.zone==='lakeside'){this.scenic(world,w,h,time);return;}
     const inside=me?.zone==='inside', room=roomSize(world), scale=inside?Math.min(w/(room.w+1.5),h/(room.h+1.5)):(w>=700?Math.max(w/32,h/22):Math.max(40,Math.min(w/20,h/14)));
@@ -127,15 +150,18 @@ export class WorldRenderer {
       for(const node of NODES)this.resource(node,(world.nodes[node.id]||0)>Date.now());
       if(this.garden.complete&&this.garden.naturalWidth){const sw=this.garden.naturalWidth/2,sh=this.garden.naturalHeight/2;g.drawImage(this.garden,sw,sh,sw,sh,SHOP.x-1.3,SHOP.y-1.9,2.6,2.6);}else this.rect(SHOP.x-.8,SHOP.y-.45,1.6,.9,.08,p.wood,p['wood-dark']);
       this.rect(SHOP.x-.75,SHOP.y+.65,1.5,.5,.1,p.paper,p.wood);this.label('种子铺',SHOP.x,SHOP.y+1,.28,p['wood-dark']);
-      this.rect(BENCH.x-.8,BENCH.y-.4,2.3,.8,.08,p.wood,p['wood-dark']);for(let i=0;i<3;i++)this.rect(BENCH.x-.7,BENCH.y-.3+i*.2,2.1,.1,.02,p.path);this.label('一起看湖',BENCH.x+.3,BENCH.y+.95,.34,p.ink);
+      if(this.bench.complete&&this.bench.naturalWidth){const width=3.4,height=width*this.bench.naturalHeight/this.bench.naturalWidth;g.drawImage(this.bench,BENCH.x+.3-width/2,BENCH.y+.25-height,width,height);}
+      else {this.rect(BENCH.x-.8,BENCH.y-.4,2.3,.8,.08,p.wood,p['wood-dark']);for(let i=0;i<3;i++)this.rect(BENCH.x-.7,BENCH.y-.3+i*.2,2.1,.1,.02,p.path);}
+      this.label('一起看湖',BENCH.x+.3,BENCH.y+.95,.34,p.ink);
       if(world.house.level)this.house(world);
     }
     if(path.length&&world.players[actor]&&world.players[actor].zone!=='lakeside'){
       const player=world.players[actor];g.save();g.lineWidth=.075;g.strokeStyle=p.paper;g.setLineDash([.15,.14]);g.beginPath();g.moveTo(player.x,player.y);for(const step of path)g.lineTo(step.x,step.y);g.stroke();g.restore();
     }
-    for(const [id,player] of Object.entries(world.players).sort((a,b)=>a[1].y-b[1].y)){if((inside&&player.zone!=='inside')||(!inside&&player.zone!=='outside'))continue;this.bunny(player,id,1,false,time);this.label(PEOPLE[id],player.x,player.y+.55,.28,id===actor?p.accent:p['wood-dark']);}
+    const fishing=this.fishingMotion.sample(world,time,serverTime,this.reduced);
+    for(const [id,player] of Object.entries(world.players).sort((a,b)=>a[1].y-b[1].y)){if((inside&&player.zone!=='inside')||(!inside&&player.zone!=='outside'))continue;const cast=fishing.casts.find(c=>c.id===id);this.bunny(cast?{...player,heading:cast.heading}:player,id,1,false,time);this.label(PEOPLE[id],player.x,player.y+.55,.28,id===actor?p.accent:p['wood-dark']);}
     if(selected?.x!=null){const resource=selected.kind==='node';g.strokeStyle=resource?p['wood-dark']:p.accent;g.lineWidth=resource?.045:.06;g.setLineDash([.12,.1]);g.beginPath();g.ellipse(selected.x,selected.y,resource?.8:.65,resource?.3:.4,0,0,Math.PI*2);g.stroke();g.setLineDash([]);}
-    if(!inside)this.collectionFeedback(time);
+    if(!inside){this.collectionFeedback(time);this.fishing(fishing);}
     g.restore();
   }
 }

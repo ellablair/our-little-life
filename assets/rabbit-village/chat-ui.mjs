@@ -2,10 +2,12 @@ import { PEOPLE } from './model.mjs';
 import { MEMES } from './memes.mjs';
 import { messageText } from './messages.mjs';
 import { icon } from './ui-icons.mjs';
+import { makeChatMovable } from './movable-chat.mjs';
 
 export function createChat({send,stop,focusGame}){
  const root=document.getElementById('village-chat'),form=document.getElementById('village-chat-form'),input=document.getElementById('village-message'),submit=document.getElementById('village-send'),log=document.getElementById('village-chat-log'),status=document.getElementById('village-chat-status'),history=document.getElementById('village-chat-history');
  const drafts=new Map(),actorDrafts=new Map();let actor=null,ready=false,composing=false,signature='',lastActor,wasConnected;
+ makeChatMovable(root,stop);
  const report=text=>{status.textContent=text;};
  history.replaceChildren(icon('chat'));submit.replaceChildren(icon('send'));
  history.addEventListener('click',()=>{const expanded=root.classList.toggle('chat-expanded');history.setAttribute('aria-expanded',String(expanded));history.setAttribute('aria-label',expanded?'收起消息记录':'展开消息记录');log.scrollTop=log.scrollHeight;});
