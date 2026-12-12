@@ -1,5 +1,5 @@
 // Retain the established controls and rabbits; only the cottage art changes.
-import { InteriorView as PreviousInterior } from './interior-forest-v3.mjs?v=look-20261212';
+import { InteriorView as PreviousInterior } from './interior-forest-v3.mjs?v=daylight-20261212';
 import * as THREE from './vendor/three.module.js';
 import { FURNITURE, footprint, roomSize, PEOPLE } from './model.mjs';
 import { COTTAGE as C } from './scene-depth.mjs';
@@ -63,7 +63,7 @@ export class InteriorView extends PreviousInterior {
       const canvas=document.createElement('canvas');canvas.width=canvas.height=256;const g=canvas.getContext('2d');
       this.leafPattern(g,128,139,1,'#ffffff');this.botanicalTexture=new THREE.CanvasTexture(canvas);this.botanicalTexture.colorSpace=THREE.SRGBColorSpace;this.resources.push(this.botanicalTexture);
     }
-    const material=new THREE.MeshBasicMaterial({color,map:this.botanicalTexture,transparent:true,depthWrite:false,side:THREE.DoubleSide});
+    const material=new THREE.MeshStandardMaterial({color,map:this.botanicalTexture,transparent:true,depthWrite:false,side:THREE.DoubleSide});
     this.roomResources.push(material);
     const mesh=this.mesh(new THREE.PlaneGeometry(size,size),color,parent,x,y,z);mesh.rotation.x=-Math.PI/2;mesh.material=material;mesh.castShadow=false;
   }
@@ -119,7 +119,7 @@ export class InteriorView extends PreviousInterior {
       this.mesh(new THREE.TorusGeometry(.06,.015,6,16),C.darkOak,g,0,1.09,0).rotation.x=Math.PI/2;
       const geometry=new THREE.CylinderGeometry(.18,.34,.38,48,1,true),positions=geometry.attributes.position;
       for(let i=0;i<positions.count;i++){const angle=Math.atan2(positions.getZ(i),positions.getX(i)),factor=1+Math.cos(angle*24)*.025;positions.setX(i,positions.getX(i)*factor);positions.setZ(i,positions.getZ(i)*factor);}geometry.computeVertexNormals();
-      const shade=this.mesh(geometry,C.cream,g,0,1.27,0,'cloth'),shadeMaterial=new THREE.MeshStandardMaterial({color:C.cream,map:this.clothTexture,roughness:1,emissive:'#ebbd71',emissiveIntensity:.13,side:THREE.DoubleSide});this.roomResources.push(shadeMaterial);shade.material=shadeMaterial;
+      const shade=this.mesh(geometry,C.cream,g,0,1.27,0,'cloth'),shadeMaterial=new THREE.MeshStandardMaterial({color:C.cream,map:this.clothTexture,roughness:1,emissive:'#ebbd71',emissiveIntensity:.13,side:THREE.DoubleSide});this.roomResources.push(shadeMaterial);shade.material=shadeMaterial;shade.name='lampshade';
       for(const [radius,y] of [[.34,1.08],[.18,1.46]])this.mesh(new THREE.TorusGeometry(radius,.012,6,40),C.oak,g,0,y,0).rotation.x=Math.PI/2;
       this.oval(g,0,1.49,0,.045,.04,.045,C.oak);const light=new THREE.PointLight('#ffdfa0',.7,4.2,2);light.position.set(0,1.15,0);g.add(light);
     }else if(item.item==='plant'){
@@ -138,6 +138,11 @@ export class InteriorView extends PreviousInterior {
     const view=this.mesh(geometry,C.cream,g,0,0,.005);view.material=this.windowMaterial;view.castShadow=false;
     this.box(g,x,1.72,.11,.065,1.66,.08,C.trim);this.box(g,x,1.63,.11,2.24,.065,.08,C.trim);
     this.rounded(g,x,.81,.21,2.75,.13,.55,C.oak,'wood',.04);
+    this.curtains(x);
+    const light=new THREE.PointLight('#ffe8bc',.35,5,2);light.position.set(x,1.7,1);g.add(light);
+  }
+  curtains(x){
+    const g=this.room;
     for(const side of [-1,1]){
       const pleats=new THREE.PlaneGeometry(.5,1.75,12,12),position=pleats.attributes.position;
       for(let i=0;i<position.count;i++)position.setZ(i,Math.sin(position.getX(i)*55)*.035);pleats.computeVertexNormals();
@@ -145,7 +150,6 @@ export class InteriorView extends PreviousInterior {
       this.rounded(g,x+side*1.14,1.23,.26,.5,.065,.05,C.rose,null,.02);
     }
     this.mesh(new THREE.CylinderGeometry(.025,.025,2.98,10),C.darkOak,g,x,2.62,.18).rotation.z=Math.PI/2;
-    const light=new THREE.PointLight('#ffe8bc',.35,5,2);light.position.set(x,1.7,1);g.add(light);
   }
   floor(w,h){
     const canvas=document.createElement('canvas');canvas.width=canvas.height=512;const g=canvas.getContext('2d');
@@ -159,6 +163,11 @@ export class InteriorView extends PreviousInterior {
     const material=new THREE.MeshStandardMaterial({color:C.floor,map:texture,roughness:.87});
     this.roomResources.push(texture,material);
     const floor=this.mesh(new THREE.PlaneGeometry(w,h),C.floor,this.room,w/2,.002,h/2);floor.rotation.x=-Math.PI/2;floor.material=material;floor.castShadow=false;
+  }
+  ceiling(w,h){
+    const ceiling=this.box(this.room,w/2,2.95,h/2,w+.1,.1,h+.1,C.cream);
+    const material=new THREE.MeshBasicMaterial({color:'#e6d9b9'});
+    this.roomResources.push(material);ceiling.material=material;ceiling.castShadow=false;
   }
   rebuild(world){
     for(const resource of this.roomResources)resource.dispose();this.roomResources=[];this.room.clear();this.buildingRoom=true;
@@ -181,7 +190,7 @@ export class InteriorView extends PreviousInterior {
     for(const x of [w/2-1,w/2+1])this.rounded(g,x,1.2,h,.14,2.4,.22,C.oak,'wood',.03);
     this.rounded(g,w/2,2.42,h,2.2,.16,.23,C.oak,'wood',.04);
     this.box(g,w/2,2.72,h,2,.35,.16,C.plaster);
-    const ceiling=this.box(g,w/2,2.95,h/2,w+.1,.1,h+.1,C.cream),ceilingMaterial=new THREE.MeshBasicMaterial({color:'#e6d9b9'});this.roomResources.push(ceilingMaterial);ceiling.material=ceilingMaterial;ceiling.castShadow=false;
+    this.ceiling(w,h);
     for(const x of [0,w/2,w])this.rounded(g,x,2.81,h/2,.15,.22,h,C.oak,'wood',.035);
     this.box(g,w/2,2.77,.02,w,.14,.18,C.oak,'wood');
     // The wall clock and landscape print are decoration, never collision objects.

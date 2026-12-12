@@ -237,3 +237,10 @@ The Mimic gallery welcomes visitors with `assets/mimic-rescue.png`, a transparen
 - Three related generated families share upper-left light, a three-quarter view, painted volume and tactile materials: oak grain, stone facets, translucent glass, fabric folds, ceramic glaze and glossy produce. Seed packets use a consistent paper-and-twine silhouette with different crop pictures.
 - Three transparent WebP atlases, 256px padded cells and stable region mapping replace independent remote image requests. The previous vectors remain loading/error fallbacks. Native-scale browser review covers 29–100px icons on desktop and phone-sized layouts. No copied Genshin assets or invented item rarities are used.
 - Provenance, final built-in prompts, immutable source PNGs and verification notes: `editor-auth/inventory-painted-v1/`. Runtime assets and per-item manifest: `assets/rabbit-village/inventory-painted-v1/`.
+
+## Cottage daylight and surface materials, December 12, 2026
+
+- The existing Three.js first-person room keeps the 2D layout, furniture footprints and shared save format. The bed and sofa use curved, stitched fabric panels. The bookcase has cloth bindings, two glazed rabbits and trailing ivy. Gathered curtains frame the garden.
+- Oak, floorboards, linen and plaster use matched sRGB colour and linear relief maps. Red stores height and green stores roughness. Regenerate the eight WebP tiles with `node scripts/bake-cottage-surfaces.mjs` and ImageMagick 7. These files load with the 3D interior.
+- An arched window reflection probe lights glazed ceramics and brass. The ceiling blocks direct sunlight. Soft furniture shadows and floor contact shading refresh after layout changes. The sunlight shadow map also refreshes while the other player is indoors. Touch devices use smaller shadow maps.
+- Local review uses `?review=cottage-craft&scenario=furniture&user=ella`, with `window` and `lounge` as alternate scenarios. The desktop, 390×844 and 844×390 views use isolated preview data. No physical phone performance measurement was made.
