@@ -1,0 +1,108 @@
+/* A spread in the two anglers' field guide. Keep the existing sheet's focus and sizing rules. */
+.village-sheet[data-layout=fish]{width:min(880px,calc(100% - 24px));max-height:calc(100% - 24px)}
+.village-sheet[data-layout=fish]>header{padding-block:3px;border:0}
+.village-sheet[data-layout=fish]>header h2{font-family:var(--font-display,serif);font-size:22px;color:var(--pocket-leaf)}
+.village-sheet[data-layout=fish] #village-panel-body{padding:0}
+.fish-folio{font-size:14px;font-variant-numeric:tabular-nums;color:var(--rv-wood-dark)}
+.fish-folio button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px 12px;box-shadow:none;color:inherit;background:none;border:1px solid var(--pocket-line);border-radius:8px}
+.fish-folio button:hover{background:var(--pocket-hover)}
+.fish-folio button:focus-visible{outline:2px solid var(--color-focus);outline-offset:1px}
+.fish-ribbon,.stock-controls{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fish-ribbon{padding:6px 20px 9px;border-bottom:1px solid var(--pocket-line)}
+.fish-ribbon button{border-color:var(--pocket-leaf);font-size:14px;padding:6px 14px}
+.fish-score{display:flex;align-items:baseline;gap:7px;font-size:13px}
+.fish-score strong{font-size:17px;font-weight:600}
+.rare-stat{margin-left:16px;color:var(--pocket-coin)}
+.rare-stat::before{content:"✦ ";color:var(--pocket-coin)}
+.fish-spread{display:grid;grid-template-columns:1.18fr 1fr;min-height:0}
+.fish-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:18px;align-content:center}
+.fish-folio .fish-slot{position:relative;flex-direction:column;gap:0;font-size:14px;font-weight:500;line-height:1.45;min-width:0;background:var(--pocket-tile);padding:12px 6px 8px}
+.fish-slot .specimen{width:100%;max-width:120px;aspect-ratio:10/7}
+.fish-slot[data-known=false] .specimen{filter:grayscale(1);opacity:.44}
+.fish-slot[data-known=false]{color:var(--color-muted);border-style:dashed}
+.fish-slot[aria-pressed=true]{background:var(--pocket-selected);border:1px solid var(--pocket-leaf);box-shadow:inset 0 0 0 1px var(--pocket-leaf);color:var(--pocket-leaf)}
+.fish-slot[aria-pressed=true] .specimen{opacity:1;filter:none}
+.species-index,.rare-mark,.in-water{position:absolute;top:5px;font-size:11px}
+.species-index{left:8px;opacity:.75}
+.rare-mark,.in-water{right:6px;color:var(--pocket-coin);font-size:16px;line-height:1}
+.in-water{border-radius:50%;width:17px;height:17px;background:var(--pocket-leaf);color:white;font-size:12px;line-height:17px}
+.specimen-page{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:12px 24px 16px;background:#eef1e4;border-left:1px solid var(--pocket-line)}
+.specimen-plate{position:relative;display:grid;place-items:center;height:145px;isolation:isolate}
+.specimen-plate::before{content:"";position:absolute;inset:4px 4% 0;z-index:-1;border-radius:50%;background:radial-gradient(ellipse at center,#faf8df 10%,#d6e7d5 53%,transparent 71%)}
+.specimen-plate::after{content:"";position:absolute;z-index:-1;bottom:10%;width:62%;height:10%;border:1px solid #6587734f;outline:1px solid #65877338;outline-offset:5px;border-radius:50%}
+.specimen-plate .specimen{height:145px;max-width:100%;object-fit:contain}
+.specimen-title,.specimen-info,.fish-forms{display:flex;align-items:center;justify-content:center;gap:10px}
+#village-panel-body .specimen-title h3{font-size:22px;margin:0;line-height:1.4;color:var(--rv-wood-dark)}
+.specimen-title span{font-size:12px;color:var(--rv-water-deep);border-left:1px solid var(--pocket-line);padding-left:10px}
+.fish-forms{margin:10px 0 8px;gap:0}
+.fish-forms button{font-size:13px;border-radius:7px 0 0 7px;padding:6px 18px;background:var(--color-sheet)}
+.fish-forms button+button{border-radius:0 7px 7px 0}
+.fish-forms button[aria-pressed=true]{background:var(--rv-water-deep);color:white;border-color:var(--rv-water-deep)}
+.specimen-info{font-size:12px;gap:12px;line-height:22px;white-space:nowrap}
+.fish-difficulty{display:flex;align-items:center;gap:3px}
+.fish-difficulty i{width:5px;height:12px;background:#cdd4c4;border-radius:2px}
+.fish-difficulty i:first-child{margin-left:3px}
+.fish-difficulty i.filled{background:var(--rv-water-deep)}
+.anglers{margin-top:10px}
+.angler{display:grid;grid-template-columns:36px 1fr auto auto;gap:10px;align-items:center;padding:7px 0;border-top:1px dashed #b8c5ad;font-size:13px}
+.angler img{width:34px;height:36px;object-fit:contain}
+.angler strong,.angler small,.stock-controls small{display:block;line-height:1.55}
+.angler small,.stock-controls small,.legacy-catch{color:var(--color-muted);font-size:11px}
+.angler-rare{color:var(--pocket-coin)}
+.fish-folio[data-view=tank] .fish-spread{display:flex;flex-direction:column;align-items:center;background:#edf0e2;padding:14px 18px;gap:12px}
+.tank-art{display:block;width:min(100%,690px);height:auto;aspect-ratio:2.7}
+.fish-folio[data-view=tank] .fish-grid{width:100%;padding:0;gap:6px;grid-template-columns:repeat(9,minmax(0,1fr))}
+.fish-folio[data-view=tank] .fish-slot{font-size:11px;padding:5px 2px 6px;line-height:1.25}
+.fish-folio[data-view=tank] .fish-slot .specimen{max-width:72px}
+.stock-controls{width:100%;border-top:1px solid var(--pocket-line);padding-top:10px}
+.stock-controls strong{font-size:16px;font-weight:600}
+.fish-folio .stock-controls button{min-width:140px;padding:8px 16px;font-size:14px}
+.fish-folio .stock-controls button:hover{background:var(--rv-wood-dark)}
+@media(max-width:760px){
+  .fish-grid{gap:6px;padding:10px}
+  .fish-spread{grid-template-columns:1fr 1fr}
+  .specimen-page{padding:8px 12px}
+  .specimen-info{gap:7px;font-size:11px}
+  .fish-folio[data-view=tank] .fish-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .fish-folio[data-view=tank] .fish-slot{flex-direction:row;flex-wrap:wrap}
+}
+@media(max-width:600px){
+  .village-sheet[data-layout=fish]{width:calc(100% - 12px);max-height:calc(100% - 14px)}
+  .village-sheet[data-layout=fish]>header{padding:0 6px 0 12px}
+  .village-sheet[data-layout=fish]>header h2{font-size:18px}
+  .fish-spread{display:block}
+  .fish-ribbon{padding:0 9px 5px;gap:4px}
+  .fish-ribbon button{font-size:12px;padding-inline:7px;gap:3px}
+  .fish-ribbon button svg{width:17px}
+  .fish-score,.fish-score strong{font-size:12px;gap:4px;white-space:nowrap}
+  .rare-stat{margin-left:5px}
+  .fish-grid,.fish-folio[data-view=tank] .fish-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .fish-folio .fish-slot,.fish-folio[data-view=tank] .fish-slot{flex-direction:column;flex-wrap:nowrap;font-size:12px;padding:3px 2px}
+  .fish-slot .specimen,.fish-folio[data-view=tank] .fish-slot .specimen{width:62px}
+  .species-index{top:3px;left:5px;font-size:9px}
+  .specimen-page{display:grid;align-items:center;grid-template-columns:39% 1fr;border:0;border-top:1px solid var(--pocket-line)}
+  .specimen-plate{grid-row:span 2;height:82px}
+  .specimen-plate .specimen{height:82px}
+  #village-panel-body .specimen-title h3{font-size:16px}
+  .specimen-title{gap:5px}
+  .specimen-title span{font-size:11px;padding-left:5px}
+  .fish-forms{margin:3px 0}
+  .fish-forms button{padding:4px 10px;font-size:12px}
+  .specimen-info,.anglers,.legacy-catch{grid-column:1/-1}
+  .anglers{margin-top:4px}
+  .angler{padding:4px 0;font-size:12px}
+  .fish-folio[data-view=tank] .fish-spread{padding:10px;gap:9px}
+  .stock-controls{padding-top:7px}
+  .fish-folio .stock-controls button{min-width:110px;padding-inline:10px}
+  .village-sheet .pocket-footer.has-fishbook{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:4px}
+  .village-sheet .pocket-footer.has-fishbook button{padding:3px;flex-direction:column;gap:2px;font-size:11px}
+}
+@media(max-height:500px) and (min-width:601px){
+  .fish-folio .fish-slot{padding:4px}
+  .fish-slot .specimen{max-width:68px}
+  .specimen-plate,.specimen-plate .specimen{height:86px}
+  .fish-folio[data-view=tank] .fish-spread{display:grid;grid-template-columns:1.2fr 1fr;gap:6px;padding:8px}
+  .fish-folio[data-view=tank] .fish-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .fish-folio[data-view=tank] .fish-slot .specimen{width:42px}
+  .stock-controls{grid-column:1/-1}
+}

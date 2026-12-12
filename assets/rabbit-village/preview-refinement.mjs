@@ -4,7 +4,7 @@ import { applyCommand, movePlayer, newWorld, publicWorld, migrateWorld } from '.
 export function createPreview(receive){
   if(!['127.0.0.1','localhost'].includes(location.hostname))throw new Error('Local preview only');
   const query=new URLSearchParams(location.search),actor=query.get('user')==='visitor'?null:query.get('user')==='blair'?'125933835':'362587048';
-  const farmReview=query.get('review')==='homestead',craftReview=query.get('review')==='cottage-craft',cottageReview=craftReview||query.get('review')==='cottage-depth',chatReview=query.get('review')==='chat-bubbles',lakesideReview=cottageReview||chatReview||query.get('review')==='lake-details',inGameReview=lakesideReview||query.get('review')==='in-game',gameReview=farmReview||inGameReview||query.get('review')==='game-design',scenario=['new','garden','fishing','inside','lake','gathering','inside-overlap','outside-overlap','window','furniture','lounge','workbench','orders','construction'].includes(query.get('scenario'))?query.get('scenario'):'garden';
+  const farmReview=query.get('review')==='homestead',craftReview=query.get('review')==='cottage-craft',cottageReview=craftReview||query.get('review')==='cottage-depth',chatReview=query.get('review')==='chat-bubbles',lakesideReview=cottageReview||chatReview||query.get('review')==='lake-details',inGameReview=lakesideReview||query.get('review')==='in-game',gameReview=farmReview||inGameReview||query.get('review')==='game-design',scenario=['new','garden','fishing','inside','lake','gathering','inside-overlap','outside-overlap','window','furniture','lounge','workbench','orders','construction','aquarium'].includes(query.get('scenario'))?query.get('scenario'):'garden';
   const KEY=farmReview?'ours-village-homestead-review-v1-'+scenario:cottageReview?'ours-village-cottage-review-'+(craftReview?'v5c':'v4')+'-'+scenario:chatReview?'ours-village-chat-review-v1-'+scenario:lakesideReview?'ours-village-lake-details-v1-'+scenario+'-'+(query.get('motion')==='reduce'?'reduce':'normal'):inGameReview?'ours-village-in-game-v1-'+scenario:gameReview?'ours-village-game-design-v1-'+scenario:'ours-refinement-village-v1';
   let seeded;
   seedPreview(data=>{if(data.type==='world')seeded=data.world;}).start();
@@ -32,7 +32,7 @@ export function createPreview(receive){
       {id:'review-sofa',item:'sofa',x:10,y:4,rotation:1},{id:'review-table',item:'table',x:6,y:3,rotation:0},
       {id:'review-chair',item:'chair',x:5,y:3,rotation:1},{id:'review-rug',item:'rug',x:6,y:5,rotation:0},
     ];
-    if(scenario==='inside'||scenario==='inside-overlap'||(craftReview&&['window','furniture','lounge','workbench','orders','construction'].includes(scenario))){
+    if(scenario==='inside'||scenario==='inside-overlap'||(craftReview&&['window','furniture','lounge','workbench','orders','construction','aquarium'].includes(scenario))){
       Object.assign(seeded.players['362587048'],{zone:'inside',x:7,y:8,heading:Math.PI});
       Object.assign(seeded.players['125933835'],{zone:'inside',x:8.3,y:6.8,heading:0});
       if(scenario==='inside-overlap')Object.assign(seeded.players['125933835'],{x:7.03,y:8.06});
@@ -51,6 +51,21 @@ export function createPreview(receive){
     for(const id of ['potato','corn','strawberry','pumpkin'])seeded.inventory['seed:'+id]=4;
     Object.assign(seeded.players[actor||'362587048'],{zone:'outside',x:scenario==='orders'?14:scenario==='construction'?7.5:11.5,y:scenario==='orders'?17.4:scenario==='construction'?8.7:16.3});
     if(scenario==='construction'){seeded.house={level:0,site:null,furniture:[]};seeded.progress.xp=0;}
+  }
+  if(craftReview&&scenario==='aquarium'){
+    const ella='362587048',blair='125933835';
+    Object.assign(seeded.players[ella],{zone:'inside',x:7,y:2.7,heading:Math.PI});
+    Object.assign(seeded.players[blair],{zone:'inside',x:8.5,y:2.15,heading:Math.PI});
+    seeded.aquarium=['carp','angelfish','catfish','goldfish'];
+    for(const [i,fish] of ['carp','angelfish','catfish','goldfish','trout','perch','minnow','crucian'].entries()){
+      const when=Date.now()-(i+2)*86400000;
+      const record=(count,rare)=>({count,rare,firstAt:when});
+      const entry=seeded.fishBook[fish]={};
+      if(i!==3)entry[ella]=record(i+1,Number(i===0||i===2||i===4));
+      if(i!==2)entry[blair]=record(8-i,Number(i===1||i===3));
+      seeded.inventory['fish:'+fish]=1;
+    }
+    seeded.inventory['rare:trout']=1;
   }
   let storageAvailable=true;
   const read=()=>{try{const saved=JSON.parse(localStorage.getItem(KEY));return saved&&[1,2].includes(saved.version)?migrateWorld(saved):null;}catch{return null;}};

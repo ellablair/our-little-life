@@ -1,11 +1,15 @@
 import { PEOPLE, migrateWorld, newWorld, publicWorld, applyCommand, movePlayer } from '../assets/rabbit-village/model.mjs';
 
+const clientVersion = url => url.searchParams.get('app')==='3' ? 3 : url.searchParams.get('app')==='2' ? 2 : 1;
+const refreshMessage = '家园有新玩法啦，请刷新页面。登录和共享进度都会保留。';
+
 export class RabbitHome {
   constructor(ctx, env) {
     this.ctx = ctx; this.env = env;
     ctx.blockConcurrencyWhile(async () => {
       const saved=await ctx.storage.get('world');this.world=saved?migrateWorld(saved):newWorld();
       if(saved&&saved.version!==this.world.version)await ctx.storage.put({'before-homestead-v2':saved,previous:saved,world:this.world});
+      else if(saved&&!saved.fishBook)await ctx.storage.put({previous:saved,world:this.world});
       for (const ws of ctx.getWebSockets()) {
         const data = ws.deserializeAttachment();
         if (data?.controller && PEOPLE[data.actor] && data.position?.movedAt > this.world.players[data.actor].movedAt) this.world.players[data.actor] = data.position;
@@ -17,10 +21,24 @@ export class RabbitHome {
   broadcast(message) { for (const ws of this.ctx.getWebSockets()) this.send(ws, message); }
   presence() { return Object.keys(PEOPLE).filter(id => this.ctx.getWebSockets().some(ws => { const a = ws.deserializeAttachment(); return a?.actor === id && a.controller && a.expires_at > Date.now(); })); }
   snapshot(actor = null) { return { type: 'world', world: publicWorld(this.world, actor), online: this.presence(), serverTime: Date.now() }; }
-  broadcastWorld() { for (const ws of this.ctx.getWebSockets()) { const identity = ws.deserializeAttachment(); if(this.world.progress?.started&&identity?.appVersion!==2){this.send(ws,{type:'error',code:'update',message:'家园有新玩法啦，请刷新页面。登录和共享进度都会保留。'});try{ws.close(4409,'Refresh for the homestead update');}catch{}continue;} this.send(ws, this.snapshot(identity?.expires_at > Date.now() ? identity.actor : null)); } }
+  needsUpdate(version) {
+    // Legacy clients only know three timing profiles and cannot render a new species.
+    return (version < 2 && this.world.progress.started) || (version < 3 && this.world.progress.fishingStarted);
+  }
+  broadcastWorld() {
+    for (const ws of this.ctx.getWebSockets()) {
+      const identity = ws.deserializeAttachment();
+      if(this.needsUpdate(identity?.appVersion || 1)){
+        this.send(ws,{type:'error',code:'update',message:refreshMessage});
+        try{ws.close(4409,'Refresh for the village update');}catch{}
+        continue;
+      }
+      this.send(ws, this.snapshot(identity?.expires_at > Date.now() ? identity.actor : null));
+    }
+  }
   async fetch(request) {
     const url = new URL(request.url);
-    if (url.pathname === '/world') return this.world.progress?.started&&url.searchParams.get('app')!=='2'?Response.json({error:'家园有新玩法啦，请刷新页面。登录和共享进度都会保留。'},{status:409}):Response.json(this.snapshot(), { headers: { 'Cache-Control': 'no-store' } });
+    if (url.pathname === '/world') return this.needsUpdate(clientVersion(url))?Response.json({error:refreshMessage},{status:409}):Response.json(this.snapshot(), { headers: { 'Cache-Control': 'no-store' } });
     if (url.pathname === '/ticket' && request.method === 'POST') {
       const actor = request.headers.get('X-Home-Actor'), expires_at = Number(request.headers.get('X-Home-Expires'));
       if (!Object.hasOwn(PEOPLE, actor) || expires_at <= Date.now()) return new Response('Unauthorized', { status: 401 });
@@ -46,7 +64,7 @@ export class RabbitHome {
     const pair = new WebSocketPair(), [client, server] = Object.values(pair);
     const controller = identity.actor && !this.ctx.getWebSockets().some(ws => { const a = ws.deserializeAttachment(); return a.actor === identity.actor && a.controller && a.expires_at > Date.now(); });
     this.ctx.acceptWebSocket(server);
-    server.serializeAttachment({ actor: identity.actor || null, expires_at: identity.expires_at || 0, controller: Boolean(controller), lastMessage: 0, appVersion:url.searchParams.get('app')==='2'?2:1 });
+    server.serializeAttachment({ actor: identity.actor || null, expires_at: identity.expires_at || 0, controller: Boolean(controller), lastMessage: 0, appVersion:clientVersion(url) });
     this.send(server, { type: 'identity', user_id: identity.actor || null, controller: Boolean(controller) });
     this.broadcastWorld();
     return new Response(null, { status: 101, webSocket: client, headers: { 'Sec-WebSocket-Protocol': 'rabbit-home.v1' } });
@@ -64,6 +82,7 @@ export class RabbitHome {
         return;
       }
       if (!identity.controller) throw new Error('另一个窗口正在操作。可以选择接管。');
+      if (command.action==='cast' && (identity.appVersion||1)<3) throw new Error(refreshMessage);
       if (command.action === 'move') {
         if (Date.now() - identity.lastMessage < 70) return;
         const player = movePlayer(this.world, identity.actor, command, Date.now());

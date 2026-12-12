@@ -1,9 +1,11 @@
 import { MEMES } from './memes.mjs';
+import { FISH, recordCatch } from './fish-species.mjs';
 import { onShore, startCast, resolveReel } from './fishing-qte.mjs';
 import { messageText, MESSAGE_HISTORY } from './messages.mjs';
 export const PEOPLE = { '125933835': 'Blair', '362587048': 'Ella' };
-export { CROPS, FISH, migrateWorld } from './homestead.mjs';
-import { CROPS, FISH, migrateWorld, applyHomestead, grantXp, upgrade, cropReady, cropDuration, farmRank, salePrice } from './homestead.mjs';
+export { FISH };
+export { CROPS, migrateWorld } from './homestead.mjs';
+import { CROPS, migrateWorld, applyHomestead, grantXp, upgrade, cropReady, cropDuration, farmRank, salePrice } from './homestead.mjs';
 export const FURNITURE = {
   bed: { name: '软软的床', price: 25, w: 2, h: 2 }, table: { name: '小木桌', price: 12, w: 2, h: 1 },
   chair: { name: '靠背椅', price: 6, w: 1, h: 1 }, rug: { name: '花瓣地毯', price: 10, w: 2, h: 2, walkable: true },
@@ -40,7 +42,11 @@ export function blocked(world, zone, x, y) {
 }
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const requireThat = (value, message) => { if (!value) throw new Error(message); };
-export function publicWorld(world, actor = null) { const { recent, messages, ...visible } = world; if (Object.hasOwn(PEOPLE, actor)) visible.messages = messages || []; return structuredClone(visible); }
+export function publicWorld(world, actor = null) {
+  const { recent, messages, fishBook, ...visible } = world;
+  if (Object.hasOwn(PEOPLE, actor)) Object.assign(visible, {messages:messages || [], fishBook});
+  return structuredClone(visible);
+}
 export function movePlayer(world, actor, command, now) {
   requireThat(Object.hasOwn(PEOPLE, actor), '只有 Ella 和 Blair 可以操作。');
   const p = world.players[actor];
@@ -101,6 +107,7 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
       requireThat(onShore(p), '走到湖岸边再抛竿吧。');
       requireThat(!p.fishing || p.fishing.until < now, '鱼漂还在水里。');
       p.fishing = startCast(command.id, now, random);
+      world.progress.fishingStarted = true;
       p.lastReel = null;
       break;
     }
@@ -109,8 +116,26 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
       requireThat(p.fishing?.id === command.castId && onShore(p), '这一竿已经结束了。');
       // A miss is a saved result too. Retrying or mashing cannot recover this cast.
       p.lastReel = resolveReel(p.fishing, command.pressedAt, now);
-      if (p.lastReel.fish) add('fish:' + p.lastReel.fish, 1);
+      if (p.lastReel.fish) recordCatch(world, actor, p.lastReel, now, random);
       p.fishing = null;
+      break;
+    }
+    case 'stock-fish':
+    case 'retrieve-fish': {
+      const id = command.fish;
+      requireThat(world.house.level && p.zone === 'inside', '进小屋后就能照料水族箱。');
+      requireThat(typeof id === 'string' && Object.hasOwn(FISH, id), '请选择一种鱼。');
+      const key = 'rare:' + id, index = world.aquarium.indexOf(id);
+      if (command.action === 'stock-fish') {
+        requireThat(index < 0, '水族箱里已经有这款鱼了。');
+        requireThat(world.inventory[key] > 0, '背包里没有这款稀有鱼。');
+        add(key, -1);
+        world.aquarium.push(id);
+      } else {
+        requireThat(index >= 0, '这条鱼已经回到背包了。');
+        world.aquarium.splice(index, 1);
+        add(key, 1);
+      }
       break;
     }
     case 'sit': { near(BENCH, 3.3); requireThat([0, 1].includes(command.seat) && !Object.entries(world.players).some(([id, player]) => id !== actor && player.zone === 'lakeside' && player.seat === command.seat), '这个座位已经有人啦。'); Object.assign(p, { zone: 'lakeside', seat: command.seat, fishing: null }); break; }

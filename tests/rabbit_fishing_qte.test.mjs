@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { applyCommand, newWorld, movePlayer } from '../assets/rabbit-village/model.mjs';
+import { FISH } from '../assets/rabbit-village/fish-species.mjs';
 import { startCast, fishingAim, resolveReel } from '../assets/rabbit-village/fishing-qte.mjs';
 import { actionFeedback } from '../assets/rabbit-village/gameplay.mjs';
 
@@ -12,8 +13,9 @@ function atLake(){
 }
 
 test('one round trip, two short windows, narrower and faster for more valuable fish',()=>{
-  let previous=Infinity;
-  for(const [random,fish] of [[0,'minnow'],[.5,'carp'],[.999,'perch']]){
+  let previous=Infinity,offset=0;
+  for(const [fish,def] of Object.entries(FISH)){
+    const random=(offset+def.weight/2)/100;offset+=def.weight;
     const cast=startCast('test-cast',10000,()=>random);
     assert.equal(cast.fish,fish);
     let hits=0,windows=0,inside=false;
@@ -24,7 +26,7 @@ test('one round trip, two short windows, narrower and faster for more valuable f
       assert.equal(resolveReel(cast,t,t).fish,aim.hit?fish:null);
     }
     assert.equal(windows,2);
-    assert.ok(hits/2>=240&&hits/2<=445&&hits<previous);
+    assert.ok(Math.abs(hits/2-def.width*def.sweep)<=1&&hits/2>=185&&hits/2<=445&&hits<previous);
     previous=hits;
     const back=cast.until-(cast.until-cast.biteAt)*cast.center/2;
     assert.equal(fishingAim(cast,back).returning,true);
@@ -53,7 +55,7 @@ test('early, late, timeout and replay award nothing, even when retried at the ri
 test('the server accepts ordinary transit lag but bounds future and backdated timing',()=>{
   const w=atLake(),cast=w.players[ella].fishing,t=cast.biteAt+750;
   const reel={action:'catch',id:'reel-once',castId:cast.id,pressedAt:t};
-  const caught=applyCommand(w,ella,reel,t+240);
+  const caught=applyCommand(w,ella,reel,t+240,()=>.5);
   assert.equal(caught.inventory['fish:carp'],1);
   assert.equal(applyCommand(caught,ella,reel,t+250),caught);
   for(const now of [cast.biteAt,t+650,cast.until+1]){

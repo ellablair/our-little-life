@@ -1,12 +1,13 @@
-import { NODES, SITES, SHOP, BENCH, FURNITURE, houseDoor, roomSize, distance } from './model.mjs?v=reel-20261212';
-import { onShore } from './fishing-qte.mjs';
-import {WORKBENCH} from './homestead.mjs';
-import { interactionRange } from './gameplay.mjs?v=reel-20261212';
+import { NODES, SITES, SHOP, BENCH, FURNITURE, houseDoor, roomSize, distance } from './model.mjs?v=fishbook-20261212';
+import { onShore } from './fishing-qte.mjs?v=fishbook-20261212';
+import {WORKBENCH} from './homestead.mjs?v=fishbook-20261212';
+import { interactionRange } from './gameplay.mjs?v=fishbook-20261212';
 
 export function worldTargets(world, actor) {
   if (!world) return [];
   if (world.players[actor]?.zone === 'inside') return [
     { kind: 'exit', title: '小屋门口', x: roomSize(world).w / 2, y: roomSize(world).h - 1 },
+    { kind: 'aquarium', title: '水族箱', x: roomSize(world).w / 2, y: .45 },
     ...world.house.furniture.map(item => ({ kind: 'furniture', title: FURNITURE[item.item].name, x: item.x + .5, y: item.y + .5, item })),
   ];
   return [
@@ -30,11 +31,15 @@ export function nearbyTarget(world, actor, selected = null, time = Date.now()) {
   // A distant map selection gives a walking route, never a remote action prompt.
   if (close(selected) && (selected.kind !== 'fish' || onShore(player))) return selected;
   const reachable = worldTargets(world, actor).filter(t => t.kind !== 'fish' && close(t));
+  // Along the centre of the back wall, prefer the tank over a table behind the player.
+  const tank=reachable.find(t=>t.kind==='aquarium'&&Math.abs(t.x-player.x)<=1.35);
+  if(tank)return tank;
   if (onShore(player)) reachable.push(fish);
   return reachable.sort((a, b) => distance(player, a) - distance(player, b))[0] || null;
 }
 
 export function promptIcon(intent, target) {
+  if(target?.kind==='aquarium')return 'aquarium';
   if(target?.kind==='node'&&target.node?.startsWith('stone-'))return 'pickaxe';
   return ({ fertilize:'seed',cast: 'fish', catch: 'fish', plant: 'seed', water: 'water', harvest: 'harvest', gather: 'gather', enter: 'house', exit: 'exit', sit: 'bench', stand: 'exit', build: 'hammer' })[intent.action]
     || ({ fish: 'fish', plot: 'seed', node: 'gather', site: 'hammer', house: 'house', furniture: 'chair', workbench:'hammer',shop: 'shop', bench: 'bench', exit: 'exit' })[target?.kind] || 'hand';

@@ -3,12 +3,14 @@ import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {CROPS,FISH,FURNITURE} from '../assets/rabbit-village/model.mjs';
+import {FISH_ART_IDS} from '../assets/rabbit-village/fish-art.mjs';
 import {PROJECTS,RECIPES} from '../assets/rabbit-village/homestead.mjs';
 import {PAINTED_ITEMS,PAINTED_SHEETS} from '../assets/rabbit-village/inventory-painted-v1/regions.mjs';
 const base=new URL('../assets/rabbit-village/inventory-painted-v1/',import.meta.url);
 
-test('every real inventory item and construction blueprint has its own painted region',()=>{
- const expected=['wood','stone','coins','fallback',...Object.keys(CROPS).flatMap(id=>['crop:'+id,'seed:'+id]),...Object.keys(FISH).map(id=>'fish:'+id),...Object.keys(FURNITURE).map(id=>'furniture:'+id),...Object.keys(PROJECTS).map(id=>'project:'+id),...Object.values(RECIPES).map(r=>r.output)];
+test('every fish has a dedicated illustration and the existing painted atlases stay complete',()=>{
+ assert.deepEqual([...FISH_ART_IDS].sort(),Object.keys(FISH).sort());
+ const expected=['wood','stone','coins','fallback',...Object.keys(CROPS).flatMap(id=>['crop:'+id,'seed:'+id]),'fish:minnow','fish:perch','fish:carp',...Object.keys(FURNITURE).map(id=>'furniture:'+id),...Object.keys(PROJECTS).map(id=>'project:'+id),...Object.values(RECIPES).map(r=>r.output)];
  const seen=new Map();
  for(const key of new Set(expected)){
   const region=PAINTED_ITEMS[key];assert.ok(region,'Missing painted item: '+key);const sheet=PAINTED_SHEETS[region.sheet];assert.ok(sheet);

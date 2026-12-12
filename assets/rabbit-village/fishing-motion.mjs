@@ -13,7 +13,7 @@ export class FishingMotion{
       if(player.fishing&&(!cast||cast.key!==player.fishing.biteAt))this.casts.set(id,{key:player.fishing.biteAt,started:before?time:-Infinity,target:fishingLanding(player)});
       if(!player.fishing){
         const reel=player.lastReel;
-        if(reel?.fish&&reel.castId===old?.fishing?.id&&player.zone==='outside'&&!this.catches.some(effect=>effect.id===id&&effect.key===reel.castId))this.catches.push({id,key:reel.castId,fishId:reel.fish,x:player.x,y:player.y,from:cast?.target||fishingLanding(old),started:time});
+        if(reel?.fish&&reel.castId===old?.fishing?.id&&player.zone==='outside'&&!this.catches.some(effect=>effect.id===id&&effect.key===reel.castId))this.catches.push({id,key:reel.castId,fishId:reel.fish,rare:reel.rare,x:player.x,y:player.y,from:cast?.target||fishingLanding(old),started:time});
         this.casts.delete(id);
       }
     }
