@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "art_direction_brief": "README.md",
+  "assets": [
+    {
+      "id": "lake-distance",
+      "role": "Shared distant lakeshore behind the 3D window garden",
+      "path": "assets/rabbit-village/cottage-v5/lake-distance.webp",
+      "technical": {
+        "dimensions": "2048x683",
+        "alpha": false,
+        "frames": 1,
+        "filtering": "linear+mipmaps",
+        "color_space": "sRGB",
+        "bytes": 166516
+      },
+      "source": {
+        "kind": "generated edit",
+        "tool": "built-in image_gen.imagegen",
+        "reference": "assets/rabbit-village/forest-v1/lakeside.jpg",
+        "created_at": "2026-12-12",
+        "license": "Generated project art; no third-party stock pack",
+        "prompt_or_source_record": "README.md"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "agent-selected within user art improvement request"
+      }
+    },
+    {
+      "id": "cottage-geometry",
+      "role": "Eight detailed 3D props, exit door, and shared exterior",
+      "paths": [
+        "assets/rabbit-village/interior-forest-v5.mjs",
+        "assets/rabbit-village/cottage-v5/geometry.mjs",
+        "assets/rabbit-village/cottage-v5/garden.mjs"
+      ],
+      "source": {
+        "kind": "authored engine-native geometry",
+        "tool": "three.js 0.187.0",
+        "created_at": "2026-12-12",
+        "license": "Project source; existing repository terms",
+        "prompt_or_source_record": "README.md"
+      },
+      "technical": {
+        "pivot": "saved footprint centre, Y up",
+        "collision": "existing model.mjs footprints",
+        "per_prop_draw_budget": 13,
+        "per_prop_triangle_budget": 10000,
+        "exterior_draw_budget": 12,
+        "exterior_triangle_budget": 110000
+      },
+      "verification": {
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": "agent-selected within user art improvement request"
+      }
+    }
+  ]
+}

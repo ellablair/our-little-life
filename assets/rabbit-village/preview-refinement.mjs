@@ -4,8 +4,8 @@ import { applyCommand, movePlayer, newWorld, publicWorld } from './model.mjs';
 export function createPreview(receive){
   if(!['127.0.0.1','localhost'].includes(location.hostname))throw new Error('Local preview only');
   const query=new URLSearchParams(location.search),actor=query.get('user')==='visitor'?null:query.get('user')==='blair'?'125933835':'362587048';
-  const cottageReview=query.get('review')==='cottage-depth',chatReview=query.get('review')==='chat-bubbles',lakesideReview=cottageReview||chatReview||query.get('review')==='lake-details',inGameReview=lakesideReview||query.get('review')==='in-game',gameReview=inGameReview||query.get('review')==='game-design',scenario=['new','garden','fishing','inside','lake','gathering','inside-overlap','outside-overlap'].includes(query.get('scenario'))?query.get('scenario'):'garden';
-  const KEY=cottageReview?'ours-village-cottage-review-v4-'+scenario:chatReview?'ours-village-chat-review-v1-'+scenario:lakesideReview?'ours-village-lake-details-v1-'+scenario+'-'+(query.get('motion')==='reduce'?'reduce':'normal'):inGameReview?'ours-village-in-game-v1-'+scenario:gameReview?'ours-village-game-design-v1-'+scenario:'ours-refinement-village-v1';
+  const craftReview=query.get('review')==='cottage-craft',cottageReview=craftReview||query.get('review')==='cottage-depth',chatReview=query.get('review')==='chat-bubbles',lakesideReview=cottageReview||chatReview||query.get('review')==='lake-details',inGameReview=lakesideReview||query.get('review')==='in-game',gameReview=inGameReview||query.get('review')==='game-design',scenario=['new','garden','fishing','inside','lake','gathering','inside-overlap','outside-overlap','window','furniture','lounge'].includes(query.get('scenario'))?query.get('scenario'):'garden';
+  const KEY=cottageReview?'ours-village-cottage-review-'+(craftReview?'v5c':'v4')+'-'+scenario:chatReview?'ours-village-chat-review-v1-'+scenario:lakesideReview?'ours-village-lake-details-v1-'+scenario+'-'+(query.get('motion')==='reduce'?'reduce':'normal'):inGameReview?'ours-village-in-game-v1-'+scenario:gameReview?'ours-village-game-design-v1-'+scenario:'ours-refinement-village-v1';
   let seeded;
   seedPreview(data=>{if(data.type==='world')seeded=data.world;}).start();
   if(gameReview){
@@ -32,7 +32,7 @@ export function createPreview(receive){
       {id:'review-sofa',item:'sofa',x:10,y:4,rotation:1},{id:'review-table',item:'table',x:6,y:3,rotation:0},
       {id:'review-chair',item:'chair',x:5,y:3,rotation:1},{id:'review-rug',item:'rug',x:6,y:5,rotation:0},
     ];
-    if(scenario==='inside'||scenario==='inside-overlap'){
+    if(scenario==='inside'||scenario==='inside-overlap'||(craftReview&&['window','furniture','lounge'].includes(scenario))){
       Object.assign(seeded.players['362587048'],{zone:'inside',x:7,y:8,heading:Math.PI});
       Object.assign(seeded.players['125933835'],{zone:'inside',x:8.3,y:6.8,heading:0});
       if(scenario==='inside-overlap')Object.assign(seeded.players['125933835'],{x:7.03,y:8.06});
@@ -40,6 +40,11 @@ export function createPreview(receive){
       Object.assign(seeded.players['362587048'],{zone:'outside',x:17,y:15,heading:0});
       Object.assign(seeded.players['125933835'],{zone:'outside',x:17.06,y:15.25,heading:0});
     }
+  }
+  if(craftReview){
+    Object.assign(seeded.players['125933835'],{zone:'inside',x:11.5,y:8,heading:Math.PI});
+    const viewpoints={window:{x:12,y:2.8,heading:Math.PI},furniture:{x:7,y:5,heading:Math.PI},lounge:{x:12.4,y:5,heading:-Math.PI/2}};
+    if(viewpoints[scenario])Object.assign(seeded.players['362587048'],viewpoints[scenario]);
   }
   let storageAvailable=true;
   const read=()=>{try{const saved=JSON.parse(localStorage.getItem(KEY));return saved?.version===1?saved:null;}catch{return null;}};
