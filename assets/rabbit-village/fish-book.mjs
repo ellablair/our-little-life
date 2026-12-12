@@ -93,13 +93,18 @@ function tankControls({id,inventory,aquarium,inside,built,canPlay,send,travel,bu
 
 export function createFishBook(){
   let selected,rare=false,surface;
+  // The first suggested fish stays selected across stock changes and multiplayer updates.
+  function selection({fishBook:book={},aquarium=[],inventory}){
+    return selected??=ids.find(key=>inventory['rare:'+key]>0)??aquarium[0]??ids.find(key=>book[key])??ids[0];
+  }
   return {
+    selection,
     select(id,special=false){selected=id;rare=special;},
     animate(world,time,reduced){if(surface?.canvas.isConnected)surface.update(world.aquarium,time,reduced);},
     panel({world,tank,inside,canPlay,change,refresh,send,travel,busy,reduced}){
       const {fishBook:book={},aquarium=[],inventory}=world;
       const hasRare=key=>aquarium.includes(key)||inventory['rare:'+key]>0;
-      const id=selected||ids.find(key=>inventory['rare:'+key]>0)||aquarium[0]||ids.find(key=>book[key])||ids[0];
+      const id=selection(world);
       const root=el('div',null,'fish-folio');
       root.dataset.view=tank?'tank':'book';
       root.dataset.scrollKey='fish:'+root.dataset.view;

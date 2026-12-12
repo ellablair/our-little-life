@@ -5,6 +5,7 @@ import {RARE_CHANCE, rollSpecies} from '../assets/rabbit-village/fish-species.mj
 import {itemName,salePrice} from '../assets/rabbit-village/homestead.mjs';
 import {nearbyTarget} from '../assets/rabbit-village/proximity.mjs';
 import {primaryInteraction} from '../assets/rabbit-village/gameplay.mjs';
+import {createFishBook} from '../assets/rabbit-village/fish-book.mjs';
 
 const ella='362587048', blair='125933835';
 let seq=0;
@@ -84,6 +85,20 @@ test('old saves credit only proven catches and never double-count across reloads
   w=act(w,ella,'sell',{item:'fish:minnow',quantity:8});
   assert.equal(w.inventory['fish:minnow'],0);
   assert.equal(migrateWorld(w).fishBook.minnow[blair].count,1);
+});
+
+test('stocking the suggested fish keeps the same fish selected for retrieval',()=>{
+  const book=createFishBook(),w=newWorld();
+  w.aquarium=['carp'];
+  w.inventory['rare:trout']=1;
+  assert.equal(book.selection(w),'trout');
+  w.inventory['rare:trout']=0;
+  w.aquarium.push('trout');
+  assert.equal(book.selection(w),'trout');
+  w.inventory['rare:minnow']=1;
+  assert.equal(book.selection(w),'trout');
+  book.select('carp');
+  assert.equal(book.selection(w),'carp');
 });
 
 test('a neighbouring table never blocks the aquarium prompt in either house size',()=>{
