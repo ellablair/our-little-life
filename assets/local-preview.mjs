@@ -21,3 +21,6 @@ if(resetGame)resetGame.onclick=()=>{try{for(const scenario of ['new','garden','f
 
 const resetInGame=document.getElementById('preview-reset-in-game');
 if(resetInGame)resetInGame.onclick=()=>{try{for(const scenario of ['new','garden','fishing','inside','lake','gathering'])localStorage.removeItem('ours-village-in-game-v1-'+scenario);document.getElementById('preview-reset-status').textContent='Local in-game review scenes reset. Reopen a scene to start again; the real village is unchanged.';}catch{document.getElementById('preview-reset-status').textContent='Device storage is unavailable.';}};
+
+const resetLakeside=document.getElementById('preview-reset-lakeside');
+if(resetLakeside)resetLakeside.onclick=()=>{try{for(const scenario of ['new','garden','fishing','inside','lake','gathering'])for(const motion of ['normal','reduce'])localStorage.removeItem('ours-village-lake-details-v1-'+scenario+'-'+motion);document.getElementById('preview-reset-status').textContent='Local lakeside review scenes reset. The online world is unchanged.';}catch{document.getElementById('preview-reset-status').textContent='Device storage is unavailable.';}};

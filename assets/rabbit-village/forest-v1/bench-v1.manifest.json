@@ -1,0 +1,13 @@
+{
+  "asset": "bench-v1.webp",
+  "source_copy": "bench-v1.png",
+  "purpose": "Two-person lakeside bench on the forest map",
+  "dimensions": [512, 342],
+  "runtime": {"world_width": 3.4, "pivot": [0.5, 0.924], "filtering": "linear", "collision": "unchanged BENCH coordinate and seat reservations"},
+  "source": {"kind": "generated", "tool": "built-in image_gen", "date": "2026-12-11", "record": "../../../editor-auth/rabbit-bench-art.md"},
+  "license": "Original generated project artwork; no third-party asset pack or attribution requirement supplied",
+  "normalization": "Trimmed alpha padding, resized with preserved proportions, added 8px transparent padding; WebP quality 92 with full-quality alpha. Original outputs and PNG retained.",
+  "technical_checks_passed": true,
+  "checks": {"real_alpha": true, "runtime_bytes": 47054, "png_bytes": 213072, "contact_sheet": "inspected"},
+  "approval_status": "local preview; awaiting publication approval"
+}

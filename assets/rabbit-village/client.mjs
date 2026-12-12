@@ -1,5 +1,5 @@
 import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, blocked, distance } from './model.mjs';
-import { WorldRenderer } from './render-forest-v3.mjs?v=gathering-20261211';
+import { WorldRenderer } from './render-forest-v3.mjs?v=lakeside-20261211';
 import { nearbyTarget, worldTargets, promptIcon } from './proximity.mjs';
 import { createChat } from './chat-ui.mjs';
 import { icon } from './ui-icons.mjs';
@@ -9,11 +9,16 @@ import { primaryInteraction, destination, missingCost, actionFeedback, interacti
 const page=document.querySelector('.village-page'),$=id=>document.getElementById(id),canvas=$('village-canvas'),renderer=new WorldRenderer(canvas),panel=$('village-panel-body'),sheet=$('village-sheet');
 const service=new URL(page.dataset.service);
 const preview=page.dataset.preview==='true'&&['localhost','127.0.0.1'].includes(location.hostname);
+if(preview&&new URLSearchParams(location.search).get('motion')==='reduce')renderer.reduced=true;
 let world,userId=null,controller=false,connected=false,restoring=false,socket,credential,previewAdapter,online=[],clockOffset=0,reconnectTimer,retry=0,tab='nearby',selected=null,walkPath=[],placing=null,rotation=0,view3d=null,modeLoading=false,lastSend=0,lastPanel=0,panelSignature='',pending=new Map(),keys=Object.create(null),lastFrame=0,disposed=false,contextSignature='',lastContext=0,feedbackTimer,goalAfterExit=null,fishingPhase='',sheetTarget=null,sheetReturnFocus,promptTarget=null,promptPosition='';
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 const me=()=>world?.players[userId],canPlay=()=>Boolean(controller&&connected&&userId),now=()=>Date.now()+clockOffset;
 function tell(text,error=false){$('village-status').textContent=text;$('village-status').dataset.error=String(error);if(error)showFeedback(text,true);}
-function showFeedback(text,error=false){if(!text)return;const box=$('village-feedback');box.textContent=text;box.dataset.error=String(error);box.hidden=false;clearTimeout(feedbackTimer);if(!matchMedia('(prefers-reduced-motion: reduce)').matches){box.getAnimations().forEach(animation=>animation.cancel());box.animate?.([{opacity:0,transform:'translate(-50%,4px)'},{opacity:1,transform:'translate(-50%,0)'}],{duration:180,easing:'ease-out'});}feedbackTimer=setTimeout(()=>{box.hidden=true;},error?5000:2800);}
+function showFeedback(text,error=false,quiet=false){
+  if(!text)return;const box=$('village-feedback');box.textContent=text;box.dataset.error=String(error);box.classList.toggle('visually-hidden',quiet);box.hidden=false;clearTimeout(feedbackTimer);
+  if(!quiet&&!matchMedia('(prefers-reduced-motion: reduce)').matches){box.getAnimations().forEach(animation=>animation.cancel());box.animate?.([{opacity:0,transform:'translate(-50%,4px)'},{opacity:1,transform:'translate(-50%,0)'}],{duration:180,easing:'ease-out'});}
+  feedbackTimer=setTimeout(()=>{box.hidden=true;},error?5000:2800);
+}
 function clearCredential(){clearSession();credential=null;}
 function renderIdentity(){
   $('village-bag').disabled=!world;$('village-help-tool').disabled=!world;
@@ -25,11 +30,12 @@ function renderIdentity(){
 function accept(data){
   if(data.serverTime)clockOffset=data.serverTime-Date.now();
   if(data.type==='identity'){restoring=false;userId=data.user_id;controller=data.controller;tell(userId?'欢迎回家。':'可以拖动地图观看；Ella 和 Blair 登录后可以一起玩。');renderIdentity();renderPanel(true);return;}
-  if(data.type==='ack'){const input=pending.get(data.id);pending.delete(data.id);chat.ack(input);if(input?.action==='place'&&placing===input.item)placing=null;if(['plant','build','enter','exit'].includes(input?.action)&&!sheet.hidden)closeSheet();showFeedback(actionFeedback(input));renderIdentity();tell(preview?'已保存在本机预览中，线上存档未改动。':'已经保存到我们的共享家园。');return;}
+  if(data.type==='ack'){const input=pending.get(data.id);pending.delete(data.id);chat.ack(input);if(input?.action==='place'&&placing===input.item)placing=null;if(['plant','build','enter','exit'].includes(input?.action)&&!sheet.hidden)closeSheet();showFeedback(actionFeedback(input),false,['cast','catch'].includes(input?.action));renderIdentity();tell(preview?'已保存在本机预览中，线上存档未改动。':'已经保存到我们的共享家园。');return;}
   if(data.type==='error'){chat.reject(pending.get(data.id),data.message);pending.delete(data.id);renderIdentity();if(data.code==='expired'){clearCredential();pending.clear();userId=null;controller=false;socket?.close();}if(data.player&&me()){Object.assign(me(),data.player);walkPath=[];}tell(data.message,true);renderPanel(true);return;}
   if(data.type==='world'){
     if(data.world?.version!==1){tell('这份存档需要更新后的游戏版本。请刷新页面。',true);return;}
     renderer.gatherEffects.observe(world,data.world,performance.now());
+    renderer.fishingMotion.observe(world,data.world,performance.now());
     const old=me(),next=data.world.players[userId];
     if(controller&&old&&next&&old.zone===next.zone&&distance(old,next)<.7&&!blocked(data.world,next.zone,old.x,old.y))Object.assign(next,{x:old.x,y:old.y,heading:old.heading});
     if(old&&next&&old.zone!==next.zone){selected=null;walkPath=[];placing=null;}
@@ -215,7 +221,8 @@ function renderContext(){
 function positionPrompt(){
   const box=$('village-prompt');if(box.hidden||!promptTarget)return;
   const w=canvas.parentElement.clientWidth,h=canvas.parentElement.clientHeight,p=me(),fixed=view3d||p?.zone==='lakeside',t=renderer.transform;
-  const x=fixed?w/2:Math.max(125,Math.min(w-125,t.x+promptTarget.x*t.scale));
+  const anchorX=promptTarget.x+(promptTarget.kind==='fish'?(p.x<=26?-2.2:2.2):0);
+  const x=fixed?w/2:Math.max(125,Math.min(w-125,t.x+anchorX*t.scale));
   const y=fixed?h-160:Math.max(150,Math.min(h-155,t.y+promptTarget.y*t.scale-1.4*t.scale));
   const key=Math.round(x)+','+Math.round(y);if(key!==promptPosition){promptPosition=key;box.style.left=x+'px';box.style.top=y+'px';}
 }
@@ -260,7 +267,7 @@ function frame(time){
     if(view3d&&p.y>roomSize(world).h-.58&&Math.abs(p.x-roomSize(world).w/2)<.7&&![...pending.values()].some(c=>c.action==='exit')){command('exit');keys=Object.create(null);}
     if(time-lastSend>120&&(dx||dy||view3d)){lastSend=time;const input={action:'move',x:p.x,y:p.y,heading:p.heading};if(preview)previewAdapter.move(input);else if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify(input));}
   }
-  if(view3d&&p?.zone==='inside')view3d.draw(world,userId);else renderer.draw(world,userId,selected,time,walkPath);
+  if(view3d&&p?.zone==='inside')view3d.draw(world,userId);else renderer.draw(world,userId,selected,time,walkPath,now());
   positionPrompt();if(time-lastContext>100){lastContext=time;renderContext();}
   if(time-lastPanel>700){lastPanel=time;renderPanel();}}
   requestAnimationFrame(frame);
