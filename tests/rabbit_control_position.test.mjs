@@ -4,6 +4,16 @@ import { placeControl } from '../assets/rabbit-village/control-position.mjs';
 const overlaps=(a,b)=>a.x<b.x+b.width&&a.x+a.width>b.x&&a.y<b.y+b.height&&a.y+a.height>b.y;
 const placed=(rect,bounds,obstacles)=>({...rect,...placeControl(rect,bounds,obstacles)});
 
+test('the phone reel meter leaves the resting float and bite cue visible',()=>{
+  const bounds={width:353,height:613,top:120};
+  const float={x:135,y:275,width:115,height:55},rabbit={x:150,y:390,width:48,height:84};
+  const original={x:18,y:267,width:214,height:118};
+  assert.ok(overlaps(original,float));
+  const meter=placed(original,bounds,[rabbit,float,{x:10,y:477,width:64,height:64}]);
+  assert.ok(meter.y>=bounds.top);
+  assert.ok(!overlaps(meter,float)&&!overlaps(meter,rabbit));
+});
+
 test('a two-line phone message cannot cover the joystick or fishing action',()=>{
   const bounds={width:298,height:461,top:120},chat={x:8,y:263,width:282,height:189};
   const original={x:10,y:236,width:64,height:64};assert.ok(overlaps(original,chat));

@@ -1,5 +1,5 @@
 // Player-facing decisions share the authoritative farming and construction rules.
-import { CROPS, NODES, SHOP, BENCH, SITES, BUILD_COST, roomSize, houseDoor, distance } from './model.mjs?v=homestead-20261212';
+import { CROPS, NODES, SHOP, BENCH, SITES, BUILD_COST, roomSize, houseDoor, distance } from './model.mjs?v=reel-20261212';
 import { WORKBENCH, cropDuration, cropReady, upgrade, itemName, farmRank, projectTarget } from './homestead.mjs';
 export function cropStatus(plot, time) {
   if (!plot.crop) return 'empty';
@@ -49,8 +49,9 @@ export function primaryInteraction(world, actor, target, time = Date.now(), pref
   if (player.zone === 'lakeside') return command('站起来', 'stand', {}, '风景可以慢慢看，另一个座位留给你。');
   const fishing = player.fishing;
   if (fishing && time <= fishing.until) {
-    if (time < fishing.biteAt) return { ...result, label: '等鱼咬钩', hint: '鱼漂轻轻晃 · 还有 ' + seconds(fishing.biteAt - time) + ' 秒', phase: 'waiting', progress: Math.min(1, (fishing.biteAt - time) / 6000) };
-    return { ...command('收竿！', 'catch'), hint: '咬钩啦！按 E 或点收竿 · 剩 ' + ((fishing.until - time) / 1000).toFixed(1) + ' 秒', phase: 'bite', progress: Math.max(0, (fishing.until - time) / (fishing.until - fishing.biteAt)) };
+    if (!fishing.id) return { ...result, label: '等鱼游过', hint: '下一竿试试新玩法。' };
+    if (time < fishing.biteAt) return { ...result, label: '等鱼咬钩', hint: '指针进框时收竿，只有一次机会', phase: 'waiting' };
+    return { ...command('收竿', 'catch', { castId: fishing.id }), hint: '指针进框时按 E 或点收竿', phase: 'bite' };
   }
   if (!target?.kind) return result;
   const range = interactionRange(target.kind);
@@ -72,7 +73,7 @@ export function primaryInteraction(world, actor, target, time = Date.now(), pref
     return remaining > 0 ? { ...result, label: '材料补充中', hint: duration(remaining) + '后可以再收集，先去种菜或钓鱼吧。' }
       : command('收集' + target.title, 'gather', { node: target.node }, '收集 '+(3+upgrade(world,'tools'))+' 份' + target.title + '，放进共享背包。');
   }
-  if (target.kind === 'fish') return command('抛竿', 'cast', {}, fishing ? '鱼儿溜走了，再抛一次竿吧。' : '等鱼漂动起来，再及时收竿。');
+  if (target.kind === 'fish') return command('抛竿', 'cast', {}, '等鱼咬钩，指针进框时收竿。');
   if (target.kind === 'bench') {
     const seat = [0, 1].find(n => !Object.values(world.players).some(p => p.zone === 'lakeside' && p.seat === n));
     return seat == null ? { ...result, label: '长椅坐满啦', hint: '等一只小兔站起来，就能坐下。' } : command('坐在' + (seat ? '右' : '左') + '边', 'sit', { seat }, '两个位置，六片风景。');
@@ -92,5 +93,5 @@ export function primaryInteraction(world, actor, target, time = Date.now(), pref
 export function actionFeedback(input) {
   if (!input) return '';
   if(input.action==='gather')return '材料已放进共享背包';
-  return ({ 'start-project':'合建蓝图已展开，材料可以慢慢投入',contribute:'材料已经投入蓝图','cancel-project':'蓝图已收起，材料都退回共享背包',craft:'制作完成，已经放进共享背包',fertilize:'施好肥啦，这一轮会多收 1 份',deliver:'订单交付啦，报酬和经验已存好',eat:'便当加餐准备好了，两个人的收获都能享用',plant: '种好啦', water: '浇好水啦，等它慢慢长大', harvest: '收获已放进共享背包', catch: '钓到鱼啦！已放进背包', cast: '抛好竿啦，留意鱼漂', buy: '买好啦，已放进背包', sell: '卖出成功，金币已存好', build: '我们的小屋建好啦', upgrade: '小屋扩建好啦', enter: '欢迎回家', exit: '出门走走吧', place: '摆好啦，家又暖了一点', pack: '家具已收回背包', sit: '坐下来，和你看一会儿', stand: '走吧，再去村里转转' })[input.action] || '';
+  return ({ 'start-project':'合建蓝图已展开，材料可以慢慢投入',contribute:'材料已经投入蓝图','cancel-project':'蓝图已收起，材料都退回共享背包',craft:'制作完成，已经放进共享背包',fertilize:'施好肥啦，这一轮会多收 1 份',deliver:'订单交付啦，报酬和经验已存好',eat:'便当加餐准备好了，两个人的收获都能享用',plant: '种好啦', water: '浇好水啦，等它慢慢长大', harvest: '收获已放进共享背包', cast: '抛好竿啦，留意鱼漂', buy: '买好啦，已放进背包', sell: '卖出成功，金币已存好', build: '我们的小屋建好啦', upgrade: '小屋扩建好啦', enter: '欢迎回家', exit: '出门走走吧', place: '摆好啦，家又暖了一点', pack: '家具已收回背包', sit: '坐下来，和你看一会儿', stand: '走吧，再去村里转转' })[input.action] || '';
 }

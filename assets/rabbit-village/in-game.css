@@ -24,7 +24,6 @@
 #village-details{min-height:44px;padding:8px;font-size:12px}
 #village-context-hint{display:block;font-size:11px;line-height:1.5;max-width:24ch;color:var(--color-muted);margin:5px auto 0}
 #village-context-hint:empty{display:none}
-#village-fishing-meter{display:block;width:100%;height:5px;margin-top:6px}
 .village-touch{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:72px;z-index:3;display:flex;align-items:center;gap:8px;padding:0;min-height:0;pointer-events:none}
 .village-stick{display:none;width:78px;height:78px;background:var(--color-sheet);pointer-events:auto}
 .village-stick span{left:17px;top:17px;box-shadow:none;background:var(--color-paper-2)}
@@ -115,6 +114,40 @@
 .village-prompt-actions button{pointer-events:auto}
 .village-target{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #village-context-hint{display:none;position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);width:max-content;margin:0;padding:5px 8px;border-radius:6px;background:var(--color-sheet);max-width:24ch}
-.village-prompt:is(:hover,:focus-within) #village-context-hint,.village-page:is([data-fishing=waiting],[data-fishing=bite]) #village-context-hint{display:block}
-#village-fishing-meter{background:var(--color-sheet);border:1px solid var(--color-sheet);height:7px;margin-top:5px}
+.village-prompt:is(:hover,:focus-within) #village-context-hint{display:block}
 @media(max-width:540px){.village-prompt{padding:0}.village-target{font-size:11px}#village-context-hint{max-width:23ch}}
+
+/* Keep the same touch target from the cast to the return sweep. */
+.village-page:is([data-fishing=waiting],[data-fishing=bite]) .village-prompt{
+  width:min(214px,75vw);padding:9px;border:1px solid var(--rv-wood-dark);border-radius:14px;
+  background:var(--color-sheet);box-shadow:0 3px 0 var(--rv-shadow);
+}
+.village-page:is([data-fishing=waiting],[data-fishing=bite]) #village-context-hint{
+  display:block;position:static;transform:none;width:auto;max-width:none;padding:0;
+  font-size:12px;line-height:18px;color:var(--rv-wood-dark);
+}
+#village-fishing-meter{
+  position:relative;margin:10px 8px 14px;height:12px;border-radius:8px;
+  background:var(--rv-water-deep);box-shadow:inset 0 2px 0 var(--rv-shadow);
+}
+.reel-zone{
+  position:absolute;left:var(--zone-start);width:var(--zone-width);top:-3px;bottom:-3px;
+  border-radius:4px;background:var(--rv-grass-light);border:2px solid var(--color-sheet);
+  outline:1px solid var(--rv-wood-dark);
+}
+.reel-float{
+  position:absolute;left:var(--pointer);top:50%;transform:translate(-50%,-50%);
+  width:10px;height:22px;border:2px solid var(--rv-wood-dark);border-radius:7px;
+  background:linear-gradient(var(--rv-tomato) 50%,var(--color-sheet) 50%);
+}
+.reel-float::after{content:"";position:absolute;top:100%;left:50%;width:2px;height:6px;background:var(--rv-wood-dark);transform:translateX(-50%)}
+.village-page:is([data-fishing=waiting],[data-fishing=bite]) #village-use{
+  width:100%;background:var(--rv-water-deep);border-color:var(--rv-water-deep);color:white;box-shadow:none;transition:none;
+}
+.village-page[data-fishing=waiting] #village-use{opacity:1;color:var(--rv-wood-dark);background:var(--rv-petal);border-color:transparent}
+.village-page[data-fishing=bite] .village-prompt[data-hit=true] #village-use{background:var(--rv-sunlight);border-color:var(--rv-wood-dark);color:var(--rv-wood-dark);font-weight:700}
+.village-prompt[data-hit=true] .reel-zone{background:var(--rv-sunlight);outline-width:2px}
+@media(max-height:500px) and (orientation:landscape){
+  .village-page:is([data-fishing=waiting],[data-fishing=bite]) .village-view-controls button{width:44px;padding:8px}
+  .village-page:is([data-fishing=waiting],[data-fishing=bite]) .village-view-controls button>span{display:none}
+}

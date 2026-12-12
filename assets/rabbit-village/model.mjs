@@ -1,4 +1,5 @@
 import { MEMES } from './memes.mjs';
+import { onShore, startCast, resolveReel } from './fishing-qte.mjs';
 import { messageText, MESSAGE_HISTORY } from './messages.mjs';
 export const PEOPLE = { '125933835': 'Blair', '362587048': 'Ella' };
 export { CROPS, FISH, migrateWorld } from './homestead.mjs';
@@ -47,7 +48,9 @@ export function movePlayer(world, actor, command, now) {
   const { x, y, heading = 0 } = command;
   const limit = Math.min(1.2, Math.max(.15, (now - p.movedAt) / 1000 * 3.5 + .25));
   requireThat(Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(heading) && distance(p, { x, y }) <= limit && !blocked(world, p.zone, x, y), '这里走不过去。');
-  return { ...p, x, y, heading: Math.atan2(Math.sin(heading), Math.cos(heading)), movedAt: now };
+  const next = { ...p, x, y, heading: Math.atan2(Math.sin(heading), Math.cos(heading)), movedAt: now };
+  if (!onShore(next)) next.fishing = null;
+  return next;
 }
 export function applyCommand(current, actor, command, now = Date.now(), random = Math.random) {
   requireThat(Object.hasOwn(PEOPLE, actor), '只有 Ella 和 Blair 可以操作。');
@@ -94,8 +97,22 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
       world.house.furniture.push(item); add('furniture:' + command.item, -1); break;
     }
     case 'pack': { requireThat(p.zone === 'inside', '请先进入小屋。'); const index = world.house.furniture.findIndex(f => f.id === command.furniture); requireThat(index >= 0, '这件家具已经收好了。'); add('furniture:' + world.house.furniture[index].item, 1); world.house.furniture.splice(index, 1); break; }
-    case 'cast': { requireThat(p.zone === 'outside' && p.x > 19 && p.y > 5 && p.y < 19, '走到湖岸边再抛竿吧。'); requireThat(!p.fishing || p.fishing.until < now, '鱼漂还在水里。'); const biteAt = now + 3000 + Math.floor(random() * 3000); p.fishing = { biteAt, until: biteAt + 3500 }; break; }
-    case 'catch': { requireThat(p.fishing && now >= p.fishing.biteAt - 150, '还没咬钩，再等一会儿。'); requireThat(now <= p.fishing.until, '鱼儿溜走了，再抛一次竿吧。'); const fish = Object.keys(FISH)[Math.min(2, Math.floor(random() * 3))]; add('fish:' + fish, 1); p.fishing = null; break; }
+    case 'cast': {
+      requireThat(onShore(p), '走到湖岸边再抛竿吧。');
+      requireThat(!p.fishing || p.fishing.until < now, '鱼漂还在水里。');
+      p.fishing = startCast(command.id, now, random);
+      p.lastReel = null;
+      break;
+    }
+    case 'catch': {
+      requireThat(command.castId, '钓鱼玩法已更新，请刷新页面后重新抛竿。');
+      requireThat(p.fishing?.id === command.castId && onShore(p), '这一竿已经结束了。');
+      // A miss is a saved result too. Retrying or mashing cannot recover this cast.
+      p.lastReel = resolveReel(p.fishing, command.pressedAt, now);
+      if (p.lastReel.fish) add('fish:' + p.lastReel.fish, 1);
+      p.fishing = null;
+      break;
+    }
     case 'sit': { near(BENCH, 3.3); requireThat([0, 1].includes(command.seat) && !Object.entries(world.players).some(([id, player]) => id !== actor && player.zone === 'lakeside' && player.seat === command.seat), '这个座位已经有人啦。'); Object.assign(p, { zone: 'lakeside', seat: command.seat, fishing: null }); break; }
     case 'stand': { requireThat(p.zone === 'lakeside', '已经站起来啦。'); Object.assign(p, { zone: 'outside', x: BENCH.x - .8 + p.seat, y: BENCH.y + 1, seat: null }); break; }
     case 'mood': { requireThat(p.zone === 'lakeside' && MOODS[command.mood], '坐到湖边，再选一片风景吧。'); world.mood = command.mood; break; }

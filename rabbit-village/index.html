@@ -18,8 +18,12 @@ rabbit_village: true
         </div>
         <div id="village-prompt" class="village-prompt" aria-label="附近可以做什么" hidden>
           <strong id="village-target" class="village-target">走近看看</strong>
+          <span id="village-context-hint"></span>
+          <div id="village-fishing-meter" aria-hidden="true" hidden>
+            <span class="reel-zone"></span><span class="reel-float"></span>
+          </div>
           <div class="village-prompt-actions"><button id="village-use" type="button" aria-describedby="village-context-hint" disabled>互动</button><button id="village-details" type="button" hidden>更多</button></div>
-          <span id="village-context-hint"></span><progress id="village-fishing-meter" max="1" value="0" aria-label="钓鱼倒计时" hidden></progress><span id="village-fishing-announcement" class="visually-hidden" role="status" aria-live="polite"></span>
+          <span id="village-fishing-announcement" class="visually-hidden" role="status" aria-live="assertive"></span>
         </div>
         <div class="village-touch" aria-label="移动与互动"><div id="village-stick" class="village-stick" tabindex="0" role="group" aria-label="移动摇杆，拖动移动；也可使用方向键"><span aria-hidden="true"></span></div><button id="village-stop" class="village-quiet" type="button" hidden>停下</button></div>
         <div id="village-placement" class="village-placement" hidden><strong id="village-placement-name">摆放家具</strong><button id="village-rotate" type="button">旋转</button><button id="village-cancel-place" type="button">取消</button></div>

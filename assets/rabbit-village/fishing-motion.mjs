@@ -3,18 +3,17 @@ export function fishingLanding(player){
   const dx=(player.x-26)/5.3,dy=(player.y-11.5)/6.4,length=Math.hypot(dx,dy)||1;
   return {x:26+5.3*dx/length*.65,y:11.5+6.4*dy/length*.65};
 }
-const fishCount=world=>Object.entries(world.inventory).reduce((sum,[key,n])=>sum+(key.startsWith('fish:')?n:0),0);
 
 // These poses follow accepted world updates; they never advance the fishing rules.
 export class FishingMotion{
   constructor(){this.casts=new Map();this.catches=[];}
   observe(before,after,time){
-    const caught=before&&fishCount(after)>fishCount(before);
     for(const[id,player]of Object.entries(after.players)){
       const old=before?.players[id],cast=this.casts.get(id);
       if(player.fishing&&(!cast||cast.key!==player.fishing.biteAt))this.casts.set(id,{key:player.fishing.biteAt,started:before?time:-Infinity,target:fishingLanding(player)});
       if(!player.fishing){
-        if(caught&&old?.fishing&&player.zone==='outside'&&!this.catches.some(effect=>effect.id===id&&effect.key===old.fishing.biteAt))this.catches.push({id,key:old.fishing.biteAt,x:player.x,y:player.y,from:cast?.target||fishingLanding(old),started:time});
+        const reel=player.lastReel;
+        if(reel?.fish&&reel.castId===old?.fishing?.id&&player.zone==='outside'&&!this.catches.some(effect=>effect.id===id&&effect.key===reel.castId))this.catches.push({id,key:reel.castId,fishId:reel.fish,x:player.x,y:player.y,from:cast?.target||fishingLanding(old),started:time});
         this.casts.delete(id);
       }
     }

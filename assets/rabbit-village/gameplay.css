@@ -23,11 +23,6 @@
 .village-primary{display:flex;align-items:center;gap:4px;flex:none}
 #village-use{min-height:48px;min-width:110px;max-width:none;padding:10px 14px;font-size:15px;border-color:var(--color-accent)}
 .village-primary .village-quiet{font-size:13px;min-width:44px;padding:8px}
-#village-fishing-meter{appearance:none;border:0;width:min(100%,280px);height:6px;border-radius:4px;overflow:hidden;background:var(--color-paper-3);accent-color:var(--rv-water-deep)}
-#village-fishing-meter::-webkit-progress-bar{background:var(--color-paper-3)}
-#village-fishing-meter::-webkit-progress-value{background:var(--rv-water-deep)}
-#village-fishing-meter::-moz-progress-bar{background:var(--rv-water-deep)}
-.village-page[data-fishing=bite] #village-use{background:var(--rv-water-deep);border-color:var(--rv-water-deep);color:#fff}
 .village-feedback{position:absolute;z-index:3;left:50%;bottom:18px;transform:translateX(-50%);max-width:calc(100% - 32px);width:max-content;padding:10px 16px;border-radius:8px;background:var(--color-sheet);color:var(--color-ink);font-size:14px;line-height:1.5;box-shadow:var(--shadow-paper);pointer-events:none}
 .village-feedback[data-error=true]{color:var(--color-error)}
 .village-page .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}

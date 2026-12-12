@@ -22,7 +22,9 @@ test('buying, selling and building spend shared resources atomically and retry s
 });
 test('materials regenerate and empty wallets always retain a free fishing path',()=>{
  let w=newWorld();go(w,E,3,5);w=action(w,E,'gather',{node:'wood-1'});assert.equal(w.inventory.wood,3);assert.throws(()=>action(w,E,'gather',{node:'wood-1'}),/长出来/);w=action(w,E,'gather',{node:'wood-1'},1300001);assert.equal(w.inventory.wood,6);
- w.coins=0;go(w,E,20.8,14.8);w=action(w,E,'cast');const {biteAt}=w.players[E].fishing;assert.throws(()=>action(w,E,'catch',{},biteAt-1000),/咬钩/);w=action(w,E,'catch',{},biteAt);assert.equal(w.inventory['fish:carp'],1);assert.throws(()=>action(w,E,'catch',{},biteAt),/咬钩/);
+ w.coins=0;go(w,E,20.8,14.8);w=action(w,E,'cast');const {biteAt,id:castId}=w.players[E].fishing;
+ w=action(w,E,'catch',{castId},biteAt+750);assert.equal(w.inventory['fish:carp'],1);
+ assert.throws(()=>action(w,E,'catch',{castId},biteAt+760),/已经结束/);
 });
 test('the bench has two independent seats and scenery never advances crop time',()=>{
  let w=newWorld();go(w,E,21,19);go(w,B,22,20);w=action(w,E,'sit',{seat:0});assert.throws(()=>action(w,B,'sit',{seat:0}),/有人/);w=action(w,B,'sit',{seat:1});

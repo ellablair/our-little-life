@@ -1,8 +1,8 @@
 // Homestead progression presentation; earlier forest art versions stay intact.
 import { WalkMotion } from './walk-motion.mjs';
 import { GatherEffects } from './gather-effects.mjs?v=homestead-20261212';
-import { FishingMotion } from './fishing-motion.mjs';
-import { CROPS, PEOPLE, SITES, NODES, SHOP, BENCH, FURNITURE, roomSize, footprint } from './model.mjs?v=homestead-20261212';
+import { FishingMotion } from './fishing-motion.mjs?v=reel-20261212';
+import { CROPS, FISH, PEOPLE, SITES, NODES, SHOP, BENCH, FURNITURE, roomSize, footprint } from './model.mjs?v=reel-20261212';
 import {WORKBENCH,PROJECTS,upgrade,cropDuration,projectProgress} from './homestead.mjs';
 import {FarmEffects} from './farm-effects.mjs';
 import { COTTAGE, furnitureBounds, compareDepth, occluders, playerBounds } from './scene-depth.mjs';
@@ -194,7 +194,7 @@ export class WorldRenderer {
     for(const effect of pose.catches){
       g.save();g.globalAlpha=effect.alpha;
       if(effect.showFish){g.save();g.translate(effect.fish.x,effect.fish.y);g.rotate(-.45);this.ellipse(0,0,.25,.12,p['water-light']);g.beginPath();g.moveTo(-.2,0);g.lineTo(-.36,-.15);g.lineTo(-.36,.15);g.closePath();g.fillStyle=p['water-light'];g.fill();this.ellipse(.12,-.025,.025,.025,p['wood-dark']);g.restore();}
-      this.rect(effect.x+.45,effect.y-1.2-effect.lift,1.3,.5,.12,p.paper);this.label('鱼儿 +1',effect.x+1.1,effect.y-.85-effect.lift,.3,p['wood-dark']);g.restore();
+      this.rect(effect.x+.45,effect.y-1.2-effect.lift,1.7,.5,.12,p.paper);this.label(FISH[effect.fishId].name+' +1',effect.x+1.3,effect.y-.85-effect.lift,.3,p['wood-dark']);g.restore();
     }
   }
 
@@ -309,6 +309,9 @@ export class WorldRenderer {
       const player=world.players[actor];g.save();g.lineWidth=.075;g.strokeStyle=p.paper;g.setLineDash([.15,.14]);g.beginPath();g.moveTo(player.x,player.y);for(const step of path)g.lineTo(step.x,step.y);g.stroke();g.restore();
     }
     const fishing=this.fishingMotion.sample(world,time,serverTime,this.reduced);
+    // Reserve the final float and its bite cue even during the casting animation.
+    const landing=fishing.casts.find(c=>c.id===actor)?.target;
+    this.floatRect=landing&&{x:tx+(landing.x-1.55)*scale,y:ty+(landing.y-1)*scale,width:3.1*scale,height:1.45*scale};
     const players=Object.entries(world.players).filter(([,player])=>player.zone===(inside?'inside':'outside')),poses=new Map();
     this.playerRects=players.map(([,player])=>({x:tx+(player.x-.6)*scale,y:ty+(player.y-1.5)*scale,width:1.2*scale,height:2.15*scale}));
     for(const [id,player] of players){const cast=fishing.casts.find(c=>c.id===id),body=cast?{...player,heading:cast.heading}:player,pose=this.walkMotion.sample(id,player,time,this.reduced);poses.set(id,{body,pose});scene.push({key:'player:'+id,depth:player.y+.13,bounds:playerBounds(player),draw:()=>this.bunny(body,id,1,false,time,pose)});}
