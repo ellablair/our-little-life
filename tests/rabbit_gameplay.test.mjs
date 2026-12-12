@@ -24,7 +24,7 @@ test('fishing gates the catch window precisely, including late attempts',()=>{
  move(w,18.9,14.8);assert.ok(primaryInteraction(w,E,target,time+7000).route,'walk to the valid shore before casting');
 });
 test('missing resources and seeds explain a next step without spending anything',()=>{
- const w=newWorld();move(w,7.5,8.7);const site={kind:'site',site:0,title:'小屋空地 1',x:7.5,y:8.7};assert.match(missingCost(w,{coins:30,wood:20,stone:10}),/10 金币、20 木头、10 石头/);assert.equal(primaryInteraction(w,E,site,time).enabled,false);
+ const w=newWorld();move(w,7.5,8.7);const site={kind:'site',site:0,title:'小屋空地 1',x:7.5,y:8.7};assert.match(missingCost(w,{coins:30,wood:20,stone:10}),/10 兔兔币、20 木头、10 石头/);assert.equal(primaryInteraction(w,E,site,time).enabled,false);
  for(const key of Object.keys(w.inventory))if(key.startsWith('seed:'))w.inventory[key]=0;move(w,5,11);assert.deepEqual(primaryInteraction(w,E,{kind:'plot',plot:0,x:5,y:11},time).route,{...SHOP,kind:'shop',title:'种子铺'});
  assert.equal(primaryInteraction(w,'visitor',site,time).enabled,false);
 });

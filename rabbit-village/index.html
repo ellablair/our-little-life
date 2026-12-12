@@ -14,7 +14,10 @@ rabbit_village: true
         <div class="village-hud" aria-label="家园状态">
           <div class="village-hud-status"><span id="village-connection" role="status">正在连接家园…</span><span id="village-presence">Ella 与 Blair 的共享家园</span><div class="village-login"><button id="village-signin" class="button" type="button">和你一起种田</button><button id="village-signout" class="village-quiet" hidden type="button">退出登录</button><button class="village-quiet" id="village-takeover" hidden type="button">在此窗口操作</button></div></div>
           <div class="village-view-controls"><button id="village-bag" type="button" aria-label="背包">背包</button><button id="village-home-tool" hidden type="button" aria-label="布置小屋">布置</button><button id="village-help-tool" type="button" aria-label="家园小手册">帮助</button><button id="village-view" type="button" hidden>3D 第一视角</button><button id="village-fullscreen" type="button">全屏</button></div>
-          <span id="village-wallet">金币待连接</span>
+          <span id="village-wallet">
+            <span class="village-wallet-coin"><img src="../assets/rabbit-village/rabbit-coin.svg" width="28" height="28" alt="">兔兔币 <strong id="village-coin-balance">待连接</strong></span>
+            <span id="village-wallet-materials"></span>
+          </span>
         </div>
         <div id="village-prompt" class="village-prompt" aria-label="附近可以做什么" hidden>
           <strong id="village-target" class="village-target">走近看看</strong>

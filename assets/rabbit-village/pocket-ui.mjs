@@ -8,11 +8,16 @@ export function control(text,run,{enabled=true,key,icon,primary=false}={}){
 }
 export const uiState=()=>({selected:{},quantities:{}});
 export function resourceIcon(key){return itemArt(key);}
-export function metric(icon,label,value){const n=el('span',null,'pocket-metric');n.append(menuIcon(icon),el('span',label),el('strong',String(value)));return n;}
+export function metric(icon,label,value){
+ const n=el('span',null,'pocket-metric');
+ n.append(menuIcon(icon),el('span',label),el('strong',String(value)));
+ if(icon==='coin'&&label!==itemName('coins'))n.append(el('span',itemName('coins')));
+ return n;
+}
 export function overview(world){
  const n=el('div',null,'pocket-overview'),level=farmRank(world),xp=world.progress?.xp||0,base=rankThreshold(level),end=rankThreshold(level+1),rank=el('span',null,'pocket-rank');
  rank.append(menuIcon('home'),el('strong','Lv.'+level));const meter=el('progress');meter.max=end-base;meter.value=xp-base;meter.setAttribute('aria-label','家园等级进度 '+(xp-base)+' / '+(end-base));rank.append(meter);rank.title='下一级还需 '+(end-xp)+' 经验';
- n.append(rank,metric('coin','金币',world.coins));if(world.progress?.mealHarvests)n.append(metric('meals','加餐',world.progress.mealHarvests));return n;
+ n.append(rank,metric('coin',itemName('coins'),world.coins));if(world.progress?.mealHarvests)n.append(metric('meals','加餐',world.progress.mealHarvests));return n;
 }
 export function costs(world,cost,{paid,contribute,enabled=true,prefix='需要'}={}){
  const wrap=el('div',null,'pocket-costs');wrap.setAttribute('role','group');wrap.setAttribute('aria-label',prefix+'材料');
@@ -43,7 +48,8 @@ export function collection({id,title,world,categories,section,change,items,state
  const selected=items.find(item=>item.key===state.selected[section])||items.find(item=>item.state==='active')||items.find(item=>!['done','locked'].includes(item.state))||items[0];if(selected)state.selected[section]=selected.key;info.dataset.scrollKey=id+':'+section+':detail:'+selected?.key;
  const buttons=[];
  for(const item of items){
-  const b=control('',()=>{state.selected[section]=item.key;refresh();},{key:id+':item:'+item.key});b.className='pocket-tile';b.dataset.itemKey=item.key;b.dataset.state=item.state||'';b.setAttribute('aria-pressed',String(item===selected));b.setAttribute('aria-label',(item.accessibleName||item.title)+(item.count!=null?'，'+item.count:'')+({locked:'，未解锁',done:'，已完成',ready:'，可交付',preferred:'，常用种子',active:'，合建中'}[item.state]||''));b.title=item.accessibleName||item.title;b.tabIndex=item===selected?0:-1;
+  const coinPrice=item.metaIcon==='coin'?('，'+(section==='orders'?'报酬':'单价')+' '+item.meta+' '+itemName('coins')):'';
+  const b=control('',()=>{state.selected[section]=item.key;refresh();},{key:id+':item:'+item.key});b.className='pocket-tile';b.dataset.itemKey=item.key;b.dataset.state=item.state||'';b.setAttribute('aria-pressed',String(item===selected));b.setAttribute('aria-label',(item.accessibleName||item.title)+(item.count!=null?'，'+item.count:'')+coinPrice+({locked:'，未解锁',done:'，已完成',ready:'，可交付',preferred:'，常用种子',active:'，合建中'}[item.state]||''));b.title=item.accessibleName||item.title;b.tabIndex=item===selected?0:-1;
   b.replaceChildren(itemArt(item.art||item.key));if(item.count!=null)b.append(el('span',String(item.count),'pocket-count'));b.append(el('span',item.title,'pocket-tile-name'));
   if(item.meta!=null){const meta=el('span',null,'pocket-tile-meta');if(item.metaIcon)meta.append(menuIcon(item.metaIcon));meta.append(el('span',String(item.meta)));b.append(meta);}
   if(item.state){const badge=el('span',null,'pocket-badge');badge.append(menuIcon(item.state==='locked'?'lock':item.state==='active'?'projects':'check'));b.append(badge);}buttons.push(b);grid.append(b);

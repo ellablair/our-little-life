@@ -71,7 +71,7 @@ export function workbenchPanel(options){
    if(reason)n.append(notice(reason));else if(!affordable(world,multiple(recipe.cost,q.value)))n.append(notice('材料不足，先去收集一些。'));
    n.append(close?control('制作 ×'+(recipe.count*q.value),()=>send('craft',{recipe:id,quantity:q.value}),{enabled:canPlay&&!reason&&affordable(world,multiple(recipe.cost,q.value)),key:'workbench:craft:'+id,icon:'recipes',primary:true}):control('走到建设台',()=>travel('workbench'),{enabled:canPlay,key:'workbench:travel',icon:'arrow',primary:true}));
   }else{
-   const crop=CROPS[id];n.append(hero('crop:'+id,crop.name,crop.repeat?'收获后会再长 '+crop.repeat+' 轮，无需重新播种。':'浇水后开始生长，成熟后一直等你来收。'),stats(metric('clock','生长',growText(crop)),metric('coin','种子',crop.buy),metric('sell','售价',crop.sell),metric('harvest','已收获',world.progress.harvests[id]||0)));
+   const crop=CROPS[id];n.append(hero('crop:'+id,crop.name,crop.repeat?'收获后会再长 '+crop.repeat+' 轮，无需重新播种。':'浇水后开始生长，成熟后一直等你来收。'),stats(metric('clock','生长',growText(crop)),metric('coin','种子单价',crop.buy),metric('coin','售价',crop.sell),metric('harvest','已收获',world.progress.harvests[id]||0)));
    if(rank<crop.rank)n.append(notice('家园 Lv'+crop.rank+' 解锁。'));
   }
   return n;
@@ -96,7 +96,7 @@ export function shopPanel(options){
   const crop=CROPS[id],def=kind==='furniture'?furniture[id]:crop,price=section==='sell'?salePrice(item.key):kind==='seed'?crop.buy:def.price,locked=kind==='seed'&&rank<crop.rank;
   n.append(hero(item.key,item.title,kind==='seed'?growText(crop)+'，成熟后不会枯萎。':kind==='furniture'?'买好后收进共享背包，回小屋摆放。':'把这次收获，换成下一次期待。'));
   const q=quantity(state,'shop:'+section+':'+item.key,section==='sell'?item.count:20,refresh);n.append(q.node,stats(metric('bag','拥有',world.inventory[item.key]||0),metric('coin',section==='sell'?'获得':'合计',price*q.value)));
-  if(locked)n.append(notice('家园 Lv'+crop.rank+' 解锁。'));else if(section!=='sell'&&world.coins<price*q.value)n.append(notice('金币不足。'));
+  if(locked)n.append(notice('家园 Lv'+crop.rank+' 解锁。'));else if(section!=='sell'&&world.coins<price*q.value)n.append(notice('兔兔币不足。'));
   if(!close)n.append(control('走到种子铺',()=>travel('shop'),{enabled:canPlay,key:'shop:travel',icon:'arrow',primary:true}));
   else if(section==='sell')n.append(actions(control('卖出 ×'+q.value,()=>send('sell',{item:item.key,quantity:q.value}),{enabled:canPlay,key:'shop:sell:'+item.key,icon:'sell',primary:true}),control('全部卖出',()=>send('sell',{item:item.key,quantity:item.count}),{enabled:canPlay,key:'shop:sell-all:'+item.key})));
   else n.append(control('购买 ×'+q.value,()=>send('buy',{item:item.key,quantity:q.value}),{enabled:canPlay&&!locked&&world.coins>=price*q.value,key:'shop:buy:'+item.key,icon:'bag',primary:true}));

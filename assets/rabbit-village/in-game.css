@@ -15,7 +15,10 @@
 .village-hud .village-login .button{min-height:38px;padding:6px 14px;font-size:12px}
 .village-view-controls{position:static;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:420px;pointer-events:auto}
 .village-view-controls button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:9px 12px;box-shadow:none;font-size:13px;background:var(--color-sheet)}
-#village-wallet{grid-column:1/-1;order:initial;width:max-content;max-width:100%;padding:6px 12px;border-radius:8px;background:var(--color-sheet);border:1px solid var(--color-rule);font-size:12px;color:var(--color-ink);font-variant-numeric:tabular-nums;line-height:1.4}
+#village-wallet{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;grid-column:1/-1;order:initial;width:max-content;max-width:100%;padding:6px 12px;border-radius:8px;background:var(--color-sheet);border:1px solid var(--color-rule);font-size:12px;color:var(--color-ink);font-variant-numeric:tabular-nums;line-height:1.4}
+.village-wallet-coin{display:inline-flex;align-items:center;gap:5px;color:#704817}
+.village-wallet-coin img{display:block;flex:none;width:28px;height:28px}
+#village-wallet-materials:empty{display:none}
 .village-prompt{position:absolute;z-index:2;max-width:242px;width:max-content;padding:8px;border:1px solid var(--color-rule);border-radius:10px;background:var(--color-sheet);transform:translate(-50%,-100%);text-align:center}
 .village-target{font-size:11px;color:var(--color-muted);font-weight:400;display:block;margin-bottom:4px;max-width:none}
 .village-prompt-actions{display:flex;align-items:center;justify-content:center;gap:6px}

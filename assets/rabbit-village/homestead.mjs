@@ -32,7 +32,7 @@ export const RECIPES={
   salad:{name:'双人沙拉',cost:{'crop:lettuce':2,'crop:tomato':1},output:'meal:salad',count:1,rank:2,kitchen:true,sell:55,servings:6},
   berryjam:{name:'草莓果酱',cost:{'crop:strawberry':3},output:'meal:berryjam',count:1,rank:3,kitchen:true,sell:48,servings:6},
 };
-const labels={wood:'木头',stone:'石头',coins:'金币','material:plank':'木板','material:glass':'玻璃','supply:compost':'堆肥'};
+const labels={wood:'木头',stone:'石头',coins:'兔兔币','material:plank':'木板','material:glass':'玻璃','supply:compost':'堆肥'};
 export function itemName(key){const [kind,id]=key.split(':');return labels[key]||(kind==='seed'?CROPS[id]?.name+'种子':kind==='crop'?CROPS[id]?.name:kind==='fish'?FISH[id]?.name:kind==='rare'?FISH[id]?.rareName:kind==='meal'?RECIPES[id]?.name:null)||key;}
 export function salePrice(key){const[kind,id]=key.split(':');return(kind==='crop'?CROPS[id]:kind==='fish'?FISH[id]:kind==='meal'?RECIPES[id]:null)?.sell||0;}
 export const rankThreshold=level=>(level-1)*level*12;
