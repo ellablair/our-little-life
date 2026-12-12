@@ -1,5 +1,5 @@
 import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, blocked, distance } from './model.mjs?v=reel-20261212';
-import { WorldRenderer } from './render-forest-v6.mjs?v=reel-20261212';
+import { WorldRenderer } from './render-forest-v6.mjs?v=ella-size-20261212';
 import { nearbyTarget, worldTargets, promptIcon } from './proximity.mjs?v=reel-20261212';
 import { createChat } from './chat-ui.mjs?v=chat-20261211';
 import { placeControl } from './control-position.mjs';
