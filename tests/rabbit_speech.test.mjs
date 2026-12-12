@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SpeechMessages } from '../assets/rabbit-village/speech-messages.mjs';
 import { newWorld } from '../assets/rabbit-village/model.mjs';
-import { WorldRenderer } from '../assets/rabbit-village/render-forest-v3.mjs';
-import { InteriorView } from '../assets/rabbit-village/interior-forest-v3.mjs';
+import { WorldRenderer } from '../assets/rabbit-village/render-forest-v4.mjs';
+import { InteriorView } from '../assets/rabbit-village/interior-forest-v4.mjs';
 import * as THREE from '../assets/rabbit-village/vendor/three.module.js';
 const E='362587048',B='125933835',line=(id,actor,text,createdAt)=>({id,actor,text,createdAt});
 

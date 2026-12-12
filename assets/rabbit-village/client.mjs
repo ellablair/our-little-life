@@ -1,5 +1,5 @@
 import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, blocked, distance } from './model.mjs';
-import { WorldRenderer } from './render-forest-v3.mjs?v=chat-20261211';
+import { WorldRenderer } from './render-forest-v4.mjs?v=cottage-20261211';
 import { nearbyTarget, worldTargets, promptIcon } from './proximity.mjs?v=gather-ready-20261211';
 import { createChat } from './chat-ui.mjs?v=chat-20261211';
 import { placeControl } from './control-position.mjs';
@@ -171,7 +171,7 @@ function renderPanel(force=false){
   if(focused)[...panel.querySelectorAll('button')].find(b=>b.textContent===focused&&!b.disabled)?.focus({preventScroll:true});
 }
 function stop3D(message){view3d?.dispose();view3d=null;$('village-three').hidden=true;canvas.hidden=false;labelButton($('village-view'),'3D 第一视角','house');$('village-controls').textContent='方向键 / WASD 移动，E 互动；点击地图选择物品。访客可以拖动地图观看。';if(message)tell(message,true);}
-$('village-view').addEventListener('click',async()=>{if(view3d){stop3D();return;}if(modeLoading||placing||me()?.zone!=='inside')return;modeLoading=true;$('village-view').disabled=true;$('village-view').setAttribute('aria-busy','true');try{const {InteriorView}=await import('./interior-forest-v3.mjs?v=chat-20261211');if(me()?.zone!=='inside')return;view3d=new InteriorView($('village-three'),stop3D);view3d.yaw=me().heading;canvas.hidden=true;$('village-three').hidden=false;labelButton($('village-view'),'返回 2D','house');$('village-controls').textContent='WASD 移动，点击画面用鼠标看四周，Escape 释放鼠标。手机拖动右侧看四周。';view3d.renderer.domElement.focus({preventScroll:true});}catch{stop3D('这台设备暂时不能打开 3D，仍可继续玩 2D。');}finally{modeLoading=false;$('village-view').disabled=false;$('village-view').removeAttribute('aria-busy');}});
+$('village-view').addEventListener('click',async()=>{if(view3d){stop3D();return;}if(modeLoading||placing||me()?.zone!=='inside')return;modeLoading=true;$('village-view').disabled=true;$('village-view').setAttribute('aria-busy','true');try{const {InteriorView}=await import('./interior-forest-v4.mjs?v=cottage-20261211');if(me()?.zone!=='inside')return;view3d=new InteriorView($('village-three'),stop3D);view3d.yaw=me().heading;canvas.hidden=true;$('village-three').hidden=false;labelButton($('village-view'),'返回 2D','house');$('village-controls').textContent='WASD 移动，点击画面用鼠标看四周，Escape 释放鼠标。手机拖动右侧看四周。';view3d.renderer.domElement.focus({preventScroll:true});}catch{stop3D('这台设备暂时不能打开 3D，仍可继续玩 2D。');}finally{modeLoading=false;$('village-view').disabled=false;$('village-view').removeAttribute('aria-busy');}});
 const stage=page.querySelector('.village-stage');
 let focusReturn;
 function focusMode(active){
@@ -224,6 +224,7 @@ function positionPrompt(){
   const parent=canvas.parentElement,w=parent.clientWidth,h=parent.clientHeight,hud=parent.querySelector('.village-hud'),chat=$('village-chat'),touch=parent.querySelector('.village-touch');
   const viewport=window.visualViewport,parentBox=parent.getBoundingClientRect(),visibleHeight=Math.max(150,Math.min(h,viewport?viewport.offsetTop+viewport.height-parentBox.top:h)),toggle=$('village-chat-toggle').getBoundingClientRect();
   const bounds={width:w,height:visibleHeight,left:hud.offsetLeft,right:w-hud.offsetLeft-hud.offsetWidth,top:hud.offsetTop+hud.offsetHeight+8},obstacles=[{x:chat.offsetLeft,y:chat.offsetTop,width:chat.offsetWidth,height:chat.offsetHeight},{x:toggle.x-parentBox.x,y:toggle.y-parentBox.y,width:toggle.width,height:toggle.height}].filter(rect=>rect.width&&rect.height);
+  if(!view3d&&me()?.zone!=='lakeside')obstacles.push(...(renderer.playerRects||[]));
   if(touch.offsetWidth&&touch.offsetHeight){
     const rect={x:touch.offsetLeft,y:touch.offsetTop,width:touch.offsetWidth,height:touch.offsetHeight},point=placeControl(rect,bounds,obstacles),transform=`translate(${point.x-rect.x}px,${point.y-rect.y}px)`;
     if(touch.style.transform!==transform)touch.style.transform=transform;

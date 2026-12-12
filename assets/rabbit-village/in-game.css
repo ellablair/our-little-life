@@ -99,6 +99,15 @@
  .village-feedback{bottom:170px;font-size:12px}
 }
 @media(max-height:650px){.village-heading p{display:none}.village-canvas-wrap{height:clamp(310px,calc(100dvh - 105px),700px)}}
+@media(max-width:700px) and (max-height:500px){
+ .village-view-controls{max-width:220px;gap:4px}
+ .village-view-controls button{width:44px;padding:8px}
+ .village-view-controls button>span{display:none}
+ .village-hud-status{padding:5px 8px;font-size:11px;line-height:1.4}
+ #village-presence{font-size:10px}
+ .village-hud .village-login button{min-height:28px;font-size:10px;padding:2px}
+ #village-wallet{font-size:11px;padding:5px 8px}
+}
 @media(prefers-reduced-motion:reduce){.village-page button{transition:none}}
 
 /* A prompt is an action in the world; its empty area never intercepts map input. */
