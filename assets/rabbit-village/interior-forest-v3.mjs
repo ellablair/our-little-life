@@ -1,5 +1,6 @@
 // Separate forest spirit models; the earlier rabbit models are retained.
 import { WalkMotion } from './walk-motion.mjs';
+import { bindInteriorLook } from './interior-look.mjs';
 import * as THREE from './vendor/three.module.js';
 import { FURNITURE, roomSize, footprint, PEOPLE } from './model.mjs';
 import { gamePalette } from './render-forest-v3.mjs';
@@ -9,18 +10,16 @@ export class InteriorView {
     this.walkMotion=new WalkMotion();this.reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;this.host=host;this.p=gamePalette();this.yaw=0;this.pitch=-.06;this.signature='';this.models=new Map();this.resources=[];this.roomResources=[];this.materials=new Map();
     this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
     this.renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.15;
-    this.renderer.domElement.tabIndex=0;this.renderer.domElement.setAttribute('aria-label','小屋第一视角。WASD 移动，点击画面看四周，Escape 释放鼠标。');host.replaceChildren(this.renderer.domElement);
+    this.renderer.domElement.tabIndex=0;this.renderer.domElement.setAttribute('aria-label','小屋第一视角。WASD 移动，触控板按住拖动或点击后移动指针看四周，Escape 释放指针。');host.replaceChildren(this.renderer.domElement);
     this.scene=new THREE.Scene();this.scene.background=new THREE.Color(this.p.wall);
     this.camera=new THREE.PerspectiveCamera(65,1,.04,65);this.camera.rotation.order='YXZ';
     this.scene.add(new THREE.HemisphereLight(this.p.curtain,this.p.wood,2.3));const sun=new THREE.DirectionalLight(this.p.sunlight,3.2);sun.position.set(3,7,-3);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:.5,far:35});sun.shadow.bias=-.0002;sun.shadow.normalBias=.03;sun.target.position.set(7,0,6);this.scene.add(sun,sun.target);
     this.room=new THREE.Group();this.scene.add(this.room);this.players=new THREE.Group();this.scene.add(this.players);
     this.woodTexture=this.texture('wood');this.clothTexture=this.texture('cloth');this.rugTexture=this.texture('rug');this.furTexture=this.texture('fur');
     this.windowTexture=new THREE.TextureLoader().load(new URL('./forest-v1/lakeside.jpg',import.meta.url).href);this.windowTexture.colorSpace=THREE.SRGBColorSpace;this.resources.push(this.windowTexture);this.windowMaterial=new THREE.MeshBasicMaterial({map:this.windowTexture,toneMapped:false});this.resources.push(this.windowMaterial);
-    this.onMove=e=>{if(document.pointerLockElement===this.renderer.domElement){this.yaw-=e.movementX*.0025;this.pitch=Math.max(-1.1,Math.min(1.1,this.pitch-e.movementY*.0025));}};
-    this.onDown=e=>{this.drag={x:e.clientX,y:e.clientY,id:e.pointerId};if(e.pointerType==='mouse'&&!document.pointerLockElement)this.renderer.domElement.requestPointerLock?.().catch?.(()=>{});if(e.pointerType!=='mouse')this.renderer.domElement.setPointerCapture(e.pointerId);};
-    this.onDrag=e=>{if(this.drag?.id===e.pointerId&&document.pointerLockElement!==this.renderer.domElement){this.yaw-=(e.clientX-this.drag.x)*.006;this.pitch=Math.max(-1.1,Math.min(1.1,this.pitch-(e.clientY-this.drag.y)*.006));this.drag={x:e.clientX,y:e.clientY,id:e.pointerId};}};
-    this.onUp=()=>{this.drag=null;};this.onLost=e=>{e.preventDefault();onFailure('3D 画面暂时不可用，已经安全返回 2D。');};
-    const c=this.renderer.domElement;c.addEventListener('pointerdown',this.onDown);c.addEventListener('pointermove',this.onDrag);c.addEventListener('pointerup',this.onUp);c.addEventListener('pointercancel',this.onUp);c.addEventListener('webglcontextlost',this.onLost);
+    this.lookControls=bindInteriorLook(this.renderer.domElement,this);
+    this.onLost=e=>{e.preventDefault();onFailure('3D 画面暂时不可用，已经安全返回 2D。');};
+    this.renderer.domElement.addEventListener('webglcontextlost',this.onLost);
   }
   texture(kind){
     // Small code-native material patterns; scenery remains the original painted asset.
@@ -101,5 +100,5 @@ export class InteriorView {
     const point=new THREE.Vector3(player.x,id==='362587048'?1.65:1.32,player.y).project(this.camera);if(point.z<-1||point.z>1||Math.abs(point.x)>1||Math.abs(point.y)>1)return null;
     return{x:(point.x+1)*this.host.clientWidth/2,y:(1-point.y)*this.host.clientHeight/2};
   }
-  dispose(){if(document.pointerLockElement===this.renderer.domElement)document.exitPointerLock();document.removeEventListener('mousemove',this.onMove);this.renderer.domElement.removeEventListener('webglcontextlost',this.onLost);for(const item of [...this.roomResources,...this.resources])item.dispose?.();this.renderer.dispose();this.host.replaceChildren();}
+  dispose(){this.lookControls.dispose();this.renderer.domElement.removeEventListener('webglcontextlost',this.onLost);for(const item of [...this.roomResources,...this.resources])item.dispose?.();this.renderer.dispose();this.host.replaceChildren();}
 }
