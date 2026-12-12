@@ -1,6 +1,6 @@
 import { CROPS, RECIPES, PROJECTS, WORKBENCH, farmRank, rankThreshold, upgrade, itemName, salePrice, affordable, projectQuote, projectProgress, projectTarget } from './homestead.mjs';
-import { el, control, uiState, collection, overview, costs, hero, metric, quantity, notice } from './pocket-ui.mjs?v=pocket-20261212';
-import { itemArt, menuIcon } from './item-icons.mjs?v=pocket-20261212';
+import { el, control, uiState, collection, overview, costs, hero, metric, quantity, notice } from './pocket-ui.mjs?v=painted-20261212';
+import { itemArt, menuIcon } from './item-icons.mjs?v=painted-20261212';
 
 export const growText=crop=>(crop.minutes<1?Math.round(crop.minutes*60)+' 秒':crop.minutes+' 分钟')+(crop.repeat?'，连采 '+(crop.repeat+1)+' 轮':'');
 const actions=(...nodes)=>{const n=el('div',null,'pocket-actions');n.append(...nodes);return n;};
@@ -29,7 +29,7 @@ export function constructionPanel({world,canPlay,reach,send,travel,projectId,sit
   const contributions=el('div',null,'pocket-contributors');
   for(const[id,items]of Object.entries(active.contributions)){
    const row=el('div');row.append(el('span',id==='362587048'?'Ella':'Blair'));
-   for(const[key,count]of Object.entries(items)){const chip=el('span',null,'pocket-contribution');chip.append(key==='coins'?menuIcon('coin'):itemArt(key),el('span',String(count)));chip.title=itemName(key)+' '+count;row.append(chip);}contributions.append(row);
+   for(const[key,count]of Object.entries(items)){const chip=el('span',null,'pocket-contribution');chip.append(itemArt(key),el('span',String(count)));chip.title=itemName(key)+' '+count;row.append(chip);}contributions.append(row);
   }
   n.append(contributions,control('收起蓝图，退回材料',()=>send('cancel-project'),{enabled:canPlay&&close,key:'project:cancel',icon:'repeat'}));return n;
  }

@@ -229,3 +229,11 @@ The Mimic gallery welcomes visitors with `assets/mimic-rescue.png`, a transparen
 - Selecting a tile only inspects it. Buying, selling, crafting, contributing, choosing a preferred seed, using meals and placing furniture retain explicit actions and existing authoritative commands. The compact level/wallet strip replaces repeated progression paragraphs.
 - Desktop uses a modal grid with a selected-item pane; phones place details below the grid, and short screens retain a scrolling body with a fixed close control. Arrow/Home/End navigation, contained focus, Escape dismissal, scroll/selection restoration, locked/empty/viewer states and reduced motion are supported. This adds no permanent sidebar.
 - The change is frontend-only. Authentication, save format, multiplayer rules, crop timers, material costs and rewards stay unchanged. All previous art and renderer files remain available.
+
+
+## Painted inventory materials, December 12, 2026
+
+- The user requested richer, dimensional inventory art. Create Game Assets leads a replacement of item pictograms with 44 original raster icons; the category and action symbols, menu layout and game rules are preserved.
+- Three related generated families share upper-left light, a three-quarter view, painted volume and tactile materials: oak grain, stone facets, translucent glass, fabric folds, ceramic glaze and glossy produce. Seed packets use a consistent paper-and-twine silhouette with different crop pictures.
+- Three transparent WebP atlases, 256px padded cells and stable region mapping replace independent remote image requests. The previous vectors remain loading/error fallbacks. Native-scale browser review covers 29–100px icons on desktop and phone-sized layouts. No copied Genshin assets or invented item rarities are used.
+- Provenance, final built-in prompts, immutable source PNGs and verification notes: `editor-auth/inventory-painted-v1/`. Runtime assets and per-item manifest: `assets/rabbit-village/inventory-painted-v1/`.

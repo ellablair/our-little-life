@@ -1,4 +1,5 @@
-// Original, lightweight pictograms. Colours inherit the village palette; no remote assets.
+// Keep the original vector art as a loading/error fallback for the painted inventory family.
+import { PAINTED_ITEMS, PAINTED_SHEETS } from './inventory-painted-v1/regions.mjs?v=painted-20261212';
 const p=(d,fill='none')=>`<path d="${d}" fill="${fill}"/>`,c=(x,y,r,fill)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`,r=(x,y,w,h,fill,rx=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"/>`;
 const leaf='var(--rv-leaf-light)',green='var(--rv-leaf)',wood='var(--rv-wood-light)',cream='var(--color-sheet)',pink='var(--rv-flower)',orange='var(--rv-orange)',red='var(--rv-tomato)',blue='var(--rv-water-light)',stone='var(--rv-stone)';
 const art={
@@ -36,11 +37,23 @@ const art={
 };
 const marks={all:'M5 5h6v6H5Zm8 0h6v6h-6ZM5 13h6v6H5Zm8 0h6v6h-6Z',materials:'m4 7 8-4 8 4v10l-8 4-8-4V7Zm0 0 8 4 8-4m-8 4v10',seeds:'M12 21V10m0 5C4 15 3 9 3 6c6-1 9 2 9 9Zm0-5c0-6 4-8 9-8 1 5-2 8-9 8Z',harvest:'m7 8 9 3-9 11V8Zm6-2-1-4m3 5 5-4',meals:'M3 10h18c-1 12-17 12-18 0ZM8 7V3m4 4V2m4 5V3',furniture:'M7 3h10v11H7ZM5 14h14v4H5Zm2 4v4m10-4v4',projects:'m3 21 9-9m-3-7 4-3 7 7-3 4-8-8Z',recipes:'m3 20 9-9M10 6l4-4 8 8-4 4-8-8Zm-3 7 4 4',journal:'M12 6C9 3 5 3 2 4v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-4-1-7-1-10 2Zm0 0v15',orders:'M6 3h12v18H6Zm3 5h6m-6 4h6m-6 4h4',sell:'m3 13 10-10h8v8L11 21 3 13Zm14-6v1',coin:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 6v12m3-9H9l6 6H9',xp:'m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-5v6l4 2',check:'m5 12 4 4L19 6',lock:'M5 10h14v11H5ZM8 10V6a4 4 0 0 1 8 0v4m-4 5v2',plus:'M5 12h14m-7-7v14',minus:'M5 12h14',repeat:'M4 9a8 8 0 0 1 14-3l2 2m0-5v5h-5M20 15A8 8 0 0 1 6 18l-2-2m0 5v-5h5',bag:'M7 8V6a5 5 0 0 1 10 0v2M5 8h14l1 13H4ZM8 13h8',home:'m3 11 9-8 9 8M5 10v11h14V10m-9 11v-7h4v7',shop:'M3 10 5 3h14l2 7M4 10v11h16V10M3 10c0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0',arrow:'M4 12h16m-6-6 6 6-6 6',people:'M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-6 9v-3c0-5 12-5 12 0v3m2-17a4 4 0 0 1 0 8m1 3c3 0 5 1 5 3v3'};
 export function menuIcon(name){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.classList.add('pocket-symbol');svg.innerHTML=p(marks[name]||marks.all);return svg;}
-export function itemArt(key){
+function flatItemArt(key){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),[kind,id]=key.split(':');let name=id||kind;
  if(kind==='fish')name='fish';if(kind==='project'&&id==='cottage')name='house';
  svg.setAttribute('viewBox','0 0 64 64');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.classList.add('pocket-art');
  let body=art[name]||art.compost;if(kind==='fish'&&id==='carp')body=body.replaceAll(blue,orange);if(kind==='fish'&&id==='perch')body=body.replaceAll(blue,leaf)+p('m28 22-1 18m7-18-1 18');
  svg.innerHTML=kind==='seed'?r(12,8,40,49,cream)+p('M12 17h40')+`<g transform="translate(14 21) scale(.56)">${body}</g>`:body;
  return svg;
+}
+export function itemArt(key){
+ const svg=flatItemArt(key),region=PAINTED_ITEMS[key]||PAINTED_ITEMS.fallback,sheet=PAINTED_SHEETS[region.sheet],ns='http://www.w3.org/2000/svg';
+ const fallback=document.createElementNS(ns,'g');while(svg.firstChild)fallback.append(svg.firstChild);svg.append(fallback);
+ const raster=document.createElementNS(ns,'image'),scale=64/region.size;
+ raster.setAttribute('href',new URL('./inventory-painted-v1/'+sheet.file,import.meta.url).href);
+ raster.setAttribute('x',String(-region.x*scale));raster.setAttribute('y',String(-region.y*scale));
+ raster.setAttribute('width',String(sheet.width*scale));raster.setAttribute('height',String(sheet.height*scale));raster.setAttribute('preserveAspectRatio','none');
+ svg.classList.add('pocket-art-painted');svg.dataset.iconKey=key;svg.dataset.artStatus='loading';
+ raster.addEventListener('load',()=>{fallback.setAttribute('visibility','hidden');svg.dataset.artStatus='painted';},{once:true});
+ raster.addEventListener('error',()=>{raster.remove();svg.dataset.artStatus='fallback';},{once:true});
+ svg.append(raster);return svg;
 }

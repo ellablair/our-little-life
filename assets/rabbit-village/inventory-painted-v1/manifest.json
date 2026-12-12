@@ -1,0 +1,1428 @@
+{
+  "version": 1,
+  "style": "Painted woodland inventory with volumetric materials",
+  "cell_size": 256,
+  "transparent_padding": 16,
+  "source": {
+    "kind": "generated",
+    "tool": "built-in image_gen",
+    "prompts": "editor-auth/inventory-painted-v1/prompts.json",
+    "license": "Original assets generated for this project; no copied game artwork or external asset pack."
+  },
+  "normalization": "Find transparent grid gutters, trim alpha bounds, contain at 224px, center in transparent 256px cells. Preserve source PNGs unchanged.",
+  "sheets": {
+    "harvest": {
+      "file": "harvest-atlas.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 375436,
+      "sha256": "113521735577b94fc7cbc69e7976e3f055f6c055e7e023b9658ea1b209f672d1",
+      "source_file": "editor-auth/inventory-painted-v1/harvest-source.png",
+      "source_sha256": "1ba8ad1874e7332810e9cc8f0f6305de858dacacc9dd6294d865fcbd868f5706",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "filter": "linear / browser image resampling",
+      "technical_checks_passed": true
+    },
+    "home": {
+      "file": "home-atlas.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 409764,
+      "sha256": "417dfc480d5ca44e5d352f8b2d2b11b1d35e14424e6d4003ef85994fe815ba95",
+      "source_file": "editor-auth/inventory-painted-v1/home-source.png",
+      "source_sha256": "d9d477c760764b9f019cea7f2cae56fe373581e6a97449fb1b2fd4f1f191095b",
+      "source_size": [
+        1254,
+        1254
+      ],
+      "filter": "linear / browser image resampling",
+      "technical_checks_passed": true
+    },
+    "pantry": {
+      "file": "pantry-atlas.webp",
+      "width": 1024,
+      "height": 768,
+      "bytes": 311068,
+      "sha256": "59ac3016602efa1e19b42b105db12a35ea3c15d20696f9e37e2f6efded70ec4d",
+      "source_file": "editor-auth/inventory-painted-v1/pantry-source.png",
+      "source_sha256": "98300b9c58e0988545946dc01a7c5937220ed0a2dfbb232beabb266ec7546790",
+      "source_size": [
+        1448,
+        1086
+      ],
+      "filter": "linear / browser image resampling",
+      "technical_checks_passed": true
+    }
+  },
+  "items": {
+    "wood": {
+      "sheet": "harvest",
+      "x": 0,
+      "y": 0,
+      "size": 256,
+      "source_cell": [
+        0,
+        0,
+        313,
+        313
+      ],
+      "source_content_bounds": [
+        13,
+        36,
+        303,
+        298
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "stone": {
+      "sheet": "harvest",
+      "x": 256,
+      "y": 0,
+      "size": 256,
+      "source_cell": [
+        313,
+        0,
+        627,
+        313
+      ],
+      "source_content_bounds": [
+        12,
+        36,
+        301,
+        296
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "material:plank": {
+      "sheet": "harvest",
+      "x": 512,
+      "y": 0,
+      "size": 256,
+      "source_cell": [
+        627,
+        0,
+        940,
+        313
+      ],
+      "source_content_bounds": [
+        16,
+        45,
+        297,
+        293
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "material:glass": {
+      "sheet": "harvest",
+      "x": 768,
+      "y": 0,
+      "size": 256,
+      "source_cell": [
+        940,
+        0,
+        1254,
+        313
+      ],
+      "source_content_bounds": [
+        14,
+        52,
+        295,
+        289
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "supply:compost": {
+      "sheet": "harvest",
+      "x": 0,
+      "y": 256,
+      "size": 256,
+      "source_cell": [
+        0,
+        313,
+        313,
+        627
+      ],
+      "source_content_bounds": [
+        16,
+        26,
+        294,
+        290
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "crop:carrot": {
+      "sheet": "harvest",
+      "x": 256,
+      "y": 256,
+      "size": 256,
+      "source_cell": [
+        313,
+        313,
+        627,
+        627
+      ],
+      "source_content_bounds": [
+        14,
+        12,
+        298,
+        301
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "crop:radish": {
+      "sheet": "harvest",
+      "x": 512,
+      "y": 256,
+      "size": 256,
+      "source_cell": [
+        627,
+        313,
+        940,
+        627
+      ],
+      "source_content_bounds": [
+        12,
+        22,
+        294,
+        298
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "crop:lettuce": {
+      "sheet": "harvest",
+      "x": 768,
+      "y": 256,
+      "size": 256,
+      "source_cell": [
+        940,
+        313,
+        1254,
+        627
+      ],
+      "source_content_bounds": [
+        11,
+        29,
+        299,
+        283
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "crop:tomato": {
+      "sheet": "harvest",
+      "x": 0,
+      "y": 512,
+      "size": 256,
+      "source_cell": [
+        0,
+        627,
+        313,
+        940
+      ],
+      "source_content_bounds": [
+        26,
+        23,
+        292,
+        290
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "crop:potato": {
+      "sheet": "harvest",
+      "x": 256,
+      "y": 512,
+      "size": 256,
+      "source_cell": [
+        313,
+        627,
+        627,
+        940
+      ],
+      "source_content_bounds": [
+        11,
+        37,
+        302,
+        282
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "crop:corn": {
+      "sheet": "harvest",
+      "x": 512,
+      "y": 512,
+      "size": 256,
+      "source_cell": [
+        627,
+        627,
+        940,
+        940
+      ],
+      "source_content_bounds": [
+        36,
+        7,
+        300,
+        301
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "crop:strawberry": {
+      "sheet": "harvest",
+      "x": 768,
+      "y": 512,
+      "size": 256,
+      "source_cell": [
+        940,
+        627,
+        1254,
+        940
+      ],
+      "source_content_bounds": [
+        18,
+        33,
+        305,
+        276
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "crop:pumpkin": {
+      "sheet": "harvest",
+      "x": 0,
+      "y": 768,
+      "size": 256,
+      "source_cell": [
+        0,
+        940,
+        313,
+        1254
+      ],
+      "source_content_bounds": [
+        16,
+        9,
+        298,
+        293
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "fish:minnow": {
+      "sheet": "harvest",
+      "x": 256,
+      "y": 768,
+      "size": 256,
+      "source_cell": [
+        313,
+        940,
+        627,
+        1254
+      ],
+      "source_content_bounds": [
+        10,
+        79,
+        300,
+        221
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "fish:carp": {
+      "sheet": "harvest",
+      "x": 512,
+      "y": 768,
+      "size": 256,
+      "source_cell": [
+        627,
+        940,
+        940,
+        1254
+      ],
+      "source_content_bounds": [
+        4,
+        46,
+        299,
+        244
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "fish:perch": {
+      "sheet": "harvest",
+      "x": 768,
+      "y": 768,
+      "size": 256,
+      "source_cell": [
+        940,
+        940,
+        1254,
+        1254
+      ],
+      "source_content_bounds": [
+        10,
+        41,
+        307,
+        260
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "furniture:bed": {
+      "sheet": "home",
+      "x": 0,
+      "y": 0,
+      "size": 256,
+      "source_cell": [
+        0,
+        0,
+        320,
+        313
+      ],
+      "source_content_bounds": [
+        17,
+        23,
+        318,
+        303
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "furniture:table": {
+      "sheet": "home",
+      "x": 256,
+      "y": 0,
+      "size": 256,
+      "source_cell": [
+        320,
+        0,
+        627,
+        313
+      ],
+      "source_content_bounds": [
+        31,
+        51,
+        297,
+        284
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "furniture:chair": {
+      "sheet": "home",
+      "x": 512,
+      "y": 0,
+      "size": 256,
+      "source_cell": [
+        627,
+        0,
+        933,
+        313
+      ],
+      "source_content_bounds": [
+        54,
+        13,
+        246,
+        299
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "furniture:sofa": {
+      "sheet": "home",
+      "x": 768,
+      "y": 0,
+      "size": 256,
+      "source_cell": [
+        933,
+        0,
+        1254,
+        313
+      ],
+      "source_content_bounds": [
+        3,
+        48,
+        305,
+        286
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "furniture:shelf": {
+      "sheet": "home",
+      "x": 0,
+      "y": 256,
+      "size": 256,
+      "source_cell": [
+        0,
+        313,
+        313,
+        627
+      ],
+      "source_content_bounds": [
+        54,
+        13,
+        275,
+        299
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "furniture:lamp": {
+      "sheet": "home",
+      "x": 256,
+      "y": 256,
+      "size": 256,
+      "source_cell": [
+        313,
+        313,
+        627,
+        627
+      ],
+      "source_content_bounds": [
+        52,
+        16,
+        257,
+        294
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "furniture:plant": {
+      "sheet": "home",
+      "x": 512,
+      "y": 256,
+      "size": 256,
+      "source_cell": [
+        627,
+        313,
+        940,
+        627
+      ],
+      "source_content_bounds": [
+        28,
+        14,
+        275,
+        294
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "furniture:rug": {
+      "sheet": "home",
+      "x": 768,
+      "y": 256,
+      "size": 256,
+      "source_cell": [
+        940,
+        313,
+        1254,
+        627
+      ],
+      "source_content_bounds": [
+        12,
+        59,
+        299,
+        251
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "project:house": {
+      "sheet": "home",
+      "x": 0,
+      "y": 512,
+      "size": 256,
+      "source_cell": [
+        0,
+        627,
+        313,
+        940
+      ],
+      "source_content_bounds": [
+        22,
+        19,
+        293,
+        296
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "project:cottage": {
+      "sheet": "home",
+      "x": 256,
+      "y": 512,
+      "size": 256,
+      "source_cell": [
+        313,
+        627,
+        627,
+        940
+      ],
+      "source_content_bounds": [
+        3,
+        11,
+        311,
+        276
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "project:beds": {
+      "sheet": "home",
+      "x": 512,
+      "y": 512,
+      "size": 256,
+      "source_cell": [
+        627,
+        627,
+        940,
+        940
+      ],
+      "source_content_bounds": [
+        15,
+        38,
+        297,
+        284
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "project:tools": {
+      "sheet": "home",
+      "x": 768,
+      "y": 512,
+      "size": 256,
+      "source_cell": [
+        940,
+        627,
+        1254,
+        940
+      ],
+      "source_content_bounds": [
+        20,
+        19,
+        296,
+        291
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "project:irrigation": {
+      "sheet": "home",
+      "x": 0,
+      "y": 768,
+      "size": 256,
+      "source_cell": [
+        0,
+        940,
+        313,
+        1254
+      ],
+      "source_content_bounds": [
+        16,
+        66,
+        292,
+        262
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "project:kitchen": {
+      "sheet": "home",
+      "x": 256,
+      "y": 768,
+      "size": 256,
+      "source_cell": [
+        313,
+        940,
+        627,
+        1254
+      ],
+      "source_content_bounds": [
+        13,
+        14,
+        299,
+        293
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "project:greenhouse": {
+      "sheet": "home",
+      "x": 512,
+      "y": 768,
+      "size": 256,
+      "source_cell": [
+        627,
+        940,
+        940,
+        1254
+      ],
+      "source_content_bounds": [
+        19,
+        10,
+        294,
+        292
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "coins": {
+      "sheet": "home",
+      "x": 768,
+      "y": 768,
+      "size": 256,
+      "source_cell": [
+        940,
+        940,
+        1254,
+        1254
+      ],
+      "source_content_bounds": [
+        29,
+        35,
+        268,
+        281
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "seed:carrot": {
+      "sheet": "pantry",
+      "x": 0,
+      "y": 0,
+      "size": 256,
+      "source_cell": [
+        0,
+        0,
+        362,
+        362
+      ],
+      "source_content_bounds": [
+        56,
+        29,
+        331,
+        337
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "seed:radish": {
+      "sheet": "pantry",
+      "x": 256,
+      "y": 0,
+      "size": 256,
+      "source_cell": [
+        362,
+        0,
+        724,
+        362
+      ],
+      "source_content_bounds": [
+        45,
+        31,
+        319,
+        336
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "seed:lettuce": {
+      "sheet": "pantry",
+      "x": 512,
+      "y": 0,
+      "size": 256,
+      "source_cell": [
+        724,
+        0,
+        1086,
+        362
+      ],
+      "source_content_bounds": [
+        31,
+        30,
+        307,
+        335
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "seed:tomato": {
+      "sheet": "pantry",
+      "x": 768,
+      "y": 0,
+      "size": 256,
+      "source_cell": [
+        1086,
+        0,
+        1448,
+        362
+      ],
+      "source_content_bounds": [
+        21,
+        30,
+        302,
+        337
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "seed:potato": {
+      "sheet": "pantry",
+      "x": 0,
+      "y": 256,
+      "size": 256,
+      "source_cell": [
+        0,
+        362,
+        362,
+        724
+      ],
+      "source_content_bounds": [
+        56,
+        18,
+        331,
+        327
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "seed:corn": {
+      "sheet": "pantry",
+      "x": 256,
+      "y": 256,
+      "size": 256,
+      "source_cell": [
+        362,
+        362,
+        724,
+        724
+      ],
+      "source_content_bounds": [
+        44,
+        18,
+        323,
+        330
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "seed:strawberry": {
+      "sheet": "pantry",
+      "x": 512,
+      "y": 256,
+      "size": 256,
+      "source_cell": [
+        724,
+        362,
+        1086,
+        724
+      ],
+      "source_content_bounds": [
+        31,
+        18,
+        316,
+        328
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "seed:pumpkin": {
+      "sheet": "pantry",
+      "x": 768,
+      "y": 256,
+      "size": 256,
+      "source_cell": [
+        1086,
+        362,
+        1448,
+        724
+      ],
+      "source_content_bounds": [
+        22,
+        16,
+        309,
+        329
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "meal:stew": {
+      "sheet": "pantry",
+      "x": 0,
+      "y": 512,
+      "size": 256,
+      "source_cell": [
+        0,
+        724,
+        362,
+        1086
+      ],
+      "source_content_bounds": [
+        21,
+        30,
+        354,
+        323
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "meal:salad": {
+      "sheet": "pantry",
+      "x": 256,
+      "y": 512,
+      "size": 256,
+      "source_cell": [
+        362,
+        724,
+        724,
+        1086
+      ],
+      "source_content_bounds": [
+        14,
+        50,
+        341,
+        314
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "meal:berryjam": {
+      "sheet": "pantry",
+      "x": 512,
+      "y": 512,
+      "size": 256,
+      "source_cell": [
+        724,
+        724,
+        1086,
+        1086
+      ],
+      "source_content_bounds": [
+        30,
+        15,
+        306,
+        331
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    },
+    "fallback": {
+      "sheet": "pantry",
+      "x": 768,
+      "y": 512,
+      "size": 256,
+      "source_cell": [
+        1086,
+        724,
+        1448,
+        1086
+      ],
+      "source_content_bounds": [
+        19,
+        17,
+        301,
+        325
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "display_sizes": [
+        29,
+        52,
+        58,
+        70,
+        100
+      ],
+      "collision": "none; decorative inventory art",
+      "technical_checks_passed": true
+    }
+  },
+  "technical_checks_passed": true,
+  "review": "See editor-auth/inventory-painted-v1/README.md for native-scale review and approval status."
+}

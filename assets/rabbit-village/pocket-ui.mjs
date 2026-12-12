@@ -1,4 +1,4 @@
-import { itemArt, menuIcon } from './item-icons.mjs?v=pocket-20261212';
+import { itemArt, menuIcon } from './item-icons.mjs?v=painted-20261212';
 import { itemName, farmRank, rankThreshold } from './homestead.mjs';
 
 export const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -7,7 +7,7 @@ export function control(text,run,{enabled=true,key,icon,primary=false}={}){
  if(icon)b.append(menuIcon(icon));b.append(el('span',text));if(key)b.dataset.focusKey=key;b.addEventListener('click',run);return b;
 }
 export const uiState=()=>({selected:{},quantities:{}});
-export function resourceIcon(key){return key==='coins'?menuIcon('coin'):itemArt(key);}
+export function resourceIcon(key){return itemArt(key);}
 export function metric(icon,label,value){const n=el('span',null,'pocket-metric');n.append(menuIcon(icon),el('span',label),el('strong',String(value)));return n;}
 export function overview(world){
  const n=el('div',null,'pocket-overview'),level=farmRank(world),xp=world.progress?.xp||0,base=rankThreshold(level),end=rankThreshold(level+1),rank=el('span',null,'pocket-rank');
