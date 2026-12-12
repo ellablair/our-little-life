@@ -44,3 +44,10 @@ test('3D furniture remains finite, centered and within its saved footprint after
     for(const resource of [...view.resources,...view.roomResources])resource.dispose?.();
   }
 });
+test('rotating a square-footprint chair, lamp or plant does not inflate its visual height',()=>{
+  for(const item of ['chair','lamp','plant']){
+    const bounds=[0,1].map(rotation=>furnitureBounds({item,rotation,x:3,y:4},FURNITURE_CELLS[item][rotation]));
+    assert.equal(bounds[0].height,bounds[1].height);
+    assert.ok(bounds.every(b=>b.width<=1.3));
+  }
+});
