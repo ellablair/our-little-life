@@ -91,3 +91,28 @@ test('returning to 2D releases owned lock and removes listeners before a fresh 3
   doc.pointerLockElement = canvas; send(doc, 'mousemove', { movementX: 100, movementY: 0 });
   assert.equal(next.yaw, -.25);
 });
+
+test('a second press during pointer lock never asks for capture or double-counts movement',()=>{
+  const {canvas,doc,view,send}=fixture();
+  doc.pointerLockElement=canvas;
+  send(canvas,'pointerdown');
+  assert.equal(canvas.captured.size,0);
+  send(doc,'mousemove',{movementX:40,movementY:20});
+  assert.equal(view.yaw,-.1);
+  doc.exitPointerLock();
+  send(canvas,'pointermove',{clientX:180});
+  assert.equal(view.yaw,-.1);
+});
+
+test('a capture failure during view switching keeps dragging usable until release outside the canvas',()=>{
+  for(const name of ['InvalidStateError','NotFoundError']){
+    const {canvas,doc,view,send}=fixture(null);
+    canvas.setPointerCapture=()=>{throw new DOMException('',name);};
+    send(canvas,'pointerdown');
+    send(canvas,'pointermove',{clientX:150});
+    assert.equal(view.yaw,-.3);
+    send(doc.defaultView,'pointerup');
+    send(canvas,'pointermove',{clientX:160});
+    assert.equal(view.yaw,-.3);
+  }
+});

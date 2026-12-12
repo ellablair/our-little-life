@@ -12,9 +12,15 @@ export function bindInteriorLook(canvas, view) {
     if (pointer && canvas.hasPointerCapture?.(pointer.id)) canvas.releasePointerCapture(pointer.id);
   };
   const down = event => {
-    if (event.button !== 0 || drag) return;
+    // A locked pointer already feeds relativeMove. Chrome rejects capture
+    // during the lock, including the short hand-off when returning to 3D.
+    if (event.button !== 0 || drag || doc.pointerLockElement) return;
     drag = { x: event.clientX, y: event.clientY, id: event.pointerId };
-    canvas.setPointerCapture(event.pointerId);
+    try { canvas.setPointerCapture?.(event.pointerId); }
+    catch (error) {
+      if (error.name !== 'InvalidStateError' && error.name !== 'NotFoundError') throw error;
+      // Keep press-drag on the canvas when capture is unavailable.
+    }
     if (event.pointerType === 'mouse' && !doc.pointerLockElement) {
       // Safari/older implementations may return void or throw instead of a Promise.
       try { canvas.requestPointerLock?.()?.catch?.(() => {}); } catch { /* Press-drag still works. */ }
@@ -35,7 +41,7 @@ export function bindInteriorLook(canvas, view) {
     [canvas, 'pointerup', up], [canvas, 'pointercancel', up],
     [canvas, 'lostpointercapture', up], [canvas, 'blur', reset],
     [doc, 'mousemove', relativeMove], [doc, 'pointerlockchange', reset],
-    [win, 'blur', reset]
+    [win, 'pointerup', up], [win, 'pointercancel', up], [win, 'blur', reset]
   ];
   for (const [target, type, listener] of bindings) target.addEventListener(type, listener);
   return {
