@@ -1,5 +1,5 @@
 import { readChatPosition, chatPosition, chatRatio, clampChatPosition, chatPopover } from './chat-position.mjs';
-import { icon } from './ui-icons.mjs';
+import { icon } from './ui-icons.mjs?v=lakeside-20261211';
 
 export function makeChatMovable(root,stop){
   const handle=document.getElementById('village-chat-move'),reset=document.getElementById('village-chat-reset'),announcement=document.getElementById('village-chat-position'),parent=root.parentElement,log=document.getElementById('village-chat-log'),menu=document.getElementById('village-memes'),key='ours-village-chat-position-v1';

@@ -1,7 +1,7 @@
 import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, blocked, distance } from './model.mjs';
 import { WorldRenderer } from './render-forest-v3.mjs?v=lakeside-20261211';
 import { nearbyTarget, worldTargets, promptIcon } from './proximity.mjs';
-import { createChat } from './chat-ui.mjs';
+import { createChat } from './chat-ui.mjs?v=lakeside-20261211';
 import { icon } from './ui-icons.mjs';
 import { readSession, rememberSession, clearSession } from './session.mjs';
 import { MEMES, MEME_CATEGORIES } from './memes.mjs';
