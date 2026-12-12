@@ -33,6 +33,16 @@ Visitors can play projects and download their HTML. Uploaded code is public. HTM
 
 Bunny Sweets preserves coins, room decorations, records, character selection, and unfinished rounds. Breakout preserves points, trials, bricks, language, and the current round. Both reopen an unfinished game paused. Saves stay in the same browser on the same device, are not uploaded to GitHub, and are removed if that browser's site data is cleared. Private browsing may remove them when its windows close. The Workshop copies of both games include checkpoints; the supplied Desktop files remain untouched.
 
+## 谈情说菜 · shared home and garden
+
+Visit [our village](https://ellablair.github.io/our-little-life/rabbit-village/) and sign in as Ella or Blair. The home, garden, inventory and construction contributions are shared; returning restores the saved world and remembered sign-in. The **家园建设台** beside the garden opens building, crafting and the crop journal. The **种子铺** has seeds, furniture, selling and three recurring orders. Actions appear near their place on the map.
+
+Start a blueprint and contribute materials in stages; either player can continue it. Completing the material list finishes the project. Cancelling returns every contributed resource. Alongside the cottage and its expansion, projects unlock up to 20 garden plots, better gathering tools, automatic irrigation, a kitchen and a greenhouse. Existing furniture stays in the home.
+
+Eight crops offer different growing times, starting with 30-second radishes. Strawberries regrow twice after their first harvest. Crops continue growing while away and never wither; they wait for someone to collect them. Choose a preferred seed once for quick planting. Craft compost for faster, larger harvests, make furniture from gathered materials, or cook shared meals whose bonuses last for a number of harvests rather than a countdown. Harvesting, gathering, crafting, building and orders earn home experience. Each completed order is replaced without a deadline, so there is always another small goal.
+
+The authenticated Cloudflare Durable Object owns costs, rewards and saves. Deploy the Worker before publishing a client that uses a newer save format. The version 2 migration retains the earlier inventory, coins, crops, cottage, furniture and players, adds progression and six starter radish seeds, and stores the original world under `before-homestead-v2`. Older open clients are asked to refresh when the new gameplay starts. Run `npm test`, `npm run test:worker` and the site checks before release; multiplayer tests use an isolated local Worker and synthetic save fixtures.
+
 ## Add a photo moment
 
 1. Choose **Photo moments → New Photo moment**.

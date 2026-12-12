@@ -1,0 +1,14 @@
+.homestead-growth{padding-block:4px 16px;border-bottom:1px solid var(--color-rule);margin-bottom:16px}
+.homestead-growth h3{margin-block:0 6px}
+.homestead-growth p,.homestead-entry p{margin-block:6px;line-height:1.65;overflow-wrap:anywhere}
+.homestead-entry{padding-block:16px;border-bottom:1px solid var(--color-rule)}
+.homestead-entry h3{margin-block:0 6px;font-size:18px}
+.homestead-tabs{position:sticky;top:0;padding-block:8px;background:var(--color-sheet);z-index:1}
+.homestead-tabs button{flex:1;min-width:54px;min-height:44px;padding:8px}
+.homestead-tabs button[aria-pressed=true]{background:var(--color-accent);color:var(--color-sheet);border-color:var(--color-accent)}
+.village-sheet progress{display:block;width:100%;height:9px;accent-color:var(--rv-leaf);margin-block:12px}
+.homestead-muted{font-size:13px;color:var(--color-muted)}
+@media(max-width:540px){.homestead-entry .village-actions button{flex:1 1 120px}.homestead-entry h3{font-size:17px}.homestead-tabs{gap:6px}.homestead-tabs button{font-size:14px}}
+.village-sheet:not([hidden]){display:flex;flex-direction:column;overflow:hidden}
+.village-sheet>header{flex:0 0 auto;z-index:2}
+#village-panel-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}

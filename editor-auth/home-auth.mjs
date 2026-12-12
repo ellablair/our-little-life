@@ -24,7 +24,7 @@ export async function homeRoute(request, env, fetcher = fetch) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
   if (!env.RABBIT_HOME) return reply({ error: '家园服务还没有连接好，请稍后再来。' }, 503);
   const path = url.pathname.slice('/rabbit-home'.length);
-  const internal = new URL('https://rabbit.internal' + path);
+  const internal = new URL('https://rabbit.internal' + path);if(url.searchParams.get('app')==='2')internal.searchParams.set('app','2');
   const forwarded = new Headers();
   let renewed;
   if (path === '/ticket' && request.method === 'POST') {

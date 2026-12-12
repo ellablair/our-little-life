@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "revision": 7,
+  "coins": 100,
+  "inventory": {
+    "wood": 36,
+    "stone": 20,
+    "seed:carrot": 6,
+    "seed:lettuce": 2,
+    "seed:tomato": 2
+  },
+  "house": {
+    "level": 2,
+    "site": 0,
+    "furniture": [
+      {
+        "id": "fixture-chair",
+        "item": "chair",
+        "x": 1,
+        "y": 1,
+        "rotation": 0
+      }
+    ]
+  },
+  "mood": "sunset",
+  "nodes": {},
+  "recent": [],
+  "plots": [
+    {
+      "x": 5,
+      "y": 11,
+      "crop": null,
+      "wateredAt": null
+    },
+    {
+      "x": 6,
+      "y": 11,
+      "crop": null,
+      "wateredAt": null
+    },
+    {
+      "x": 7,
+      "y": 11,
+      "crop": null,
+      "wateredAt": null
+    },
+    {
+      "x": 8,
+      "y": 11,
+      "crop": null,
+      "wateredAt": null
+    },
+    {
+      "x": 5,
+      "y": 12,
+      "crop": null,
+      "wateredAt": null
+    },
+    {
+      "x": 6,
+      "y": 12,
+      "crop": null,
+      "wateredAt": null
+    },
+    {
+      "x": 7,
+      "y": 12,
+      "crop": null,
+      "wateredAt": null
+    },
+    {
+      "x": 8,
+      "y": 12,
+      "crop": null,
+      "wateredAt": null
+    },
+    {
+      "x": 5,
+      "y": 13,
+      "crop": null,
+      "wateredAt": null
+    },
+    {
+      "x": 6,
+      "y": 13,
+      "crop": null,
+      "wateredAt": null
+    },
+    {
+      "x": 7,
+      "y": 13,
+      "crop": null,
+      "wateredAt": null
+    },
+    {
+      "x": 8,
+      "y": 13,
+      "crop": null,
+      "wateredAt": null
+    }
+  ],
+  "players": {
+    "362587048": {
+      "x": 11.5,
+      "y": 14.6,
+      "zone": "outside",
+      "heading": 0,
+      "seat": null,
+      "fishing": null,
+      "movedAt": 0
+    },
+    "125933835": {
+      "x": 11.5,
+      "y": 14.7,
+      "zone": "outside",
+      "heading": 0,
+      "seat": null,
+      "fishing": null,
+      "movedAt": 0
+    }
+  }
+}

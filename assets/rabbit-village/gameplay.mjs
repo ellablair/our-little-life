@@ -1,9 +1,10 @@
-// Player-facing decisions share the server's existing rules; no new save fields.
-import { CROPS, NODES, SHOP, BENCH, SITES, BUILD_COST, roomSize, houseDoor, distance } from './model.mjs';
+// Player-facing decisions share the authoritative farming and construction rules.
+import { CROPS, NODES, SHOP, BENCH, SITES, BUILD_COST, roomSize, houseDoor, distance } from './model.mjs?v=homestead-20261212';
+import { WORKBENCH, cropDuration, cropReady, upgrade, itemName, farmRank, projectTarget } from './homestead.mjs';
 export function cropStatus(plot, time) {
   if (!plot.crop) return 'empty';
-  if (!plot.wateredAt) return 'dry';
-  return time >= plot.wateredAt + CROPS[plot.crop].minutes * 60000 ? 'ripe' : 'growing';
+  if (plot.wateredAt==null) return 'dry';
+  return cropReady(plot,time) ? 'ripe' : 'growing';
 }
 export function gardenSummary(world, time = Date.now()) {
   const counts = { empty: 0, dry: 0, growing: 0, ripe: 0 };
@@ -13,7 +14,7 @@ export function gardenSummary(world, time = Date.now()) {
 export function missingCost(world, cost) {
   return Object.entries(cost).flatMap(([key, count]) => {
     const missing = Math.max(0, count - (key === 'coins' ? world.coins : world.inventory[key] || 0));
-    return missing ? [missing + (key === 'coins' ? ' 金币' : key === 'wood' ? ' 木头' : ' 石头')] : [];
+    return missing ? [missing + (' '+itemName(key))] : [];
   }).join('、');
 }
 export function destination(world, actor, intent, time = Date.now()) {
@@ -24,6 +25,8 @@ export function destination(world, actor, intent, time = Date.now()) {
     return world.plots.map((p, i) => ({ ...p, kind: 'plot', plot: i, title: '菜地 ' + (i + 1) }))
       .sort((a, b) => order[cropStatus(a, time)] - order[cropStatus(b, time)] || distance(player, a) - distance(player, b))[0];
   }
+  if(intent==='workbench')return{...WORKBENCH,kind:'workbench',title:'家园建设台'};
+  if(intent==='project')return{...projectTarget(world),kind:'workbench',title:'合建蓝图'};
   if (intent === 'fish') return { kind: 'fish', title: '钓鱼湖岸', x: 20.8, y: 14.8 };
   if (intent === 'lake') return { ...BENCH, kind: 'bench', title: '湖边双人长椅' };
   if (intent === 'shop') return { ...SHOP, kind: 'shop', title: '种子铺' };
@@ -37,8 +40,8 @@ export function destination(world, actor, intent, time = Date.now()) {
 }
 const seconds = ms => Math.max(0, Math.ceil(ms / 1000));
 const duration = ms => { const n = seconds(ms); return n >= 60 ? Math.floor(n / 60) + ' 分 ' + n % 60 + ' 秒' : n + ' 秒'; };
-export const interactionRange = kind => ({ fish: 1.6, site: 4, house: 2.1, bench: 3.3, node: 2.6, shop: 2.6 })[kind] || 2.2;
-export function primaryInteraction(world, actor, target, time = Date.now()) {
+export const interactionRange = kind => ({ fish: 1.6, site: 4, house: 2.1, bench: 3.3, node: 2.6, shop: 2.6, workbench:2.8 })[kind] || 2.2;
+export function primaryInteraction(world, actor, target, time = Date.now(), preferredCrop=null) {
   const player = world?.players[actor];
   const result = { label: '互动', hint: '轻点地图上的物品，或选一个想去的地方。', enabled: false, phase: 'idle' };
   if (!world || !player) return { ...result, label: '登录后互动', hint: '访客可以看看；Ella 和 Blair 登录后可以一起玩。' };
@@ -55,18 +58,19 @@ export function primaryInteraction(world, actor, target, time = Date.now()) {
   if (target.kind === 'plot') {
     const plot = world.plots[target.plot], state = cropStatus(plot, time);
     if (state === 'empty') {
-      const crop = Object.keys(CROPS).find(id => world.inventory['seed:' + id] > 0);
-      return crop ? command('种' + CROPS[crop].name, 'plant', { plot: target.plot, crop }, '使用 1 颗种子，种好后记得浇水。')
+      const crop = [preferredCrop,...Object.keys(CROPS)].find(id=>CROPS[id]&&farmRank(world)>=CROPS[id].rank&&world.inventory['seed:'+id]>0);
+      return crop ? command('种' + CROPS[crop].name, 'plant', { plot: target.plot, crop }, upgrade(world,'irrigation')?'使用 1 颗种子，灌溉会自动浇水。':'使用 1 颗种子，种好后记得浇水。')
         : { ...result, label: '去买种子', hint: '种子用完了，去种子铺补一点。', enabled: true, route: destination(world, actor, 'shop', time) };
     }
     if (state === 'dry') return command('浇水', 'water', { plot: target.plot }, CROPS[plot.crop].name + '刚种下，浇一次水就好。');
     if (state === 'ripe') return command('收获' + CROPS[plot.crop].name, 'harvest', { plot: target.plot }, '已经长好啦，收进我们的背包。');
-    return { ...result, label: '慢慢长大中', hint: CROPS[plot.crop].name + '还需 ' + duration(plot.wateredAt + CROPS[plot.crop].minutes * 60000 - time) + '，离开也会继续生长。' };
+    if(!plot.fertilized&&(world.inventory['supply:compost']||0)>0)return command('施肥','fertilize',{plot:target.plot},'用 1 份堆肥，提前成熟并多收 1 份。');
+    return { ...result, label: '慢慢长大中', hint: CROPS[plot.crop].name + '还需 ' + duration(plot.wateredAt + cropDuration(plot) - time) + '，离开也会继续生长。' };
   }
   if (target.kind === 'node') {
     const remaining = (world.nodes[target.node] || 0) - time;
     return remaining > 0 ? { ...result, label: '材料补充中', hint: duration(remaining) + '后可以再收集，先去种菜或钓鱼吧。' }
-      : command('收集' + target.title, 'gather', { node: target.node }, '收集 3 份' + target.title + '，放进共享背包。');
+      : command('收集' + target.title, 'gather', { node: target.node }, '收集 '+(3+upgrade(world,'tools'))+' 份' + target.title + '，放进共享背包。');
   }
   if (target.kind === 'fish') return command('抛竿', 'cast', {}, fishing ? '鱼儿溜走了，再抛一次竿吧。' : '等鱼漂动起来，再及时收竿。');
   if (target.kind === 'bench') {
@@ -75,6 +79,7 @@ export function primaryInteraction(world, actor, target, time = Date.now()) {
   }
   if (target.kind === 'house') return command('进小屋', 'enter', {}, '回家布置一下，也可以切到 3D 第一视角。');
   if (target.kind === 'exit') return command('出门走走', 'exit');
+  if(target.kind==='workbench')return{...result,label:'打开建设台',hint:'合建蓝图、制作和家园成长，都在这里。',enabled:true,menu:'workbench'};
   if (target.kind === 'shop') return { ...result, label: '打开种子铺', hint: '种子、家具和收获，都在这里交换。', enabled: true, menu: 'shop' };
   if (target.kind === 'furniture') return { ...result, label: '布置小屋', hint: '在小屋工具里选择摆放或收回家具。', enabled: true, menu: 'home' };
   if (target.kind === 'site') {
@@ -86,6 +91,6 @@ export function primaryInteraction(world, actor, target, time = Date.now()) {
 }
 export function actionFeedback(input) {
   if (!input) return '';
-  if (input.action === 'gather') return (NODES.find(n => n.id === input.node)?.kind === 'wood' ? '木头' : '石头') + ' +3 · 已放进背包';
-  return ({ plant: '种好啦，记得浇水', water: '浇好水啦，等它慢慢长大', harvest: '收获 +1 · 已放进背包', catch: '钓到鱼啦！已放进背包', cast: '抛好竿啦，留意鱼漂', buy: '买好啦，已放进背包', sell: '卖出成功，金币已存好', build: '我们的小屋建好啦', upgrade: '小屋扩建好啦', enter: '欢迎回家', exit: '出门走走吧', place: '摆好啦，家又暖了一点', pack: '家具已收回背包', sit: '坐下来，和你看一会儿', stand: '走吧，再去村里转转' })[input.action] || '';
+  if(input.action==='gather')return '材料已放进共享背包';
+  return ({ 'start-project':'合建蓝图已展开，材料可以慢慢投入',contribute:'材料已经投入蓝图','cancel-project':'蓝图已收起，材料都退回共享背包',craft:'制作完成，已经放进共享背包',fertilize:'施好肥啦，这一轮会多收 1 份',deliver:'订单交付啦，报酬和经验已存好',eat:'便当加餐准备好了，两个人的收获都能享用',plant: '种好啦', water: '浇好水啦，等它慢慢长大', harvest: '收获已放进共享背包', catch: '钓到鱼啦！已放进背包', cast: '抛好竿啦，留意鱼漂', buy: '买好啦，已放进背包', sell: '卖出成功，金币已存好', build: '我们的小屋建好啦', upgrade: '小屋扩建好啦', enter: '欢迎回家', exit: '出门走走吧', place: '摆好啦，家又暖了一点', pack: '家具已收回背包', sit: '坐下来，和你看一会儿', stand: '走吧，再去村里转转' })[input.action] || '';
 }
