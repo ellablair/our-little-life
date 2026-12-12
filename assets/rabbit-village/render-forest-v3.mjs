@@ -1,5 +1,6 @@
 // Separate forest art option. The previous renderer and its assets stay intact.
 import { WalkMotion } from './walk-motion.mjs';
+import { GatherEffects } from './gather-effects.mjs';
 import { CROPS, PEOPLE, SITES, NODES, SHOP, BENCH, FURNITURE, roomSize, footprint } from './model.mjs';
 export function gamePalette() {
   const style = getComputedStyle(document.documentElement), colors = {};
@@ -10,7 +11,7 @@ export function gamePalette() {
 const image = path => { const img = new Image(); img.src = new URL(path, import.meta.url); return img; };
 export class WorldRenderer {
   constructor(canvas) {
-    this.walkMotion = new WalkMotion(); this.canvas = canvas; this.g = canvas.getContext('2d'); this.p = gamePalette(); this.sprite = image('./forest-v1/spirits.png'); this.ellaSprite = image('./forest-v2/ella-white.png'); this.ellaRows = [[34,396],[408,765],[770,1130],[1149,1518]]; this.heads = {'362587048':image('../ella-bunny-bow.webp'),'125933835':image('../blair-bunny-glasses-v2.webp')}; this.scenery = null; this.terrain = image('./forest-v1/terrain.jpg'); this.cottage = image('./forest-v1/cottage.png'); this.garden = image('./forest-v1/garden.png'); this.camera = { x: 16, y: 11 }; this.transform = { scale: 30, x: 0, y: 0 }; this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.walkMotion = new WalkMotion(); this.gatherEffects = new GatherEffects(); this.resources = image('./forest-v1/resources-v1.png'); this.canvas = canvas; this.g = canvas.getContext('2d'); this.p = gamePalette(); this.sprite = image('./forest-v1/spirits.png'); this.ellaSprite = image('./forest-v2/ella-white.png'); this.ellaRows = [[34,396],[408,765],[770,1130],[1149,1518]]; this.heads = {'362587048':image('../ella-bunny-bow.webp'),'125933835':image('../blair-bunny-glasses-v2.webp')}; this.scenery = null; this.terrain = image('./forest-v1/terrain.jpg'); this.cottage = image('./forest-v1/cottage.png'); this.garden = image('./forest-v1/garden.png'); this.camera = { x: 16, y: 11 }; this.transform = { scale: 30, x: 0, y: 0 }; this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
   size() {
     const { width, height } = this.canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
@@ -22,6 +23,31 @@ export class WorldRenderer {
   rect(x,y,w,h,r,color,stroke) { const g=this.g;g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=color;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=.045;g.stroke();} }
   label(text,x,y,size=.34,color=this.p.ink) { const g=this.g;g.font=`${size}px ${this.p.font}`;g.textAlign='center';g.fillStyle=color;g.fillText(text,x,y); }
   tree(x,y,size=1) { const p=this.p;this.ellipse(x,y+.2,.7*size,.25*size,p.shadow);this.rect(x-.13,y-.7,.26,1,.08,p.wood);this.ellipse(x,y-1,.7*size,.85*size,p.leaf);this.ellipse(x-.35,y-1.25,.5*size,.58*size,p['leaf-light']);this.ellipse(x+.3,y-1.2,.45*size,.55*size,p['grass-deep']); }
+  resource(node,depleted) {
+    const {x,y}=node,g=this.g,p=this.p,img=this.resources;
+    this.ellipse(x,y+.04,.65,.17,p.shadow);
+    if(img.complete&&img.naturalWidth){
+      const sw=img.naturalWidth/2,sh=img.naturalHeight/2;
+      g.save();g.globalAlpha=depleted?.7:1;
+      g.drawImage(img,node.kind==='wood'?0:sw,depleted?sh:0,sw,sh,x-1,y-1.6,2,2);g.restore();
+    }else if(!depleted){
+      // Existing code-native fallback while the illustrated sheet loads.
+      if(node.kind==='wood'){this.rect(x-.45,y-.16,.9,.4,.12,p.wood,p['wood-dark']);this.ellipse(x-.3,y+.04,.11,.16,p.path);}
+      else {this.ellipse(x,y,.42,.28,p.stone);this.ellipse(x-.2,y-.1,.23,.24,p.path);}
+    }
+  }
+  collectionFeedback(time) {
+    const g=this.g,p=this.p;
+    for(const effect of this.gatherEffects.sample(time,this.reduced)){
+      g.save();g.translate(effect.x,effect.y);g.globalAlpha=effect.alpha;
+      for(const chip of effect.chips){
+        g.save();g.globalAlpha*=chip.alpha;g.translate(chip.x,chip.y);g.rotate(chip.rotation);
+        this.rect(-.06,-.035,.12,.07,.02,effect.kind==='wood'?p['wood-light']:p.stone,p['wood-dark']);g.restore();
+      }
+      this.rect(.45,-.9-effect.lift,1.56,.5,.12,p.paper);
+      this.label((effect.kind==='wood'?'木头':'石头')+' +3',1.23,-.55-effect.lift,.3,p['wood-dark']);g.restore();
+    }
+  }
   bunny(player,id,size=1,back=false,time=performance.now()) {
     const g=this.g,p=this.p,x=player.x,y=player.y,pose=this.walkMotion.sample(id,player,time,this.reduced);this.ellipse(x,y+.13,.29*size,.11*size,p.shadow);
     g.save();g.translate(x+pose.x*size,y+.23*size+pose.y*size);g.rotate(pose.rotation);g.scale(pose.scaleX,pose.scaleY);g.translate(-x,-y-.23*size);
@@ -98,18 +124,18 @@ export class WorldRenderer {
           if(grown>=1)this.ellipse(plot.x+.32,plot.y-.55,.065,.065,p.butter);
         }
       }
-      for(const node of NODES){if((world.nodes[node.id]||0)>Date.now()){this.ellipse(node.x,node.y,.26,.1,p.shadow);continue;}if(node.kind==='wood'){this.rect(node.x-.45,node.y-.16,.9,.4,.12,p.wood,p['wood-dark']);this.ellipse(node.x-.3,node.y+.04,.11,.16,p.path);}else {this.ellipse(node.x,node.y,.42,.28,p.stone);this.ellipse(node.x-.2,node.y-.1,.23,.24,p.path);}}
+      for(const node of NODES)this.resource(node,(world.nodes[node.id]||0)>Date.now());
       if(this.garden.complete&&this.garden.naturalWidth){const sw=this.garden.naturalWidth/2,sh=this.garden.naturalHeight/2;g.drawImage(this.garden,sw,sh,sw,sh,SHOP.x-1.3,SHOP.y-1.9,2.6,2.6);}else this.rect(SHOP.x-.8,SHOP.y-.45,1.6,.9,.08,p.wood,p['wood-dark']);
       this.rect(SHOP.x-.75,SHOP.y+.65,1.5,.5,.1,p.paper,p.wood);this.label('种子铺',SHOP.x,SHOP.y+1,.28,p['wood-dark']);
       this.rect(BENCH.x-.8,BENCH.y-.4,2.3,.8,.08,p.wood,p['wood-dark']);for(let i=0;i<3;i++)this.rect(BENCH.x-.7,BENCH.y-.3+i*.2,2.1,.1,.02,p.path);this.label('一起看湖',BENCH.x+.3,BENCH.y+.95,.34,p.ink);
       if(world.house.level)this.house(world);
-      for(let i=0;i<32;i++){const x=17+(i*2.73)%4,y=2+(i*1.67)%7;this.ellipse(x,y,.07,.08,p.flower);this.ellipse(x+.1,y+.05,.07,.08,p.petal);}
     }
     if(path.length&&world.players[actor]&&world.players[actor].zone!=='lakeside'){
       const player=world.players[actor];g.save();g.lineWidth=.075;g.strokeStyle=p.paper;g.setLineDash([.15,.14]);g.beginPath();g.moveTo(player.x,player.y);for(const step of path)g.lineTo(step.x,step.y);g.stroke();g.restore();
     }
     for(const [id,player] of Object.entries(world.players).sort((a,b)=>a[1].y-b[1].y)){if((inside&&player.zone!=='inside')||(!inside&&player.zone!=='outside'))continue;this.bunny(player,id,1,false,time);this.label(PEOPLE[id],player.x,player.y+.55,.28,id===actor?p.accent:p['wood-dark']);}
-    if(selected?.x!=null){g.strokeStyle=p.accent;g.lineWidth=.06;g.setLineDash([.12,.1]);g.beginPath();g.ellipse(selected.x,selected.y,.65,.4,0,0,Math.PI*2);g.stroke();g.setLineDash([]);}
+    if(selected?.x!=null){const resource=selected.kind==='node';g.strokeStyle=resource?p['wood-dark']:p.accent;g.lineWidth=resource?.045:.06;g.setLineDash([.12,.1]);g.beginPath();g.ellipse(selected.x,selected.y,resource?.8:.65,resource?.3:.4,0,0,Math.PI*2);g.stroke();g.setLineDash([]);}
+    if(!inside)this.collectionFeedback(time);
     g.restore();
   }
 }

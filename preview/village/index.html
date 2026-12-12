@@ -1,18 +1,21 @@
 ---
 layout: default
-title: Game design review
+title: In-game interface review
 ---
 <main id="main" class="preview-guide">
-  <h1>谈情说菜 · Gameplay review</h1>
-  <p>Same forest, clearer things to do. These scenes use separate local saves with preview identities. Nothing connects to the published village.</p>
+  <h1>谈情说菜 · Inside the game</h1>
+  <p>The right sidebar is gone. Walk near the garden, lake, cottage or shop to see the relevant action. Inventory opens over the game, and the bottom bar lets Ella and Blair type messages or send bunny stickers.</p>
+  <p>These are separate local review saves. Nothing here changes the published game or sends messages to your real village.</p>
   <ul class="preview-routes">
-    <li><a href="{{ '/rabbit-village/' | relative_url }}?review=game-design&amp;user=ella">Care for the garden →</a><p>Follow a dotted path to ripe vegetables, harvest, plant and water with the main interaction button. The garden summary tells you what needs attention.</p></li>
-    <li><a href="{{ '/rabbit-village/' | relative_url }}?review=game-design&amp;scenario=fishing&amp;user=ella">Try fishing →</a><p>Cast, watch the countdown, then reel in during the catch window. Accepted actions get a short confirmation.</p></li>
-    <li><a href="{{ '/rabbit-village/' | relative_url }}?review=game-design&amp;scenario=new&amp;user=ella">Start a new home →</a><p>Real starting resources. The cottage tools explain what materials are missing and help you find them.</p></li>
-    <li><a href="{{ '/rabbit-village/' | relative_url }}?review=game-design&amp;scenario=lake&amp;user=ella">Sit together →</a><p>Scenery remains in the tools; the main action always stands up.</p></li>
-    <li><a href="{{ '/rabbit-village/' | relative_url }}?review=game-design&amp;scenario=inside&amp;user=ella">Cottage &amp; 3D →</a><p>Decorating and the first-person view stay available. Choose another destination to leave and walk there.</p></li>
+    <li><a href="{{ '/rabbit-village/' | relative_url }}?review=in-game&amp;scenario=fishing&amp;user=ella">Lake &amp; message bar →</a><p>Use the fishing icon, watch the bite cue, and type a message at the bottom. Enter starts chatting; Escape returns to movement.</p></li>
+    <li><a href="{{ '/rabbit-village/' | relative_url }}?review=in-game&amp;scenario=fishing&amp;user=blair" target="_blank" rel="noopener">Open Blair in a second tab →</a><p>Shares Ella’s local lake scene. Send a reply or bunny sticker, then refresh or reopen. Typed messages are private to the two signed-in members.</p></li>
+    <li><a href="{{ '/rabbit-village/' | relative_url }}?review=in-game&amp;scenario=garden&amp;user=ella">Garden actions →</a><p>Approach a plot to plant, water or harvest. The seed choices open inside the game.</p></li>
+    <li><a href="{{ '/rabbit-village/' | relative_url }}?review=in-game&amp;scenario=gathering&amp;user=ella">Wood &amp; stone gathering →</a><p>Illustrated logs and rocks, a short pickup effect, and quiet remnants while materials replenish. The pink flower dots have been removed.</p></li>
+    <li><a href="{{ '/rabbit-village/' | relative_url }}?review=in-game&amp;scenario=new&amp;user=ella">Building a home →</a><p>Approach an empty site for costs and gathering routes. Open the backpack with B or its icon.</p></li>
+    <li><a href="{{ '/rabbit-village/' | relative_url }}?review=in-game&amp;scenario=inside&amp;user=ella">Cottage &amp; 3D →</a><p>Decorating, packing furniture and switching views remain inside the play area.</p></li>
+    <li><a href="{{ '/rabbit-village/' | relative_url }}?review=in-game&amp;scenario=lake&amp;user=ella">Sit together →</a><p>Stand up or open the scenery choices from the controls beside the bench.</p></li>
+    <li><a href="{{ '/rabbit-village/' | relative_url }}?review=in-game&amp;scenario=fishing&amp;user=visitor">Visitor view →</a><p>Can look around. Private typed messages are not included in the public world or viewer connections.</p></li>
   </ul>
-  <div class="preview-controls"><a href="{{ '/rabbit-village/' | relative_url }}?review=game-design&amp;user=blair" target="_blank" rel="noopener">Open Blair in another tab</a><a href="{{ '/rabbit-village/' | relative_url }}?review=game-design&amp;user=visitor">Visitor view</a><a href="{{ '/rabbit-village/' | relative_url }}?review=game-design&amp;user=ella&amp;focus=page">In-page fullscreen fallback</a></div>
-  <p>Ella and Blair share the same garden scene in this browser. Try gathering or sending a meme, then refresh or reopen. Other scenes have their own local save.</p>
-  <button class="button secondary" id="preview-reset-game" type="button">Reset these local review scenes</button><p id="preview-reset-status" role="status"></p>
+  <div class="preview-controls"><a href="{{ '/rabbit-village/' | relative_url }}?review=in-game&amp;scenario=fishing&amp;user=ella&amp;focus=page">Try in-page fullscreen</a></div>
+  <button class="button secondary" id="preview-reset-in-game" type="button">Reset only these local scenes</button><p id="preview-reset-status" role="status"></p>
 </main>

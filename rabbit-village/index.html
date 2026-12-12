@@ -5,27 +5,41 @@ rabbit_village: true
 ---
 <link rel="stylesheet" href="../assets/rabbit-village/game-forest-v2.css">
 <main id="main" class="village-page" data-service="{% if site.local_preview %}http://127.0.0.1:8767{% else %}{{ site.data.editor.auth_url | escape }}{% endif %}"{% if site.local_preview %} data-preview="true" data-preview-world="refinement"{% endif %}>
-  <a class="text-link village-back" href="{{ "/" | relative_url }}">← Ella &amp; Blair · 回到我们的故事</a>
-  <header class="village-heading"><div><h1>谈情说菜</h1><p>一间小屋，一畦青菜，还有一起发呆的湖边。</p></div><div class="village-login"><button id="village-signin" class="button" type="button">和你一起种田</button><button id="village-signout" class="village-quiet" hidden type="button">退出登录</button></div></header>
-  <div class="village-toolbar" aria-label="家园状态"><span id="village-connection" role="status">正在连接家园…</span><span id="village-wallet">金币待连接</span><span id="village-presence">Ella 与 Blair 的共享家园</span><button class="village-quiet" id="village-takeover" hidden type="button">在此窗口操作</button></div>
-  <nav class="village-plans" aria-label="今天想做什么">
-    <button type="button" data-intent="garden"><strong>照顾菜园</strong><span id="village-garden-summary">看看我们的菜</span></button>
-    <button type="button" data-intent="fish"><strong>去钓鱼</strong><span>等一条鱼上钩</span></button>
-    <button type="button" data-intent="home"><strong>回家看看</strong><span id="village-house-summary">慢慢搭一个家</span></button>
-    <button type="button" data-intent="lake"><strong>湖边坐坐</strong><span>留个位置给你</span></button>
-  </nav>
+  <a class="text-link village-back" href="{{ '/' | relative_url }}">← Ella &amp; Blair · 回到我们的故事</a>
+  <header class="village-heading"><div><h1>谈情说菜</h1><p>一间小屋，一畦青菜，还有一起发呆的湖边。</p></div></header>
   <div class="village-workspace">
     <section class="village-stage" aria-label="兔兔家园">
-      <div class="village-canvas-wrap"><canvas id="village-canvas" tabindex="0" aria-label="家园地图。使用方向键或 WASD 移动，E 与附近物品互动。">请启用 JavaScript 来探索家园。你可以种菜、钓鱼、布置小屋，或坐在湖边看风景。</canvas><div id="village-three" hidden></div><div class="village-view-controls"><button id="village-meme-toggle" type="button" aria-expanded="false" aria-controls="village-memes">表情包</button><button id="village-view" type="button" hidden>3D 第一视角</button><button id="village-fullscreen" type="button">全屏</button></div><button id="village-meme-pop" class="village-meme-pop" type="button" hidden aria-live="polite"></button><section id="village-memes" class="village-memes" aria-labelledby="village-meme-heading" hidden><header><h2 id="village-meme-heading">给你一只小兔</h2><button id="village-meme-close" type="button" aria-label="关闭表情包">×</button></header><p id="village-meme-hint">只有 Ella 和 Blair 可以发送，访客可以看。</p><div id="village-meme-categories" class="village-meme-categories" role="group" aria-label="表情分类"></div><div id="village-meme-picker" class="village-meme-picker" role="group" aria-label="选择兔兔表情"></div><h3>最近的表情</h3><ol id="village-meme-history" class="village-meme-history" aria-label="最近收到的表情"></ol></section><div id="village-feedback" class="village-feedback" role="status" aria-live="polite" hidden></div><div id="village-scene-caption" class="village-scene-caption" hidden></div></div>
-      <div class="village-interaction" aria-label="当前互动"><div class="village-touch" aria-label="移动与互动"><div id="village-stick" class="village-stick" tabindex="0" role="group" aria-label="移动摇杆，拖动移动；也可使用方向键"><span aria-hidden="true"></span></div><div class="village-context"><strong id="village-target" class="village-target">走近看看</strong><span id="village-context-hint">选择一个想去的地方。</span><progress id="village-fishing-meter" max="1" value="0" aria-label="钓鱼倒计时" hidden></progress><span id="village-fishing-announcement" class="visually-hidden" role="status" aria-live="polite"></span></div><div class="village-primary"><button id="village-use" type="button" disabled>互动</button><button id="village-stop" class="village-quiet" type="button" hidden>停下</button></div></div></div>
-      <p class="village-controls" id="village-controls">方向键 / WASD 移动，E 互动；点击地图选择物品。访客可以拖动地图观看。</p>
+      <div class="village-canvas-wrap">
+        <canvas id="village-canvas" tabindex="0" aria-label="家园地图。方向键或 WASD 移动，走近物品会出现互动图标，E 互动。">请启用 JavaScript 来探索家园。</canvas><div id="village-three" hidden></div>
+        <div class="village-hud" aria-label="家园状态">
+          <div class="village-hud-status"><span id="village-connection" role="status">正在连接家园…</span><span id="village-presence">Ella 与 Blair 的共享家园</span><div class="village-login"><button id="village-signin" class="button" type="button">和你一起种田</button><button id="village-signout" class="village-quiet" hidden type="button">退出登录</button><button class="village-quiet" id="village-takeover" hidden type="button">在此窗口操作</button></div></div>
+          <div class="village-view-controls"><button id="village-bag" type="button" aria-label="背包">背包</button><button id="village-home-tool" hidden type="button" aria-label="布置小屋">布置</button><button id="village-help-tool" type="button" aria-label="家园小手册">帮助</button><button id="village-view" type="button" hidden>3D 第一视角</button><button id="village-fullscreen" type="button">全屏</button></div>
+          <span id="village-wallet">金币待连接</span>
+        </div>
+        <div id="village-prompt" class="village-prompt" aria-label="附近可以做什么" hidden>
+          <strong id="village-target" class="village-target">走近看看</strong>
+          <div class="village-prompt-actions"><button id="village-use" type="button" aria-describedby="village-context-hint" disabled>互动</button><button id="village-details" type="button" hidden>更多</button></div>
+          <span id="village-context-hint"></span><progress id="village-fishing-meter" max="1" value="0" aria-label="钓鱼倒计时" hidden></progress><span id="village-fishing-announcement" class="visually-hidden" role="status" aria-live="polite"></span>
+        </div>
+        <div class="village-touch" aria-label="移动与互动"><div id="village-stick" class="village-stick" tabindex="0" role="group" aria-label="移动摇杆，拖动移动；也可使用方向键"><span aria-hidden="true"></span></div><button id="village-stop" class="village-quiet" type="button" hidden>停下</button></div>
+        <div id="village-placement" class="village-placement" hidden><strong id="village-placement-name">摆放家具</strong><button id="village-rotate" type="button">旋转</button><button id="village-cancel-place" type="button">取消</button></div>
+        <p class="village-controls" id="village-controls">方向键 / WASD 移动；走近物品，图标就会出现。</p>
+        <section id="village-chat" class="village-chat" aria-label="两个人的消息">
+          <ol id="village-chat-log" class="village-chat-log" role="log" aria-label="家园消息" aria-live="polite" aria-relevant="additions" hidden></ol>
+          <form id="village-chat-form" autocomplete="off"><button id="village-chat-history" type="button" aria-label="展开消息记录" aria-expanded="false" aria-controls="village-chat-log">消息</button><label class="visually-hidden" for="village-message">给对方发消息</label><input id="village-message" type="text" maxlength="240" placeholder="和你说句话…" aria-describedby="village-chat-status" disabled><button id="village-meme-toggle" type="button" aria-label="选择兔兔表情" aria-expanded="false" aria-controls="village-memes">表情</button><button id="village-send" type="submit" aria-label="发送消息" disabled>发送</button></form>
+          <p id="village-chat-status" class="village-chat-status" role="status"></p>
+          <section id="village-memes" class="village-memes" aria-labelledby="village-meme-heading" hidden><header><h2 id="village-meme-heading">兔兔表情</h2><button id="village-meme-close" type="button" aria-label="关闭表情包">×</button></header><p id="village-meme-hint">送给另一只小兔。</p><div id="village-meme-categories" class="village-meme-categories" role="group" aria-label="表情分类"></div><div id="village-meme-picker" class="village-meme-picker" role="group" aria-label="选择兔兔表情"></div></section>
+        </section>
+        <div id="village-sheet-backdrop" class="village-sheet-backdrop" hidden></div>
+        <section id="village-sheet" class="village-sheet" role="dialog" aria-modal="true" aria-labelledby="village-sheet-title" hidden><header><h2 id="village-sheet-title">我们的背包</h2><button id="village-sheet-close" type="button" aria-label="关闭工具">×</button></header><div id="village-panel-body"></div></section>
+        <div id="village-feedback" class="village-feedback" role="status" aria-live="polite" hidden></div><div id="village-scene-caption" class="village-scene-caption" hidden></div>
+      </div>
     </section>
-    <details class="village-tool-drawer" open><summary>背包、种子铺与小屋</summary><aside class="village-panel" aria-label="家园工具"><div class="village-tabs" role="tablist" aria-label="家园工具"><button id="tab-nearby" role="tab" aria-selected="true" aria-controls="village-panel-body" data-tab="nearby" type="button">附近</button><button id="tab-bag" role="tab" aria-selected="false" aria-controls="village-panel-body" data-tab="bag" type="button">背包</button><button id="tab-shop" role="tab" aria-selected="false" aria-controls="village-panel-body" data-tab="shop" type="button">种子铺</button><button id="tab-home" role="tab" aria-selected="false" aria-controls="village-panel-body" data-tab="home" type="button">小屋</button></div><div id="village-panel-body" role="tabpanel" aria-labelledby="tab-nearby"><h2>慢慢来，一起长大。</h2><p>正在打开这片小天地。</p></div></aside></details>
   </div>
   <p id="village-status" class="village-status" role="status" aria-live="polite"></p>
-  <details class="village-help"><summary>家园小手册</summary><p>走近菜地播种、浇一次水，之后安心等它长大。去树桩和石堆收集材料，在空地建小屋。鱼和蔬菜可以在种子铺换金币。湖边有两个座位，坐下来就能选一片风景。</p><p>小屋里可以摆家具，也可以切换 3D 第一视角。电脑使用 WASD 和鼠标，按 Escape 释放鼠标；手机左侧移动，右侧拖动看四周。返回 2D 按钮一直保留。</p><p>进度保存在共享家园中。登录会自动记住，再次打开就能继续；退出登录会清除这台设备记住的身份。只有 Ella 和 Blair 可以操作，大家都可以观看。离线时暂停操作，重新连接后继续。</p></details>
   <noscript><p>这片家园需要 JavaScript。它有种菜、钓鱼、建房和双人湖边长椅，也支持小屋内的 3D 第一视角。</p><img src="{{ '/assets/rabbit-village/forest-v1/lakeside.jpg' | relative_url }}" width="1536" height="1024" alt="柳树环绕的山间湖泊与湖边双人长椅"></noscript>
 </main>
-<link rel="stylesheet" href="{{ "/assets/rabbit-village/refinement.css" | relative_url }}">
-<link rel="stylesheet" href="{{ "/assets/rabbit-village/gameplay.css" | relative_url }}?v={{ site.time | date: '%s' }}">
+<link rel="stylesheet" href="{{ '/assets/rabbit-village/refinement.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/rabbit-village/gameplay.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/rabbit-village/in-game.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 <script type="module" src="{{ '/assets/rabbit-village/client.mjs' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

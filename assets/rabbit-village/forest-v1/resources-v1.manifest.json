@@ -1,0 +1,14 @@
+{
+  "asset": "resources-v1.png",
+  "purpose": "Wood and stone gathering, ready and replenishing states",
+  "dimensions": [512, 512],
+  "layout": {"columns": 2, "rows": 2, "cell": [256, 256], "pivot": [0.5, 0.8]},
+  "frames": ["wood-ready", "stone-ready", "wood-replenishing", "stone-replenishing"],
+  "runtime": {"world_size": [2, 2], "filtering": "linear", "collision": "existing resource coordinates; presentation only"},
+  "source": {"kind": "generated", "tool": "built-in image_gen", "date": "2026-12-11", "record": "../../../editor-auth/rabbit-resource-art.md"},
+  "license": "Original generated project artwork; no third-party pack or attribution requirement supplied by the generator",
+  "normalization": "Cropped 2x2 cells, trimmed alpha padding, scaled uniformly, aligned to a shared baseline, resized atlas to 512x512. Source retained.",
+  "technical_checks_passed": true,
+  "checks": {"size": "512x512", "real_alpha": true, "bytes": 139194, "contact_sheet": "inspected", "in_game": "desktop checked; final responsive review recorded in design.md"},
+  "approval_status": "approved for publication on 2026-12-11"
+}

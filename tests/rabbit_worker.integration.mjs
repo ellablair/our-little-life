@@ -49,3 +49,19 @@ test('memes reach the other player, reject viewers and repeat spam, and survive 
  for(const c of [e,b,viewer,second])c.ws.close();await mf.unsafeEvictDurableObject('rabbit-test','RabbitHome',{name:'meme-world',webSockets:'hibernate'});
  const reopened=await join(stub,E);assert.deepEqual((await reopened.m.wait(d=>d.type==='world')).world.memes.map(m=>m.meme),['hug','love']);reopened.ws.close();
 });
+
+test('private chat reaches both members, is redacted from public sockets and persists after hibernation',async t=>{
+ const mf=runtime();t.after(()=>mf.dispose());const ns=await mf.getDurableObjectNamespace('RABBIT_HOME'),stub=ns.get(ns.idFromName('private-chat-world'));
+ const e=await join(stub,E),b=await join(stub,B),viewer=await join(stub),second=await join(stub,E);
+ viewer.ws.send(JSON.stringify({action:'chat',text:'visitor text',id:'private-viewer-123'}));assert.match((await viewer.m.wait(d=>d.type==='error'&&d.id==='private-viewer-123')).message,/登录/);
+ second.ws.send(JSON.stringify({action:'chat',text:'other tab',id:'private-tab-123'}));assert.match((await second.m.wait(d=>d.type==='error'&&d.id==='private-tab-123')).message,/另一个窗口/);
+ e.ws.send(JSON.stringify({action:'chat',text:'一起去湖边 🐟',id:'private-ella-123'}));await e.m.wait(d=>d.type==='ack'&&d.id==='private-ella-123');
+ const shared=await b.m.wait(d=>d.type==='world'&&d.world.messages?.[0]?.id==='private-ella-123');assert.equal(shared.world.messages[0].text,'一起去湖边 🐟');
+ await second.m.wait(d=>d.type==='world'&&d.world.messages?.[0]?.id==='private-ella-123');
+ const publicSocket=await viewer.m.wait(d=>d.type==='world'&&d.world.revision===1);assert.equal(publicSocket.world.messages,undefined);assert.ok(!JSON.stringify(publicSocket).includes('一起去湖边'));
+ const publicHttp=await(await stub.fetch('https://home/world')).json();assert.equal(publicHttp.world.messages,undefined);assert.equal(publicHttp.world.recent,undefined);
+ b.ws.send(JSON.stringify({action:'chat',text:'我在这里等你。',id:'private-blair-123'}));await b.m.wait(d=>d.type==='ack'&&d.id==='private-blair-123');
+ const reply=await e.m.wait(d=>d.type==='world'&&d.world.messages?.length===2);assert.equal(reply.world.coins,20);assert.equal(reply.world.inventory['seed:carrot'],6);
+ for(const c of [e,b,viewer,second])c.ws.close();await mf.unsafeEvictDurableObject('rabbit-test','RabbitHome',{name:'private-chat-world',webSockets:'hibernate'});
+ const reopened=await join(stub,B);assert.deepEqual((await reopened.m.wait(d=>d.type==='world')).world.messages.map(m=>m.text),['一起去湖边 🐟','我在这里等你。']);reopened.ws.close();
+});
