@@ -20,6 +20,7 @@ export class WorldRenderer {
   constructor(canvas) {
     this.farmEffects=new FarmEffects();this.furnitureArt=null;this.windowView=null;this.outlineMask=null;this.outlineCanvas=null;
     this.fishingMotion = new FishingMotion(); this.bench = image('./forest-v1/bench-v1.webp');
+    this.workbenchArt = image('./forest-v1/workbench-v1.webp');
     this.walkMotion = new WalkMotion(); this.gatherEffects = new GatherEffects(); this.resources = image('./forest-v1/resources-v1.png'); this.canvas = canvas; this.g = canvas.getContext('2d'); this.p = gamePalette(); this.sprite = image('./forest-v1/spirits.png'); this.ellaSprite = image('./forest-v2/ella-white.png'); this.ellaRows = [[34,396],[408,765],[770,1130],[1149,1518]]; this.heads = {'362587048':image('../ella-bunny-bow.webp'),'125933835':image('../blair-bunny-glasses-v2.webp')}; this.scenery = null; this.terrain = image('./forest-v1/terrain.jpg'); this.cottage = image('./forest-v1/cottage.png'); this.garden = image('./forest-v1/garden.png'); this.camera = { x: 16, y: 11 }; this.transform = { scale: 30, x: 0, y: 0 }; this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
   size() {
@@ -233,16 +234,64 @@ export class WorldRenderer {
     }g.restore();
   }
   workbench(world){
-    const x=WORKBENCH.x,y=WORKBENCH.y,p=this.p,g=this.g;
-    this.ellipse(x,y+.2,.95,.19,p.shadow);for(const dx of [-.72,.72])this.rect(x+dx-.06,y-.12,.12,.5,.04,p['wood-dark']);
-    this.rect(x-.96,y-.6,1.92,.64,.1,p.wood,p['wood-dark']);this.rect(x-.86,y-.55,1.72,.12,.035,p['wood-light']);
-    this.rect(x-.75,y-1.58,1.5,.97,.08,p.paper,p.wood);g.strokeStyle=p['wood-dark'];g.lineWidth=.03;
-    g.beginPath();g.moveTo(x-.45,y-1.2);g.lineTo(x,y-1.48);g.lineTo(x+.45,y-1.2);g.moveTo(x-.32,y-1.22);g.lineTo(x-.32,y-.83);g.lineTo(x+.32,y-.83);g.lineTo(x+.32,y-1.22);g.stroke();
-    for(let i=0;i<3;i++)this.rect(x-.6+i*.05,y-.46-i*.06,.65,.09,.02,p['wood-light'],p['wood-dark']);
-    const project=world.progress?.project;if(project){this.rect(x-.75,y+.35,1.5,.14,.04,p.paper);this.rect(x-.74,y+.36,1.48*projectProgress(project),.12,.03,p.leaf);}
-    this.label('家园建设台',x,y+.84,.29,p['wood-dark']);
-    if(upgrade(world,'tools')){this.rect(x+.9,y-.8,.08,1.2,.03,p.wood);g.beginPath();g.moveTo(x+.8,y-.84);g.lineTo(x+1.12,y-.5);g.stroke();}
-    if(upgrade(world,'kitchen')){this.rect(x-1.18,y-.15,.28,.4,.04,p.stone,p['wood-dark']);this.ellipse(x-1.04,y-.17,.2,.09,p.wood);}
+    const {x,y}=WORKBENCH,p=this.p,g=this.g,art=this.workbenchArt;
+    this.ellipse(x,y+.2,1.12,.23,p.shadow);
+    if(art.complete&&art.naturalWidth){
+      const width=2.26,height=width*art.naturalHeight/art.naturalWidth;
+      g.drawImage(art,x-width/2,y+.31-height,width,height);
+    }else{
+      for(const dx of [-.72,.72])this.rect(x+dx-.06,y-.12,.12,.45,.04,p['wood-dark']);
+      this.rect(x-.96,y-.6,1.92,.64,.1,p.wood,p['wood-dark']);
+      this.rect(x-.77,y-1.24,1.54,.7,.08,p['wood-dark']);
+      this.rect(x-.48,y-.64,.96,.27,.05,p.paper);
+    }
+    if(upgrade(world,'tools')){
+      this.rect(x+.96,y-.53,.27,.73,.04,p['wood-dark']);
+      this.rect(x+1.04,y-.78,.09,.66,.03,p['wood-light']);
+      this.rect(x+.92,y-.82,.33,.12,.03,p.stone,p['wood-dark']);
+    }
+    if(upgrade(world,'kitchen')){
+      this.rect(x-1.29,y-.16,.36,.41,.09,p.stone,p['wood-dark']);
+      this.ellipse(x-1.11,y-.16,.24,.088,p.wood);
+    }
+    const project=world.progress?.project;
+    if(project){
+      this.rect(x-.65,y+.36,1.3,.13,.06,p.paper);
+      this.rect(x-.63,y+.38,1.26*projectProgress(project),.09,.04,p.leaf);
+    }
+    this.rect(x-.6,y+.55,1.2,.43,.1,p.paper,p.wood);
+    this.label('工具台',x,y+.85,.28,p['wood-dark']);
+  }
+  destinationMark(point){
+    const g=this.g,p=this.p,scale=this.transform.scale;
+    g.save();
+    g.translate(point.x,point.y);
+    g.scale(1/scale,1/scale);
+    // The point sits on the reachable end of the route, even when a prop is blocked.
+    this.ellipse(0,2,8,3,p.shadow);
+    g.fillStyle='#f4d58b';
+    g.strokeStyle='#5d4529';
+    g.lineWidth=1.4;
+    g.lineJoin='round';
+    g.beginPath();
+    g.moveTo(0,0);
+    g.bezierCurveTo(-2,-4,-10,-11,-10,-17);
+    g.bezierCurveTo(-10,-23,-6,-27,0,-27);
+    g.bezierCurveTo(6,-27,10,-23,10,-17);
+    g.bezierCurveTo(10,-11,2,-4,0,0);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    // A sprout cut into the brass reads distinctly against both soil and grass.
+    g.fillStyle='#4a5235';
+    g.beginPath();
+    g.moveTo(0,-12);
+    g.quadraticCurveTo(-8,-14,-5,-20);
+    g.quadraticCurveTo(0,-20,0,-16);
+    g.quadraticCurveTo(2,-21,6,-21);
+    g.quadraticCurveTo(7,-15,0,-12);
+    g.fill();
+    g.restore();
   }
   greenhouse(){
     const p=this.p,g=this.g,x=11.4,y=11.8;
@@ -268,7 +317,7 @@ export class WorldRenderer {
       g.restore();
     }
   }
-  draw(world,actor,selected,time=0,path=[],serverTime=Date.now()) {
+  draw(world,actor,selected,time=0,destination,serverTime=Date.now()) {
     const {w,h}=this.size(),g=this.g,p=this.p,me=world.players[actor];g.clearRect(0,0,w,h);
     if(me?.zone==='lakeside'){this.scenic(world,w,h,time);return;}
     const inside=me?.zone==='inside', room=roomSize(world), centerY=(room.h-1.8)/2,smallRoom=inside&&w<700,scale=inside?(smallRoom?Math.max(30,Math.min(w/9.5,h/10.5)):Math.min(w/(room.w+1.8),h/(room.h+3))):(w>=700?Math.max(w/32,h/22):Math.max(40,Math.min(w/20,h/14)));
@@ -292,18 +341,36 @@ export class WorldRenderer {
       g.strokeStyle=p['water-deep'];g.lineWidth=.03;for(let i=0;i<18;i++){const x=22+(i*1.37)%8,y=7+(i*1.91)%9;g.beginPath();g.ellipse(x,y,.32,.07,0,0,Math.PI);g.stroke();}
       for(let i=0;i<32;i++)this.tree(i+.3,.8+(i%3)*.2,.85);for(let i=0;i<21;i++){this.tree(.4,i+1,.85);this.tree(31.8,i+1,.7);}
       }
-      for(const [i,site] of SITES.entries()){if(world.house.level&&world.house.site===i)continue;g.setLineDash([.15,.18]);this.rect(site.x,site.y,5,4,.2,p.clear,p['wood-dark']);g.setLineDash([]);this.label('小屋空地 '+(i+1),site.x+2.5,site.y+2.2,.36,p['wood-dark']);}
-      // Twelve independent plots remain selectable over the painted soil bed.
-      this.rect(4.45,10.4,4.1,Math.ceil(world.plots.length/4)+.45,.12,p.soil,p['wood-dark']);
-      for(let i=0;i<world.plots.length;i++){const plot=world.plots[i];this.rect(plot.x-.36,plot.y-.36,.73,.72,.04,plot.wateredAt?p['soil-dark']:p.soil);
-        g.strokeStyle=p['wood-light'];g.lineWidth=.025;for(let j=0;j<3;j++){g.beginPath();g.moveTo(plot.x-.3,plot.y-.23+j*.2);g.lineTo(plot.x+.3,plot.y-.23+j*.2);g.stroke();}
+      for(const [i,site] of SITES.entries()){
+        if(world.house.level&&world.house.site===i)continue;
+        for(const x of [site.x,site.x+5])for(const y of [site.y,site.y+4]){
+          this.ellipse(x,y,.16,.07,p.shadow);
+          this.rect(x-.055,y-.28,.11,.28,.03,p['wood-dark']);
+          this.rect(x-.067,y-.31,.134,.075,.025,p['wood-light']);
+        }
+        this.rect(site.x+1.63,site.y+1.81,1.74,.46,.11,p.paper,p.wood);
+        this.label('小屋空地 '+(i+1),site.x+2.5,site.y+2.13,.26,p['wood-dark']);
+      }
+      // Keep the painted ground at the edges of the beds, with deeper furrows where watered.
+      const bedHeight=Math.ceil(world.plots.length/4)+.17;
+      this.rect(4.49,10.54,4.02,bedHeight,.19,'#80633f');
+      this.rect(4.54,10.57,3.92,bedHeight-.11,.15,'#9d7c4e');
+      for(let i=0;i<world.plots.length;i++){
+        const plot=world.plots[i],{x,y}=plot,watered=Boolean(plot.wateredAt);
+        this.rect(x-.42,y-.38,.84,.76,.15,watered?'#5d4733':'#78583a');
+        g.strokeStyle=watered?'#8a6946':'#ae8856';
+        g.lineWidth=.037;
+        g.lineCap='round';
+        for(const dy of [-.19,0,.19]){
+          g.beginPath();g.moveTo(x-.29,y+dy+.024);g.quadraticCurveTo(x,y+dy-.043,x+.29,y+dy);g.stroke();
+        }
         if(plot.crop)scene.push({key:'crop:'+i,depth:plot.y+.12,bounds:{x:plot.x-.45,y:plot.y-.8,width:.9,height:1},draw:()=>{const grown=plot.wateredAt?Math.min(1,(serverTime-plot.wateredAt)/cropDuration(plot)):.15,s=.45+grown*.55;
           if(grown>=.3&&['carrot','lettuce','tomato'].includes(plot.crop)&&this.garden.complete&&this.garden.naturalWidth){const sw=this.garden.naturalWidth/2,sh=this.garden.naturalHeight/2,col=plot.crop==='lettuce'?1:0,row=plot.crop==='tomato'?1:0;g.drawImage(this.garden,col*sw,row*sh,sw,sh,plot.x-.53*s,plot.y-.83*s,1.06*s,1.06*s);}
           else this.newCrop(plot,s);
           if(grown>=1)this.ellipse(plot.x+.32,plot.y-.55,.065,.065,p.butter);
         }});
       }
-      scene.push({key:'workbench',depth:WORKBENCH.y+.3,bounds:{x:WORKBENCH.x-1,y:WORKBENCH.y-1.5,width:2,height:2},cutaway:true,draw:()=>this.workbench(world)});
+      scene.push({key:'workbench',depth:WORKBENCH.y+.3,bounds:{x:WORKBENCH.x-1.3,y:WORKBENCH.y-1.66,width:2.6,height:2},cutaway:true,draw:()=>this.workbench(world)});
       if(upgrade(world,'greenhouse'))scene.push({key:'greenhouse',depth:12.2,bounds:{x:10,y:8.9,width:3,height:3.3},cutaway:true,draw:()=>this.greenhouse()});
       if(upgrade(world,'irrigation'))for(const [x,y]of [[4.1,11.6],[9,13.6]])scene.push({key:'sprinkler:'+x,depth:y+.1,draw:()=>{this.ellipse(x,y,.24,.09,p.shadow);this.rect(x-.06,y-.48,.12,.5,.04,p.blue,p['wood-dark']);this.rect(x-.25,y-.55,.5,.12,.04,p.stone,p['wood-dark']);}});
       const project=world.progress?.project;if(project?.id==='house')scene.push({key:'foundation',depth:SITES[project.site].y+4.2,draw:()=>this.foundation(project)});
@@ -319,9 +386,6 @@ export class WorldRenderer {
       }});
       if(world.house.level){const s=SITES[world.house.site];scene.push({key:'house',depth:s.y+4.25,bounds:{x:s.x-.5,y:s.y-1.25,width:6,height:5.7},cutaway:true,draw:()=>this.house(world)});}
     }
-    if(path.length&&world.players[actor]&&world.players[actor].zone!=='lakeside'){
-      const player=world.players[actor];g.save();g.lineWidth=.075;g.strokeStyle=p.paper;g.setLineDash([.15,.14]);g.beginPath();g.moveTo(player.x,player.y);for(const step of path)g.lineTo(step.x,step.y);g.stroke();g.restore();
-    }
     const fishing=this.fishingMotion.sample(world,time,serverTime,this.reduced);
     // Reserve the final float and its bite cue even during the casting animation.
     const landing=fishing.casts.find(c=>c.id===actor)?.target;
@@ -332,8 +396,9 @@ export class WorldRenderer {
     const faded=new Set(me?occluders(me,scene,actor).filter(item=>item.cutaway):[]);
     for(const item of scene.sort(compareDepth)){g.save();if(faded.has(item))g.globalAlpha=.42;item.draw();g.restore();}
     for(const [id,player] of players){const {body,pose}=poses.get(id);this.contour(body,id,pose,occluders(player,scene,id),time);}
+    if(destination)this.destinationMark(destination);
+    else if(!me&&selected?.x!=null)this.destinationMark({x:selected.x,y:selected.y+.44});
     this.names(players,actor);
-    if(selected?.x!=null){const resource=selected.kind==='node';g.strokeStyle=resource?p['wood-dark']:p.accent;g.lineWidth=resource?.045:.06;g.setLineDash([.12,.1]);g.beginPath();g.ellipse(selected.x,selected.y,resource?.8:.65,resource?.3:.4,0,0,Math.PI*2);g.stroke();g.setLineDash([]);}
     if(!inside){this.collectionFeedback(time);this.farmFeedback(time);this.fishing(fishing);}
     g.restore();
   }

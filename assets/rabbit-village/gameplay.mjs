@@ -25,7 +25,7 @@ export function destination(world, actor, intent, time = Date.now()) {
     return world.plots.map((p, i) => ({ ...p, kind: 'plot', plot: i, title: '菜地 ' + (i + 1) }))
       .sort((a, b) => order[cropStatus(a, time)] - order[cropStatus(b, time)] || distance(player, a) - distance(player, b))[0];
   }
-  if(intent==='workbench')return{...WORKBENCH,kind:'workbench',title:'家园建设台'};
+  if(intent==='workbench')return{...WORKBENCH,kind:'workbench',title:'工具台'};
   if(intent==='project')return{...projectTarget(world),kind:'workbench',title:'合建蓝图'};
   if (intent === 'fish') return { kind: 'fish', title: '钓鱼湖岸', x: 20.8, y: 14.8 };
   if (intent === 'lake') return { ...BENCH, kind: 'bench', title: '湖边双人长椅' };
@@ -81,7 +81,7 @@ export function primaryInteraction(world, actor, target, time = Date.now(), pref
   if (target.kind === 'house') return command('进小屋', 'enter', {}, '回家布置一下，也可以切到 3D 第一视角。');
   if (target.kind === 'exit') return command('出门走走', 'exit');
   if (target.kind === 'aquarium') return { ...result,label:'水族箱',hint:'看看一起钓到的稀有鱼。',enabled:true,menu:'aquarium' };
-  if(target.kind==='workbench')return{...result,label:'打开建设台',hint:'合建蓝图、制作和家园成长，都在这里。',enabled:true,menu:'workbench'};
+  if(target.kind==='workbench')return{...result,label:'打开工具台',hint:'合建蓝图、制作和家园成长，都在这里。',enabled:true,menu:'workbench'};
   if (target.kind === 'shop') return { ...result, label: '打开种子铺', hint: '种子、家具和收获，都在这里交换。', enabled: true, menu: 'shop' };
   if (target.kind === 'furniture') return { ...result, label: '布置小屋', hint: '在小屋工具里选择摆放或收回家具。', enabled: true, menu: 'home' };
   if (target.kind === 'site') {
