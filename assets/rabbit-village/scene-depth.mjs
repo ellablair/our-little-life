@@ -7,7 +7,7 @@ export const COTTAGE = Object.freeze({
 });
 
 export function furnitureBounds(item, cell) {
-  const f=footprint(item),fixedHeight={chair:1.7,lamp:2.2,plant:1.25}[item.item];
+  const f=footprint(item),fixedHeight={chair:1.7,lamp:2.2,plant:1.15}[item.item];
   const width=fixedHeight?fixedHeight*cell.w/cell.h:f.w+.16;
   const height=fixedHeight||(item.item==='rug'?f.h*.8:width*cell.h/cell.w);
   return {x:item.x+(f.w-width)/2,y:item.y+f.h-height-.04,width,height};
