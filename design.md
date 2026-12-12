@@ -181,3 +181,4 @@ The Mimic gallery welcomes visitors with `assets/mimic-rescue.png`, a transparen
 
 - The user approved movable chat, fishing animations and the new bench for GitHub and live publication. Publish the complete reviewed implementation, optimized bench and retained PNG, tests and isolated preview fixtures through the existing Pages workflow.
 - This is a website-only release. Existing authentication, shared messages, save storage, world rules and older artwork remain intact; no Worker deployment or live gameplay mutation is required.
+- A live browser with the previous chat module cached exposed a release-cache issue. Version the updated chat import and its new handle icons so an ordinary refresh loads the movable controls alongside the updated page.
