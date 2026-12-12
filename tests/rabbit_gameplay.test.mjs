@@ -20,7 +20,7 @@ test('fishing gates the catch window precisely, including late attempts',()=>{
  let w=newWorld();move(w,20.8,14.8);const target={kind:'fish',x:20.8,y:14.8};w=applyCommand(w,E,{id:'cast-test',action:'cast'},time,()=>0);
  assert.equal(primaryInteraction(w,E,target,time+2999).enabled,false);assert.equal(primaryInteraction(w,E,target,time+3000).action,'catch');assert.equal(primaryInteraction(w,E,target,time+6501).action,'cast');
  const reel=primaryInteraction(w,E,target,time+3544);
- w=applyCommand(w,E,{id:'catch-test',action:reel.action,...reel.detail},time+3544);assert.equal(w.inventory['fish:minnow'],1);
+ w=applyCommand(w,E,{id:'catch-test',action:reel.action,...reel.detail},time+3544,()=>.5);assert.equal(w.inventory['fish:minnow'],1);
  move(w,18.9,14.8);assert.ok(primaryInteraction(w,E,target,time+7000).route,'walk to the valid shore before casting');
 });
 test('missing resources and seeds explain a next step without spending anything',()=>{

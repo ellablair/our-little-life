@@ -1,6 +1,7 @@
-import { CROPS, RECIPES, PROJECTS, WORKBENCH, farmRank, rankThreshold, upgrade, itemName, salePrice, affordable, projectQuote, projectProgress, projectTarget } from './homestead.mjs';
-import { el, control, uiState, collection, overview, costs, hero, metric, quantity, notice } from './pocket-ui.mjs?v=painted-20261212';
-import { itemArt, menuIcon } from './item-icons.mjs?v=painted-20261212';
+import { icon } from './ui-icons.mjs?v=fishbook-20261212';
+import { CROPS, RECIPES, PROJECTS, WORKBENCH, farmRank, rankThreshold, upgrade, itemName, salePrice, affordable, projectQuote, projectProgress, projectTarget } from './homestead.mjs?v=fishbook-20261212';
+import { el, control, uiState, collection, overview, costs, hero, metric, quantity, notice } from './pocket-ui.mjs?v=fishbook-20261212';
+import { itemArt, menuIcon } from './item-icons.mjs?v=fishbook-20261212';
 
 export const growText=crop=>(crop.minutes<1?Math.round(crop.minutes*60)+' 秒':crop.minutes+' 分钟')+(crop.repeat?'，连采 '+(crop.repeat+1)+' 轮':'');
 const actions=(...nodes)=>{const n=el('div',null,'pocket-actions');n.append(...nodes);return n;};
@@ -10,7 +11,7 @@ const multiple=(cost,n)=>Object.fromEntries(Object.entries(cost).map(([key,value
 const root=()=>el('div',null,'pocket-content');
 const available=(world,key)=>key==='coins'?world.coins:world.inventory[key]||0;
 const recipeHint=(id,recipe)=>recipe.servings?'接下来 '+recipe.servings+' 次共享收获，每次多 1 份。':id==='compost'?'用于生长中的作物：时间减少 25%，收获多 1 份。':recipe.output.startsWith('furniture:')?'制作后收进背包，可在小屋摆放。':'建造家园的基础材料。';
-const classify=key=>key.startsWith('seed:')?'seeds':key.startsWith('furniture:')?'furniture':key.startsWith('meal:')?'meals':/^(crop|fish):/.test(key)?'harvest':'materials';
+const classify=key=>key.startsWith('seed:')?'seeds':key.startsWith('furniture:')?'furniture':key.startsWith('meal:')?'meals':/^(crop|fish|rare):/.test(key)?'harvest':'materials';
 export { uiState };
 
 export function growthPanel(world){
@@ -103,17 +104,23 @@ export function shopPanel(options){
  }});
 }
 
-export function bagPanel({world,canPlay,state,refresh,section,change,furniture,preferredSeed,chooseSeed,send,travel,inside,place,help}){
+export function bagPanel({world,canPlay,state,refresh,section,change,furniture,preferredSeed,chooseSeed,send,travel,inside,place,help,fishGuide}){
  const items=Object.entries(world.inventory).filter(([key,n])=>n>0&&(section==='all'||classify(key)===section)).map(([key,count])=>{
   const [kind,id]=key.split(':');return {key,count,accessibleName:kind==='seed'?CROPS[id]?.name+'种子':null,title:kind==='furniture'?furniture[id]?.name||id:kind==='seed'?CROPS[id]?.name:itemName(key),state:kind==='seed'&&preferredSeed===id?'preferred':''};
  });
  const footer=actions(control('建设台',()=>travel('workbench'),{enabled:canPlay,icon:'projects',key:'bag:workbench'}),control('种子铺',()=>travel('shop'),{enabled:canPlay,icon:'shop',key:'bag:shop'}),control('小手册',help,{icon:'journal',key:'bag:help'}));footer.classList.add('pocket-footer');
+ if(fishGuide){
+  const guide=control('鱼类图鉴',()=>fishGuide(),{key:'bag:fishbook'});
+  guide.prepend(icon('fishbook'));footer.prepend(guide);footer.classList.add('has-fishbook');
+ }
  return collection({id:'bag',title:'我们的背包',world,categories:[['all','全部'],['seeds','种子'],['harvest','收获'],['materials','材料'],['meals','料理'],['furniture','家具']],section,change,items,state,refresh,footer,detail:item=>{
   const n=root(),[kind,id]=item.key.split(':'),recipe=RECIPES[id];
-  let description=kind==='seed'?'浇水后开始生长，成熟后一直等你来收。':kind==='furniture'?'两个人的小屋，慢慢摆成喜欢的样子。':kind==='meal'?recipeHint(id,recipe):kind==='crop'||kind==='fish'?'可以出售或交付订单，部分食材还能用来烹饪。':item.key==='supply:compost'?recipeHint('compost',RECIPES.compost):'合建和制作时，会从共享背包中取用。';
+  let description=kind==='rare'?'稀有款 · 只供收藏，可以放入小屋水族箱。':kind==='seed'?'浇水后开始生长，成熟后一直等你来收。':kind==='furniture'?'两个人的小屋，慢慢摆成喜欢的样子。':kind==='meal'?recipeHint(id,recipe):kind==='crop'||kind==='fish'?'可以出售或交付订单，部分食材还能用来烹饪。':item.key==='supply:compost'?recipeHint('compost',RECIPES.compost):'合建和制作时，会从共享背包中取用。';
   n.append(hero(item.key,item.title+(kind==='seed'?'种子':''),description),stats(metric('bag','拥有',item.count)));
   if(kind==='seed'){
    n.append(stats(metric('clock','生长',growText(CROPS[id]))),control(preferredSeed===id?'已设为常用':'设为常用种子',()=>chooseSeed(id),{enabled:canPlay&&preferredSeed!==id,key:'bag:seed:'+id,icon:preferredSeed===id?'check':'seeds',primary:true}));
+  }else if(kind==='rare'){
+   if(fishGuide)n.append(control('查看水族箱',()=>fishGuide(id,true,true),{key:'bag:tank:'+id,primary:true}));
   }else if(kind==='meal'){
    const charges=world.progress.mealHarvests||0;if(charges)n.append(metric('meals','剩余加餐',charges));
    const ready=upgrade(world,'kitchen')>0&&charges<12;
@@ -124,6 +131,7 @@ export function bagPanel({world,canPlay,state,refresh,section,change,furniture,p
    n.append(control(inside?'摆放家具':'去小屋摆放',()=>inside?place(id):travel('home'),{enabled:canPlay,key:'bag:place:'+id,icon:'furniture',primary:true}));
   }else if(salePrice(item.key))n.append(stats(metric('coin','售价',salePrice(item.key))),control('去种子铺',()=>travel('shop'),{enabled:canPlay,key:'bag:sell:'+item.key,icon:'shop'}));
   else n.append(control('去建设台',()=>travel('workbench'),{enabled:canPlay,key:'bag:use:'+item.key,icon:'projects'}));
+  if(fishGuide&&(kind==='fish'||kind==='rare'))n.append(control('查看图鉴',()=>fishGuide(id,kind==='rare'),{key:'bag:guide:'+id,icon:'journal'}));
   return n;
  }});
 }

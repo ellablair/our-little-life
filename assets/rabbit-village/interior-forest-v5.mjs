@@ -5,6 +5,7 @@ import { FURNITURE, footprint, roomSize } from './model.mjs';
 import { COTTAGE as C } from './scene-depth.mjs';
 import { batchFurniture, leafGeometry } from './cottage-v5/geometry.mjs';
 import { cottageGarden } from './cottage-v5/garden.mjs';
+import { aquariumSurface } from './aquarium.mjs';
 
 export class InteriorView extends PreviousInterior {
   constructor(host,onFailure){
@@ -154,6 +155,42 @@ export class InteriorView extends PreviousInterior {
     for(const side of [-1,1])for(const y of [1.12,1.96])this.rounded(this.room,x+side*1.12,y,.15,.035,.075,.025,'#a08c5a','brass',.006);
     const latch=this.mesh(new THREE.TorusGeometry(.034,.007,6,16,Math.PI*1.5),'#a08c5a',this.room,x+.09,1.61,.19,'brass');latch.rotation.z=-Math.PI/4;
   }
+  mountAquarium(x,ids){
+    const tank=new THREE.Group();
+    tank.name='cottage-aquarium';tank.position.set(x,1.25,0);this.room.add(tank);
+    // Sit between the existing wall clock and the wainscot, clear of the floor.
+    const rail=.392,post=1.09;
+    for(const side of [-1,1]){
+      this.rounded(tank,0,side*rail,.104,2.29,.054,.248,C.oak,'wood',.013);
+      this.rounded(tank,side*post,0,.094,.077,.745,.219,C.darkOak,'wood',.012);
+      for(const y of [-rail,rail])this.oval(tank,side*post,y,.227,.015,.015,.006,'#d3a257');
+    }
+    this.box(tank,0,-.365,.12,2.12,.016,.2,'#d3a257','brass');
+    // The distant plants and fish sit behind clear glass and a foreground gravel bed.
+    this.tankSurface=aquariumSurface(1.5);
+    this.tankSurface.update(ids,performance.now(),this.reduced);
+    const texture=new THREE.CanvasTexture(this.tankSurface.canvas);
+    texture.colorSpace=THREE.SRGBColorSpace;
+    texture.generateMipmaps=false;texture.minFilter=THREE.LinearFilter;
+    texture.offset.set(.024,.071);texture.repeat.set(.952,.867);
+    this.tankTexture=texture;
+    const water=new THREE.MeshBasicMaterial({map:texture,toneMapped:false});
+    const glass=new THREE.MeshStandardMaterial({color:'#c6fdf6',envMap:this.gardenReflection,envMapIntensity:.6,
+      transparent:true,opacity:.1,roughness:.09,depthWrite:false});
+    this.roomResources.push(texture,water,glass);
+    for(const [z,material] of [[.018,water],[.193,glass]]){
+      const pane=this.mesh(new THREE.PlaneGeometry(2.13,.75),C.trim,tank,0,0,z);
+      pane.material=material;pane.castShadow=false;pane.receiveShadow=false;
+    }
+    for(let i=0;i<27;i++){
+      const r=.021+.012*Math.cos(i*3);
+      this.oval(tank,-1+i/13,-.348,.076+.045*Math.sin(i*2),r*1.7,r*.94,r,i%2?C.sage:C.floor);
+    }
+    for(const side of [-1,1])for(let i=0;i<5;i++){
+      this.leaf(tank,side*.91,-.35,.131,(i-2)*.05,.13+.08*Math.cos(i*4),.015,C.sage,.055);
+    }
+    batchFurniture(tank,this.roomResources);
+  }
   rebuild(world){
     super.rebuild(world);
     const {w,h}=roomSize(world);
@@ -168,7 +205,9 @@ export class InteriorView extends PreviousInterior {
     this.rounded(door,-.67,1.12,-.085,.055,.17,.025,'#a08c5a','brass',.012);
     this.tube(door,[[-.67,1.13,-.11],[-.6,1.13,-.15],[-.51,1.13,-.15]],'#a08c5a',.012,false,'brass');
     for(const y of [.3,1.15,2])this.rounded(door,.82,y,-.07,.035,.09,.03,'#a08c5a','brass',.005);
-    batchFurniture(door,this.roomResources);this.buildingRoom=false;
+    batchFurniture(door,this.roomResources);
+    this.mountAquarium(w/2,world.aquarium);
+    this.buildingRoom=false;
     this.windowGarden=cottageGarden(this,w,this.gardenTexture);this.room.add(this.windowGarden.group);
     for(const light of this.scene.children){
       if(light.isDirectionalLight){light.color.set('#fff3d2');light.intensity=2.15;light.position.set(w/2-3,7,-5);light.target.position.set(w/2,0,h/2);}
@@ -177,6 +216,7 @@ export class InteriorView extends PreviousInterior {
   }
   dispose(){this.artDisposed=true;super.dispose();}
   draw(world,actor,time=performance.now()){
+    if(this.tankSurface?.update(world.aquarium,time,this.reduced))this.tankTexture.needsUpdate=true;
     if(this.windowGarden){const wave=this.reduced?0:Math.sin(time*.00035);this.windowGarden.shimmer.position.x=wave*.12;if(!this.reduced)this.waterNormals.offset.set(time*.000002,time*.000001);}
     super.draw(world,actor,time);
   }

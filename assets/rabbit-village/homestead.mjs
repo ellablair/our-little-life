@@ -9,7 +9,8 @@ export const CROPS={
   strawberry:{name:'草莓',minutes:8,buy:10,sell:12,rank:3,xp:7,regrow:2,repeat:2},
   pumpkin:{name:'南瓜',minutes:25,buy:12,sell:38,rank:4,xp:12},
 };
-export const FISH={minnow:{name:'小银鱼',sell:4},carp:{name:'鲤鱼',sell:8},perch:{name:'太阳鱼',sell:12}};
+import { FISH, migrateFishing } from './fish-species.mjs';
+export { FISH };
 export const WORKBENCH={x:11.5,y:14.6};
 export const PROJECTS={
   house:{name:'搭起我们的小屋',cost:{coins:30,wood:20,stone:10},max:1,rank:1,description:'可以进屋、布置家具和切换 3D。'},
@@ -32,7 +33,7 @@ export const RECIPES={
   berryjam:{name:'草莓果酱',cost:{'crop:strawberry':3},output:'meal:berryjam',count:1,rank:3,kitchen:true,sell:48,servings:6},
 };
 const labels={wood:'木头',stone:'石头',coins:'金币','material:plank':'木板','material:glass':'玻璃','supply:compost':'堆肥'};
-export function itemName(key){const [kind,id]=key.split(':');return labels[key]||(kind==='seed'?CROPS[id]?.name+'种子':kind==='crop'?CROPS[id]?.name:kind==='fish'?FISH[id]?.name:kind==='meal'?RECIPES[id]?.name:null)||key;}
+export function itemName(key){const [kind,id]=key.split(':');return labels[key]||(kind==='seed'?CROPS[id]?.name+'种子':kind==='crop'?CROPS[id]?.name:kind==='fish'?FISH[id]?.name:kind==='rare'?FISH[id]?.rareName:kind==='meal'?RECIPES[id]?.name:null)||key;}
 export function salePrice(key){const[kind,id]=key.split(':');return(kind==='crop'?CROPS[id]:kind==='fish'?FISH[id]:kind==='meal'?RECIPES[id]:null)?.sell||0;}
 export const rankThreshold=level=>(level-1)*level*12;
 export function farmRank(world){return Math.floor((Math.sqrt(1+(world.progress?.xp||0)/3)-1)/2)+1;}
@@ -44,7 +45,7 @@ export const costText=cost=>Object.entries(cost).map(([key,n])=>itemName(key)+' 
 export function grantXp(world,amount){const before=farmRank(world);world.progress.xp+=amount;world.coins+=(farmRank(world)-before)*10;}
 export function orderFor(world,slot,cycle=0){
   const crops=Object.keys(CROPS).filter(id=>CROPS[id].rank<=farmRank(world)),round=cycle+slot*3;
-  let key=slot===0?'crop:'+['radish','carrot','lettuce'][cycle%3]:slot===1?'fish:'+Object.keys(FISH)[cycle%3]:'crop:'+crops[round%crops.length];
+  let key=slot===0?'crop:'+['radish','carrot','lettuce'][cycle%3]:slot===1?'fish:'+['minnow','carp','perch'][cycle%3]:'crop:'+crops[round%crops.length];
   if(slot===2&&cycle%3===2&&upgrade(world,'kitchen'))key='meal:'+['stew','salad'][cycle%2];
   const quantity=key.startsWith('meal:')?1:1+(round%3),price=salePrice(key);
   return {id:slot+':'+cycle,slot,cycle,name:['野餐篮','湖畔小单','厨房来信'][slot],items:{[key]:quantity},coins:Math.ceil(price*quantity*1.4)+3,xp:8+quantity*2};
@@ -59,6 +60,7 @@ export function migrateWorld(saved){
   }
   if(!world.progress||!Number.isSafeInteger(world.progress.xp)||world.progress.xp<0||!Array.isArray(world.progress.orders))throw new Error('Invalid progression save');
   if(!world.progress.orders.length)world.progress.orders=[0,1,2].map(slot=>orderFor(world,slot));
+  migrateFishing(world);
   return world;
 }
 export function projectQuote(world,id,site){

@@ -1,4 +1,5 @@
 // Keep the original vector art as a loading/error fallback for the painted inventory family.
+import { drawFish, FISH_ART_IDS } from './fish-art.mjs';
 import { PAINTED_ITEMS, PAINTED_SHEETS } from './inventory-painted-v1/regions.mjs?v=painted-20261212';
 const p=(d,fill='none')=>`<path d="${d}" fill="${fill}"/>`,c=(x,y,r,fill)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`,r=(x,y,w,h,fill,rx=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"/>`;
 const leaf='var(--rv-leaf-light)',green='var(--rv-leaf)',wood='var(--rv-wood-light)',cream='var(--color-sheet)',pink='var(--rv-flower)',orange='var(--rv-orange)',red='var(--rv-tomato)',blue='var(--rv-water-light)',stone='var(--rv-stone)';
@@ -46,6 +47,14 @@ function flatItemArt(key){
  return svg;
 }
 export function itemArt(key){
+ const [kind,id]=key.split(':');
+ if((kind==='fish'||kind==='rare')&&FISH_ART_IDS.includes(id)){
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=288;canvas.className='pocket-art fish-art';
+  canvas.setAttribute('aria-hidden','true');canvas.dataset.iconKey=key;
+  drawFish(canvas.getContext('2d'),id,kind==='rare',144,144,280);
+  return canvas;
+ }
  const svg=flatItemArt(key),region=PAINTED_ITEMS[key]||PAINTED_ITEMS.fallback,sheet=PAINTED_SHEETS[region.sheet],ns='http://www.w3.org/2000/svg';
  const fallback=document.createElementNS(ns,'g');while(svg.firstChild)fallback.append(svg.firstChild);svg.append(fallback);
  const raster=document.createElementNS(ns,'image'),scale=64/region.size;

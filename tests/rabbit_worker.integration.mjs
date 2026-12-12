@@ -3,10 +3,16 @@ import assert from 'node:assert/strict';
 import { Miniflare } from 'miniflare';
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
+import { newWorld } from '../assets/rabbit-village/model.mjs';
 const E='362587048',B='125933835';
-const runtime=()=>new Miniflare({workers:[{config:{name:'rabbit-test',compatibilityDate:'2026-11-30',manifest:{mainModule:'worker.mjs',modules:{'worker.mjs':{type:'esm',contents:readFileSync(resolve('editor-auth/data/rabbit-worker/worker.js'),'utf8')}}},env:{GITHUB_CLIENT_SECRET:{type:'text',value:'integration-test-only'},RABBIT_HOME:{type:'durable-object',worker:'rabbit-test',exportName:'RabbitHome'}},exports:{RabbitHome:{type:'durable-object',storage:'sqlite'}}},dev:{unsafeRegisterWorker:false}}]});
+function runtime({fixture=false}={}){
+ const modules={'worker.mjs':{type:'esm',contents:readFileSync(resolve('editor-auth/data/rabbit-worker/worker.js'),'utf8')}};
+ if(fixture)modules['fixture.mjs']={type:'esm',contents:readFileSync('tests/fixtures/homestead-worker.mjs','utf8')};
+ const manifest={mainModule:fixture?'fixture.mjs':'worker.mjs',modules};
+ return new Miniflare({workers:[{config:{name:'rabbit-test',compatibilityDate:'2026-11-30',manifest,env:{GITHUB_CLIENT_SECRET:{type:'text',value:'integration-test-only'},RABBIT_HOME:{type:'durable-object',worker:'rabbit-test',exportName:'RabbitHome'}},exports:{RabbitHome:{type:'durable-object',storage:'sqlite'}}},dev:{unsafeRegisterWorker:false}}]});
+}
 function messages(ws){const seen=[],waiters=[];ws.addEventListener('message',event=>{const data=JSON.parse(event.data);seen.push(data);for(const waiter of [...waiters])if(waiter.predicate(data)){clearTimeout(waiter.timer);waiters.splice(waiters.indexOf(waiter),1);waiter.resolve(data);}});return{seen,wait(predicate){const previous=seen.find(predicate);if(previous)return Promise.resolve(previous);return new Promise((resolve,reject)=>{const waiter={predicate,resolve,timer:setTimeout(()=>reject(new Error('WebSocket response timed out: '+predicate.toString()+'; received '+JSON.stringify(seen.slice(-8).map(d=>({type:d.type,id:d.id,message:d.message,revision:d.world?.revision}))))),4000)};waiters.push(waiter);});}};}
-async function join(stub,actor){let ticket;if(actor){const r=await stub.fetch('https://home/ticket',{method:'POST',headers:{'X-Home-Actor':actor,'X-Home-Expires':String(Date.now()+3600000)}});ticket=(await r.json()).ticket;}const headers={Upgrade:'websocket','Sec-WebSocket-Protocol':'rabbit-home.v1'+(ticket?', ticket.'+ticket:'')};const r=await stub.fetch('https://home/socket',{headers});assert.equal(r.status,101);const ws=r.webSocket,m=messages(ws);ws.accept();await m.wait(d=>d.type==='world');return {ws,m,ticket};}
+async function join(stub,actor){let ticket;if(actor){const r=await stub.fetch('https://home/ticket',{method:'POST',headers:{'X-Home-Actor':actor,'X-Home-Expires':String(Date.now()+3600000)}});ticket=(await r.json()).ticket;}const headers={Upgrade:'websocket','Sec-WebSocket-Protocol':'rabbit-home.v1'+(ticket?', ticket.'+ticket:'')};const r=await stub.fetch('https://home/socket?app=3',{headers});assert.equal(r.status,101);const ws=r.webSocket,m=messages(ws);ws.accept();await m.wait(d=>d.type==='world');return {ws,m,ticket};}
 
 test('real Durable Object sockets enforce read-only viewers, controller takeover, idempotency and shared persistence',async t=>{
  const mf=runtime();t.after(()=>mf.dispose());const ns=await mf.getDurableObjectNamespace('RABBIT_HOME'),stub=ns.get(ns.idFromName('integration-world'));
@@ -58,6 +64,7 @@ test('a missed reel consumes its cast and a timed reel awards one shared fish ev
  assert.equal(miss.players[E].lastReel.castId,first.id);
  assert.equal(miss.players[E].lastReel.fish,null);
  assert.deepEqual(miss.inventory,initial.inventory);
+ assert.deepEqual(miss.fishBook,initial.fishBook);
 
  send({id:'cast-again',action:'cast'});
  const cast=(await partnerWorld(3)).players[E].fishing;
@@ -67,23 +74,85 @@ test('a missed reel consumes its cast and a timed reel awards one shared fish ev
  // Aim at the first crossing using this cast's clock and target, not a fixed bite delay.
  const pressedAt=Math.round(cast.biteAt+cast.center*(cast.until-cast.biteAt)/2);
  await new Promise(resolve=>setTimeout(resolve,Math.max(0,pressedAt-Date.now()+10)));
- const reel={id:'reel-timed',action:'catch',castId:cast.id,pressedAt};
+ const reel={id:'reel-timed',action:'catch',castId:cast.id,pressedAt,rare:'client-choice',actor:B};
  send(reel);
  await e.m.wait(d=>d.type==='ack'&&d.id===reel.id);
  const caught=await partnerWorld(4);
  assert.equal(caught.players[E].fishing,null);
  assert.equal(caught.players[E].lastReel.castId,cast.id);
  assert.equal(caught.players[E].lastReel.fish,cast.fish);
- assert.deepEqual(caught.inventory,{...initial.inventory,['fish:'+cast.fish]:1});
+ const {rare}=caught.players[E].lastReel;
+ assert.equal(typeof rare,'boolean');
+ assert.deepEqual(caught.inventory,{...initial.inventory,[(rare?'rare:':'fish:')+cast.fish]:1});
+ const entry=caught.fishBook[cast.fish][E];
+ assert.equal(entry.count,1);
+ assert.equal(entry.rare,Number(rare));
+ assert.ok(Number.isSafeInteger(entry.firstAt)&&entry.firstAt>=cast.biteAt);
+ assert.equal(caught.fishBook[cast.fish][B]?.count??0,0);
 
  // Wait for a fresh acknowledgement so the replay has reached the worker before eviction.
  const replay=messages(e.ws);
  send(reel);
  await replay.wait(d=>d.type==='ack'&&d.id===reel.id);
  await mf.unsafeEvictDurableObject('rabbit-test','RabbitHome',{name:'fishing-world',webSockets:'hibernate'});
- const saved=await(await stub.fetch('https://home/world')).json();
+ const reopened=await join(stub,B);
+ const saved=await reopened.m.wait(d=>d.type==='world');
  assert.equal(saved.world.revision,4);
  assert.deepEqual(saved.world.inventory,caught.inventory);
+ assert.deepEqual(saved.world.fishBook,caught.fishBook);
+ const visible=await(await stub.fetch('https://home/world?app=3')).json();
+ assert.deepEqual(visible.world.inventory,caught.inventory);
+ assert.equal(visible.world.fishBook,undefined);
+ const viewer=await join(stub);
+ assert.equal((await viewer.m.wait(d=>d.type==='world')).world.fishBook,undefined);
+ e.ws.close();b.ws.close();reopened.ws.close();viewer.ws.close();
+});
+
+test('the cottage aquarium conserves one rare fish through competing moves, retries and hibernation',async t=>{
+ const mf=runtime({fixture:true});t.after(()=>mf.dispose());
+ const ns=await mf.getDurableObjectNamespace('RABBIT_HOME'),name='aquarium-world',stub=ns.get(ns.idFromName(name));
+ const hibernate=()=>mf.unsafeEvictDurableObject('rabbit-test','RabbitHome',{name,webSockets:'hibernate'});
+ const initial=newWorld();
+ Object.assign(initial.house,{level:1,site:0});
+ for(const p of Object.values(initial.players))Object.assign(p,{zone:'inside',x:5,y:1.5});
+ initial.inventory['rare:minnow']=1;
+ initial.fishBook.minnow={[E]:{count:1,rare:1,firstAt:1700000000000}};
+ const seeded=await stub.fetch('https://home/__fixture_seed',{method:'POST',body:JSON.stringify(initial)});
+ assert.equal(seeded.status,200);await hibernate();
+ const e=await join(stub,E),b=await join(stub,B);
+ const send=(client,action,id,inbox=client.m)=>{
+   client.ws.send(JSON.stringify({action,id,fish:'minnow'}));
+   return inbox.wait(d=>['ack','error'].includes(d.type)&&d.id===id);
+ };
+ const compete=async action=>{
+   const clients=[e,b],ids=[action+'-ella',action+'-blair'];
+   const results=await Promise.all(clients.map((c,i)=>send(c,action,ids[i])));
+   assert.deepEqual(results.map(d=>d.type).sort(),['ack','error']);
+   const winner=results.findIndex(d=>d.type==='ack');
+   const replay=messages(clients[winner].ws);
+   assert.equal((await send(clients[winner],action,ids[winner],replay)).type,'ack');
+ };
+ const check=async (revision,inTank)=>{
+   const observer=await join(stub,B);
+   const {world}=await observer.m.wait(d=>d.type==='world');
+   assert.equal(world.revision,revision);
+   assert.deepEqual(world.aquarium,inTank?['minnow']:[]);
+   assert.equal(world.inventory['rare:minnow']??0,inTank?0:1);
+   assert.deepEqual(world.fishBook,initial.fishBook);
+   const visible=await(await stub.fetch('https://home/world?app=3')).json();
+   assert.deepEqual(visible.world.aquarium,world.aquarium);
+   assert.equal(visible.world.fishBook,undefined);
+   observer.ws.close();
+ };
+ await compete('stock-fish');
+ await hibernate();
+ await check(1,true);
+ assert.equal((await send(e,'exit','exit-aquarium')).type,'ack');
+ assert.equal((await send(e,'retrieve-fish','outside-tank')).type,'error');
+ assert.equal((await send(e,'enter','enter-aquarium')).type,'ack');
+ await compete('retrieve-fish');
+ await hibernate();
+ await check(4,false);
  e.ws.close();b.ws.close();
 });
 

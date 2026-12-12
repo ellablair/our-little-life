@@ -24,7 +24,7 @@ test('restored casts and reduced motion stay settled without replaying a cast',(
 test('both players can fish, but only accepted catches create a brief pickup',()=>{
   const before=start(),one=cast(before),two=cast(one,B),fx=new FishingMotion();fx.observe(before,one,0);fx.observe(one,two,30);assert.equal(fx.sample(two,800,11000).casts.length,2);
   const missed=applyCommand(two,B,{action:'catch',castId:two.players[B].fishing.id,id:'fishing-too-early'},13010);
-  const caught=applyCommand(missed,E,{action:'catch',castId:two.players[E].fishing.id,id:'fishing-caught-ella'},13544);
+  const caught=applyCommand(missed,E,{action:'catch',castId:two.players[E].fishing.id,id:'fishing-caught-ella'},13544,()=>.5);
   // One snapshot includes both the partner's miss and Ella's successful reel.
   fx.observe(two,caught,1000);fx.observe(two,caught,1010);
   assert.deepEqual(fx.sample(caught,1100,13600).catches.map(c=>[c.id,c.fishId]),[[E,'minnow']]);

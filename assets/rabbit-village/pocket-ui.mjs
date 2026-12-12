@@ -1,5 +1,5 @@
-import { itemArt, menuIcon } from './item-icons.mjs?v=painted-20261212';
-import { itemName, farmRank, rankThreshold } from './homestead.mjs';
+import { itemArt, menuIcon } from './item-icons.mjs?v=fishbook-20261212';
+import { itemName, farmRank, rankThreshold } from './homestead.mjs?v=fishbook-20261212';
 
 export const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 export function control(text,run,{enabled=true,key,icon,primary=false}={}){

@@ -1,4 +1,6 @@
 const paths={
+ aquarium:'M2 4h20v15H2zM2 8q2-2 5 0t5 0 5 0 5 0M7 11l3 2q4-4 8 0-4 4-8 0l-3 2zM5 19v2m14-2v2',
+ fishbook:'M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14M4 10l2 1q2-3 4 0-2 3-4 0l-2 1zM15 10h4m-4 4h3',
  move:'M8 5h1m6 0h1M8 12h1m6 0h1M8 19h1m6 0h1',
  dock:'M4 16v5h16v-5M12 3v13m-5-5 5 5 5-5',
  bag:'M7 8V6a5 5 0 0 1 10 0v2M5 8h14l1 13H4L5 8ZM8 12v2m8-2v2M9 18h6',
