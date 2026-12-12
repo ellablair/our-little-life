@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newWorld, SHOP, BENCH } from '../assets/rabbit-village/model.mjs';
+import { newWorld, SHOP, BENCH, NODES } from '../assets/rabbit-village/model.mjs';
 import { nearbyTarget } from '../assets/rabbit-village/proximity.mjs';
 import { primaryInteraction } from '../assets/rabbit-village/gameplay.mjs';
 const E='362587048';
@@ -16,4 +16,18 @@ test('distant selections never expose remote actions; arrival changes the availa
 test('cottage and lakeside controls follow the scene instead of retaining outside targets',()=>{
  const w=newWorld(),p=w.players[E];Object.assign(p,{zone:'inside',x:5,y:7});assert.equal(nearbyTarget(w,E).kind,'exit');
  Object.assign(p,{x:1,y:1});assert.equal(nearbyTarget(w,E),null);Object.assign(p,{zone:'lakeside',seat:0});assert.equal(primaryInteraction(w,E,nearbyTarget(w,E)).action,'stand');
+});
+test('depleted wood and stone lose their prompt until ready, including selected nodes',()=>{
+ const time=1_000_000;
+ for(const node of NODES){
+  const w=newWorld(),target={...node,kind:'node',node:node.id};Object.assign(w.players[E],{x:node.x,y:node.y});
+  assert.equal(nearbyTarget(w,E,null,time).node,node.id);
+  w.nodes[node.id]=time+300000;const saved=JSON.stringify(w);
+  for(const selected of [null,target]){
+   assert.notEqual(nearbyTarget(w,E,selected,time)?.node,node.id);
+   assert.notEqual(nearbyTarget(w,E,selected,time+299999)?.node,node.id);
+   assert.equal(nearbyTarget(w,E,selected,time+300000).node,node.id);
+  }
+  assert.equal(JSON.stringify(w),saved);
+ }
 });

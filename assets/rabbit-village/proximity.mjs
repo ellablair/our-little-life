@@ -23,7 +23,7 @@ export function nearbyTarget(world, actor, selected = null, time = Date.now()) {
   if (player.zone === 'lakeside') return { ...BENCH, kind: 'bench', title: '湖边双人长椅' };
   const fish = { kind: 'fish', title: '钓鱼湖岸', x: player.x, y: player.y };
   if (player.fishing && time <= player.fishing.until) return fish;
-  const close = target => target?.kind && distance(player, target) <= interactionRange(target.kind);
+  const close = target => target?.kind && !(target.kind === 'node' && (world.nodes[target.node] || 0) > time) && distance(player, target) <= interactionRange(target.kind);
   // A distant map selection gives a walking route, never a remote action prompt.
   if (close(selected) && !(selected.kind === 'fish' && !(player.x > 19 && player.y > 5 && player.y < 19))) return selected;
   const reachable = worldTargets(world, actor).filter(t => t.kind !== 'fish' && close(t));

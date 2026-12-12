@@ -204,3 +204,9 @@ The Mimic gallery welcomes visitors with `assets/mimic-rescue.png`, a transparen
 
 - The user approved the local chat popup, character speech bubbles and the reviewed mobile control refinements for GitHub and live publication. Ship the complete reviewed source and tests through the existing Pages workflow; preview identities remain excluded from production.
 - This is a website-only release. Existing authentication, shared-message storage, save data, gameplay rules and older artwork remain intact. No Worker deployment or live game mutation is needed.
+
+## Quiet material replenishment, December 11, 2026
+
+- Depleted wood and stone are excluded from proximity prompts, including a resource explicitly selected on the map. The gathering prompt returns when its existing five-minute replenishment finishes; another available nearby interaction can still appear. Depleted artwork, shared cooldowns, inventory and server validation are unchanged.
+- The user requested direct GitHub and live publication without another approval. Version the proximity import so returning players receive the fix on refresh.
+- Verified: 169 Node tests, including depletion and exact replenishment boundaries for all six wood/stone nodes and selected resources; local browser wood/stone collection with no waiting prompt or console errors. Browser checks used an isolated preview save, leaving live progress untouched.
