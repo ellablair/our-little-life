@@ -1,12 +1,8 @@
 import { MEMES } from './memes.mjs';
 import { messageText, MESSAGE_HISTORY } from './messages.mjs';
 export const PEOPLE = { '125933835': 'Blair', '362587048': 'Ella' };
-export const CROPS = {
-  carrot: { name: '胡萝卜', minutes: 2, buy: 2, sell: 5 },
-  lettuce: { name: '生菜', minutes: 6, buy: 4, sell: 10 },
-  tomato: { name: '番茄', minutes: 15, buy: 8, sell: 22 },
-};
-export const FISH = { minnow: { name: '小银鱼', sell: 4 }, carp: { name: '鲤鱼', sell: 8 }, perch: { name: '太阳鱼', sell: 12 } };
+export { CROPS, FISH, migrateWorld } from './homestead.mjs';
+import { CROPS, FISH, migrateWorld, applyHomestead, grantXp, upgrade, cropReady, cropDuration, farmRank, salePrice } from './homestead.mjs';
 export const FURNITURE = {
   bed: { name: '软软的床', price: 25, w: 2, h: 2 }, table: { name: '小木桌', price: 12, w: 2, h: 1 },
   chair: { name: '靠背椅', price: 6, w: 1, h: 1 }, rug: { name: '花瓣地毯', price: 10, w: 2, h: 2, walkable: true },
@@ -19,9 +15,9 @@ export const NODES = [{ id: 'wood-1', x: 3, y: 5, kind: 'wood' }, { id: 'wood-2'
 export const SHOP = { x: 14, y: 16 }, BENCH = { x: 22, y: 18.5 };
 export const BUILD_COST = { coins: 30, wood: 20, stone: 10 }, UPGRADE_COST = { coins: 100, wood: 40, stone: 25 };
 export function newWorld() {
-  return { version: 1, revision: 0, coins: 20, inventory: { 'seed:carrot': 6, wood: 0, stone: 0 }, house: { level: 0, site: null, furniture: [] }, mood: 'sunset', nodes: {}, recent: [],
+  return migrateWorld({ version: 1, revision: 0, coins: 20, inventory: { 'seed:carrot': 6, wood: 0, stone: 0 }, house: { level: 0, site: null, furniture: [] }, mood: 'sunset', nodes: {}, recent: [],
     plots: Array.from({ length: 12 }, (_, i) => ({ x: 5 + i % 4, y: 11 + Math.floor(i / 4), crop: null, wateredAt: null })),
-    players: Object.fromEntries(Object.keys(PEOPLE).map((id, i) => [id, { x: 13 + i, y: 19, zone: 'outside', heading: 0, seat: null, fishing: null, movedAt: 0 }])) };
+    players: Object.fromEntries(Object.keys(PEOPLE).map((id, i) => [id, { x: 13 + i, y: 19, zone: 'outside', heading: 0, seat: null, fishing: null, movedAt: 0 }])) });
 }
 export function roomSize(world) { return world.house.level > 1 ? { w: 14, h: 10 } : { w: 10, h: 8 }; }
 export function footprint(item) {
@@ -58,12 +54,12 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
   requireThat(command && typeof command.id === 'string' && /^[a-zA-Z0-9_-]{8,80}$/.test(command.id), '操作编号无效。');
   const previous = current.recent.find(entry => entry.id === command.id && entry.actor === actor);
   if (previous) { requireThat(previous.input === JSON.stringify(command), '这个操作编号已经用过了。'); return current; }
-  const world = structuredClone(current), p = world.players[actor];
+  const world = migrateWorld(current), p = world.players[actor];
   const near = (target, radius = 2.6) => requireThat(p.zone === 'outside' && distance(p, target) <= radius, '先走近一点，再试试。');
   const add = (key, n) => { world.inventory[key] = (world.inventory[key] || 0) + n; };
   const pay = cost => { for (const [key, n] of Object.entries(cost)) requireThat((key === 'coins' ? world.coins : world.inventory[key] || 0) >= n, '还需要一些金币或材料。'); for (const [key, n] of Object.entries(cost)) { if (key === 'coins') world.coins -= n; else add(key, -n); } };
   const plot = () => { requireThat(Number.isInteger(command.plot) && world.plots[command.plot], '菜地不存在。'); const target = world.plots[command.plot]; near(target, 2.2); return target; };
-  switch (command.action) {
+  if (!applyHomestead(world,actor,command,{near,add,pay,now})) switch (command.action) {
     case 'chat': {
       const text = messageText(command.text), messages = world.messages || [], last = messages.findLast(message => message.actor === actor);
       requireThat(!last || now - last.createdAt >= 1000, '等一秒，再发下一句吧。');
@@ -77,14 +73,14 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
       world.memes = [...messages, { id: command.id, actor, meme: command.meme, createdAt: now }].slice(-12);
       break;
     }
-    case 'plant': { const target = plot(); requireThat(!target.crop && CROPS[command.crop], '这里不能播种。'); requireThat(world.inventory['seed:' + command.crop] > 0, '这种种子用完啦，去种子铺看看。'); add('seed:' + command.crop, -1); target.crop = command.crop; target.wateredAt = null; break; }
-    case 'water': { const target = plot(); requireThat(target.crop && !target.wateredAt, '这块菜地不需要浇水。'); target.wateredAt = now; break; }
-    case 'harvest': { const target = plot(); requireThat(target.crop && target.wateredAt && now >= target.wateredAt + CROPS[target.crop].minutes * 60000, '蔬菜还在慢慢长大。'); add('crop:' + target.crop, 1); target.crop = null; target.wateredAt = null; break; }
-    case 'gather': { const node = NODES.find(n => n.id === command.node); requireThat(node, '这里没有材料。'); near(node); requireThat((world.nodes[node.id] || 0) <= now, '材料还没有重新长出来。'); add(node.kind, 3); world.nodes[node.id] = now + 300000; break; }
-    case 'buy': { near(SHOP); const quantity = command.quantity ?? 1; requireThat(Number.isInteger(quantity) && quantity > 0 && quantity <= 20, '数量无效。'); const [kind, key] = String(command.item).split(':'); const price = kind === 'seed' ? CROPS[key]?.buy : kind === 'furniture' ? FURNITURE[key]?.price : null; requireThat(price, '这件商品不存在。'); pay({ coins: price * quantity }); add(command.item, quantity); break; }
-    case 'sell': { near(SHOP); const quantity = command.quantity ?? 1; const [kind, key] = String(command.item).split(':'); const price = kind === 'crop' ? CROPS[key]?.sell : kind === 'fish' ? FISH[key]?.sell : null; requireThat(price && Number.isInteger(quantity) && quantity > 0 && quantity <= (world.inventory[command.item] || 0), '没有这么多东西可以卖。'); add(command.item, -quantity); world.coins += price * quantity; break; }
-    case 'build': { requireThat(!world.house.level && Number.isInteger(command.site) && SITES[command.site], '请选择一块空地。'); near({ x: SITES[command.site].x + 2.5, y: SITES[command.site].y + 4.7 }, 4); pay(BUILD_COST); world.house.site = command.site; world.house.level = 1; for (const player of Object.values(world.players)) if (player.zone === 'outside' && blocked(world, 'outside', player.x, player.y)) Object.assign(player, houseDoor(world)); break; }
-    case 'upgrade': { requireThat(world.house.level === 1, '小屋暂时不需要扩建。'); near(houseDoor(world), 3); pay(UPGRADE_COST); world.house.level = 2; break; }
+    case 'plant': { const target = plot(),def=CROPS[command.crop]; requireThat(!target.crop && Object.hasOwn(CROPS,command.crop), '这里不能播种。'); requireThat(farmRank(world)>=def.rank,'这种作物还没解锁。'); requireThat(world.inventory['seed:' + command.crop] > 0, '这种种子用完啦，去种子铺看看。'); add('seed:' + command.crop, -1); Object.assign(target,{crop:command.crop,wateredAt:upgrade(world,'irrigation')?now:null,durationMs:Math.round(def.minutes*60000*(upgrade(world,'greenhouse')?.8:1)),fertilized:false,regrows:def.repeat||0});if(!['carrot','lettuce','tomato'].includes(command.crop))world.progress.started=true; break; }
+    case 'water': { const target = plot(); requireThat(target.crop && target.wateredAt==null, '这块菜地不需要浇水。'); target.wateredAt = now; break; }
+    case 'harvest': { const target=plot(); requireThat(cropReady(target,now),'蔬菜还在慢慢长大。'); const crop=target.crop,def=CROPS[crop],yieldCount=1+(target.fertilized?1:0)+(world.progress.mealHarvests>0?1:0); add('crop:'+crop,yieldCount);if(world.progress.mealHarvests>0)world.progress.mealHarvests--;world.progress.harvests[crop]=(world.progress.harvests[crop]||0)+yieldCount;grantXp(world,def.xp);if(target.regrows>0){target.regrows--;target.wateredAt=now;target.durationMs=Math.round(def.regrow*60000*(upgrade(world,'greenhouse')?.8:1));target.fertilized=false;}else{target.crop=null;target.wateredAt=null;delete target.durationMs;delete target.fertilized;delete target.regrows;} break; }
+    case 'gather': { const node = NODES.find(n => n.id === command.node); requireThat(node, '这里没有材料。'); near(node); requireThat((world.nodes[node.id] || 0) <= now, '材料还没有重新长出来。'); add(node.kind,3+upgrade(world,'tools'));grantXp(world,1);world.nodes[node.id]=now+(upgrade(world,'tools')>=2?120000:300000); break; }
+    case 'buy': { near(SHOP); const quantity = command.quantity ?? 1; requireThat(Number.isInteger(quantity) && quantity > 0 && quantity <= 20, '数量无效。'); const [kind, key] = String(command.item).split(':'); const price = kind === 'seed' ? CROPS[key]?.buy : kind === 'furniture' ? FURNITURE[key]?.price : null; requireThat(price, '这件商品不存在。'); if(kind==='seed')requireThat(farmRank(world)>=CROPS[key].rank,'这种种子还没解锁。'); pay({ coins: price * quantity }); add(command.item, quantity); break; }
+    case 'sell': { near(SHOP); const quantity = command.quantity ?? 1; const [kind, key] = String(command.item).split(':'); const price = salePrice(command.item); requireThat(price && Number.isInteger(quantity) && quantity > 0 && quantity <= (world.inventory[command.item] || 0), '没有这么多东西可以卖。'); add(command.item, -quantity); world.coins += price * quantity; break; }
+    case 'build': { requireThat(world.progress.project?.id!=='house','请在合建蓝图里继续投入材料。'); requireThat(!world.house.level && Number.isInteger(command.site) && SITES[command.site], '请选择一块空地。'); near({ x: SITES[command.site].x + 2.5, y: SITES[command.site].y + 4.7 }, 4); pay(BUILD_COST); world.house.site = command.site; world.house.level = 1; for (const player of Object.values(world.players)) if (player.zone === 'outside' && blocked(world, 'outside', player.x, player.y)) Object.assign(player, houseDoor(world)); break; }
+    case 'upgrade': { requireThat(world.progress.project?.id!=='cottage','请在合建蓝图里继续投入材料。'); requireThat(world.house.level === 1, '小屋暂时不需要扩建。'); near(houseDoor(world), 3); pay(UPGRADE_COST); world.house.level = 2; break; }
     case 'enter': { requireThat(world.house.level, '先一起建好小屋吧。'); near(houseDoor(world), 2.1); const { w, h } = roomSize(world); Object.assign(p, { zone: 'inside', x: w / 2, y: h - .8, seat: null, fishing: null }); break; }
     case 'exit': { requireThat(p.zone === 'inside', '已经在屋外啦。'); Object.assign(p, houseDoor(world), { zone: 'outside' }); break; }
     case 'place': {
@@ -105,6 +101,7 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
     case 'mood': { requireThat(p.zone === 'lakeside' && MOODS[command.mood], '坐到湖边，再选一片风景吧。'); world.mood = command.mood; break; }
     default: throw new Error('这个操作暂时不支持。');
   }
+  if(command.action==='contribute'&&world.house.level)for(const player of Object.values(world.players))if(player.zone==='outside'&&blocked(world,'outside',player.x,player.y))Object.assign(player,houseDoor(world));
   world.revision++;
   world.recent.push({ id: command.id, actor, input: JSON.stringify(command) });
   world.recent = world.recent.slice(-256);

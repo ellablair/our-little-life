@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Miniflare} from 'miniflare';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+const E='362587048',B='125933835';
+const fixture=()=>JSON.parse(readFileSync('tests/fixtures/homestead-v1.json','utf8'));
+const runtime=()=>new Miniflare({workers:[{config:{name:'homestead-test',compatibilityDate:'2026-11-30',manifest:{mainModule:'fixture.mjs',modules:{'worker.mjs':{type:'esm',contents:readFileSync(resolve('editor-auth/data/rabbit-worker/worker.js'),'utf8')},'fixture.mjs':{type:'esm',contents:readFileSync('tests/fixtures/homestead-worker.mjs','utf8')}}},env:{GITHUB_CLIENT_SECRET:{type:'text',value:'integration-test-only'},RABBIT_HOME:{type:'durable-object',worker:'homestead-test',exportName:'RabbitHome'}},exports:{RabbitHome:{type:'durable-object',storage:'sqlite'}}},dev:{unsafeRegisterWorker:false}}]});
+function mailbox(ws){const seen=[],pending=[];ws.addEventListener('message',event=>{const data=JSON.parse(event.data);seen.push(data);for(const waiter of [...pending])if(waiter.check(data)){clearTimeout(waiter.timer);pending.splice(pending.indexOf(waiter),1);waiter.resolve(data);}});return{wait(check){const old=seen.find(check);if(old)return Promise.resolve(old);return new Promise((resolve,reject)=>{const waiter={check,resolve,timer:setTimeout(()=>reject(new Error('Timed out waiting for shared farm response: '+JSON.stringify(seen.slice(-5)))),5000)};pending.push(waiter);});}};}
+async function join(stub,actor,app=2){let ticket;if(actor){const result=await stub.fetch('https://home/ticket',{method:'POST',headers:{'X-Home-Actor':actor,'X-Home-Expires':String(Date.now()+3600000)}});ticket=(await result.json()).ticket;}const result=await stub.fetch('https://home/socket?app='+app,{headers:{Upgrade:'websocket','Sec-WebSocket-Protocol':'rabbit-home.v1'+(ticket?', ticket.'+ticket:'')}});assert.equal(result.status,101);const ws=result.webSocket,m=mailbox(ws);ws.accept();await m.wait(d=>d.type==='world');return{ws,m};}
+const state=async stub=>(await(await stub.fetch('https://home/world?app=2')).json()).world;
+const send=async(client,action,id,detail={})=>{client.ws.send(JSON.stringify({action,id,...detail}));return client.m.wait(d=>['ack','error'].includes(d.type)&&d.id===id);};
+async function seed(mf,stub,name,world){await stub.fetch('https://home/__fixture_seed',{method:'POST',body:JSON.stringify(world)});await mf.unsafeEvictDurableObject('homestead-test','RabbitHome',{name,webSockets:'hibernate'});}
+
+test('real shared construction migrates an old save, records both builders, and survives hibernation',async t=>{
+  const mf=runtime();t.after(()=>mf.dispose());const namespace=await mf.getDurableObjectNamespace('RABBIT_HOME'),name='legacy-construction',stub=namespace.get(namespace.idFromName(name)),old=fixture();
+  await seed(mf,stub,name,old);const migrated=await state(stub);assert.equal(migrated.version,2);assert.deepEqual(migrated.house,old.house);assert.deepEqual(migrated.inventory['seed:carrot'],6);assert.deepEqual(await(await stub.fetch('https://home/__fixture_backup')).json(),old);
+  const e=await join(stub,E),b=await join(stub,B),viewer=await join(stub),legacy=await join(stub,null,1);
+  assert.equal((await send(viewer,'craft','viewer-craft-123',{recipe:'plank'})).type,'error');
+  assert.equal((await send(e,'craft','shared-planks-123',{recipe:'plank',quantity:3})).type,'ack');
+  assert.equal((await legacy.m.wait(d=>d.type==='error'&&d.code==='update')).code,'update');assert.equal((await stub.fetch('https://home/world')).status,409);
+  assert.equal((await send(e,'start-project','shared-tool-plan-123',{project:'tools'})).type,'ack');
+  await b.m.wait(d=>d.type==='world'&&d.world.progress.project?.id==='tools');
+  assert.equal((await send(e,'contribute','shared-plank-input-123',{material:'material:plank'})).type,'ack');
+  assert.equal((await send(b,'contribute','shared-stone-input-123',{material:'stone'})).type,'ack');
+  const partial=await state(stub);assert.equal(partial.progress.project.contributions[E]['material:plank'],3);assert.equal(partial.progress.project.contributions[B].stone,5);
+  for(const c of [e,b,viewer])c.ws.close();await mf.unsafeEvictDurableObject('homestead-test','RabbitHome',{name,webSockets:'hibernate'});
+  const restored=await join(stub,E);assert.deepEqual((await state(stub)).progress.project,partial.progress.project);
+  assert.equal((await send(restored,'contribute','finish-tools-123',{material:'coins'})).type,'ack');const done=await state(stub);assert.equal(done.progress.upgrades.tools,1);assert.equal(done.progress.project,null);assert.equal(done.coins,75);assert.equal(done.inventory.wood,27);assert.deepEqual(done.house,old.house);restored.ws.close();
+});
+
+test('concurrent harvesting and deliveries conserve shared rewards and restore crops, orders and inventory',async t=>{
+  const mf=runtime();t.after(()=>mf.dispose());const ns=await mf.getDurableObjectNamespace('RABBIT_HOME'),name='shared-harvest',stub=ns.get(ns.idFromName(name)),old=fixture();
+  old.plots[0].crop='carrot';old.plots[0].wateredAt=Date.now()-130000;for(const p of Object.values(old.players))Object.assign(p,{x:5,y:11});await seed(mf,stub,name,old);
+  const e=await join(stub,E),b=await join(stub,B);
+  const replies=await Promise.all([send(e,'harvest','harvest-ella-123',{plot:0}),send(b,'harvest','harvest-blair-123',{plot:0})]);assert.equal(replies.filter(d=>d.type==='ack').length,1);let saved=await state(stub);assert.equal(saved.inventory['crop:carrot'],1);assert.equal(saved.progress.harvests.carrot,1);
+  e.ws.close();b.ws.close();await mf.unsafeEvictDurableObject('homestead-test','RabbitHome',{name,webSockets:'hibernate'});const rejoined=await join(stub,B);assert.equal((await state(stub)).inventory['crop:carrot'],1);rejoined.ws.close();
+  // A separate local fixture places both players by the shop with one order's exact ingredients.
+  const orderName='shared-orders',orderStub=ns.get(ns.idFromName(orderName)),next=await state(stub),order=next.progress.orders[0];next.recent=[];for(const p of Object.values(next.players))Object.assign(p,{x:14,y:17.2});for(const[key,n]of Object.entries(order.items))next.inventory[key]=n;await seed(mf,orderStub,orderName,next);
+  const a=await join(orderStub,E),c=await join(orderStub,B),coins=(await state(orderStub)).coins;
+  const deliveries=await Promise.all([send(a,'deliver','order-ella-123',{order:order.id}),send(c,'deliver','order-blair-123',{order:order.id})]);assert.equal(deliveries.filter(d=>d.type==='ack').length,1,JSON.stringify(deliveries));saved=await state(orderStub);assert.equal(saved.progress.completedOrders,1);assert.equal(saved.coins,coins+order.coins);assert.equal(saved.inventory[Object.keys(order.items)[0]],0);
+  a.ws.close();c.ws.close();await mf.unsafeEvictDurableObject('homestead-test','RabbitHome',{name:orderName,webSockets:'hibernate'});assert.deepEqual((await state(orderStub)).progress.orders,saved.progress.orders);
+});

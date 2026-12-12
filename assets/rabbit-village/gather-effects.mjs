@@ -12,7 +12,7 @@ export class GatherEffects {
       const stamp = after.nodes[node.id] || 0;
       if (stamp <= (before.nodes[node.id] || 0)) continue;
       if (this.effects.some(effect => effect.node === node.id && effect.stamp === stamp)) continue;
-      this.effects.push({ node: node.id, kind: node.kind, x: node.x, y: node.y, stamp, started: time });
+      this.effects.push({ node: node.id, kind: node.kind, x: node.x, y: node.y, amount:Math.max(0,(after.inventory[node.kind]||0)-(before.inventory[node.kind]||0))||3, stamp, started: time });
     }
     this.effects = this.effects.slice(-NODES.length);
   }

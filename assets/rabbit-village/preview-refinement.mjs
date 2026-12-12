@@ -1,11 +1,11 @@
 // Isolated design-review world. Never imported by a production build.
 import { createPreview as seedPreview } from './preview.mjs';
-import { applyCommand, movePlayer, newWorld, publicWorld } from './model.mjs';
+import { applyCommand, movePlayer, newWorld, publicWorld, migrateWorld } from './model.mjs';
 export function createPreview(receive){
   if(!['127.0.0.1','localhost'].includes(location.hostname))throw new Error('Local preview only');
   const query=new URLSearchParams(location.search),actor=query.get('user')==='visitor'?null:query.get('user')==='blair'?'125933835':'362587048';
-  const craftReview=query.get('review')==='cottage-craft',cottageReview=craftReview||query.get('review')==='cottage-depth',chatReview=query.get('review')==='chat-bubbles',lakesideReview=cottageReview||chatReview||query.get('review')==='lake-details',inGameReview=lakesideReview||query.get('review')==='in-game',gameReview=inGameReview||query.get('review')==='game-design',scenario=['new','garden','fishing','inside','lake','gathering','inside-overlap','outside-overlap','window','furniture','lounge'].includes(query.get('scenario'))?query.get('scenario'):'garden';
-  const KEY=cottageReview?'ours-village-cottage-review-'+(craftReview?'v5c':'v4')+'-'+scenario:chatReview?'ours-village-chat-review-v1-'+scenario:lakesideReview?'ours-village-lake-details-v1-'+scenario+'-'+(query.get('motion')==='reduce'?'reduce':'normal'):inGameReview?'ours-village-in-game-v1-'+scenario:gameReview?'ours-village-game-design-v1-'+scenario:'ours-refinement-village-v1';
+  const farmReview=query.get('review')==='homestead',craftReview=query.get('review')==='cottage-craft',cottageReview=craftReview||query.get('review')==='cottage-depth',chatReview=query.get('review')==='chat-bubbles',lakesideReview=cottageReview||chatReview||query.get('review')==='lake-details',inGameReview=lakesideReview||query.get('review')==='in-game',gameReview=farmReview||inGameReview||query.get('review')==='game-design',scenario=['new','garden','fishing','inside','lake','gathering','inside-overlap','outside-overlap','window','furniture','lounge','workbench','orders','construction'].includes(query.get('scenario'))?query.get('scenario'):'garden';
+  const KEY=farmReview?'ours-village-homestead-review-v1-'+scenario:cottageReview?'ours-village-cottage-review-'+(craftReview?'v5c':'v4')+'-'+scenario:chatReview?'ours-village-chat-review-v1-'+scenario:lakesideReview?'ours-village-lake-details-v1-'+scenario+'-'+(query.get('motion')==='reduce'?'reduce':'normal'):inGameReview?'ours-village-in-game-v1-'+scenario:gameReview?'ours-village-game-design-v1-'+scenario:'ours-refinement-village-v1';
   let seeded;
   seedPreview(data=>{if(data.type==='world')seeded=data.world;}).start();
   if(gameReview){
@@ -32,7 +32,7 @@ export function createPreview(receive){
       {id:'review-sofa',item:'sofa',x:10,y:4,rotation:1},{id:'review-table',item:'table',x:6,y:3,rotation:0},
       {id:'review-chair',item:'chair',x:5,y:3,rotation:1},{id:'review-rug',item:'rug',x:6,y:5,rotation:0},
     ];
-    if(scenario==='inside'||scenario==='inside-overlap'||(craftReview&&['window','furniture','lounge'].includes(scenario))){
+    if(scenario==='inside'||scenario==='inside-overlap'||(craftReview&&['window','furniture','lounge','workbench','orders','construction'].includes(scenario))){
       Object.assign(seeded.players['362587048'],{zone:'inside',x:7,y:8,heading:Math.PI});
       Object.assign(seeded.players['125933835'],{zone:'inside',x:8.3,y:6.8,heading:0});
       if(scenario==='inside-overlap')Object.assign(seeded.players['125933835'],{x:7.03,y:8.06});
@@ -46,8 +46,14 @@ export function createPreview(receive){
     const viewpoints={window:{x:12,y:2.8,heading:Math.PI},furniture:{x:7,y:5,heading:Math.PI},lounge:{x:12.4,y:5,heading:-Math.PI/2}};
     if(viewpoints[scenario])Object.assign(seeded.players['362587048'],viewpoints[scenario]);
   }
+  if(farmReview){
+    seeded.progress.xp=180;seeded.inventory={...seeded.inventory,'material:plank':24,'material:glass':16,'supply:compost':12,'crop:radish':8,'crop:carrot':4,'crop:strawberry':4,'fish:minnow':4,'meal:stew':1};
+    for(const id of ['potato','corn','strawberry','pumpkin'])seeded.inventory['seed:'+id]=4;
+    Object.assign(seeded.players[actor||'362587048'],{zone:'outside',x:scenario==='orders'?14:scenario==='construction'?7.5:11.5,y:scenario==='orders'?17.4:scenario==='construction'?8.7:16.3});
+    if(scenario==='construction'){seeded.house={level:0,site:null,furniture:[]};seeded.progress.xp=0;}
+  }
   let storageAvailable=true;
-  const read=()=>{try{const saved=JSON.parse(localStorage.getItem(KEY));return saved?.version===1?saved:null;}catch{return null;}};
+  const read=()=>{try{const saved=JSON.parse(localStorage.getItem(KEY));return saved&&[1,2].includes(saved.version)?migrateWorld(saved):null;}catch{return null;}};
   let world=read()||seeded;
   if(!gameReview&&query.get('view'))for(const id of Object.keys(world.players))Object.assign(world.players[id],seeded.players[id]);
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(world));}catch{storageAvailable=false;receive({type:'error',message:'本机存储不可用。预览可以继续，关闭页面后不会保留。'});}};
