@@ -43,3 +43,11 @@ A successful game sign-in is remembered in this browser automatically. Existing 
 The game reuses the journal's 36 bunny stickers. The in-game 表情包 button opens a picker in the 2D world, lakeside, fullscreen or 3D cottage. Only the two authenticated controllers can send. Everyone watching can see sent stickers. Incoming stickers appear briefly over the game; the most recent 12 stay in the shared save and appear in the picker after reopening.
 
 Meme sends use the existing idempotent command/save pipeline. The server allows only catalog IDs and one send every two seconds per player. Sending does not consume resources or move a character. Custom image uploads and external meme searches are outside this small addition.
+
+## In-game controls and private messages
+
+The full-width playfield shows interaction icons near resources, crops, the lake and the cottage. Inventory, seed choices, shop, building and decoration tools open inside the game. The bottom message bar accepts plain text (240 characters, one send per second) and the existing bunny stickers. Typing pauses movement; Escape returns to the game.
+
+Text messages are private to Ella and Blair, including authenticated read-only windows. Public HTTP snapshots and viewer sockets omit private text and retry inputs. The latest 40 messages persist atomically with the shared world; existing public stickers retain their prior behavior. Saved-world version 1 remains compatible through optional message fields. Deploy the compatible Worker before releasing the new client.
+
+Wood and stone use a small illustrated atlas with depleted remnants. Accepted shared resource changes trigger a short pickup effect; reduced motion replaces flight with a stationary label. Gathering rewards and cooldowns are unchanged. This release was approved for publication on December 11, 2026.

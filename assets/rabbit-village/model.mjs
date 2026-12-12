@@ -1,4 +1,5 @@
 import { MEMES } from './memes.mjs';
+import { messageText, MESSAGE_HISTORY } from './messages.mjs';
 export const PEOPLE = { '125933835': 'Blair', '362587048': 'Ella' };
 export const CROPS = {
   carrot: { name: '胡萝卜', minutes: 2, buy: 2, sell: 5 },
@@ -42,9 +43,9 @@ export function blocked(world, zone, x, y) {
 }
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const requireThat = (value, message) => { if (!value) throw new Error(message); };
-export function publicWorld(world) { const { recent, ...visible } = world; return structuredClone(visible); }
+export function publicWorld(world, actor = null) { const { recent, messages, ...visible } = world; if (Object.hasOwn(PEOPLE, actor)) visible.messages = messages || []; return structuredClone(visible); }
 export function movePlayer(world, actor, command, now) {
-  requireThat(PEOPLE[actor], '只有 Ella 和 Blair 可以操作。');
+  requireThat(Object.hasOwn(PEOPLE, actor), '只有 Ella 和 Blair 可以操作。');
   const p = world.players[actor];
   requireThat(p.zone !== 'lakeside', '先从长椅上站起来。');
   const { x, y, heading = 0 } = command;
@@ -53,7 +54,7 @@ export function movePlayer(world, actor, command, now) {
   return { ...p, x, y, heading: Math.atan2(Math.sin(heading), Math.cos(heading)), movedAt: now };
 }
 export function applyCommand(current, actor, command, now = Date.now(), random = Math.random) {
-  requireThat(PEOPLE[actor], '只有 Ella 和 Blair 可以操作。');
+  requireThat(Object.hasOwn(PEOPLE, actor), '只有 Ella 和 Blair 可以操作。');
   requireThat(command && typeof command.id === 'string' && /^[a-zA-Z0-9_-]{8,80}$/.test(command.id), '操作编号无效。');
   const previous = current.recent.find(entry => entry.id === command.id && entry.actor === actor);
   if (previous) { requireThat(previous.input === JSON.stringify(command), '这个操作编号已经用过了。'); return current; }
@@ -63,6 +64,12 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
   const pay = cost => { for (const [key, n] of Object.entries(cost)) requireThat((key === 'coins' ? world.coins : world.inventory[key] || 0) >= n, '还需要一些金币或材料。'); for (const [key, n] of Object.entries(cost)) { if (key === 'coins') world.coins -= n; else add(key, -n); } };
   const plot = () => { requireThat(Number.isInteger(command.plot) && world.plots[command.plot], '菜地不存在。'); const target = world.plots[command.plot]; near(target, 2.2); return target; };
   switch (command.action) {
+    case 'chat': {
+      const text = messageText(command.text), messages = world.messages || [], last = messages.findLast(message => message.actor === actor);
+      requireThat(!last || now - last.createdAt >= 1000, '等一秒，再发下一句吧。');
+      world.messages = [...messages, { id: command.id, actor, text, createdAt: now }].slice(-MESSAGE_HISTORY);
+      break;
+    }
     case 'meme': {
       requireThat(Object.hasOwn(MEMES, command.meme), '请选择一只兔兔表情。');
       const messages = world.memes || [], last = messages.findLast(message => message.actor === actor);

@@ -16,13 +16,14 @@ export class RabbitHome {
   send(ws, message) { try { ws.send(JSON.stringify(message)); } catch { /* The close event cleans up disconnected players. */ } }
   broadcast(message) { for (const ws of this.ctx.getWebSockets()) this.send(ws, message); }
   presence() { return Object.keys(PEOPLE).filter(id => this.ctx.getWebSockets().some(ws => { const a = ws.deserializeAttachment(); return a?.actor === id && a.controller && a.expires_at > Date.now(); })); }
-  snapshot() { return { type: 'world', world: publicWorld(this.world), online: this.presence(), serverTime: Date.now() }; }
+  snapshot(actor = null) { return { type: 'world', world: publicWorld(this.world, actor), online: this.presence(), serverTime: Date.now() }; }
+  broadcastWorld() { for (const ws of this.ctx.getWebSockets()) { const identity = ws.deserializeAttachment(); this.send(ws, this.snapshot(identity?.expires_at > Date.now() ? identity.actor : null)); } }
   async fetch(request) {
     const url = new URL(request.url);
     if (url.pathname === '/world') return Response.json(this.snapshot(), { headers: { 'Cache-Control': 'no-store' } });
     if (url.pathname === '/ticket' && request.method === 'POST') {
       const actor = request.headers.get('X-Home-Actor'), expires_at = Number(request.headers.get('X-Home-Expires'));
-      if (!PEOPLE[actor] || expires_at <= Date.now()) return new Response('Unauthorized', { status: 401 });
+      if (!Object.hasOwn(PEOPLE, actor) || expires_at <= Date.now()) return new Response('Unauthorized', { status: 401 });
       const ticket = crypto.randomUUID();
       await this.ctx.storage.put('ticket:' + ticket, { actor, expires_at, until: Date.now() + 30000 });
       // Expired one-use tickets must not accumulate indefinitely.
@@ -47,7 +48,7 @@ export class RabbitHome {
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment({ actor: identity.actor || null, expires_at: identity.expires_at || 0, controller: Boolean(controller), lastMessage: 0 });
     this.send(server, { type: 'identity', user_id: identity.actor || null, controller: Boolean(controller) });
-    this.broadcast(this.snapshot());
+    this.broadcastWorld();
     return new Response(null, { status: 101, webSocket: client, headers: { 'Sec-WebSocket-Protocol': 'rabbit-home.v1' } });
   }
   async webSocketMessage(ws, raw) {
@@ -75,7 +76,7 @@ export class RabbitHome {
         this.world = next;
         identity.position = next.players[identity.actor]; ws.serializeAttachment(identity);
       }
-      this.send(ws, { type: 'ack', id: command.id }); this.broadcast(this.snapshot());
+      this.send(ws, { type: 'ack', id: command.id }); this.broadcastWorld();
     } catch (error) {
       this.send(ws, { type: 'error', id: command?.id, message: error.message, code: error.code, player: identity.actor ? this.world.players[identity.actor] : null });
     }
@@ -89,7 +90,7 @@ export class RabbitHome {
       await this.ctx.storage.put('world', this.world);
     }
     try { ws.close(1000, 'Goodbye'); } catch { /* Already closed. */ }
-    this.broadcast(this.snapshot());
+    this.broadcastWorld();
   }
   async webSocketError(ws) { await this.webSocketClose(ws); }
 }

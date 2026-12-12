@@ -18,3 +18,6 @@ if(resetVillage)resetVillage.onclick=()=>{try{localStorage.removeItem('ours-refi
 
 const resetGame=document.getElementById('preview-reset-game');
 if(resetGame)resetGame.onclick=()=>{try{for(const scenario of ['new','garden','fishing','inside','lake'])localStorage.removeItem('ours-village-game-design-v1-'+scenario);document.getElementById('preview-reset-status').textContent='Game review scenes reset. Open a scene again; the real village is unchanged.';}catch{document.getElementById('preview-reset-status').textContent='Device storage is unavailable.';}};
+
+const resetInGame=document.getElementById('preview-reset-in-game');
+if(resetInGame)resetInGame.onclick=()=>{try{for(const scenario of ['new','garden','fishing','inside','lake','gathering'])localStorage.removeItem('ours-village-in-game-v1-'+scenario);document.getElementById('preview-reset-status').textContent='Local in-game review scenes reset. Reopen a scene to start again; the real village is unchanged.';}catch{document.getElementById('preview-reset-status').textContent='Device storage is unavailable.';}};
