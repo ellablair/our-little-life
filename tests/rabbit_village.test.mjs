@@ -15,7 +15,7 @@ test('a shared crop grows while away, is watered only once, and cannot be harves
 });
 test('buying, selling and building spend shared resources atomically and retry safely',()=>{
  let w=newWorld();go(w,E,14,17);const command={action:'buy',id:'purchase-retry-123',item:'seed:lettuce',quantity:2};w=applyCommand(w,E,command);assert.equal(w.coins,12);assert.equal(w.inventory['seed:lettuce'],2);
- assert.equal(applyCommand(w,E,command),w);assert.throws(()=>applyCommand(w,E,{...command,quantity:1}),/编号/);assert.throws(()=>action(w,E,'buy',{item:'seed:tomato',quantity:2}),/金币/);
+ assert.equal(applyCommand(w,E,command),w);assert.throws(()=>applyCommand(w,E,{...command,quantity:1}),/编号/);assert.throws(()=>action(w,E,'buy',{item:'seed:tomato',quantity:2}),/兔兔币/);
  w.inventory['fish:carp']=2;w=action(w,E,'sell',{item:'fish:carp',quantity:2});assert.equal(w.coins,28);assert.throws(()=>action(w,E,'sell',{item:'fish:carp',quantity:1}),/没有/);
  w.coins=100;w.inventory.wood=30;w.inventory.stone=20;go(w,E,7.5,8.7);go(w,B,7,6);w=action(w,E,'build',{site:0});assert.equal(w.house.level,1);assert.equal(w.inventory.wood,10);assert.equal(w.coins,70);assert.equal(blocked(w,'outside',w.players[B].x,w.players[B].y),false);
  assert.throws(()=>action(w,B,'build',{site:1}),/空地/);

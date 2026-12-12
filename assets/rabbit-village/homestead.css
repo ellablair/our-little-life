@@ -21,7 +21,8 @@
 .pocket-metric{display:inline-flex;align-items:center;gap:5px;color:var(--color-muted);font-size:13px;min-width:0}
 .pocket-metric strong{color:var(--color-ink);font-weight:600;overflow-wrap:anywhere}
 .pocket-metric .pocket-symbol{width:18px;height:18px}
-.pocket-overview .pocket-metric:first-of-type{color:var(--pocket-coin)}
+.pocket-metric .rabbit-coin{width:22px;height:22px}
+.pocket-overview .pocket-metric:has(.rabbit-coin){color:var(--pocket-coin)}
 .pocket-categories{flex:none;display:flex;align-items:stretch;gap:4px;padding:6px 16px;border-bottom:1px solid var(--pocket-line)}
 .village-sheet .pocket-categories button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:7px 14px;border-color:transparent;border-radius:6px;background:transparent;font-size:14px}
 .village-sheet .pocket-categories button[aria-pressed=true]{color:var(--pocket-leaf);background:var(--pocket-selected);border-color:var(--pocket-line)}
@@ -37,6 +38,7 @@
 .pocket-tile-name{display:block;width:100%;overflow-wrap:anywhere;font-weight:500;text-align:center}
 .pocket-tile-meta{display:flex;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--color-muted);margin-top:auto}
 .pocket-tile-meta .pocket-symbol{width:13px;height:13px}
+.pocket-tile-meta .rabbit-coin{width:18px;height:18px}
 .pocket-count{position:absolute;right:5px;top:5px;min-width:17px;border-radius:3px;padding:1px 3px;background:var(--color-sheet);font-size:11px;line-height:1.4}
 .pocket-badge{position:absolute;left:4px;top:4px;display:flex;align-items:center;justify-content:center;width:21px;height:21px;background:var(--pocket-leaf);color:var(--color-sheet);border-radius:50%}
 .pocket-badge .pocket-symbol{width:13px;height:13px;stroke-width:2}
@@ -74,7 +76,7 @@ button.pocket-cost>.pocket-symbol:last-child{width:16px;height:16px}
 .pocket-contributors>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--color-muted)}
 .pocket-contributors>div>span:first-child{min-width:28px}
 .pocket-contribution{display:inline-flex;align-items:center;gap:3px}
-.pocket-contribution svg{width:19px;height:19px}
+.pocket-contribution .pocket-art{width:19px;height:19px}
 .pocket-footer{flex:none;padding:7px 16px;border-top:1px solid var(--pocket-line);gap:12px}
 .village-sheet .pocket-footer>button{min-width:44px;min-height:44px;padding:6px 8px;background:transparent;border-color:transparent;color:var(--color-muted);font-size:12px}
 .pocket-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:160px;text-align:center;color:var(--color-muted)}
@@ -97,6 +99,7 @@ button.pocket-cost>.pocket-symbol:last-child{width:16px;height:16px}
  .pocket-rank{gap:5px}.pocket-rank strong{font-size:12px}
  .pocket-overview .pocket-metric{font-size:12px;gap:3px}
  .pocket-overview .pocket-symbol{width:16px;height:16px}
+ .pocket-overview .rabbit-coin{width:20px;height:20px}
  .pocket-categories{padding:4px 6px;gap:1px}
  .village-sheet .pocket-categories button{flex:1;flex-direction:column;gap:3px;padding:5px 2px;min-width:0;min-height:50px;font-size:11px}
  .pocket-categories .pocket-symbol{width:20px;height:20px}

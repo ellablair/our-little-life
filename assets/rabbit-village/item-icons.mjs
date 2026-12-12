@@ -35,8 +35,19 @@ const art={
  kitchen:r(9,27,47,28,wood)+r(12,15,40,12,stone)+p('M33 29v24M14 35h12m14 0h10M20 19v-8h10v8')+p('M35 14h14l-1 8H36Z',orange)+p('m38 10 1-5m6 5 1-5'),
  greenhouse:p('m8 26 24-18 25 18v29H8Z',blue)+p('M8 26h49M32 8v47M19 19v36m26-36v36M8 41h49')+p('M23 54v-8m0 4-5-4m18 8v-8m0 4 5-5',green),
 };
-const marks={all:'M5 5h6v6H5Zm8 0h6v6h-6ZM5 13h6v6H5Zm8 0h6v6h-6Z',materials:'m4 7 8-4 8 4v10l-8 4-8-4V7Zm0 0 8 4 8-4m-8 4v10',seeds:'M12 21V10m0 5C4 15 3 9 3 6c6-1 9 2 9 9Zm0-5c0-6 4-8 9-8 1 5-2 8-9 8Z',harvest:'m7 8 9 3-9 11V8Zm6-2-1-4m3 5 5-4',meals:'M3 10h18c-1 12-17 12-18 0ZM8 7V3m4 4V2m4 5V3',furniture:'M7 3h10v11H7ZM5 14h14v4H5Zm2 4v4m10-4v4',projects:'m3 21 9-9m-3-7 4-3 7 7-3 4-8-8Z',recipes:'m3 20 9-9M10 6l4-4 8 8-4 4-8-8Zm-3 7 4 4',journal:'M12 6C9 3 5 3 2 4v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-4-1-7-1-10 2Zm0 0v15',orders:'M6 3h12v18H6Zm3 5h6m-6 4h6m-6 4h4',sell:'m3 13 10-10h8v8L11 21 3 13Zm14-6v1',coin:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 6v12m3-9H9l6 6H9',xp:'m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-5v6l4 2',check:'m5 12 4 4L19 6',lock:'M5 10h14v11H5ZM8 10V6a4 4 0 0 1 8 0v4m-4 5v2',plus:'M5 12h14m-7-7v14',minus:'M5 12h14',repeat:'M4 9a8 8 0 0 1 14-3l2 2m0-5v5h-5M20 15A8 8 0 0 1 6 18l-2-2m0 5v-5h5',bag:'M7 8V6a5 5 0 0 1 10 0v2M5 8h14l1 13H4ZM8 13h8',home:'m3 11 9-8 9 8M5 10v11h14V10m-9 11v-7h4v7',shop:'M3 10 5 3h14l2 7M4 10v11h16V10M3 10c0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0',arrow:'M4 12h16m-6-6 6 6-6 6',people:'M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-6 9v-3c0-5 12-5 12 0v3m2-17a4 4 0 0 1 0 8m1 3c3 0 5 1 5 3v3'};
-export function menuIcon(name){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.classList.add('pocket-symbol');svg.innerHTML=p(marks[name]||marks.all);return svg;}
+const marks={all:'M5 5h6v6H5Zm8 0h6v6h-6ZM5 13h6v6H5Zm8 0h6v6h-6Z',materials:'m4 7 8-4 8 4v10l-8 4-8-4V7Zm0 0 8 4 8-4m-8 4v10',seeds:'M12 21V10m0 5C4 15 3 9 3 6c6-1 9 2 9 9Zm0-5c0-6 4-8 9-8 1 5-2 8-9 8Z',harvest:'m7 8 9 3-9 11V8Zm6-2-1-4m3 5 5-4',meals:'M3 10h18c-1 12-17 12-18 0ZM8 7V3m4 4V2m4 5V3',furniture:'M7 3h10v11H7ZM5 14h14v4H5Zm2 4v4m10-4v4',projects:'m3 21 9-9m-3-7 4-3 7 7-3 4-8-8Z',recipes:'m3 20 9-9M10 6l4-4 8 8-4 4-8-8Zm-3 7 4 4',journal:'M12 6C9 3 5 3 2 4v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-4-1-7-1-10 2Zm0 0v15',orders:'M6 3h12v18H6Zm3 5h6m-6 4h6m-6 4h4',sell:'m3 13 10-10h8v8L11 21 3 13Zm14-6v1',xp:'m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-5v6l4 2',check:'m5 12 4 4L19 6',lock:'M5 10h14v11H5ZM8 10V6a4 4 0 0 1 8 0v4m-4 5v2',plus:'M5 12h14m-7-7v14',minus:'M5 12h14',repeat:'M4 9a8 8 0 0 1 14-3l2 2m0-5v5h-5M20 15A8 8 0 0 1 6 18l-2-2m0 5v-5h5',bag:'M7 8V6a5 5 0 0 1 10 0v2M5 8h14l1 13H4ZM8 13h8',home:'m3 11 9-8 9 8M5 10v11h14V10m-9 11v-7h4v7',shop:'M3 10 5 3h14l2 7M4 10v11h16V10M3 10c0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0',arrow:'M4 12h16m-6-6 6 6-6 6',people:'M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-6 9v-3c0-5 12-5 12 0v3m2-17a4 4 0 0 1 0 8m1 3c3 0 5 1 5 3v3'};
+const coinUrl = new URL('./rabbit-coin.svg', import.meta.url).href;
+function coinImage(className) {
+ const image = document.createElement('img');
+ image.src = coinUrl;
+ image.alt = '';
+ image.setAttribute('aria-hidden', 'true');
+ image.classList.add(className, 'rabbit-coin');
+ return image;
+}
+export function menuIcon(name){
+ if(name==='coin')return coinImage('pocket-symbol');
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.classList.add('pocket-symbol');svg.innerHTML=p(marks[name]||marks.all);return svg;}
 function flatItemArt(key){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),[kind,id]=key.split(':');let name=id||kind;
  if(kind==='fish')name='fish';if(kind==='project'&&id==='cottage')name='house';
@@ -46,6 +57,7 @@ function flatItemArt(key){
  return svg;
 }
 export function itemArt(key){
+ if(key==='coins')return coinImage('pocket-art');
  const svg=flatItemArt(key),region=PAINTED_ITEMS[key]||PAINTED_ITEMS.fallback,sheet=PAINTED_SHEETS[region.sheet],ns='http://www.w3.org/2000/svg';
  const fallback=document.createElementNS(ns,'g');while(svg.firstChild)fallback.append(svg.firstChild);svg.append(fallback);
  const raster=document.createElementNS(ns,'image'),scale=64/region.size;
