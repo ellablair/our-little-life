@@ -2,7 +2,7 @@ import { readChatPosition, chatPosition, chatRatio, clampChatPosition, chatPopov
 import { icon } from './ui-icons.mjs?v=lakeside-20261211';
 
 export function makeChatMovable(root,stop){
-  const handle=document.getElementById('village-chat-move'),reset=document.getElementById('village-chat-reset'),announcement=document.getElementById('village-chat-position'),parent=root.parentElement,log=document.getElementById('village-chat-log'),menu=document.getElementById('village-memes'),key='ours-village-chat-position-v1';
+  const handle=document.getElementById('village-chat-move'),reset=document.getElementById('village-chat-reset'),announcement=document.getElementById('village-chat-position'),parent=root.parentElement,log=document.getElementById('village-chat-log'),menu=document.getElementById('village-memes'),toggle=document.getElementById('village-chat-toggle'),key='ours-village-chat-position-v1';
   handle.prepend(icon('move'));reset.replaceChildren(icon('dock'));
   let ratio=null,drag=null,point,box,frame;
   try{ratio=readChatPosition(localStorage.getItem(key));}catch{/* Layout still works without storage. */}
@@ -11,11 +11,15 @@ export function makeChatMovable(root,stop){
   function layout(){
     const rect=parent.getBoundingClientRect(),hud=parent.querySelector('.village-hud'),style=getComputedStyle(hud),left=parseFloat(style.left)||8,right=parseFloat(style.right)||8;
     const viewport=window.visualViewport,height=Math.max(150,Math.min(parent.clientHeight,viewport?viewport.offsetTop+viewport.height-rect.top:parent.clientHeight)),top=hud.getBoundingClientRect().bottom-rect.top+8;
-    root.style.width=Math.max(0,Math.min(650,parent.clientWidth-left-right))+'px';root.classList.add('chat-positioned');
+    toggle.style.transform=`translateY(-${Math.max(0,parent.clientHeight-height)}px)`;
+    if(root.hidden)return;
+    const bottom=parent.clientHeight-toggle.offsetTop+8;
+    const availableWidth=height<420&&parent.clientWidth>500?parent.clientWidth-280:parent.clientWidth-left-right;
+    root.style.width=Math.max(0,Math.min(420,availableWidth))+'px';root.classList.add('chat-positioned');
     const base=root.offsetHeight-(log.hidden?0:log.offsetHeight+6);
-    log.style.maxHeight=Math.max(0,Math.min(190,height-top-base-8))+'px';
-    box={width:parent.clientWidth,height,panelWidth:root.offsetWidth,panelHeight:root.offsetHeight,left,right,top,bottom:8};
-    point=chatPosition(ratio,box);root.style.left=point.x+'px';root.style.top=point.y+'px';reset.disabled=!ratio;
+    log.style.maxHeight=Math.max(0,Math.min(190,height-top-base-bottom-(parent.clientWidth<=500?80:0)))+'px';
+    box={width:parent.clientWidth,height,panelWidth:root.offsetWidth,panelHeight:root.offsetHeight,left,right,top,bottom};
+    point=chatPosition(ratio||{x:0,y:1},box);root.style.left=point.x+'px';root.style.top=point.y+'px';reset.disabled=!ratio;
     menu.style.maxHeight=Math.max(90,Math.min(330,height-top-16))+'px';
     if(!menu.hidden){const pos=chatPopover({...point,height:root.offsetHeight},{width:menu.offsetWidth,height:menu.offsetHeight},box);menu.style.left=pos.x+'px';menu.style.top=pos.y+'px';menu.style.bottom='auto';}
   }
@@ -44,4 +48,5 @@ export function makeChatMovable(root,stop){
   new MutationObserver(schedule).observe(menu,{attributes:true,attributeFilter:['hidden']});
   window.visualViewport?.addEventListener('resize',schedule);window.visualViewport?.addEventListener('scroll',schedule);window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('blur',()=>finish(true));layout();
+  return {layout,cancel:()=>finish(true)};
 }

@@ -234,7 +234,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   check(!File.exist?(File.join(output, 'node_modules')) && !File.exist?(File.join(output, 'package-lock.json')), 'Game tooling must not be published.')
   check(village.include?('game-forest-v2.css') && !village.include?('type="importmap"'), 'The approved forest release must load under the strict production CSP.')
   client = File.read(File.join(output, 'assets', 'rabbit-village', 'client.mjs'))
-  check(client.match?(/['"]\.\/render-forest-v3\.mjs(?:\?[^'"]*)?['"]/) && client.include?("'./interior-forest-v3.mjs'"), 'Both game views must use the approved characters and walking animation.')
+  check(client.match?(/['"]\.\/render-forest-v3\.mjs(?:\?[^'"]*)?['"]/) && client.match?(/['"]\.\/interior-forest-v3\.mjs(?:\?[^'"]*)?['"]/), 'Both game views must use the approved characters and walking animation.')
   check(File.file?(File.join(output, 'assets', 'rabbit-village', 'forest-v2', 'ella-white.png')), 'The approved white Ella sprite must be published.')
   check(!File.exist?(File.join(output, 'assets', 'rabbit-village', 'preview.mjs')), 'Local preview identities must not be published.')
   check(!village.include?('id="village-remember"') && File.file?(File.join(output, 'assets', 'rabbit-village', 'session.mjs')), 'Game sign-in must be remembered automatically with the published session helper.')

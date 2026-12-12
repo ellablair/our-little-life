@@ -1,7 +1,8 @@
 import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, blocked, distance } from './model.mjs';
-import { WorldRenderer } from './render-forest-v3.mjs?v=lakeside-20261211';
+import { WorldRenderer } from './render-forest-v3.mjs?v=chat-20261211';
 import { nearbyTarget, worldTargets, promptIcon } from './proximity.mjs';
-import { createChat } from './chat-ui.mjs?v=lakeside-20261211';
+import { createChat } from './chat-ui.mjs?v=chat-20261211';
+import { placeControl } from './control-position.mjs';
 import { icon } from './ui-icons.mjs';
 import { readSession, rememberSession, clearSession } from './session.mjs';
 import { MEMES, MEME_CATEGORIES } from './memes.mjs';
@@ -36,6 +37,7 @@ function accept(data){
     if(data.world?.version!==1){tell('这份存档需要更新后的游戏版本。请刷新页面。',true);return;}
     renderer.gatherEffects.observe(world,data.world,performance.now());
     renderer.fishingMotion.observe(world,data.world,performance.now());
+    chat.observe(data.world,userId,now());
     const old=me(),next=data.world.players[userId];
     if(controller&&old&&next&&old.zone===next.zone&&distance(old,next)<.7&&!blocked(data.world,next.zone,old.x,old.y))Object.assign(next,{x:old.x,y:old.y,heading:old.heading});
     if(old&&next&&old.zone!==next.zone){selected=null;walkPath=[];placing=null;}
@@ -74,7 +76,7 @@ function row(title,description,control){const r=node('div',null,'village-item'),
 function focusGame(){(view3d?view3d.renderer.domElement:canvas).focus({preventScroll:true});}
 function stopMotion(){keys=Object.create(null);walkPath=[];document.exitPointerLock?.();}
 function labelButton(button,text,kind){const key=text+kind;if(button.dataset.label===key)return;button.dataset.label=key;button.replaceChildren(icon(kind),node('span',text));button.setAttribute('aria-label',text);button.title=text;}
-const chat=createChat({send:text=>command('chat',{text}),stop:stopMotion,focusGame});
+const chat=createChat({send:text=>command('chat',{text}),stop:stopMotion});
 const memePanel=$('village-memes'),memeToggle=$('village-meme-toggle');
 let memeCategory='love',memeSignature='';
 labelButton(memeToggle,'兔兔表情','bunny');
@@ -99,13 +101,13 @@ function routeTo(target){
   if(!end){tell('这条路暂时走不过去。试试用方向键绕一下。',true);return;}walkPath=[];while(end&&seen.get(end.x+','+end.y)){walkPath.unshift(end);end=seen.get(end.x+','+end.y);}selected=target;renderPanel(true);canvas.focus({preventScroll:true});
 }
 function backgroundInert(active){
-  for(const element of stage.querySelectorAll('.village-hud,.village-chat,.village-touch,.village-prompt,.village-placement,canvas,#village-three'))element.inert=active;
+  for(const element of stage.querySelectorAll('.village-hud,.village-chat,.village-chat-toggle,.village-touch,.village-prompt,.village-placement,canvas,#village-three'))element.inert=active;
   const outside=active||stage.classList.contains('village-focus');
   for(const element of document.body.children)if(!element.contains(stage))element.inert=outside;
   for(const element of page.children)if(!element.contains(stage))element.inert=outside;
 }
 function openSheet(view,target=currentTarget()){
-  sheetReturnFocus=document.activeElement;tab=view;sheetTarget=target;stopMotion();if(!memePanel.hidden)toggleMemes(false);
+  sheetReturnFocus=document.activeElement;tab=view;sheetTarget=target;stopMotion();if(!memePanel.hidden)toggleMemes(false);chat.close();
   sheet.hidden=false;$('village-sheet-backdrop').hidden=false;backgroundInert(true);renderPanel(true);$('village-sheet-close').focus({preventScroll:true});
 }
 function closeSheet(restore=true){
@@ -169,7 +171,7 @@ function renderPanel(force=false){
   if(focused)[...panel.querySelectorAll('button')].find(b=>b.textContent===focused&&!b.disabled)?.focus({preventScroll:true});
 }
 function stop3D(message){view3d?.dispose();view3d=null;$('village-three').hidden=true;canvas.hidden=false;labelButton($('village-view'),'3D 第一视角','house');$('village-controls').textContent='方向键 / WASD 移动，E 互动；点击地图选择物品。访客可以拖动地图观看。';if(message)tell(message,true);}
-$('village-view').addEventListener('click',async()=>{if(view3d){stop3D();return;}if(modeLoading||placing||me()?.zone!=='inside')return;modeLoading=true;$('village-view').disabled=true;$('village-view').setAttribute('aria-busy','true');try{const {InteriorView}=await import('./interior-forest-v3.mjs');if(me()?.zone!=='inside')return;view3d=new InteriorView($('village-three'),stop3D);view3d.yaw=me().heading;canvas.hidden=true;$('village-three').hidden=false;labelButton($('village-view'),'返回 2D','house');$('village-controls').textContent='WASD 移动，点击画面用鼠标看四周，Escape 释放鼠标。手机拖动右侧看四周。';view3d.renderer.domElement.focus({preventScroll:true});}catch{stop3D('这台设备暂时不能打开 3D，仍可继续玩 2D。');}finally{modeLoading=false;$('village-view').disabled=false;$('village-view').removeAttribute('aria-busy');}});
+$('village-view').addEventListener('click',async()=>{if(view3d){stop3D();return;}if(modeLoading||placing||me()?.zone!=='inside')return;modeLoading=true;$('village-view').disabled=true;$('village-view').setAttribute('aria-busy','true');try{const {InteriorView}=await import('./interior-forest-v3.mjs?v=chat-20261211');if(me()?.zone!=='inside')return;view3d=new InteriorView($('village-three'),stop3D);view3d.yaw=me().heading;canvas.hidden=true;$('village-three').hidden=false;labelButton($('village-view'),'返回 2D','house');$('village-controls').textContent='WASD 移动，点击画面用鼠标看四周，Escape 释放鼠标。手机拖动右侧看四周。';view3d.renderer.domElement.focus({preventScroll:true});}catch{stop3D('这台设备暂时不能打开 3D，仍可继续玩 2D。');}finally{modeLoading=false;$('village-view').disabled=false;$('village-view').removeAttribute('aria-busy');}});
 const stage=page.querySelector('.village-stage');
 let focusReturn;
 function focusMode(active){
@@ -219,12 +221,21 @@ function renderContext(){
   $('village-placement').hidden=!placing;$('village-placement-name').textContent=placing?FURNITURE[placing].name+' · 点地板放下':'';
 }
 function positionPrompt(){
+  const parent=canvas.parentElement,w=parent.clientWidth,h=parent.clientHeight,hud=parent.querySelector('.village-hud'),chat=$('village-chat'),touch=parent.querySelector('.village-touch');
+  const viewport=window.visualViewport,parentBox=parent.getBoundingClientRect(),visibleHeight=Math.max(150,Math.min(h,viewport?viewport.offsetTop+viewport.height-parentBox.top:h)),toggle=$('village-chat-toggle').getBoundingClientRect();
+  const bounds={width:w,height:visibleHeight,left:hud.offsetLeft,right:w-hud.offsetLeft-hud.offsetWidth,top:hud.offsetTop+hud.offsetHeight+8},obstacles=[{x:chat.offsetLeft,y:chat.offsetTop,width:chat.offsetWidth,height:chat.offsetHeight},{x:toggle.x-parentBox.x,y:toggle.y-parentBox.y,width:toggle.width,height:toggle.height}].filter(rect=>rect.width&&rect.height);
+  if(touch.offsetWidth&&touch.offsetHeight){
+    const rect={x:touch.offsetLeft,y:touch.offsetTop,width:touch.offsetWidth,height:touch.offsetHeight},point=placeControl(rect,bounds,obstacles),transform=`translate(${point.x-rect.x}px,${point.y-rect.y}px)`;
+    if(touch.style.transform!==transform)touch.style.transform=transform;
+    obstacles.push({...point,width:rect.width,height:rect.height});
+  }
   const box=$('village-prompt');if(box.hidden||!promptTarget)return;
-  const w=canvas.parentElement.clientWidth,h=canvas.parentElement.clientHeight,p=me(),fixed=view3d||p?.zone==='lakeside',t=renderer.transform;
+  const p=me(),fixed=view3d||p?.zone==='lakeside',t=renderer.transform;
   const anchorX=promptTarget.x+(promptTarget.kind==='fish'?(p.x<=26?-2.2:2.2):0);
   const x=fixed?w/2:Math.max(125,Math.min(w-125,t.x+anchorX*t.scale));
   const y=fixed?h-160:Math.max(150,Math.min(h-155,t.y+promptTarget.y*t.scale-1.4*t.scale));
-  const key=Math.round(x)+','+Math.round(y);if(key!==promptPosition){promptPosition=key;box.style.left=x+'px';box.style.top=y+'px';}
+  const point=placeControl({x:x-box.offsetWidth/2,y:y-box.offsetHeight,width:box.offsetWidth,height:box.offsetHeight},bounds,obstacles),centerX=point.x+box.offsetWidth/2,bottomY=point.y+box.offsetHeight;
+  const key=Math.round(centerX)+','+Math.round(bottomY);if(key!==promptPosition){promptPosition=key;box.style.left=centerX+'px';box.style.top=bottomY+'px';}
 }
 function stopWalking(){stopMotion();selected=null;goalAfterExit=null;placing=null;renderPanel(true);focusGame();}
 function chooseGoal(intent){
@@ -246,7 +257,7 @@ function use(){
 }
 $('village-use').addEventListener('click',use);
 const typing=target=>target?.closest('input,textarea,select,[contenteditable=true]');
-window.addEventListener('keydown',e=>{if(typing(e.target)||!sheet.hidden||!page.contains(document.activeElement))return;const key=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(key)){e.preventDefault();keys[key]=true;walkPath=[];selected=null;goalAfterExit=null;}if(key==='Enter'&&(document.activeElement===canvas||document.activeElement===view3d?.renderer.domElement)&&canPlay()){e.preventDefault();$('village-message').focus();}if(key==='b'&&!e.repeat){e.preventDefault();openSheet('bag');}if(key==='r'&&placing&&!e.repeat)rotation=rotation?0:1;if(key==='e'&&!e.repeat){e.preventDefault();use();}if(key==='Escape'){stopWalking();}});
+window.addEventListener('keydown',e=>{if(typing(e.target)||!sheet.hidden||!page.contains(document.activeElement))return;const key=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(key)){e.preventDefault();keys[key]=true;walkPath=[];selected=null;goalAfterExit=null;}if(key==='Enter'&&(document.activeElement===canvas||document.activeElement===view3d?.renderer.domElement)&&canPlay()){e.preventDefault();chat.open();}if(key==='b'&&!e.repeat){e.preventDefault();openSheet('bag');}if(key==='r'&&placing&&!e.repeat)rotation=rotation?0:1;if(key==='e'&&!e.repeat){e.preventDefault();use();}if(key==='Escape'){stopWalking();}});
 window.addEventListener('keyup',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=false;});window.addEventListener('blur',()=>{keys=Object.create(null);walkPath=[];renderContext();});
 for(const b of page.querySelectorAll('[data-move]')){const release=()=>{keys[b.dataset.move]=false;};b.addEventListener('pointerdown',e=>{e.preventDefault();keys[b.dataset.move]=true;walkPath=[];b.setPointerCapture(e.pointerId);});b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release);}
 const stick=$('village-stick');let stickPointer=null;
@@ -269,6 +280,7 @@ function frame(time){
   }
   if(view3d&&p?.zone==='inside')view3d.draw(world,userId);else renderer.draw(world,userId,selected,time,walkPath,now());
   positionPrompt();if(time-lastContext>100){lastContext=time;renderContext();}
+  chat.draw(world,userId,view3d||renderer,now());
   if(time-lastPanel>700){lastPanel=time;renderPanel();}}
   requestAnimationFrame(frame);
 }

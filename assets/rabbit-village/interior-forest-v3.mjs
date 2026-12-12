@@ -96,5 +96,10 @@ export class InteriorView {
   vector(keys){let forward=-(keys.touchY||0)+(keys.up||keys.w||keys.ArrowUp?1:0)-(keys.down||keys.s||keys.ArrowDown?1:0),side=(keys.touchX||0)+(keys.right||keys.d||keys.ArrowRight?1:0)-(keys.left||keys.a||keys.ArrowLeft?1:0);const length=Math.hypot(forward,side)||1;forward/=length;side/=length;return {x:Math.sin(this.yaw)*forward-Math.cos(this.yaw)*side,y:Math.cos(this.yaw)*forward+Math.sin(this.yaw)*side};}
   draw(world,actor,time=performance.now()){const me=world.players[actor];if(!me)return;const signature=JSON.stringify(world.house);if(signature!==this.signature){this.signature=signature;this.rebuild(world);}for(const[id,model]of this.models){const player=world.players[id];model.visible=id!==actor&&player.zone==='inside';const pose=this.walkMotion.sample(id,player,time,this.reduced);model.position.set(player.x+pose.x,-pose.y,player.y);model.rotation.set(0,player.heading,-pose.rotation);model.scale.set(pose.scaleX,pose.scaleY,pose.scaleX);}
     const {width,height}=this.host.getBoundingClientRect();this.renderer.setSize(width,height,false);this.camera.aspect=width/height;this.camera.updateProjectionMatrix();this.camera.position.set(me.x,1.06,me.y);this.camera.rotation.set(this.pitch,this.yaw+Math.PI,0);this.renderer.render(this.scene,this.camera);}
+  anchor(world,id,actor){
+    const player=world.players[id];if(id===actor||player?.zone!=='inside')return null;
+    const point=new THREE.Vector3(player.x,id==='362587048'?1.65:1.32,player.y).project(this.camera);if(point.z<-1||point.z>1||Math.abs(point.x)>1||Math.abs(point.y)>1)return null;
+    return{x:(point.x+1)*this.host.clientWidth/2,y:(1-point.y)*this.host.clientHeight/2};
+  }
   dispose(){if(document.pointerLockElement===this.renderer.domElement)document.exitPointerLock();document.removeEventListener('mousemove',this.onMove);this.renderer.domElement.removeEventListener('webglcontextlost',this.onLost);for(const item of [...this.roomResources,...this.resources])item.dispose?.();this.renderer.dispose();this.host.replaceChildren();}
 }

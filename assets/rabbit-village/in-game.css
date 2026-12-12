@@ -25,7 +25,7 @@
 #village-context-hint{display:block;font-size:11px;line-height:1.5;max-width:24ch;color:var(--color-muted);margin:5px auto 0}
 #village-context-hint:empty{display:none}
 #village-fishing-meter{display:block;width:100%;height:5px;margin-top:6px}
-.village-touch{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:108px;z-index:3;display:flex;align-items:center;gap:8px;padding:0;min-height:0;pointer-events:none}
+.village-touch{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:72px;z-index:3;display:flex;align-items:center;gap:8px;padding:0;min-height:0;pointer-events:none}
 .village-stick{display:none;width:78px;height:78px;background:var(--color-sheet);pointer-events:auto}
 .village-stick span{left:17px;top:17px;box-shadow:none;background:var(--color-paper-2)}
 #village-stop{pointer-events:auto;min-height:44px;background:var(--color-sheet);border-color:var(--color-rule);font-size:12px;border-radius:8px;text-decoration:none}
@@ -34,12 +34,21 @@
 .village-controls{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);z-index:1;max-width:calc(100% - 32px);width:max-content;padding:6px 10px;margin:0;border-radius:6px;background:var(--color-sheet);font-size:11px;line-height:1.5;text-align:center;pointer-events:none}
 .village-chat{position:absolute;z-index:4;bottom:max(12px,env(safe-area-inset-bottom));left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));max-width:650px;margin-inline:auto}
 .village-chat.chat-positioned{right:auto;bottom:auto;margin:0;padding-bottom:env(safe-area-inset-bottom)}
+.village-chat-toggle{position:absolute;z-index:5;left:max(10px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:6px;min-width:76px;min-height:44px;padding:8px 12px;border-radius:9px;border:1px solid var(--color-rule);background:var(--color-sheet);font-size:13px;box-shadow:none;touch-action:manipulation}
+.village-chat-toggle[aria-expanded=true]{background:var(--color-paper-2);border-color:var(--color-accent)}
+.village-chat-unread{position:absolute;right:-5px;top:-6px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:var(--color-accent);color:var(--color-accent-ink);font-size:10px;line-height:19px;text-align:center}
+.village-speech{position:absolute;inset:0;z-index:2;pointer-events:none}
+.village-speech-bubble{position:absolute;max-width:min(220px,calc(100% - 16px));min-width:48px;padding:7px 11px;border:1px solid var(--color-rule);border-radius:11px;background:var(--color-sheet);color:var(--color-ink);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.village-speech-bubble strong{display:block;margin-bottom:2px;font-size:10px;line-height:1.3;font-weight:500;color:var(--color-accent)}
+.village-speech-bubble>span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+.village-speech-bubble>img{display:block;width:44px;height:44px;object-fit:contain}
+.village-speech-bubble::after{content:"";position:absolute;left:var(--speech-tail-x,20px);bottom:-5px;width:8px;height:8px;background:var(--color-sheet);border-right:1px solid var(--color-rule);border-bottom:1px solid var(--color-rule);transform:rotate(45deg)}
 .village-chat-header{display:flex;align-items:center;gap:4px;margin-bottom:4px;background:var(--color-sheet);border:1px solid var(--color-rule);border-radius:8px}
 .village-chat-header button{display:flex;align-items:center;gap:5px;min-height:32px;min-width:44px;padding:4px 8px;border:0;background:transparent;font-size:11px;box-shadow:none}
 #village-chat-move{flex:1;cursor:grab;touch-action:none;user-select:none;text-align:left}
 #village-chat-move svg{width:16px;height:20px}#village-chat-reset svg{width:17px;height:17px}
 .chat-dragging #village-chat-move{cursor:grabbing}.chat-dragging{user-select:none}
-@media(pointer:coarse){.village-chat-header button{min-height:44px}}
+@media(pointer:coarse),(max-width:900px){.village-chat-header button{min-height:44px}}
 #village-chat-form{display:flex;align-items:center;gap:4px;padding:5px;border:1px solid var(--color-rule);border-radius:10px;background:var(--color-sheet)}
 #village-chat-form:focus-within{outline:2px solid var(--color-accent);outline-offset:2px}
 #village-chat-form button{display:flex;align-items:center;justify-content:center;padding:8px;min-width:44px;min-height:44px;border-color:transparent;background:transparent}
@@ -79,10 +88,10 @@
  .village-view-controls{gap:4px;max-width:220px}.village-view-controls button{width:44px;padding:8px}.village-view-controls button>span{display:none}
  #village-wallet{width:max-content;font-size:11px;padding:5px 8px;max-width:100%}
  .village-prompt{max-width:225px;padding:7px}.village-target{font-size:11px}#village-use{min-width:82px;font-size:13px;padding:8px 10px}#village-context-hint{font-size:11px;max-width:23ch}
- .village-touch{left:10px;bottom:160px}.village-stick{width:64px;height:64px}.village-stick span{left:10px;top:10px}
+ .village-touch{left:10px;bottom:72px}.village-stick{width:64px;height:64px}.village-stick span{left:10px;top:10px}
  .village-controls{bottom:100px;max-width:calc(100% - 95px);left:auto;right:10px;transform:none;font-size:10px}
  .village-chat{left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom))}
- #village-chat-form{gap:2px;padding:3px}#village-chat-form button{min-width:40px;min-height:44px;padding:7px}#village-message{font-size:16px;padding-inline:3px}
+ #village-chat-form{gap:2px;padding:3px}#village-chat-form button{min-width:44px;min-height:44px;padding:7px}#village-message{font-size:16px;padding-inline:3px}
  .village-chat-status{font-size:10px;text-wrap:balance}.village-chat-log li{font-size:13px}.village-chat-log{padding:4px 8px;max-height:160px}.village-chat-log strong{font-size:11px}
  .village-chat .village-memes{max-height:min(300px,55dvh);bottom:82px}
  .village-placement{bottom:160px;width:calc(100% - 24px);gap:6px}.village-placement strong{font-size:11px;flex:1}.village-placement button{padding:6px;font-size:11px}
