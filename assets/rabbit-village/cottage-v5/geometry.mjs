@@ -4,7 +4,7 @@ import * as THREE from '../vendor/three.module.js';
 export function leafGeometry() {
   const positions=[],uv=[],indices=[],rows=9;
   for(let row=0;row<=rows;row++){
-    const t=row/rows,width=Math.sin(t*Math.PI)*.5;
+    const t=row/rows,width=Math.max(.001,Math.sin(t*Math.PI)*.5);
     for(const side of [-1,0,1]){positions.push(side*width,t,Math.sin(t*Math.PI)*(.18-Math.abs(side)*.12));uv.push((side+1)/2,t);}
   }
   for(let row=0;row<rows;row++)for(let col=0;col<2;col++){

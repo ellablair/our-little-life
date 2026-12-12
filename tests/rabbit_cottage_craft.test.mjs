@@ -64,6 +64,11 @@ test('both windows share one curved distant vista with true near geometry and bo
 test('near leaves have finite curved surfaces and sideways movement produces stronger near parallax',()=>{
   const geometry=leafGeometry();assert.ok([...geometry.attributes.normal.array].every(Number.isFinite));
   assert.ok(geometry.attributes.position.array.some((value,i)=>i%3===2&&value>.1));
+  const vertices=geometry.attributes.position,index=geometry.index;
+  for(let i=0;i<index.count;i+=3){
+    const a=new THREE.Vector3().fromBufferAttribute(vertices,index.getX(i)),b=new THREE.Vector3().fromBufferAttribute(vertices,index.getX(i+1)),c=new THREE.Vector3().fromBufferAttribute(vertices,index.getX(i+2));
+    assert.ok(b.sub(a).cross(c.sub(a)).length()>1e-8,'leaf tips must not produce zero-area faces');
+  }
   const camera=new THREE.PerspectiveCamera(65,1.8,.04,120);camera.position.set(7,1.06,2);camera.lookAt(7,1.06,-50);camera.updateMatrixWorld();
   const near=new THREE.Vector3(7,2,-5),far=new THREE.Vector3(7,2,-70),a=near.clone().project(camera),b=far.clone().project(camera);
   camera.position.x+=.6;camera.updateMatrixWorld();
