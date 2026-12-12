@@ -67,7 +67,13 @@ export class WorldRenderer {
     g.save();g.translate(x+pose.x*size,y+.23*size+pose.y*size);g.rotate(pose.rotation);g.scale(pose.scaleX,pose.scaleY);g.translate(-x,-y-.23*size);
     let row=0;if(back)row=3;else if(Math.cos(player.heading)<-.55)row=3;else if(Math.sin(player.heading)<-.55)row=1;else if(Math.sin(player.heading)>.55)row=2;
     const ella=id==='362587048',sprite=ella?this.ellaSprite:this.sprite;
-    if(sprite.complete&&sprite.naturalWidth){const w=sprite.naturalWidth/2,cellHeight=sprite.naturalHeight/4,[sourceY,endY]=ella?this.ellaRows[row]:[row*cellHeight,(row+1)*cellHeight],h=endY-sourceY,drawWidth=ella?2.05*size:1.54*size*w/h,drawHeight=ella?drawWidth*h/w:1.54*size;g.drawImage(sprite,ella?0:w,sourceY,w,h,x-drawWidth/2,y+.26*size-drawHeight,drawWidth,drawHeight);}
+    if(sprite.complete&&sprite.naturalWidth){
+      const w=sprite.naturalWidth/2,cellHeight=sprite.naturalHeight/4,[sourceY,endY]=ella?this.ellaRows[row]:[row*cellHeight,(row+1)*cellHeight],h=endY-sourceY;
+      // Ella's sheet has a wider body and less padding below the feet. Match torso widths without squashing her ears.
+      const drawWidth=ella?1.63*size:1.54*size*w/h,drawHeight=drawWidth*h/w;
+      const baseline=y+(ella ? .20 : .26)*size;
+      g.drawImage(sprite,ella?0:w,sourceY,w,h,x-drawWidth/2,baseline-drawHeight,drawWidth,drawHeight);
+    }
     else if(ella){this.ellipse(x,y-.25,.28*size,.38*size,p['ella-white']);for(const side of [-1,1]){this.ellipse(x+side*.13*size,y-.8,.065*size,.24*size,p['ella-white']);this.ellipse(x+side*.09*size,y-.4,.022*size,.025*size,p.ink);}}
     else {this.ellipse(x,y-.2,.25*size,.33*size,p.wall);const head=this.heads[id];if(head?.complete&&head.naturalWidth)g.drawImage(head,x-.37*size,y-1.1*size,.74*size,.82*size);this.rect(x-.16*size,y-.36*size,.32*size,.12*size,.04,p.blue);}
     g.restore();
