@@ -6,6 +6,7 @@ export function createPreview(receive){
   const query=new URLSearchParams(location.search),actor=query.get('user')==='visitor'?null:query.get('user')==='blair'?'125933835':'362587048';
   const projectReview=query.get('review')==='village-projects';
   const kitchenReview=query.get('review')==='kitchen';
+  const cropReview=query.get('review')==='crop-art';
   const farmReview=query.get('review')==='homestead',craftReview=query.get('review')==='cottage-craft',cottageReview=craftReview||query.get('review')==='cottage-depth',chatReview=query.get('review')==='chat-bubbles',lakesideReview=cottageReview||chatReview||query.get('review')==='lake-details',inGameReview=lakesideReview||query.get('review')==='in-game',gameReview=farmReview||inGameReview||query.get('review')==='game-design',scenario=['new','garden','fishing','inside','lake','gathering','inside-overlap','outside-overlap','window','furniture','lounge','workbench','orders','construction','aquarium'].includes(query.get('scenario'))?query.get('scenario'):'garden';
   const KEY=farmReview?'ours-village-homestead-review-v1-'+scenario:cottageReview?'ours-village-cottage-review-'+(craftReview?'v5c':'v4')+'-'+scenario:chatReview?'ours-village-chat-review-v1-'+scenario:lakesideReview?'ours-village-lake-details-v1-'+scenario+'-'+(query.get('motion')==='reduce'?'reduce':'normal'):inGameReview?'ours-village-in-game-v1-'+scenario:gameReview?'ours-village-game-design-v1-'+scenario:'ours-refinement-village-v1';
   let seeded;
@@ -86,7 +87,18 @@ export function createPreview(receive){
     Object.assign(seeded.players['362587048'],{zone:'inside',x:w-1.75,y:2.45,heading:Math.PI/2+.25});
     Object.assign(seeded.players['125933835'],{zone:'inside',x:w-1.45,y:1.35,heading:Math.PI/2-.2});
   }
-  const storageKey=kitchenReview?'ours-village-kitchen-review-v1':projectReview?'ours-village-project-art-v1-'+scenario:KEY;
+  if(cropReview){
+    const crops=['carrot','lettuce','tomato','radish','potato','corn','strawberry','pumpkin'];
+    const phase=query.get('stage')||'mixed',time=Date.now();
+    seeded.progress.xp=180;
+    seeded.plots=Array.from({length:20},(_,i)=>{
+      const crop=crops[i%crops.length],stage=phase==='mixed'?['ripe','growing','seedling'][Math.floor(i/8)]:phase;
+      const durationMs=3600000;
+      return{x:5+i%4,y:11+Math.floor(i/4),crop,durationMs,wateredAt:stage==='seedling'?null:time-durationMs*(stage==='ripe'?1.1:.55)};
+    });
+    Object.assign(seeded.players[actor||'362587048'],{zone:'outside',x:6.4,y:16.4,heading:Math.PI});
+  }
+  const storageKey=cropReview?'ours-village-crop-art-v1-'+(query.get('stage')||'mixed'):kitchenReview?'ours-village-kitchen-review-v1':projectReview?'ours-village-project-art-v1-'+scenario:KEY;
   let storageAvailable=true;
   const read=()=>{try{const saved=JSON.parse(localStorage.getItem(storageKey));return saved&&[1,2].includes(saved.version)?migrateWorld(saved):null;}catch{return null;}};
   let world=read()||seeded;
