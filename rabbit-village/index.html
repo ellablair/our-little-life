@@ -4,6 +4,7 @@ title: 谈情说菜
 rabbit_village: true
 ---
 <link rel="stylesheet" href="../assets/rabbit-village/game-forest-v2.css">
+<link rel="stylesheet" href="../assets/rabbit-village/house-tour.css?v=tour-20261213">
 <main id="main" class="village-page" data-service="{% if site.local_preview %}http://127.0.0.1:8767{% else %}{{ site.data.editor.auth_url | escape }}{% endif %}"{% if site.local_preview %} data-preview="true" data-preview-world="refinement"{% endif %}>
   <a class="text-link village-back" href="{{ '/' | relative_url }}">← Ella &amp; Blair · 回到我们的故事</a>
   <header class="village-heading"><div><h1>谈情说菜</h1><p>一间小屋，一畦青菜，还有一起发呆的湖边。</p></div></header>
@@ -13,7 +14,7 @@ rabbit_village: true
         <canvas id="village-canvas" tabindex="0" aria-label="家园地图。方向键或 WASD 移动。木头、石头的采集及菜地浇水、收获会显示 E，按 E 或点按 E 操作。走近其他物品会出现互动图标。">请启用 JavaScript 来探索家园。</canvas><div id="village-three" hidden></div>
         <div class="village-hud" aria-label="家园状态">
           <div class="village-hud-status"><span id="village-connection" role="status">正在连接家园…</span><span id="village-presence">Ella 与 Blair 的共享家园</span><div class="village-login"><button id="village-signin" class="button" type="button">和你一起种田</button><button id="village-signout" class="village-quiet" hidden type="button">退出登录</button><button class="village-quiet" id="village-takeover" hidden type="button">在此窗口操作</button></div></div>
-          <div class="village-view-controls"><button id="village-bag" type="button" aria-label="背包">背包</button><button id="village-home-tool" hidden type="button" aria-label="布置小屋">布置</button><button id="village-help-tool" type="button" aria-label="家园小手册">帮助</button><button id="village-view" type="button" hidden>3D 第一视角</button><button id="village-arrange" type="button" aria-pressed="false" hidden>调整家具</button><button id="village-arrange-look" type="button" aria-pressed="false" hidden>调整视角</button><button id="village-hammer" type="button" aria-keyshortcuts="F" hidden>挥木锤</button><button id="village-fullscreen" type="button">全屏</button></div>
+          <div class="village-view-controls"><button id="village-tour" type="button" hidden>参观小屋</button><button id="village-bag" type="button" aria-label="背包">背包</button><button id="village-home-tool" hidden type="button" aria-label="布置小屋">布置</button><button id="village-help-tool" type="button" aria-label="家园小手册">帮助</button><button id="village-view" type="button" hidden>3D 第一视角</button><button id="village-arrange" type="button" aria-pressed="false" hidden>调整家具</button><button id="village-arrange-look" type="button" aria-pressed="false" hidden>调整视角</button><button id="village-hammer" type="button" aria-keyshortcuts="F" hidden>挥木锤</button><button id="village-fullscreen" type="button">全屏</button></div>
           <span id="village-hammer-status" class="visually-hidden" role="status" aria-live="polite"></span>
           <ul id="village-wallet" role="list" aria-label="共享资源">
             <li class="village-wallet-coin" title="兔兔币"><img src="../assets/rabbit-village/rabbit-coin.svg" width="32" height="32" alt=""> <span>兔兔币</span> <strong id="village-coin-balance">–</strong></li>
