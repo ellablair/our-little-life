@@ -84,7 +84,7 @@ function accept(data){
     showFeedback(actionFeedback(input),false,input?.action==='cast');renderIdentity();tell(preview?'已保存在本机预览中，线上存档未改动。':'已经保存到我们的共享家园。');return;}
   if(data.type==='error'){
     // Keep the current labels when an older Worker returns its previous wording.
-    const message=({'还需要一些金币或材料。':'还需要一些兔兔币或材料。','加餐还没吃完，先去收获吧。':'收获加成次数还未用完，先去收菜吧。'})[data.message]||data.message;
+    const message=({'还需要一些金币或材料。':'还需要一些兔兔币或材料。','加餐还没吃完，先去收获吧。':'收获加成次数较多，先收菜消耗一些再食用。'})[data.message]||data.message;
     if(tab==='kitchen'&&pending.get(data.id)?.action==='craft')kitchenState.notice=message;
     if(tab==='shift'&&pending.get(data.id)?.action.startsWith('shift-'))shiftNotice=message;
     if(placement?.pending===data.id)placement.pending=null;

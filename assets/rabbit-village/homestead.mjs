@@ -129,7 +129,7 @@ export function applyHomestead(world,actor,input,{near,add,pay,now}){
       pay(order.items);world.coins+=order.coins;grantXp(world,order.xp);progress.completedOrders++;progress.orders[order.slot]=orderFor(world,order.slot,order.cycle+1);break;
     }
     case 'eat':{
-      const meal=RECIPES[input.meal];requireThat(meal?.servings&&upgrade(world,'kitchen'),'先在小厨房做好便当。');requireThat(progress.mealHarvests<12,'收获加成次数还未用完，先去收菜吧。');
+      const meal=RECIPES[input.meal];requireThat(meal?.servings&&upgrade(world,'kitchen'),'先在小厨房做好便当。');requireThat(progress.mealHarvests<12,'收获加成次数较多，先收菜消耗一些再食用。');
       pay({['meal:'+input.meal]:1});progress.mealHarvests+=meal.servings;break;
     }
     default:return false;
