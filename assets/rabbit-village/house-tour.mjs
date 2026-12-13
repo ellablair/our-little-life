@@ -1,5 +1,5 @@
 import { roomSize, villageCollision } from './model.mjs?v=east-road-20261213';
-import { villageSpace } from './village-spaces.mjs';
+import { villageSpace } from './village-spaces.mjs?v=flower-beds-1';
 import { openPosition, slideMovement } from './collision.mjs';
 
 // A local camera only. It never enters the shared players or sends commands.

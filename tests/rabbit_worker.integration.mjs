@@ -273,18 +273,18 @@ test('a public house visitor can read furnishings but cannot move players, edit 
  viewer.ws.close();
 });
 
-test('the production gateway carries the village spaces version over HTTP and WebSocket',async t=>{
+test('the production gateway carries the flower beds version over HTTP and WebSocket',async t=>{
  const mf=runtime({fixture:true});t.after(()=>mf.dispose());
  const ns=await mf.getDurableObjectNamespace('RABBIT_HOME');
  const stub=ns.get(ns.idFromName('ella-blair-v1'));
- const world=newWorld();world.progress.spacesStarted=true;
+ const world=newWorld();world.progress.spacesStarted=true;world.progress.flowerBedsStarted=true;
  await stub.fetch('https://home/__fixture_seed',{method:'POST',body:JSON.stringify(world)});
  const origin='https://ellablair.github.io',gateway='https://home/rabbit-home';
- const current=await mf.dispatchFetch(gateway+'/world?app=5');
+ const current=await mf.dispatchFetch(gateway+'/world?app=6');
  assert.equal(current.status,200);
  assert.equal((await current.json()).world.villageSpaces,true);
- assert.equal((await mf.dispatchFetch(gateway+'/world?app=4')).status,409);
- const result=await mf.dispatchFetch(gateway+'/socket?app=5',{headers:{
+ assert.equal((await mf.dispatchFetch(gateway+'/world?app=5')).status,409);
+ const result=await mf.dispatchFetch(gateway+'/socket?app=6',{headers:{
    Origin:origin,Upgrade:'websocket','Sec-WebSocket-Protocol':'rabbit-home.v1'
  }});
  assert.equal(result.status,101);
