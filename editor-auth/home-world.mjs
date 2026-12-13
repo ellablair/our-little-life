@@ -1,4 +1,4 @@
-import { PEOPLE, migrateWorld, newWorld, publicWorld, applyCommand, movePlayer } from '../assets/rabbit-village/model.mjs';
+import { PEOPLE, migrateWorld, newWorld, publicWorld, applyCommand, movePlayer, repairPlayerPositions, leaveBench } from '../assets/rabbit-village/model.mjs';
 import { swingHammer } from '../assets/rabbit-village/hammer.mjs';
 
 const clientVersion = url => url.searchParams.get('app')==='3' ? 3 : url.searchParams.get('app')==='2' ? 2 : 1;
@@ -10,12 +10,14 @@ export class RabbitHome {
     this.hammerSwings = new Map();
     ctx.blockConcurrencyWhile(async () => {
       const saved=await ctx.storage.get('world');this.world=saved?migrateWorld(saved):newWorld();
-      if(saved&&saved.version!==this.world.version)await ctx.storage.put({'before-homestead-v2':saved,previous:saved,world:this.world});
-      else if(saved&&!saved.fishBook)await ctx.storage.put({previous:saved,world:this.world});
       for (const ws of ctx.getWebSockets()) {
         const data = ws.deserializeAttachment();
         if (data?.controller && PEOPLE[data.actor] && data.position?.movedAt > this.world.players[data.actor].movedAt) this.world.players[data.actor] = data.position;
       }
+      const relocated=repairPlayerPositions(this.world);
+      if(saved&&saved.version!==this.world.version)await ctx.storage.put({'before-homestead-v2':saved,previous:saved,world:this.world});
+      else if(saved&&!saved.fishBook)await ctx.storage.put({previous:saved,world:this.world});
+      else if(relocated)await ctx.storage.put('world',this.world);
     });
     if (typeof WebSocketRequestResponsePair !== 'undefined') ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
@@ -111,7 +113,7 @@ export class RabbitHome {
     const data = ws.deserializeAttachment();
     if (data?.controller && this.world.players[data.actor]) {
       const p = this.world.players[data.actor];
-      if (p.zone === 'lakeside') Object.assign(p, { zone: 'outside', x: 21.5 + p.seat, y: 19.5, seat: null });
+      if (p.zone === 'lakeside') leaveBench(this.world,data.actor);
       p.fishing = null;
       await this.ctx.storage.put('world', this.world);
     }

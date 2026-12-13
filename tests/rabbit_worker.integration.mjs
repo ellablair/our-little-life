@@ -59,7 +59,9 @@ test('real Durable Object sockets enforce read-only viewers, controller takeover
  const shared=await b.m.wait(d=>d.type==='world'&&d.world.revision===1);assert.equal(shared.world.coins,18);assert.equal(shared.world.inventory['seed:carrot'],7);
  e.ws.send(JSON.stringify({action:'buy',item:'seed:carrot',id:'purchase-once-123'}));
  const saved=await(await stub.fetch('https://home/world')).json();assert.equal(saved.world.revision,1);assert.equal(saved.world.coins,18);
- b.ws.send(JSON.stringify({action:'move',x:13.7,y:18.2,heading:0}));await b.m.wait(d=>d.type==='positions'&&d.players[B].y===18.2);
+ b.ws.send(JSON.stringify({action:'move',x:13.7,y:18.2,heading:0}));
+ assert.equal((await b.m.wait(d=>d.type==='error'&&d.code==='movement')).player.y,19);
+ b.ws.send(JSON.stringify({action:'move',x:12.7,y:18.2,heading:0}));await b.m.wait(d=>d.type==='positions'&&d.players[B].y===18.2);
  e.ws.send(JSON.stringify({action:'buy',item:'seed:tomato',id:'concurrent-ella-123'}));b.ws.send(JSON.stringify({action:'buy',item:'seed:tomato',id:'concurrent-blair-123'}));
  await Promise.all([e.m.wait(d=>d.type==='ack'&&d.id==='concurrent-ella-123'),b.m.wait(d=>d.type==='ack'&&d.id==='concurrent-blair-123')]);
  const concurrent=await(await stub.fetch('https://home/world')).json();assert.equal(concurrent.world.coins,2);assert.equal(concurrent.world.inventory['seed:tomato'],2);assert.equal(concurrent.world.revision,3);

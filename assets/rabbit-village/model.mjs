@@ -4,10 +4,11 @@ import { onShore, startCast, resolveReel } from './fishing-qte.mjs';
 import { messageText, MESSAGE_HISTORY } from './messages.mjs';
 import { roomSize } from './cottage-layout.mjs';
 import { applyKitchenShift } from './kitchen-shift.mjs';
+import { box, clearMovement, collisionBounds, openPosition, oval, overlapsBody, RABBIT_BODY } from './collision.mjs';
 export const PEOPLE = { '125933835': 'Blair', '362587048': 'Ella' };
 export { FISH };
 export { CROPS, migrateWorld } from './homestead.mjs';
-import { CROPS, migrateWorld, applyHomestead, grantXp, upgrade, cropReady, cropDuration, farmRank, salePrice } from './homestead.mjs';
+import { CROPS, migrateWorld, applyHomestead, grantXp, upgrade, cropReady, cropDuration, farmRank, salePrice, WORKBENCH } from './homestead.mjs';
 export const FURNITURE = {
   bed: { name: '软软的床', price: 25, w: 2, h: 2 }, table: { name: '小木桌', price: 12, w: 2, h: 1 },
   chair: { name: '靠背椅', price: 6, w: 1, h: 1 }, rug: { name: '花瓣地毯', price: 10, w: 2, h: 2, walkable: true },
@@ -18,6 +19,8 @@ export const MOODS = { sunrise: '朝霞', afternoon: '晴日', sunset: '落日',
 export const SITES = [{ x: 5, y: 4 }, { x: 12, y: 3 }, { x: 4, y: 17 }];
 export const NODES = [{ id: 'wood-1', x: 3, y: 5, kind: 'wood' }, { id: 'wood-2', x: 16, y: 8, kind: 'wood' }, { id: 'wood-3', x: 18, y: 18, kind: 'wood' }, { id: 'stone-1', x: 10, y: 18, kind: 'stone' }, { id: 'stone-2', x: 18, y: 11, kind: 'stone' }, { id: 'stone-3', x: 3, y: 14, kind: 'stone' }];
 export const SHOP = { x: 14, y: 16 }, BENCH = { x: 22, y: 18.5 };
+export const GREENHOUSE = { x: 11.4, y: 11.8 };
+export const SPRINKLERS = [{ x: 4.1, y: 11.6 }, { x: 9, y: 13.6 }];
 export const BUILD_COST = { coins: 30, wood: 20, stone: 10 }, UPGRADE_COST = { coins: 100, wood: 40, stone: 25 };
 export function newWorld() {
   return migrateWorld({ version: 1, revision: 0, coins: 20, inventory: { 'seed:carrot': 6, wood: 0, stone: 0 }, house: { level: 0, site: null, furniture: [] }, mood: 'sunset', nodes: {}, recent: [],
@@ -44,21 +47,64 @@ export function placementProblem(world, item, excludeId = null) {
     const b = footprint(other);
     return item.x < other.x + b.w && item.x + f.w > other.x && item.y < other.y + b.h && item.y + f.h > other.y;
   })) return '这里已有家具，换一个位置吧。';
-  if (solid && Object.values(world.players).some(player => player.zone === 'inside' && player.x > item.x - .3 && player.x < item.x + f.w + .3 && player.y > item.y - .3 && player.y < item.y + f.h + .3)) return '小兔站在这里，先留出位置吧。';
+  if (solid && Object.values(world.players).some(player => player.zone === 'inside' && overlapsBody(box(item.x,item.y,f.w,f.h),player.x,player.y))) return '小兔站在这里，先留出位置吧。';
   return '';
 }
 export function houseDoor(world) { const s = SITES[world.house.site ?? 0]; return { x: s.x + 2.5, y: s.y + 4.7 }; }
-export function blocked(world, zone, x, y) {
-  if (!Number.isFinite(x) || !Number.isFinite(y)) return true;
+export function villageCollision(world, zone, actor = null) {
+  const shapes = [];
+  if (actor) for (const [id,player] of Object.entries(world.players)) {
+    if (id !== actor && player.zone === zone) shapes.push(oval(player.x,player.y,RABBIT_BODY.x,RABBIT_BODY.y));
+  }
   if (zone === 'inside') {
     const { w, h } = roomSize(world);
-    if (x < .35 || y < .35 || x > w - .35 || y > h - .35) return true;
-    return world.house.furniture.some(item => { const f = footprint(item); return !FURNITURE[item.item].walkable && x > item.x - .2 && x < item.x + f.w + .2 && y > item.y - .2 && y < item.y + f.h + .2; });
+    for (const item of world.house.furniture) {
+      if (FURNITURE[item.item].walkable) continue;
+      const f = footprint(item);
+      shapes.push(box(item.x,item.y,f.w,f.h));
+    }
+    return collisionBounds({left:.35,right:w-.35,top:.35,bottom:h-.35},shapes);
   }
-  if (x < .6 || y < .6 || x > 31.4 || y > 21.4) return true;
-  if (((x - 26) / 5.3) ** 2 + ((y - 11.5) / 6.4) ** 2 < 1) return true;
-  if (world.house.level) { const s = SITES[world.house.site]; if (x > s.x - .2 && x < s.x + 5.2 && y > s.y - .2 && y < s.y + 4.2) return true; }
-  return Math.hypot(x - SHOP.x, y - SHOP.y) < .65;
+  shapes.push(oval(26,11.5,5.3,6.4),
+    box(SHOP.x-1,SHOP.y-.46,2,.96), box(BENCH.x-.94,BENCH.y-.43,2.48,.76),
+    box(WORKBENCH.x-.98,WORKBENCH.y-.48,1.96,.75));
+  for (const node of NODES) shapes.push(oval(node.x,node.y-.08,node.kind==='wood'?.49:.46,.29));
+  for (const plot of world.plots) {
+    if (plot.crop) shapes.push(oval(plot.x,plot.y,.19,.15));
+  }
+  if (upgrade(world,'tools')) shapes.push(oval(WORKBENCH.x+1.43,WORKBENCH.y+.11,.33,.21));
+  if (upgrade(world,'greenhouse')) shapes.push(box(GREENHOUSE.x-1.48,GREENHOUSE.y-1.72,2.96,1.87));
+  if (upgrade(world,'irrigation')) {
+    for (const sprinkler of SPRINKLERS) shapes.push(oval(sprinkler.x,sprinkler.y,.29,.18));
+  }
+  if (world.house.level) {
+    const site = SITES[world.house.site];
+    shapes.push(box(site.x,site.y,5,4));
+  } else if (world.progress?.project?.id === 'house') {
+    const site = SITES[world.progress.project.site];
+    shapes.push(box(site.x+.15,site.y+.2,4.7,3.5));
+  }
+  return collisionBounds({left:.6,right:31.4,top:.6,bottom:21.4},shapes);
+}
+export function blocked(world, zone, x, y) {
+  return villageCollision(world,zone).blocked(x,y);
+}
+export function repairPlayerPositions(world) {
+  let changed = false;
+  for (const [actor,player] of Object.entries(world.players)) {
+    if (player.zone === 'lakeside') continue;
+    const point = openPosition(villageCollision(world,player.zone,actor),player);
+    if (point === player) continue;
+    Object.assign(player,point);
+    if (!onShore(player)) player.fishing = null;
+    changed = true;
+  }
+  return changed;
+}
+export function leaveBench(world, actor) {
+  const player = world.players[actor];
+  const point = openPosition(villageCollision(world,'outside',actor),{x:BENCH.x-.8+player.seat,y:BENCH.y+1});
+  Object.assign(player,point,{zone:'outside',seat:null,fishing:null});
 }
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const requireThat = (value, message) => { if (!value) throw new Error(message); };
@@ -73,7 +119,10 @@ export function movePlayer(world, actor, command, now) {
   requireThat(p.zone !== 'lakeside', '先从长椅上站起来。');
   const { x, y, heading = 0 } = command;
   const limit = Math.min(1.2, Math.max(.15, (now - p.movedAt) / 1000 * 3.5 + .25));
-  requireThat(Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(heading) && distance(p, { x, y }) <= limit && !blocked(world, p.zone, x, y), '这里走不过去。');
+  if (!(Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(heading) && distance(p,{x,y}) <= limit
+    && clearMovement(villageCollision(world,p.zone,actor),p,{x,y}))) {
+    throw Object.assign(new Error('这里走不过去。'),{code:'movement'});
+  }
   const next = { ...p, x, y, heading: Math.atan2(Math.sin(heading), Math.cos(heading)), movedAt: now };
   if (!onShore(next)) next.fishing = null;
   return next;
@@ -109,10 +158,10 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
     case 'gather': { const node = NODES.find(n => n.id === command.node); requireThat(node, '这里没有材料。'); near(node); requireThat((world.nodes[node.id] || 0) <= now, '材料还没有重新长出来。'); add(node.kind,3+upgrade(world,'tools'));grantXp(world,1);world.nodes[node.id]=now+(upgrade(world,'tools')>=2?120000:300000); break; }
     case 'buy': { near(SHOP); const quantity = command.quantity ?? 1; requireThat(Number.isInteger(quantity) && quantity > 0 && quantity <= 20, '数量无效。'); const [kind, key] = String(command.item).split(':'); const price = kind === 'seed' ? CROPS[key]?.buy : kind === 'furniture' ? FURNITURE[key]?.price : null; requireThat(price, '这件商品不存在。'); if(kind==='seed')requireThat(farmRank(world)>=CROPS[key].rank,'这种种子还没解锁。'); pay({ coins: price * quantity }); add(command.item, quantity); break; }
     case 'sell': { near(SHOP); const quantity = command.quantity ?? 1; const [kind, key] = String(command.item).split(':'); const price = salePrice(command.item); requireThat(price && Number.isInteger(quantity) && quantity > 0 && quantity <= (world.inventory[command.item] || 0), '没有这么多东西可以卖。'); add(command.item, -quantity); world.coins += price * quantity; break; }
-    case 'build': { requireThat(world.progress.project?.id!=='house','请在合建蓝图里继续投入材料。'); requireThat(!world.house.level && Number.isInteger(command.site) && SITES[command.site], '请选择一块空地。'); near({ x: SITES[command.site].x + 2.5, y: SITES[command.site].y + 4.7 }, 4); pay(BUILD_COST); world.house.site = command.site; world.house.level = 1; for (const player of Object.values(world.players)) if (player.zone === 'outside' && blocked(world, 'outside', player.x, player.y)) Object.assign(player, houseDoor(world)); break; }
+    case 'build': { requireThat(world.progress.project?.id!=='house','请在合建蓝图里继续投入材料。'); requireThat(!world.house.level && Number.isInteger(command.site) && SITES[command.site], '请选择一块空地。'); near({ x: SITES[command.site].x + 2.5, y: SITES[command.site].y + 4.7 }, 4); pay(BUILD_COST); world.house.site = command.site; world.house.level = 1; break; }
     case 'upgrade': { requireThat(world.progress.project?.id!=='cottage','请在合建蓝图里继续投入材料。'); requireThat(world.house.level === 1, '小屋暂时不需要扩建。'); near(houseDoor(world), 3); pay(UPGRADE_COST); world.house.level = 2; break; }
-    case 'enter': { requireThat(world.house.level, '先一起建好小屋吧。'); near(houseDoor(world), 2.1); const { w, h } = roomSize(world); Object.assign(p, { zone: 'inside', x: w / 2, y: h - .8, seat: null, fishing: null }); break; }
-    case 'exit': { requireThat(p.zone === 'inside', '已经在屋外啦。'); Object.assign(p, houseDoor(world), { zone: 'outside' }); break; }
+    case 'enter': { requireThat(world.house.level, '先一起建好小屋吧。'); near(houseDoor(world), 2.1); const { w, h } = roomSize(world); const spot=openPosition(villageCollision(world,'inside',actor),{x:w/2,y:h-.8});Object.assign(p,spot,{zone:'inside',seat:null,fishing:null});break; }
+    case 'exit': { requireThat(p.zone === 'inside', '已经在屋外啦。'); Object.assign(p, openPosition(villageCollision(world,'outside',actor),houseDoor(world)), { zone: 'outside' }); break; }
     case 'place': {
       requireThat(p.zone === 'inside' && FURNITURE[command.item] && (world.inventory['furniture:' + command.item] || 0) > 0, '背包里没有这件家具。');
       const item = { id: command.id, item: command.item, x: command.x, y: command.y, rotation: command.rotation ?? 0 };
@@ -168,11 +217,11 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
       break;
     }
     case 'sit': { near(BENCH, 3.3); requireThat([0, 1].includes(command.seat) && !Object.entries(world.players).some(([id, player]) => id !== actor && player.zone === 'lakeside' && player.seat === command.seat), '这个座位已经有人啦。'); Object.assign(p, { zone: 'lakeside', seat: command.seat, fishing: null }); break; }
-    case 'stand': { requireThat(p.zone === 'lakeside', '已经站起来啦。'); Object.assign(p, { zone: 'outside', x: BENCH.x - .8 + p.seat, y: BENCH.y + 1, seat: null }); break; }
+    case 'stand': { requireThat(p.zone === 'lakeside', '已经站起来啦。'); leaveBench(world,actor); break; }
     case 'mood': { requireThat(p.zone === 'lakeside' && MOODS[command.mood], '坐到湖边，再选一片风景吧。'); world.mood = command.mood; break; }
     default: throw new Error('这个操作暂时不支持。');
   }
-  if(command.action==='contribute'&&world.house.level)for(const player of Object.values(world.players))if(player.zone==='outside'&&blocked(world,'outside',player.x,player.y))Object.assign(player,houseDoor(world));
+  if (['build','start-project','contribute','plant'].includes(command.action)) repairPlayerPositions(world);
   world.revision++;
   world.recent.push({ id: command.id, actor, input: JSON.stringify(command) });
   world.recent = world.recent.slice(-256);
