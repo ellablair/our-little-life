@@ -67,6 +67,46 @@ test('both cooks share the same ingredients and the finished meal survives recon
   restored.ws.close();
 });
 
+test('fishing soup charges are shared, survive hibernation and are spent once by simultaneous successful reels',async t=>{
+  const mf=runtime();t.after(()=>mf.dispose());
+  const ns=await mf.getDurableObjectNamespace('RABBIT_HOME'),name='shared-fishing-soup',stub=ns.get(ns.idFromName(name));
+  const read=async()=>(await(await stub.fetch('https://home/world?app=4')).json()).world;
+  let world=migrateWorld(fixture());world.progress.upgrades.kitchen=1;world.progress.xp=90;
+  world.house={level:1,site:0,furniture:[]};
+  for(const player of Object.values(world.players))Object.assign(player,{zone:'outside',x:11.5,y:14.6});
+  for(const[key,n]of Object.entries(RECIPES.starsoup.cost))world.inventory[key]=n;
+  await seed(mf,stub,name,world);
+  let ella=await join(stub,E,4),blair=await join(stub,B,4);const legacy=await join(stub,null,3);
+  assert.equal((await send(ella,'craft','soup-shared-craft',{recipe:'starsoup'})).type,'ack');
+  assert.equal((await legacy.m.wait(d=>d.code==='update')).code,'update');
+  assert.equal((await stub.fetch('https://home/world?app=3')).status,409);
+  assert.equal((await send(blair,'eat','soup-shared-eat',{meal:'starsoup'})).type,'ack');
+  await ella.m.wait(d=>d.world?.progress.rareFishCatches===6);
+  ella.ws.close();blair.ws.close();legacy.ws.close();
+  await mf.unsafeEvictDurableObject('homestead-test','RabbitHome',{name,webSockets:'hibernate'});
+  world=await read();assert.equal(world.progress.rareFishCatches,6);world.recent=[];
+  const now=Date.now();
+  for(const [actor,p]of Object.entries(world.players)){
+    Object.assign(p,{zone:'outside',x:20.8,y:14.8,fishing:{id:'soup-cast-'+actor,biteAt:now-250000,until:now+750000,fish:'minnow',center:.5}});
+  }
+  await seed(mf,stub,name,world);
+  ella=await join(stub,E,4);blair=await join(stub,B,4);
+  const caught=await Promise.all([
+    send(ella,'catch','soup-shared-ella-reel',{castId:'soup-cast-'+E,pressedAt:Date.now()}),
+    send(blair,'catch','soup-shared-blair-reel',{castId:'soup-cast-'+B,pressedAt:Date.now()}),
+  ]);
+  assert.ok(caught.every(r=>r.type==='ack'),JSON.stringify(caught));
+  const privateSnapshot=await ella.m.wait(d=>d.world?.progress.rareFishCatches===4);
+  for(const actor of [E,B]){
+    assert.equal(privateSnapshot.world.players[actor].lastReel.rareChance,.25);
+    assert.equal(privateSnapshot.world.fishBook.minnow[actor].count,1);
+  }
+  assert.equal(((await read()).inventory['fish:minnow']||0)+((await read()).inventory['rare:minnow']||0),2);
+  ella.ws.close();blair.ws.close();
+  await mf.unsafeEvictDurableObject('homestead-test','RabbitHome',{name,webSockets:'hibernate'});
+  const restored=await join(stub,B,4);assert.equal((await read()).progress.rareFishCatches,4);restored.ws.close();
+});
+
 test('two signed-in sockets see the same kitchen shift and can pass prepared ingredients',async t=>{
   const mf=runtime();t.after(()=>mf.dispose());
   const ns=await mf.getDurableObjectNamespace('RABBIT_HOME'),name='coop-shift',stub=ns.get(ns.idFromName(name));

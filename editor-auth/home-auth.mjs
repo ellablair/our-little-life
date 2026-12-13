@@ -26,7 +26,7 @@ export async function homeRoute(request, env, fetcher = fetch) {
   const path = url.pathname.slice('/rabbit-home'.length);
   const internal = new URL('https://rabbit.internal' + path);
   const app=url.searchParams.get('app');
-  if(app==='2'||app==='3')internal.searchParams.set('app',app);
+  if(app==='2'||app==='3'||app==='4')internal.searchParams.set('app',app);
   const forwarded = new Headers();
   let renewed;
   if (path === '/ticket' && request.method === 'POST') {

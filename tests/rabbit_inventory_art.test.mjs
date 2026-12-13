@@ -13,6 +13,10 @@ test('every fish has a dedicated illustration and the existing painted atlases s
  const expected=['wood','stone','coins','fallback',...Object.keys(CROPS).flatMap(id=>['crop:'+id,'seed:'+id]),'fish:minnow','fish:perch','fish:carp',...Object.keys(FURNITURE).map(id=>'furniture:'+id),...Object.keys(PROJECTS).map(id=>'project:'+id),...Object.values(RECIPES).map(r=>r.output)];
  const seen=new Map();
  for(const key of new Set(expected)){
+  if(key==='meal:starsoup'){
+   const svg=readFileSync(new URL('../assets/rabbit-village/meals-v1/starsoup.svg',import.meta.url),'utf8');
+   assert.match(svg,/viewBox="0 0 320 320"/);assert.ok(!svg.includes('<image'),'The soup icon must stay self-contained');continue;
+  }
   const region=PAINTED_ITEMS[key];assert.ok(region,'Missing painted item: '+key);const sheet=PAINTED_SHEETS[region.sheet];assert.ok(sheet);
   assert.ok(region.x>=0&&region.y>=0&&region.x+region.size<=sheet.width&&region.y+region.size<=sheet.height,key+' leaves its atlas');
   const cell=[region.sheet,region.x,region.y].join(':');assert.ok(!seen.has(cell),key+' shares art with '+seen.get(cell));seen.set(cell,key);
