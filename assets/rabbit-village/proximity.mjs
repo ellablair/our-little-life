@@ -1,15 +1,17 @@
 import { NODES, SITES, SHOP, BENCH, FURNITURE, houseDoor, roomSize, distance } from './model.mjs?v=fishbook-20261212';
 import { onShore } from './fishing-qte.mjs?v=fishbook-20261212';
 import {WORKBENCH} from './homestead.mjs?v=fishbook-20261212';
-import { interactionRange } from './gameplay.mjs?v=village-ui-20261212';
+import { interactionRange } from './gameplay.mjs?v=kitchen-cook-20261212';
+import { kitchenStation } from './cottage-layout.mjs';
 
 export function worldTargets(world, actor) {
   if (!world) return [];
   if (world.players[actor]?.zone === 'inside') return [
     { kind: 'exit', title: '小屋门口', x: roomSize(world).w / 2, y: roomSize(world).h - 1 },
     { kind: 'aquarium', title: '水族箱', x: roomSize(world).w / 2, y: .45 },
+    kitchenStation(world),
     ...world.house.furniture.map(item => ({ kind: 'furniture', title: FURNITURE[item.item].name, x: item.x + .5, y: item.y + .5, item })),
-  ];
+  ].filter(Boolean);
   return [
     ...world.plots.map((p, plot) => ({ ...p, kind: 'plot', title: '菜地 ' + (plot + 1), plot })),
     ...NODES.map(n => ({ ...n, kind: 'node', node: n.id, title: n.kind === 'wood' ? '木头' : '石头' })),
@@ -31,6 +33,8 @@ export function nearbyTarget(world, actor, selected = null, time = Date.now()) {
   // A distant map selection gives a walking route, never a remote action prompt.
   if (close(selected) && (selected.kind !== 'fish' || onShore(player))) return selected;
   const reachable = worldTargets(world, actor).filter(t => t.kind !== 'fish' && close(t));
+  const kitchen=reachable.find(t=>t.kind==='kitchen');
+  if(kitchen)return kitchen;
   // Along the centre of the back wall, prefer the tank over a table behind the player.
   const tank=reachable.find(t=>t.kind==='aquarium'&&Math.abs(t.x-player.x)<=1.35);
   if(tank)return tank;
@@ -39,6 +43,7 @@ export function nearbyTarget(world, actor, selected = null, time = Date.now()) {
 }
 
 export function promptIcon(intent, target) {
+  if(target?.kind==='kitchen')return 'cook';
   if(target?.kind==='aquarium')return 'aquarium';
   if(target?.kind==='node'&&target.node?.startsWith('stone-'))return 'pickaxe';
   return ({ fertilize:'seed',cast: 'fish', catch: 'fish', plant: 'seed', water: 'water', harvest: 'harvest', gather: 'gather', enter: 'house', exit: 'exit', sit: 'bench', stand: 'exit', build: 'hammer' })[intent.action]

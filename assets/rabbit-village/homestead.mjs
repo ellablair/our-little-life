@@ -1,4 +1,5 @@
 // Shared catalogue and progression rules. The server owns all costs, rewards and timers.
+import { atKitchen } from './cottage-layout.mjs';
 export const CROPS={
   carrot:{name:'胡萝卜',minutes:2,buy:2,sell:5,rank:1,xp:4},
   lettuce:{name:'生菜',minutes:6,buy:4,sell:10,rank:1,xp:6},
@@ -112,9 +113,11 @@ export function applyHomestead(world,actor,input,{near,add,pay,now}){
       for(const[key,n]of Object.entries(progress.project.paid)){if(key==='coins')world.coins+=n;else add(key,n);}progress.project=null;break;
     }
     case 'craft':{
-      near(WORKBENCH,2.8);const recipe=RECIPES[input.recipe],quantity=input.quantity??1;
+      const recipe=Object.hasOwn(RECIPES,input.recipe)?RECIPES[input.recipe]:null,quantity=input.quantity??1;
       requireThat(recipe&&Number.isInteger(quantity)&&quantity>=1&&quantity<=10,'请选择有效的制作数量。');
       requireThat(farmRank(world)>=recipe.rank,'家园等级还不够，收获和完成订单可以成长。');requireThat(!recipe.kitchen||upgrade(world,'kitchen'),'先完成小厨房蓝图。');
+      if(recipe.kitchen&&world.players[actor].zone==='inside')requireThat(atKitchen(world,actor),'走近小厨房再做便当吧。');
+      else near(WORKBENCH,2.8);
       pay(Object.fromEntries(Object.entries(recipe.cost).map(([key,n])=>[key,n*quantity])));add(recipe.output,recipe.count*quantity);grantXp(world,quantity);break;
     }
     case 'fertilize':{

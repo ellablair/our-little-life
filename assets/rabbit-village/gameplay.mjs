@@ -1,6 +1,7 @@
 // Player-facing decisions share the authoritative farming and construction rules.
 import { CROPS, NODES, SHOP, BENCH, SITES, BUILD_COST, roomSize, houseDoor, distance } from './model.mjs?v=fishbook-20261212';
 import { WORKBENCH, cropDuration, cropReady, upgrade, itemName, farmRank, projectTarget } from './homestead.mjs?v=fishbook-20261212';
+import { atKitchen, KITCHEN_RANGE } from './cottage-layout.mjs';
 export function cropStatus(plot, time) {
   if (!plot.crop) return 'empty';
   if (plot.wateredAt==null) return 'dry';
@@ -40,7 +41,7 @@ export function destination(world, actor, intent, time = Date.now()) {
 }
 const seconds = ms => Math.max(0, Math.ceil(ms / 1000));
 const duration = ms => { const n = seconds(ms); return n >= 60 ? Math.floor(n / 60) + ' 分 ' + n % 60 + ' 秒' : n + ' 秒'; };
-export const interactionRange = kind => ({ aquarium: 2.5, fish: 1.6, site: 4, house: 2.1, bench: 3.3, node: 2.6, shop: 2.6, workbench:2.8 })[kind] || 2.2;
+export const interactionRange = kind => ({ kitchen: KITCHEN_RANGE, aquarium: 2.5, fish: 1.6, site: 4, house: 2.1, bench: 3.3, node: 2.6, shop: 2.6, workbench:2.8 })[kind] || 2.2;
 export function primaryInteraction(world, actor, target, time = Date.now(), preferredCrop=null) {
   const player = world?.players[actor];
   const result = { label: '互动', hint: '轻点地图上的物品，或选一个想去的地方。', enabled: false, phase: 'idle' };
@@ -81,6 +82,7 @@ export function primaryInteraction(world, actor, target, time = Date.now(), pref
   if (target.kind === 'house') return command('进小屋', 'enter', {}, '回家布置一下，也可以切到 3D 第一视角。');
   if (target.kind === 'exit') return command('出门走走', 'exit');
   if (target.kind === 'aquarium') return { ...result,label:'水族箱',hint:'看看一起钓到的稀有鱼。',enabled:true,menu:'aquarium' };
+  if (target.kind === 'kitchen') return { ...result,label:'做便当',hint:'快速制作，或玩一轮备料。',enabled:atKitchen(world,actor),menu:'kitchen' };
   if(target.kind==='workbench')return{...result,label:'打开工具台',hint:'合建蓝图、制作和家园成长，都在这里。',enabled:true,menu:'workbench'};
   if (target.kind === 'shop') return { ...result, label: '打开种子铺', hint: '种子、家具和收获，都在这里交换。', enabled: true, menu: 'shop' };
   if (target.kind === 'furniture') return { ...result, label: '布置小屋', hint: '在小屋工具里选择摆放或收回家具。', enabled: true, menu: 'home' };

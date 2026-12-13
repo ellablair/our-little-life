@@ -5,7 +5,7 @@ export const COTTAGE = Object.freeze({
   plaster:'#eee5cd', sage:'#899367', rose:'#c39791', clay:'#ae754f',
   trim:'#526f5b', ink:'#394836', sunlight:'#fff1bc',
 });
-export const KITCHEN_BAY = Object.freeze({ start: .55, end: 3.23, width: 2.12 });
+export { KITCHEN_BAY } from './cottage-layout.mjs';
 
 export function furnitureBounds(item, cell) {
   const f=footprint(item),fixedHeight={chair:1.7,lamp:2.2,plant:1.15}[item.item];

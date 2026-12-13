@@ -2,6 +2,8 @@ import { MEMES } from './memes.mjs';
 import { FISH, recordCatch } from './fish-species.mjs';
 import { onShore, startCast, resolveReel } from './fishing-qte.mjs';
 import { messageText, MESSAGE_HISTORY } from './messages.mjs';
+import { roomSize } from './cottage-layout.mjs';
+import { applyKitchenShift } from './kitchen-shift.mjs';
 export const PEOPLE = { '125933835': 'Blair', '362587048': 'Ella' };
 export { FISH };
 export { CROPS, migrateWorld } from './homestead.mjs';
@@ -22,7 +24,7 @@ export function newWorld() {
     plots: Array.from({ length: 12 }, (_, i) => ({ x: 5 + i % 4, y: 11 + Math.floor(i / 4), crop: null, wateredAt: null })),
     players: Object.fromEntries(Object.keys(PEOPLE).map((id, i) => [id, { x: 13 + i, y: 19, zone: 'outside', heading: 0, seat: null, fishing: null, movedAt: 0 }])) });
 }
-export function roomSize(world) { return world.house.level > 1 ? { w: 14, h: 10 } : { w: 10, h: 8 }; }
+export { roomSize };
 export function footprint(item) {
   const def = FURNITURE[item.item];
   return item.rotation === 1 ? { w: def.h, h: def.w } : { w: def.w, h: def.h };
@@ -43,8 +45,8 @@ export function blocked(world, zone, x, y) {
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const requireThat = (value, message) => { if (!value) throw new Error(message); };
 export function publicWorld(world, actor = null) {
-  const { recent, messages, fishBook, ...visible } = world;
-  if (Object.hasOwn(PEOPLE, actor)) Object.assign(visible, {messages:messages || [], fishBook});
+  const { recent, messages, fishBook, kitchenShift, ...visible } = world;
+  if (Object.hasOwn(PEOPLE, actor)) Object.assign(visible, {messages:messages || [], fishBook, kitchenShift});
   return structuredClone(visible);
 }
 export function movePlayer(world, actor, command, now) {
@@ -68,7 +70,8 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
   const add = (key, n) => { world.inventory[key] = (world.inventory[key] || 0) + n; };
   const pay = cost => { for (const [key, n] of Object.entries(cost)) requireThat((key === 'coins' ? world.coins : world.inventory[key] || 0) >= n, '还需要一些兔兔币或材料。'); for (const [key, n] of Object.entries(cost)) { if (key === 'coins') world.coins -= n; else add(key, -n); } };
   const plot = () => { requireThat(Number.isInteger(command.plot) && world.plots[command.plot], '菜地不存在。'); const target = world.plots[command.plot]; near(target, 2.2); return target; };
-  if (!applyHomestead(world,actor,command,{near,add,pay,now})) switch (command.action) {
+  const context={near,add,pay,now};
+  if (!applyKitchenShift(world,actor,command,context)&&!applyHomestead(world,actor,command,context)) switch (command.action) {
     case 'chat': {
       const text = messageText(command.text), messages = world.messages || [], last = messages.findLast(message => message.actor === actor);
       requireThat(!last || now - last.createdAt >= 1000, '等一秒，再发下一句吧。');
