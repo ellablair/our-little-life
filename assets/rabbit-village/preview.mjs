@@ -1,5 +1,5 @@
 // Local-only visual review. This module never connects to or replaces the real shared save.
-import { newWorld, applyCommand, movePlayer, repairPlayerPositions } from './model.mjs';
+import { newWorld, applyCommand, movePlayers, repairPlayerPositions } from './model.mjs';
 import { swingHammer } from './hammer.mjs';
 export function createPreview(receive){
   if(!['127.0.0.1','localhost'].includes(location.hostname))throw new Error('Local preview only');
@@ -11,6 +11,7 @@ export function createPreview(receive){
   repairPlayerPositions(world);
   const snapshot=()=>receive({type:'world',world:structuredClone(world),online:Object.keys(world.players),serverTime:Date.now()});
   const recent=new Map();
+  const pressure=new Map();
   return{start(){receive({type:'identity',user_id:actor,controller:true});snapshot();},send(input){try{
     if(input.action==='hammer'){
       const event=swingHammer(world,actor,Object.keys(world.players),Date.now(),recent);
@@ -18,5 +19,9 @@ export function createPreview(receive){
       return;
     }
     world=applyCommand(world,actor,input);receive({type:'ack',id:input.id});snapshot();
-  }catch(error){receive({type:'error',message:error.message,id:input.id,player:world.players[actor]});}},move(input){try{world.players[actor]=movePlayer(world,actor,input,Date.now());}catch(error){receive({type:'error',code:error.code,message:error.message,player:world.players[actor]});}}};
+  }catch(error){receive({type:'error',message:error.message,id:input.id,player:world.players[actor]});}},move(input){try{
+    const {players,push}=movePlayers(world,actor,input,Date.now(),pressure);
+    world.players=players;
+    if(push)receive({type:'positions',players:structuredClone(players),push,online:Object.keys(players)});
+  }catch(error){receive({type:'error',code:error.code,message:error.message,player:world.players[actor]});}}};
 }

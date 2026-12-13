@@ -1,18 +1,22 @@
-import { PEOPLE, migrateWorld, newWorld, publicWorld, applyCommand, movePlayer, repairPlayerPositions, leaveBench } from '../assets/rabbit-village/model.mjs';
+import { PEOPLE, migrateWorld, newWorld, publicWorld, applyCommand, movePlayers, repairPlayerPositions, leaveBench } from '../assets/rabbit-village/model.mjs';
 import { swingHammer } from '../assets/rabbit-village/hammer.mjs';
 
-const clientVersion = url => url.searchParams.get('app')==='3' ? 3 : url.searchParams.get('app')==='2' ? 2 : 1;
+const clientVersion = url => ['2','3','4'].includes(url.searchParams.get('app')) ? Number(url.searchParams.get('app')) : 1;
 const refreshMessage = '家园有新玩法啦，请刷新页面。登录和共享进度都会保留。';
 
 export class RabbitHome {
   constructor(ctx, env) {
     this.ctx = ctx; this.env = env;
     this.hammerSwings = new Map();
+    this.pushPressure = new Map();
     ctx.blockConcurrencyWhile(async () => {
       const saved=await ctx.storage.get('world');this.world=saved?migrateWorld(saved):newWorld();
       for (const ws of ctx.getWebSockets()) {
         const data = ws.deserializeAttachment();
-        if (data?.controller && PEOPLE[data.actor] && data.position?.movedAt > this.world.players[data.actor].movedAt) this.world.players[data.actor] = data.position;
+        if (!data?.controller || !Object.hasOwn(PEOPLE,data.actor)) continue;
+        for (const [actor,position] of [[data.actor,data.position],[data.displaced?.actor,data.displaced?.position]]) {
+          if (Object.hasOwn(PEOPLE,actor)&&position?.movedAt>this.world.players[actor].movedAt) this.world.players[actor]=position;
+        }
       }
       const relocated=repairPlayerPositions(this.world);
       if(saved&&saved.version!==this.world.version)await ctx.storage.put({'before-homestead-v2':saved,previous:saved,world:this.world});
@@ -27,7 +31,7 @@ export class RabbitHome {
   snapshot(actor = null) { return { type: 'world', world: publicWorld(this.world, actor), online: this.presence(), serverTime: Date.now() }; }
   needsUpdate(version) {
     // Legacy clients only know three timing profiles and cannot render a new species.
-    return (version < 2 && this.world.progress.started) || (version < 3 && this.world.progress.fishingStarted);
+    return (version < 2 && this.world.progress.started) || (version < 3 && this.world.progress.fishingStarted) || (version < 4 && this.world.progress.fishingCuisineStarted);
   }
   broadcastWorld() {
     for (const ws of this.ctx.getWebSockets()) {
@@ -82,7 +86,19 @@ export class RabbitHome {
       if (!identity.actor) throw new Error('请先登录，访客只能观看。');
       if (identity.expires_at <= Date.now()) throw Object.assign(new Error('登录已过期，请重新登录并核对共享进度。'), { code: 'expired' });
       if (command.action === 'takeover') {
-        for (const other of this.ctx.getWebSockets()) { const a = other.deserializeAttachment(); if (a.actor === identity.actor) { a.controller = other === ws; other.serializeAttachment(a); this.send(other, { type: 'identity', user_id: a.actor, controller: a.controller }); } }
+        this.pushPressure.delete(identity.actor);
+        for (const other of this.ctx.getWebSockets()) {
+          const a=other.deserializeAttachment();
+          if(a.actor!==identity.actor)continue;
+          a.controller=other===ws;
+          if(a.controller){
+            const partner=Object.keys(PEOPLE).find(id=>id!==a.actor);
+            a.position=this.world.players[a.actor];
+            a.displaced={actor:partner,position:this.world.players[partner]};
+          }
+          other.serializeAttachment(a);
+          this.send(other,{type:'identity',user_id:a.actor,controller:a.controller});
+        }
         return;
       }
       if (!identity.controller) throw new Error('另一个窗口正在操作。可以选择接管。');
@@ -93,16 +109,22 @@ export class RabbitHome {
       }
       if (command.action==='cast' && (identity.appVersion||1)<3) throw new Error(refreshMessage);
       if (command.action === 'move') {
-        if (Date.now() - identity.lastMessage < 70) return;
-        const player = movePlayer(this.world, identity.actor, command, Date.now());
-        this.world.players[identity.actor] = player; identity.position = player; identity.lastMessage = Date.now(); ws.serializeAttachment(identity);
-        this.broadcast({ type: 'positions', players: this.world.players, online: this.presence() }); return;
+        const now=Date.now();
+        if(now-identity.lastMessage<70)return;
+        const {players,push}=movePlayers(this.world,identity.actor,command,now,this.pushPressure);
+        this.world.players=players;
+        identity.position=players[identity.actor];identity.lastMessage=now;
+        if(push)identity.displaced={actor:push.target,position:players[push.target]};
+        ws.serializeAttachment(identity);
+        this.broadcast({type:'positions',players,push,online:this.presence()});
+        return;
       }
       const next = applyCommand(this.world, identity.actor, command);
       if (next !== this.world) {
         await this.ctx.storage.put({ previous: this.world, world: next });
         this.world = next;
         identity.position = next.players[identity.actor]; ws.serializeAttachment(identity);
+        if(['enter','exit','sit','stand'].includes(command.action))this.pushPressure.delete(identity.actor);
       }
       this.send(ws, { type: 'ack', id: command.id }); this.broadcastWorld();
     } catch (error) {
@@ -112,6 +134,7 @@ export class RabbitHome {
   async webSocketClose(ws) {
     const data = ws.deserializeAttachment();
     if (data?.controller && this.world.players[data.actor]) {
+      this.pushPressure.delete(data.actor);
       const p = this.world.players[data.actor];
       if (p.zone === 'lakeside') leaveBench(this.world,data.actor);
       p.fishing = null;
