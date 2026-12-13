@@ -291,8 +291,8 @@ export function drawSwimmingFish(ctx,id,rare,x,y,width,pose){
     ctx.drawImage(sprites.get(key),0,0,100,70);ctx.restore();
   }
   ctx.save();ctx.translate(x,y);ctx.scale(width/100,width/100);
-  if(profile>0){
-    ctx.save();ctx.globalAlpha*=profile;ctx.scale((facing<0?-1:1)*projection,1);ctx.translate(-50,-35);
+  {
+    ctx.save();ctx.scale((facing<0?-1:1)*projection,1);ctx.translate(-50,-35);
     layer('tail',id==='goldfish'?43:id==='angelfish'?31:24,36,pose.tail);
     layer('fins',51,35,pose.fin*.28);
     layer('body',67,35,pose.body);
