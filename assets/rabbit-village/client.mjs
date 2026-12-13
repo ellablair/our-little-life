@@ -1,6 +1,6 @@
 import { createFishBook } from './fish-book.mjs?v=turn-20261213';
 import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, villageCollision, distance, footprint, placementProblem, sameFurniturePose } from './model.mjs?v=collisions-20261213';
-import { WorldRenderer } from './render-forest-v6.mjs?v=collisions-20261213';
+import { WorldRenderer } from './render-forest-v6.mjs?v=arms-20261213';
 import { clearMovement, slideMovement } from './collision.mjs';
 import { walkingPath } from './pathfinding.mjs';
 import { nearbyTarget, worldTargets, promptIcon } from './proximity.mjs?v=kitchen-cook-20261212';

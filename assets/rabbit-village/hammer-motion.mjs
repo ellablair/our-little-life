@@ -54,16 +54,31 @@ function wood(g, x, y, w, h, radius, fill, stroke = '#563821') {
   g.stroke();
 }
 
-export function drawHammer(g, player, heading, age, reduced) {
-  if (age >= 540) return;
+export function hammerPose(player, heading, age, reduced) {
+  if (age < 0 || age >= 540) return null;
   const side = Math.sin(heading) < -.1 ? -1 : 1;
   const lift = age < 110 ? easeOut(age / 110) : 1;
   const drop = clamp((age - 110) / (IMPACT - 110)) ** 2;
   const angle = -.12 - .9 * lift + 2.62 * drop + .3 * clamp((age - IMPACT) / 130);
+  const settle = easeOut(clamp((age - 300) / 240));
+  return {
+    side, angle: reduced ? .65 : angle,
+    hand: reduced ? { x: player.x + side * .37, y: player.y - .53 } : {
+      x: player.x + side * (.27 - .15 * lift + .44 * drop - .29 * settle),
+      y: player.y - .42 - .42 * lift + .36 * drop + .12 * settle,
+    },
+    lean: reduced ? 0 : side * (-.075 * lift + .16 * drop - .085 * settle),
+    alpha: 1 - clamp((age - 390) / 150),
+  };
+}
+
+export function drawHammer(g, player, heading, age, reduced, pose=hammerPose(player,heading,age,reduced)) {
+  if (!pose) return;
+  const {side,hand,angle,alpha}=pose;
   g.save();
-  g.translate(player.x + side * .36, player.y - .47);
+  g.translate(hand.x,hand.y);
   g.scale(side, 1);
-  g.globalAlpha *= 1 - clamp((age - 390) / 150);
+  g.globalAlpha *= alpha;
   if (!reduced && age > 140 && age < 320) {
     g.beginPath();
     g.arc(0, 0, 1.03, -Math.PI / 2 + angle - 1, -Math.PI / 2 + angle - .13);
@@ -72,7 +87,7 @@ export function drawHammer(g, player, heading, age, reduced) {
     g.lineCap = 'round';
     g.stroke();
   }
-  g.rotate(reduced ? .65 : angle);
+  g.rotate(angle);
   wood(g, -.075, -.9, .15, 1.06, .065, '#ad7442');
   wood(g, -.54, -1.21, 1.08, .42, .15, '#c48d50');
   wood(g, -.51, -1.195, .19, .39, .085, '#eac487');

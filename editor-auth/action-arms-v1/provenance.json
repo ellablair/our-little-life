@@ -1,0 +1,10 @@
+{
+  "tool": "OpenAI built-in imagegen edit",
+  "reference": "assets/rabbit-village/forest-v2/ella-white.png",
+  "source": "source.png",
+  "rights": "Edited from the existing project-owned rabbit artwork for this game.",
+  "prompt": "Surgical cleanup of this existing 2-column by 4-row rabbit character sprite atlas for animation rigging. Preserve the source image canvas and exact eight sprites, their exact positions, scale, identity, expression, head, ears, eyes, glasses, bow tie, feet, outline, colors, texture, body shadows and transparent background. The LEFT column is the same pure white long-eared rabbit in four directions; RIGHT column is the same warm cream round-eared rabbit with round glasses and a green bow tie. ONLY change requested: erase the dark curved little resting-arm/paw marks on the belly/torso in the front and side views of both rabbits (rows 1, 2, 3), seamlessly filling their previous strokes with the surrounding original body color and shading. These body sprites will have separately animated arms rendered over them in a game. The two back views in bottom row are already correct and should be preserved. Do not redraw the faces or ears. Do not add any limbs, hands, accessories, cast shadows, text, grids, backgrounds, poses, frames or other objects. Do not reposition or resize any sprite. Keep all original contours and subtle paper grain. The deliverable is the SAME original sprite sheet with only the resting arm ink marks removed and filled into the existing body surface.",
+  "normalization": "ImageMagick 7 normalizes each view to its original sprite bounds and feet anchor. cells.json records the reviewed source and target rectangles.",
+  "technical_checks_passed": true,
+  "review": "Native-scale desktop and 390px phone interaction checks for Ella and Blair, both casting directions, two-player event propagation, indoor 2D hammer and reduced motion. The 0/100/230/400/539ms hammer poses and 0/100/230/400/650ms cast poses were visually reviewed."
+}
