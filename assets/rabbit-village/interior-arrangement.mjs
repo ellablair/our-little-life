@@ -2,6 +2,8 @@ import * as THREE from './vendor/three.module.js';
 import { footprint, placementProblem, roomSize } from './model.mjs?v=collisions-20261213';
 import { contactMap } from './cottage-v5/daylight.mjs?v=arrange-20261213';
 
+import { RotationHandle } from './rotation-handle.mjs';
+
 const UP = new THREE.Vector3(0, 1, 0);
 
 export function rayAt(camera, box, x, y) {
@@ -56,6 +58,12 @@ export class InteriorArrangement {
     this.options = options;
     this.canvas = view.renderer.domElement;
     this.active = false;
+    if (options.handle) this.rotationHandle = new RotationHandle(options.handle, {
+      draft: options.draft,
+      enabled: () => this.active && !this.looking && !this.gesture && options.canEdit(),
+      changed: options.changed,
+      bounds: options.handleBounds
+    });
     this.looking = false;
     this.preview = null;
     this.previewResources = [];
@@ -254,10 +262,11 @@ export class InteriorArrangement {
   }
 
   sync() {
-    if (!this.active) { if (this.preview) this.clearPreview(); return; }
+    if (!this.active) { this.rotationHandle?.hide(); if (this.preview) this.clearPreview(); return; }
     this.view.lookControls.setEnabled(this.looking && this.options.canEdit());
     const draft = this.options.draft();
     if (!draft) {
+      this.rotationHandle?.hide();
       if (this.preview) this.clearPreview();
       return;
     }
@@ -281,7 +290,16 @@ export class InteriorArrangement {
     this.marker.scale.set(size.w, size.h, 1);
   }
 
+  updateHandle() {
+    if (!this.rotationHandle) return;
+    if (!this.preview) { this.rotationHandle.hide(); return; }
+    const point = new THREE.Vector3(this.preview.position.x,
+      Math.min(.95, this.outline.box.max.y), this.preview.position.z).project(this.view.camera);
+    this.rotationHandle.update(point, this.view.viewWidth, this.view.viewHeight);
+  }
+
   clearPreview() {
+    this.rotationHandle?.hide();
     const hadPreview = Boolean(this.preview);
     this.release();
     if (this.source) this.source.visible = true;
@@ -299,6 +317,7 @@ export class InteriorArrangement {
   }
 
   dispose() {
+    this.rotationHandle?.dispose();
     this.clearPreview();
     for (const [target, type, listener] of this.bindings) target.removeEventListener(type, listener);
     for (const mesh of [this.outline, this.marker]) {
