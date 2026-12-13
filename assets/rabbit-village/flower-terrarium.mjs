@@ -1,12 +1,17 @@
 /* Painted forest terrarium. Composites the game's original illustrated art
  * instead of replacing natural foliage with repeated vector leaves. */
-const load=path=>{const img=new Image();img.src=new URL(path,import.meta.url);return img;};
+function load(path){
+  if(typeof Image==='undefined')return null;
+  const img=new Image();
+  img.src=new URL(path,import.meta.url);
+  return img;
+}
 const roomArt=load('./spaces-v1/flower-house.webp');
 const gardenArt=load('./spaces-v1/forest-garden-v3.webp');
 const forest=load('./forest-v1/lakeside.jpg');
 const ground=load('./forest-v1/terrain.jpg');
 const wood=load('./cottage-v5/boards.webp');
-const ready=im=>im.complete&&im.naturalWidth>0;
+const ready=im=>im?.complete&&im.naturalWidth>0;
 let interior,exterior,backdrop;
 const seed=n=>{const x=Math.sin(n*127.1+67.3)*43758.5453;return x-Math.floor(x);};
 function shape(g,fn,fill,stroke,width=1){g.beginPath();fn(g);if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke();}}

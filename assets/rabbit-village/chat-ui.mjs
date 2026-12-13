@@ -48,7 +48,7 @@ export function createChat({send,stop}){
    for(const message of messages){
     const anchor=scene.anchor(world,message.actor,userId);if(!anchor||anchor.x<0||anchor.x>width||anchor.y<0||anchor.y>root.parentElement.clientHeight)continue;
     let bubble=bubbles.get(message.actor);if(!bubble){bubble=document.createElement('div');bubble.className='village-speech-bubble';bubble.dataset.actor=message.actor;host.append(bubble);bubbles.set(message.actor,bubble);}
-    if(bubble.dataset.message!==message.id){const name=document.createElement('strong');name.textContent=PEOPLE[message.actor];const body=document.createElement(message.meme?'img':'span');if(message.meme){body.src=new URL('../bunny-emojis/'+message.meme+'.svg',import.meta.url).href;body.alt=MEMES[message.meme].label;body.width=body.height=44;}else body.textContent=message.text;bubble.replaceChildren(name,body);bubble.dataset.message=message.id;}
+    if(bubble.dataset.message!==message.id){const body=document.createElement(message.meme?'img':'span');if(message.meme){body.src=new URL('../bunny-emojis/'+message.meme+'.svg',import.meta.url).href;body.alt=MEMES[message.meme].label;body.width=body.height=44;}else body.textContent=message.text;bubble.replaceChildren(body);bubble.dataset.message=message.id;}
     bubble.hidden=false;const w=bubble.offsetWidth,h=bubble.offsetHeight,point=placeControl({x:anchor.x-w/2,y:anchor.y-h-8,width:w,height:h},{width,height:Math.max(h+16,anchor.y-8),top:8},placed);
     bubble.style.left=point.x+'px';bubble.style.top=point.y+'px';bubble.style.setProperty('--speech-tail-x',Math.max(12,Math.min(w-18,anchor.x-point.x-4))+'px');placed.push({...point,width:w,height:h});visible.add(message.actor);
    }
