@@ -7,7 +7,7 @@ import { cropDuration, projectQuote } from '../assets/rabbit-village/homestead.m
 import { destination, primaryInteraction } from '../assets/rabbit-village/gameplay.mjs';
 import { HouseTour, TOUR_ACTOR } from '../assets/rabbit-village/house-tour.mjs';
 import { walkingPath } from '../assets/rabbit-village/pathfinding.mjs';
-import { worldTargets } from '../assets/rabbit-village/proximity.mjs';
+import { nearbyTarget, worldTargets } from '../assets/rabbit-village/proximity.mjs';
 import { FLOWER_BENCH, FLOWER_BEDS, FLOWER_CROPS, SPACES, SPACE_IDS, spaceEntrance, spacePickingTime } from '../assets/rabbit-village/village-spaces.mjs';
 
 const E = '362587048', B = '125933835', time = 1_000_000;
@@ -133,6 +133,21 @@ test('shared flower beds require planting, watering and waiting, then clear for 
   assert.equal(world.inventory['seed:daisy'],2);
   place(world,E,world.plots[0]);
   assert.throws(()=>act(world,'plant',{plot:0,crop:'daisy'}),/不能播种/);
+});
+
+test('ready and thirsty flowers take priority between nearby planters',()=>{
+  let world=owned();
+  place(world,E,spaceEntrance(world,'flower-house'));
+  world=act(world,'enter-space',{space:'flower-house'});
+  place(world,E,{x:3.06,y:4.83},'flower-house');
+  assert.equal(nearbyTarget(world,E,null,time).bed,1);
+  world=act(world,'plant-flower',{bed:0,crop:'daisy'});
+  assert.equal(nearbyTarget(world,E,null,time).bed,0);
+  world=act(world,'water-flower',{bed:0});
+  assert.equal(nearbyTarget(world,E,null,time).bed,1);
+  assert.equal(nearbyTarget(world,E,null,time+60_000).bed,0);
+  const chosen=worldTargets(world,E).find(target=>target.bed===1);
+  assert.equal(nearbyTarget(world,E,chosen,time+60_000).bed,1);
 });
 
 test('a legacy greenhouse upgrade becomes the temperature bed while read-only tours stay local', () => {

@@ -1,5 +1,5 @@
 import { VILLAGE_APP } from './connection-version.mjs';
-import { FLOWER_CROPS, villageSpace } from './village-spaces.mjs?v=flower-beds-1';
+import { FLOWER_CROPS, FLOWER_BEDS, FLOWER_BED_SIZE, villageSpace } from './village-spaces.mjs?v=flower-beds-1';
 import { HouseTour, TOUR_ACTOR } from './house-tour.mjs?v=flower-beds-1';
 import { createFishBook } from './fish-book.mjs?v=soup-20261213';
 import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, villageCollision, distance, footprint, placementProblem, sameFurniturePose, pushContact } from './model.mjs?v=flower-beds-1';
@@ -497,6 +497,12 @@ function positionPrompt(){
   const box=$('village-prompt');if(box.hidden||!promptTarget)return;
   if(!meter.hidden&&renderer.floatRect)obstacles.push(renderer.floatRect);
   const p=me(),fixed=view3d||p?.zone==='lakeside',t=renderer.transform;
+  if(!fixed&&p?.zone==='flower-house'){
+    const {width,height}=FLOWER_BED_SIZE;
+    for(const {x,y} of FLOWER_BEDS)obstacles.push({
+      x:t.x+(x-width/2)*t.scale,y:t.y+(y-.74)*t.scale,width:width*t.scale,height:(height+.62)*t.scale
+    });
+  }
   if(!fixed&&promptTarget.kind==='aquarium'){
     obstacles.push({x:t.x+(promptTarget.x-1.6)*t.scale,y:t.y-1.3*t.scale,width:3.2*t.scale,height:1.2*t.scale});
   }

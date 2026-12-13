@@ -1,6 +1,6 @@
 import { NODES, SITES, SHOP, BENCH, FURNITURE, houseDoor, roomSize, distance } from './model.mjs?v=flower-beds-1';
 import { onShore } from './fishing-qte.mjs?v=fishbook-20261212';
-import {WORKBENCH} from './homestead.mjs?v=flower-beds-1';
+import {WORKBENCH,cropReady} from './homestead.mjs?v=flower-beds-1';
 import { interactionRange } from './gameplay.mjs?v=flower-beds-1';
 import { kitchenStation } from './cottage-layout.mjs';
 import { SPACE_IDS, FLOWER_BENCH, SPACE_ITEMS, FLOWER_BEDS, villageSpace, spaceExit, spaceEntrance, spacePickingTime } from './village-spaces.mjs?v=flower-beds-1';
@@ -55,8 +55,14 @@ export function nearbyTarget(world, actor, selected = null, time = Date.now()) {
   const tank=reachable.find(t=>t.kind==='aquarium'&&Math.abs(t.x-player.x)<=1.35);
   if(tank)return tank;
   if (onShore(player)) reachable.push(fish);
-  const available = target => target.kind !== 'space-plant' || spacePickingTime(world, target.id) <= time;
-  return reachable.sort((a, b) => Number(available(b)) - Number(available(a)) || distance(player, a) - distance(player, b))[0] || null;
+  const priority = target => {
+    if (target.kind === 'flower-bed') {
+      const bed = world.flowerBeds?.[target.bed];
+      if (bed?.crop && (bed.wateredAt == null || cropReady(bed, time))) return 2;
+    }
+    return target.kind === 'space-plant' && spacePickingTime(world, target.id) > time ? 0 : 1;
+  };
+  return reachable.sort((a, b) => priority(b) - priority(a) || distance(player, a) - distance(player, b))[0] || null;
 }
 
 export function promptIcon(intent, target) {
