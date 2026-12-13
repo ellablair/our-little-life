@@ -12,7 +12,9 @@ import { primaryInteraction, destination, missingCost, actionFeedback, interacti
 import {WORKBENCH,PROJECTS,RECIPES,cropDuration,farmRank,upgrade,itemName,affordable,projectQuote} from './homestead.mjs?v=fishbook-20261212';
 import {growthPanel,workbenchPanel,shopPanel,bagPanel,constructionPanel,growText,uiState} from './homestead-ui.mjs?v=kitchen-cook-20261212';
 import { atKitchen, KITCHEN_BAY, kitchenStation } from './cottage-layout.mjs';
-import { kitchenPanel } from './kitchen-ui.mjs?v=kitchen-cook-20261212';
+import { kitchenPanel } from './kitchen-ui.mjs?v=kitchen-shift-20261212';
+import { shiftPanel } from './kitchen-shift-ui.mjs?v=kitchen-shift-20261212';
+import { KITCHEN_GRID, shiftAction, shiftRunning } from './kitchen-shift.mjs?v=kitchen-shift-20261212';
 const page=document.querySelector('.village-page'),$=id=>document.getElementById(id),canvas=$('village-canvas'),renderer=new WorldRenderer(canvas),panel=$('village-panel-body'),sheet=$('village-sheet');
 const service=new URL(page.dataset.service);
 const preview=page.dataset.preview==='true'&&['localhost','127.0.0.1'].includes(location.hostname);
@@ -21,6 +23,7 @@ let world,userId=null,controller=false,connected=false,restoring=false,socket,cr
 const fishBook=createFishBook();
 const workbenchState=uiState(),shopState=uiState(),bagState=uiState();
 const kitchenState=uiState();
+let shiftNotice='';
 let bagSection='all',shopSection='orders',workbenchSection='projects',selectedSeed=null;try{const saved=localStorage.getItem('ours-village-preferred-seed');if(CROPS[saved])selectedSeed=saved;}catch{}
 function localInteraction(target){return primaryInteraction(world,userId,target,now(),selectedSeed);}
 function chooseSeed(id,plot){selectedSeed=id;try{localStorage.setItem('ours-village-preferred-seed',id);}catch{}command('plant',{plot,crop:id});}
@@ -46,14 +49,18 @@ function accept(data){
   if(data.type==='identity'){restoring=false;userId=data.user_id;controller=data.controller;tell(userId?'欢迎回家。':'可以拖动地图观看；Ella 和 Blair 登录后可以一起玩。');renderIdentity();renderPanel(true);return;}
   if(data.type==='ack'){const input=pending.get(data.id);pending.delete(data.id);chat.ack(input);if(input?.action==='place'&&placing===input.item)placing=null;if(['plant','build','enter','exit'].includes(input?.action)&&!sheet.hidden)closeSheet();
     if(tab==='kitchen'&&input?.action==='craft'&&RECIPES[input.recipe]?.kitchen){
-      kitchenState.round=null;
       kitchenState.notice=RECIPES[input.recipe].name+'做好了，已放进共享背包。';
+    }
+    if(input?.action.startsWith('shift-')){
+      shiftNotice=input.action==='shift-use'&&input.kind==='serve'?'订单完成，便当已放进共享背包。':'';
+      return;
     }
     showFeedback(actionFeedback(input),false,input?.action==='cast');renderIdentity();tell(preview?'已保存在本机预览中，线上存档未改动。':'已经保存到我们的共享家园。');return;}
   if(data.type==='error'){
     // Older workers use the previous currency name for this payment error.
     const message=data.message==='还需要一些金币或材料。'?'还需要一些兔兔币或材料。':data.message;
     if(tab==='kitchen'&&pending.get(data.id)?.action==='craft')kitchenState.notice=message;
+    if(tab==='shift'&&pending.get(data.id)?.action.startsWith('shift-'))shiftNotice=message;
     chat.reject(pending.get(data.id),message);pending.delete(data.id);renderIdentity();if(data.code==='expired'){clearCredential();pending.clear();userId=null;controller=false;socket?.close();}if(data.player&&me()){Object.assign(me(),data.player);walkPath=[];}tell(message,true);renderPanel(true);return;}
   if(data.type==='world'){
     if(data.world?.version!==2){tell('这份存档需要更新后的游戏版本。请刷新页面。',true);return;}
@@ -149,13 +156,41 @@ function openSheet(view,target=currentTarget()){
 function closeSheet(restore=true){
   $('village-controls').hidden=Boolean(currentTarget())||Boolean(placing)||!sheet.hidden||Boolean(canPlay()&&((world.messages?.length||0)+(world.memes?.length||0)));
   if(sheet.hidden)return;sheet.hidden=true;$('village-sheet-backdrop').hidden=true;sheetTarget=null;panelSignature='';backgroundInert(false);
-  if(tab==='kitchen'){kitchenState.round=null;kitchenState.notice='';}
+  if(tab==='shift'&&canPlay()&&world?.kitchenShift?.cooks[userId])command('shift-leave');
+  if(tab==='kitchen'||tab==='shift')kitchenState.notice='';
   if(restore){if(sheetReturnFocus?.isConnected&&!sheetReturnFocus.disabled&&sheetReturnFocus.getClientRects().length)sheetReturnFocus.focus({preventScroll:true});else focusGame();}
 }
 $('village-sheet-close').addEventListener('click',()=>closeSheet());$('village-sheet-backdrop').addEventListener('click',()=>closeSheet());
 sheet.addEventListener('keydown',event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();closeSheet();}if(event.key==='Tab'){const controls=[...sheet.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),a[href]')].filter(e=>e.tabIndex>=0&&e.getClientRects().length);const first=controls[0],last=controls.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}});
 for(const [id,text,kind] of [['village-bag','背包','bag'],['village-home-tool','布置小屋','chair'],['village-help-tool','家园小手册','help'],['village-fullscreen','全屏','full'],['village-view','3D 第一视角','house']])labelButton($(id),text,kind);
 $('village-bag').addEventListener('click',()=>openSheet('bag'));$('village-home-tool').addEventListener('click',()=>openSheet('home'));$('village-help-tool').addEventListener('click',()=>openSheet('help'));
+const shiftBusy=()=>[...pending.values()].some(input=>input.action.startsWith('shift-'));
+function chooseShift(recipe){
+  tab='shift';shiftNotice='';
+  command('shift-join',{recipe});
+  renderPanel(true);
+}
+function shiftMove(x,y){
+  const shift=world?.kitchenShift,cook=shift?.cooks[userId];
+  if(!canPlay()||!shiftRunning(shift,now())||!cook||now()<cook.arriveAt||shiftBusy())return;
+  if(x===cook.x&&y===cook.y)return;
+  command('shift-step',{shiftId:shift.id,x,y});
+}
+function shiftUse(kind){
+  if(!kind||!canPlay()||shiftBusy()||!shiftRunning(world?.kitchenShift,now()))return;
+  command('shift-use',{shiftId:world.kitchenShift.id,kind});
+}
+sheet.addEventListener('keydown',event=>{
+  if(tab!=='shift'||event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey)return;
+  if(event.key.toLowerCase()==='e'){
+    event.preventDefault();shiftUse(shiftAction(world.kitchenShift,userId,now()).kind);return;
+  }
+  const direction={arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0],arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1]}[event.key.toLowerCase()];
+  const cook=world?.kitchenShift?.cooks[userId];
+  if(!direction||!cook)return;
+  event.preventDefault();
+  shiftMove(Math.max(0,Math.min(KITCHEN_GRID.columns-1,cook.x+direction[0])),Math.max(0,Math.min(KITCHEN_GRID.rows-1,cook.y+direction[1])));
+});
 function renderPanel(force=false){
   renderContext();if(!world)return;
   const player=me(),target=sheetTarget||currentTarget();
@@ -165,10 +200,11 @@ function renderPanel(force=false){
   $('village-controls').hidden=Boolean(currentTarget())||Boolean(placing)||!sheet.hidden||Boolean(canPlay()&&((world.messages?.length||0)+(world.memes?.length||0)));
   if(sheet.hidden)return;
   const fishView=tab==='fishbook'||tab==='aquarium';
-  sheet.dataset.layout=fishView?'fish':['bag','workbench','shop','kitchen'].includes(tab)?'collection':'standard';
+  sheet.dataset.layout=fishView?'fish':tab==='shift'?'shift':['bag','workbench','shop','kitchen'].includes(tab)?'collection':'standard';
   const plot=target?.kind==='plot'?world.plots[target.plot]:null,remaining=plot?.wateredAt?Math.max(0,Math.ceil((plot.wateredAt+cropDuration(plot)-now())/1000)):null;
   const timer=panel.querySelector('[data-grow-timer]');if(timer&&remaining)timer.textContent='还需 '+Math.floor(remaining/60)+' 分 '+remaining%60+' 秒，离开也会继续长大。';
-  const signature=JSON.stringify([tab,world.revision,canPlay(),player?.zone,target?.kind,target?.plot,target?.node,target?.site,remaining===0,reach(target||{x:0,y:0},interactionRange(target?.kind))]);
+  const shiftTime=tab==='shift'&&shiftRunning(world.kitchenShift,now())?[Math.ceil((world.kitchenShift.endsAt-now())/1000),shiftAction(world.kitchenShift,userId,now()).label]:null;
+  const signature=JSON.stringify([tab,world.revision,canPlay(),player?.zone,target?.kind,target?.plot,target?.node,target?.site,remaining===0,reach(target||{x:0,y:0},interactionRange(target?.kind)),shiftTime]);
   if(!force&&signature===panelSignature)return;panelSignature=signature;
   const active=panel.contains(document.activeElement)?document.activeElement:null,focusEntry=active?.closest('.homestead-entry'),focusRow=active?.closest('.village-item'),focused=active?{key:active.dataset.focusKey,text:active.textContent,group:focusEntry?.querySelector('h3')?.textContent||focusRow?.querySelector('span')?.textContent,type:focusEntry?'entry':focusRow?'row':null}:null,fragment=document.createDocumentFragment(),append=(...items)=>fragment.append(...items),actions=(...items)=>{const wrap=node('div',null,'village-actions');wrap.append(...items);return wrap;};
   const scrolls=[...panel.querySelectorAll('[data-scroll-key]')].map(n=>({key:n.dataset.scrollKey,top:n.scrollTop}));
@@ -182,9 +218,16 @@ function renderPanel(force=false){
   }else if(tab==='workbench'){append(workbenchPanel({...homesteadOptions,state:workbenchState,refresh:()=>renderPanel(true),section:workbenchSection,change:value=>{workbenchSection=value;renderPanel(true);}}));
   }else if(tab==='kitchen'){
     append(kitchenPanel({world,state:kitchenState,canCook:canPlay()&&atKitchen(world,userId),
+      activeShift:shiftRunning(world.kitchenShift,now()),openShift:chooseShift,
       busy:[...pending.values()].some(input=>input.action==='craft'),send:command,refresh:()=>renderPanel(true)}));
+  }else if(tab==='shift'){
+    append(shiftPanel({world,actor:userId,now:now(),enabled:canPlay()&&atKitchen(world,userId),busy:shiftBusy(),
+      move:shiftMove,use:shiftUse,start:chooseShift,notice:shiftNotice,back:()=>{
+        if(world.kitchenShift?.cooks[userId])command('shift-leave');
+        changeView('kitchen');
+      }}));
   }else if(tab==='help'){
-    append(node('h2','家园小手册'),growthPanel(world),node('p','菜园旁的工具台可以合建、制作和查看作物图鉴；种子铺会不断收到新订单。小萝卜半分钟长成，草莓可以连采三轮。堆肥让一轮作物长得更快、多收一份；走近屋里的炉灶就能做便当，也可以玩一轮备料。便当会为两个人接下来的收获加餐。'),node('p','轻点地图走过去，或用方向键 / WASD 移动。走近菜地、树桩、石堆、湖岸和小屋，会出现对应的互动图标。'),node('p','湖边抛竿后，等红白鱼漂进入亮框，按 E 或点「收竿」。鱼漂会往返一次，每竿只能按一次。背包里的鱼类图鉴会分别记录两个人的渔获。每种鱼都有稀有款，进小屋后可以放入水族箱，每种展示一条。'),node('p','播种后浇一次水，离开也会继续长大。鱼和蔬菜可以在种子铺换兔兔币。背包随时可以打开，小屋里可以布置家具和切到 3D 第一视角。'),node('p','按 E 互动、B 打开背包、Enter 开始聊天。输入消息时，小兔会停下；Escape 回到游戏。'),node('p','只有 Ella 和 Blair 可以操作家园、发送消息。文字消息只对你们两人可见，最近 40 条会保留。进度保存在共享家园，重新打开会自动恢复登录。'));
+    append(node('h2','家园小手册'),growthPanel(world),node('p','菜园旁的工具台可以合建、制作和查看作物图鉴；种子铺会不断收到新订单。小萝卜半分钟长成，草莓可以连采三轮。堆肥让一轮作物长得更快、多收一份；走近屋里的炉灶就能做便当，也可以和搭档一起接单出餐。便当会为两个人接下来的收获加餐。'),node('p','轻点地图走过去，或用方向键 / WASD 移动。走近菜地、树桩、石堆、湖岸和小屋，会出现对应的互动图标。'),node('p','湖边抛竿后，等红白鱼漂进入亮框，按 E 或点「收竿」。鱼漂会往返一次，每竿只能按一次。背包里的鱼类图鉴会分别记录两个人的渔获。每种鱼都有稀有款，进小屋后可以放入水族箱，每种展示一条。'),node('p','播种后浇一次水，离开也会继续长大。鱼和蔬菜可以在种子铺换兔兔币。背包随时可以打开，小屋里可以布置家具和切到 3D 第一视角。'),node('p','按 E 互动、B 打开背包、Enter 开始聊天。输入消息时，小兔会停下；Escape 回到游戏。'),node('p','只有 Ella 和 Blair 可以操作家园、发送消息。文字消息只对你们两人可见，最近 40 条会保留。进度保存在共享家园，重新打开会自动恢复登录。'));
   }else if(tab==='bag'){
     append(bagPanel({...homesteadOptions,fishGuide:world.fishBook?(id,rare,tank)=>{if(id)fishBook.select(id,rare);changeView(tank?'aquarium':'fishbook');}:null,state:bagState,refresh:()=>renderPanel(true),section:bagSection,change:value=>{bagSection=value;renderPanel(true);},furniture:FURNITURE,preferredSeed:selectedSeed,
       chooseSeed:id=>{selectedSeed=id;try{localStorage.setItem('ours-village-preferred-seed',id);}catch{}renderPanel(true);},inside:player?.zone==='inside',
@@ -399,7 +442,7 @@ function frame(time){
   positionPrompt();
   if(!sheet.hidden&&tab==='aquarium')fishBook.animate(world,time,renderer.reduced);
   chat.draw(world,userId,view3d||renderer,now());
-  if(time-lastPanel>700){lastPanel=time;renderPanel();}}
+  if(time-lastPanel>(tab==='shift'&&!sheet.hidden?120:700)){lastPanel=time;renderPanel();}}
   requestAnimationFrame(frame);
 }
 setInterval(()=>{if(socket?.readyState===WebSocket.OPEN)socket.send('ping');},25000);

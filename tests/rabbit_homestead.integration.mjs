@@ -66,3 +66,42 @@ test('both cooks share the same ingredients and the finished meal survives recon
   assert.equal((await state(stub)).inventory['meal:stew'],1);
   restored.ws.close();
 });
+
+test('two signed-in sockets see the same kitchen shift and can pass prepared ingredients',async t=>{
+  const mf=runtime();t.after(()=>mf.dispose());
+  const ns=await mf.getDurableObjectNamespace('RABBIT_HOME'),name='coop-shift',stub=ns.get(ns.idFromName(name));
+  const world=migrateWorld(fixture());
+  world.progress.upgrades.kitchen=1;world.progress.xp=180;
+  world.house={level:1,site:0,furniture:[]};
+  Object.assign(world.inventory,RECIPES.stew.cost);
+  const {x,y}=kitchenStation(world);
+  for(const player of Object.values(world.players))Object.assign(player,{zone:'inside',x,y});
+  await seed(mf,stub,name,world);
+  const ella=await join(stub,E),blair=await join(stub,B);
+  let serial=0;
+  const doShift=async(client,action,detail={})=>{
+    const reply=await send(client,action,'coop-shift-command-'+(++serial),detail);
+    assert.equal(reply.type,'ack',reply.message);
+  };
+  const shiftId='coop-shift-command-1';
+  await doShift(ella,'shift-join',{recipe:'stew'});
+  await doShift(blair,'shift-join',{recipe:'salad'});
+  const together=await blair.m.wait(msg=>msg.world?.kitchenShift?.cooks[E]&&msg.world?.kitchenShift?.cooks[B]);
+  assert.equal(together.world.kitchenShift.recipe,'stew');
+  const move=async(client,actor,x,y)=>{
+    await doShift(client,'shift-step',{shiftId,x,y});
+    const arrived=await client.m.wait(msg=>{const p=msg.world?.kitchenShift?.cooks[actor];return p?.x===x&&p.y===y;});
+    const delay=Math.max(0,arrived.world.kitchenShift.cooks[actor].arriveAt-Date.now()+20);
+    await new Promise(resolve=>setTimeout(resolve,delay));
+  };
+  await move(ella,E,0,0);
+  await doShift(ella,'shift-use',{shiftId,kind:'take-raw'});
+  await move(ella,E,2,0);
+  await doShift(ella,'shift-use',{shiftId,kind:'chop'});
+  await move(blair,B,2,0);
+  await doShift(blair,'shift-use',{shiftId,kind:'take'});
+  const passed=await ella.m.wait(msg=>msg.world?.kitchenShift?.food?.holder===B);
+  assert.equal(passed.world.kitchenShift.food.kind,'chopped');
+  assert.deepEqual((await state(stub)).inventory,world.inventory);
+  ella.ws.close();blair.ws.close();
+});
