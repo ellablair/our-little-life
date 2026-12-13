@@ -1,3 +1,4 @@
+import { InteriorInteraction } from './interior-interaction.mjs?v=outline-20261213';
 // Detailed cottage pass. Earlier art modules, approved rabbits, controls and save data stay intact.
 import { InteriorView as PreviousInterior } from './interior-forest-v4.mjs?v=east-road-20261213';
 import * as THREE from './vendor/three.module.js';
@@ -267,6 +268,7 @@ export class InteriorView extends PreviousInterior {
     this.arrangement?.sync();
   }
   dispose(){
+    this.interaction?.dispose();
     this.arrangement?.dispose();
     this.artDisposed=true;
     for(const light of this.scene.children)light.shadow?.dispose();
@@ -283,7 +285,10 @@ export class InteriorView extends PreviousInterior {
     if(this.sunShadow&&(together||this.partnerInside))this.sunShadow.needsUpdate=true;
     this.partnerInside=together;
     this.arrangement?.sync();
+    this.interaction ||= new InteriorInteraction(this);
+    this.interaction.sync(this.interactionTarget);
     super.draw(world,actor,time);
+    this.interactionRect=this.interaction.rect();
     this.arrangement?.updateHandle();
   }
 }
