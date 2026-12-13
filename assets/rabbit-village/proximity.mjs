@@ -1,7 +1,7 @@
 import { NODES, SITES, SHOP, BENCH, FURNITURE, houseDoor, roomSize, distance } from './model.mjs?v=fishbook-20261212';
 import { onShore } from './fishing-qte.mjs?v=fishbook-20261212';
 import {WORKBENCH} from './homestead.mjs?v=fishbook-20261212';
-import { interactionRange } from './gameplay.mjs?v=fishbook-20261212';
+import { interactionRange } from './gameplay.mjs?v=village-ui-20261212';
 
 export function worldTargets(world, actor) {
   if (!world) return [];
@@ -13,7 +13,7 @@ export function worldTargets(world, actor) {
   return [
     ...world.plots.map((p, plot) => ({ ...p, kind: 'plot', title: '菜地 ' + (plot + 1), plot })),
     ...NODES.map(n => ({ ...n, kind: 'node', node: n.id, title: n.kind === 'wood' ? '木头' : '石头' })),
-    {...WORKBENCH,kind:'workbench',title:'家园建设台'},
+    {...WORKBENCH,kind:'workbench',title:'工具台'},
     { ...SHOP, kind: 'shop', title: '种子铺' }, { ...BENCH, kind: 'bench', title: '湖边双人长椅' },
     { kind: 'fish', title: '钓鱼湖岸', x: 20.8, y: 14.8 },
     ...(world.house.level ? [{ ...houseDoor(world), kind: 'house', title: '我们的小屋' }]
