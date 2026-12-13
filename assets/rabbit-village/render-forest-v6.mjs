@@ -3,7 +3,7 @@ import { WalkMotion } from './walk-motion.mjs';
 import { drawFish } from './fish-art.mjs';
 import { GatherEffects } from './gather-effects.mjs?v=homestead-20261212';
 import { FishingMotion } from './fishing-motion.mjs?v=fishbook-20261212';
-import { CROPS, FISH, PEOPLE, SITES, NODES, SHOP, BENCH, FURNITURE, roomSize, footprint } from './model.mjs?v=arrange-20261213';
+import { CROPS, FISH, PEOPLE, SITES, NODES, SHOP, BENCH, GREENHOUSE, SPRINKLERS, FURNITURE, roomSize, footprint } from './model.mjs?v=collisions-20261213';
 import {WORKBENCH,PROJECTS,upgrade,projectProgress} from './homestead.mjs?v=fishbook-20261212';
 import {FarmEffects} from './farm-effects.mjs';
 import { COTTAGE, KITCHEN_BAY, furnitureBounds, compareDepth, occluders, playerBounds } from './scene-depth.mjs?v=arrange-20261213';
@@ -399,7 +399,7 @@ export class WorldRenderer {
     g.restore();
   }
   greenhouse(){
-    const p=this.p,g=this.g,x=11.4,y=11.8;
+    const p=this.p,g=this.g,{x,y}=GREENHOUSE;
     this.ellipse(x,y+.21,1.52,.27,p.shadow);
     this.mapPlaque('玻璃暖房',x,y+.75,1.63);
     if(this.projectSprite('greenhouse',x,y+.24,3.28))return;
@@ -492,8 +492,8 @@ export class WorldRenderer {
         if(plot.crop)scene.push({key:'crop:'+i,depth:plot.y+.12,bounds:{x:plot.x-.52,y:plot.y-.97,width:1.04,height:1.16},draw:()=>this.crop(plot,serverTime)});
       }
       scene.push({key:'workbench',depth:WORKBENCH.y+.3,bounds:{x:WORKBENCH.x-1.3,y:WORKBENCH.y-1.66,width:upgrade(world,'tools')?3.24:2.6,height:2},cutaway:true,draw:()=>this.workbench(world)});
-      if(upgrade(world,'greenhouse'))scene.push({key:'greenhouse',depth:12.2,bounds:{x:9.75,y:8.92,width:3.3,height:3.3},cutaway:true,draw:()=>this.greenhouse()});
-      if(upgrade(world,'irrigation'))for(const [x,y]of [[4.1,11.6],[9,13.6]])scene.push({key:'sprinkler:'+x,depth:y+.14,draw:()=>this.sprinkler(x,y)});
+      if(upgrade(world,'greenhouse'))scene.push({key:'greenhouse',depth:GREENHOUSE.y+.4,bounds:{x:GREENHOUSE.x-1.65,y:GREENHOUSE.y-2.88,width:3.3,height:3.3},cutaway:true,draw:()=>this.greenhouse()});
+      if(upgrade(world,'irrigation'))for(const {x,y} of SPRINKLERS)scene.push({key:'sprinkler:'+x,depth:y+.14,draw:()=>this.sprinkler(x,y)});
       const project=world.progress?.project;if(project?.id==='house')scene.push({key:'foundation',depth:SITES[project.site].y+4.2,draw:()=>this.foundation(project)});
       for(const node of NODES)scene.push({key:'resource:'+node.id,depth:node.y+.2,bounds:{x:node.x-.8,y:node.y-1.25,width:1.6,height:1.6},draw:()=>this.resource(node,(world.nodes[node.id]||0)>serverTime)});
       scene.push({key:'shop',depth:SHOP.y+.65,bounds:{x:SHOP.x-1.3,y:SHOP.y-1.9,width:2.6,height:2.6},cutaway:true,draw:()=>{
