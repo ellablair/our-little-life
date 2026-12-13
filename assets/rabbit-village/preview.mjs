@@ -1,5 +1,6 @@
 // Local-only visual review. This module never connects to or replaces the real shared save.
 import { newWorld, applyCommand, movePlayer } from './model.mjs';
+import { swingHammer } from './hammer.mjs';
 export function createPreview(receive){
   if(!['127.0.0.1','localhost'].includes(location.hostname))throw new Error('Local preview only');
   const query=new URLSearchParams(location.search),actor=query.get('user')==='blair'?'125933835':'362587048';
@@ -8,5 +9,13 @@ export function createPreview(receive){
   if(query.get('view')==='inside'){Object.assign(world.players[actor],{zone:'inside',x:7,y:7.5,heading:Math.PI});Object.assign(world.players[actor==='362587048'?'125933835':'362587048'],{zone:'inside',x:7.5,y:3,heading:0});}
   if(query.get('view')==='lake')for(const[id,p]of Object.entries(world.players))Object.assign(p,{zone:'lakeside',seat:id==='362587048'?0:1});
   const snapshot=()=>receive({type:'world',world:structuredClone(world),online:Object.keys(world.players),serverTime:Date.now()});
-  return{start(){receive({type:'identity',user_id:actor,controller:true});snapshot();},send(input){try{world=applyCommand(world,actor,input);receive({type:'ack',id:input.id});snapshot();}catch(error){receive({type:'error',message:error.message,id:input.id,player:world.players[actor]});}},move(input){try{world.players[actor]=movePlayer(world,actor,input,Date.now());}catch{}}};
+  const recent=new Map();
+  return{start(){receive({type:'identity',user_id:actor,controller:true});snapshot();},send(input){try{
+    if(input.action==='hammer'){
+      const event=swingHammer(world,actor,Object.keys(world.players),Date.now(),recent);
+      if(event)receive(event);
+      return;
+    }
+    world=applyCommand(world,actor,input);receive({type:'ack',id:input.id});snapshot();
+  }catch(error){receive({type:'error',message:error.message,id:input.id,player:world.players[actor]});}},move(input){try{world.players[actor]=movePlayer(world,actor,input,Date.now());}catch{}}};
 }

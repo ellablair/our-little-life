@@ -1,12 +1,14 @@
 // Isolated design-review world. Never imported by a production build.
 import { createPreview as seedPreview } from './preview.mjs';
 import { applyCommand, movePlayer, newWorld, publicWorld, migrateWorld, roomSize } from './model.mjs';
+import { HAMMER_RECOVERY, swingHammer } from './hammer.mjs';
 export function createPreview(receive){
   if(!['127.0.0.1','localhost'].includes(location.hostname))throw new Error('Local preview only');
   const query=new URLSearchParams(location.search),actor=query.get('user')==='visitor'?null:query.get('user')==='blair'?'125933835':'362587048';
   const projectReview=query.get('review')==='village-projects';
   const kitchenReview=query.get('review')==='kitchen';
   const cropReview=query.get('review')==='crop-art';
+  const hammerReview=query.get('review')==='hammer';
   const farmReview=query.get('review')==='homestead',craftReview=query.get('review')==='cottage-craft',cottageReview=craftReview||query.get('review')==='cottage-depth',chatReview=query.get('review')==='chat-bubbles',lakesideReview=cottageReview||chatReview||query.get('review')==='lake-details',inGameReview=lakesideReview||query.get('review')==='in-game',gameReview=farmReview||inGameReview||query.get('review')==='game-design',scenario=['new','garden','fishing','inside','lake','gathering','inside-overlap','outside-overlap','window','furniture','lounge','workbench','orders','construction','aquarium'].includes(query.get('scenario'))?query.get('scenario'):'garden';
   const KEY=farmReview?'ours-village-homestead-review-v1-'+scenario:cottageReview?'ours-village-cottage-review-'+(craftReview?'v5c':'v4')+'-'+scenario:chatReview?'ours-village-chat-review-v1-'+scenario:lakesideReview?'ours-village-lake-details-v1-'+scenario+'-'+(query.get('motion')==='reduce'?'reduce':'normal'):inGameReview?'ours-village-in-game-v1-'+scenario:gameReview?'ours-village-game-design-v1-'+scenario:'ours-refinement-village-v1';
   let seeded;
@@ -98,19 +100,40 @@ export function createPreview(receive){
     });
     Object.assign(seeded.players[actor||'362587048'],{zone:'outside',x:6.4,y:16.4,heading:Math.PI});
   }
-  const storageKey=cropReview?'ours-village-crop-art-v1-'+(query.get('stage')||'mixed'):kitchenReview?'ours-village-kitchen-review-v1':projectReview?'ours-village-project-art-v1-'+scenario:KEY;
+  if(hammerReview){
+    const inside=scenario==='inside';
+    Object.assign(seeded.players['362587048'],{zone:inside?'inside':'outside',x:inside?7:16.9,y:inside?7:15,heading:0});
+    Object.assign(seeded.players['125933835'],{zone:inside?'inside':'outside',x:inside?8.15:18.05,y:inside?7:15,heading:0});
+  }
+  const storageKey=hammerReview?'ours-village-hammer-preview-'+scenario:cropReview?'ours-village-crop-art-v1-'+(query.get('stage')||'mixed'):kitchenReview?'ours-village-kitchen-review-v1':projectReview?'ours-village-project-art-v1-'+scenario:KEY;
   let storageAvailable=true;
   const read=()=>{try{const saved=JSON.parse(localStorage.getItem(storageKey));return saved&&[1,2].includes(saved.version)?migrateWorld(saved):null;}catch{return null;}};
   let world=read()||seeded;
   if(!gameReview&&query.get('view'))for(const id of Object.keys(world.players))Object.assign(world.players[id],seeded.players[id]);
   const save=()=>{try{localStorage.setItem(storageKey,JSON.stringify(world));}catch{storageAvailable=false;receive({type:'error',message:'本机存储不可用。预览可以继续，关闭页面后不会保留。'});}};
   const snapshot=()=>receive({type:'world',world:publicWorld(world,actor),online:Object.keys(world.players),serverTime:Date.now()});
+  const recent=new Map();
+  const hammerChannel=typeof BroadcastChannel==='function'?new BroadcastChannel(storageKey+'-hammer'):null;
+  hammerChannel?.addEventListener('message',({data})=>{
+    if(data?.type!=='hammer'||Date.now()-data.at>=HAMMER_RECOVERY)return;
+    recent.set(data.actor,data);
+    receive(data);
+  });
+  addEventListener('pagehide',()=>hammerChannel?.close(),{once:true});
   let queue=Promise.resolve();
   const update=fn=>{queue=queue.then(()=>navigator.locks?navigator.locks.request(storageKey,fn):fn()).catch(error=>receive({type:'error',message:error.message}));return queue;};
   addEventListener('storage',event=>{if(event.key===storageKey){world=read()||world;snapshot();}});
   return {
     start(){save();receive({type:'identity',user_id:actor,controller:Boolean(actor)});snapshot();if(!storageAvailable)receive({type:'error',message:'本机存储不可用。此预览的进度不会保留。'});},
-    send(input){return update(()=>{if(!actor)return;try{world=applyCommand(read()||world,actor,input);save();receive({type:'ack',id:input.id});snapshot();}catch(error){receive({type:'error',id:input.id,message:error.message,player:world.players[actor]});}});},
+    send(input){return update(()=>{if(!actor)return;try{
+      if(input.action==='hammer'){
+        world=read()||world;
+        const event=swingHammer(world,actor,Object.keys(world.players),Date.now(),recent);
+        if(event){receive(event);hammerChannel?.postMessage(event);}
+        return;
+      }
+      world=applyCommand(read()||world,actor,input);save();receive({type:'ack',id:input.id});snapshot();
+    }catch(error){receive({type:'error',id:input.id,message:error.message,player:world.players[actor]});}});},
     move(input){if(!actor)return;return update(()=>{world=read()||world;try{world.players[actor]=movePlayer(world,actor,input,Date.now());save();}catch{}});}
   };
 }
