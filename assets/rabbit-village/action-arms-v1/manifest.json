@@ -1,0 +1,15 @@
+{
+  "source": "editor-auth/action-arms-v1/source.png",
+  "tool": "OpenAI built-in imagegen edit",
+  "processing": "Armless bodies normalized to the existing per-character sprite bounds and feet anchors.",
+  "width": 768,
+  "height": 1536,
+  "columns": 2,
+  "rows": 4,
+  "cell": 384,
+  "file": "bodies.webp",
+  "bytes": 122738,
+  "sha256": "4651e2b0f1146db5a7d4c1a564097e8c52ef02305e574d4e31fdbc33e3f006f8",
+  "technical_checks_passed": true,
+  "source_sha256": "fea7a61fb09c6b5552062304108c157c26609ab19716b3853502a0376d6cca74"
+}

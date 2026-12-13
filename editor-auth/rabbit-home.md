@@ -51,3 +51,11 @@ The full-width playfield shows interaction icons near resources, crops, the lake
 Text messages are private to Ella and Blair, including authenticated read-only windows. Public HTTP snapshots and viewer sockets omit private text and retry inputs. The latest 40 messages persist atomically with the shared world; existing public stickers retain their prior behavior. Saved-world version 1 remains compatible through optional message fields. Deploy the compatible Worker before releasing the new client.
 
 Wood and stone use a small illustrated atlas with depleted remnants. Accepted shared resource changes trigger a short pickup effect; reduced motion replaces flight with a stationary label. Gathering rewards and cooldowns are unchanged. This release was approved for publication on December 11, 2026.
+
+### Direct 3D furniture editing, December 13, 2026
+
+Inside the cottage, **3D 第一视角 → 调整家具** enables picking and dragging the actual furnishing mesh. Dragging snaps to the same integer floor grid as 2D; the arrows nudge relative to the nearest camera direction. Rotation remains a quarter turn. The selected item has an outline and a floor marker; an invalid position turns red and cannot be confirmed.
+
+**调整视角** enables press-drag look without requesting pointer lock. **继续摆放** returns to furniture dragging. Right-button dragging also looks around while editing. Movement and nearby gameplay actions pause during editing. Escape cancels the current preview; with no preview it leaves editing. The existing cottage list and bag can also open a 3D placement preview without returning to 2D.
+
+The renderer owns the preview, cloned materials and temporary contact shadow. It restores the original furnishing on cancel and releases preview resources before a room rebuild or view disposal. World data changes only after the existing explicit `place` or compare-and-set `rearrange` confirmation. Auth, storage, the command protocol and the Worker deployment are unchanged.
