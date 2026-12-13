@@ -1,4 +1,4 @@
-import { roomSize, villageCollision } from './model.mjs?v=east-road-20261213';
+import { roomSize, villageCollision } from './model.mjs?v=bouquet-display-1';
 import { villageSpace } from './village-spaces.mjs?v=flower-beds-1';
 import { openPosition, slideMovement } from './collision.mjs';
 

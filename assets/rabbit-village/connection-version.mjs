@@ -1,4 +1,4 @@
-export const VILLAGE_APP = 6;
+export const VILLAGE_APP = 7;
 
 export function villageAppVersion(url) {
   const value = url.searchParams.get('app'), version = Number(value);

@@ -1,3 +1,4 @@
+import { DISPLAY_BOUQUET } from './bouquet-display.mjs';
 // Keep the original vector art as a loading/error fallback for the painted inventory family.
 import { drawFish, FISH_ART_IDS } from './fish-art.mjs';
 import { SPACE_ITEM_REGIONS, SPACE_ITEM_SHEET } from './spaces-v1/items.mjs';
@@ -66,6 +67,7 @@ function flatItemArt(key){
  return svg;
 }
 export function itemArt(key){
+ if(key==='furniture:'+DISPLAY_BOUQUET)return itemArt('flower:bouquet');
  if(key==='meal:starsoup'){
   const image=document.createElement('img');image.src=new URL('./meals-v1/starsoup.svg',import.meta.url).href;
   image.alt='';image.setAttribute('aria-hidden','true');image.className='pocket-art';image.dataset.iconKey=key;return image;

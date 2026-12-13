@@ -61,3 +61,38 @@ test('only the recipient can collect a bouquet and it remains in their inbox aft
   assert.equal(publicWorld(reloaded, Blair).bouquetInbox[0].openedAt, now + 1);
   assert.strictEqual(applyCommand(reloaded, Blair, { ...receive, id: 'another-receipt-1' }, now + 2), reloaded);
 });
+
+test('collected bouquets can decorate the main room and return to their original private inbox', () => {
+  const world = setup();
+  world.inventory['flower:bouquet'] = 1;
+  const sent = applyCommand(world, Ella, florist(Ella), now);
+  const gift = sent.bouquetGifts[0].id;
+  const display = { id: 'display-one-bouquet', action: 'place-bouquet', gift, x: 2, y: 3, rotation: 2 };
+  assert.throws(() => applyCommand(sent, Blair, display, now), /先回主屋/);
+  Object.assign(sent.players[Blair], { zone: 'inside', x: 5, y: 6 });
+  assert.throws(() => applyCommand(sent, Blair, display, now), /先在信箱收下/);
+  const received = applyCommand(sent, Blair, { action: 'receive-bouquet', id: 'receive-for-display', gift }, now + 1);
+  Object.assign(received.players[Ella], { zone: 'inside', x: 6, y: 6 });
+  assert.throws(() => applyCommand(received, Ella, display, now + 2), /先在信箱收下/);
+  assert.throws(() => applyCommand(received, Blair, { ...display, x: -1 }, now + 2), /超出房间/);
+
+  const placed = applyCommand(received, Blair, display, now + 2);
+  assert.deepEqual(placed.house.furniture, [{ id: display.id, item: 'gift-bouquet', x: 2, y: 3, rotation: 2 }]);
+  assert.equal(publicWorld(placed, Blair).bouquetInbox[0].furnitureId, display.id);
+  assert.ok(placed.progress.bouquetDisplayStarted);
+  assert.equal(publicWorld(placed, Ella).bouquetInbox.length, 0);
+  assert.equal(JSON.stringify(publicWorld(placed)).includes(received.bouquetGifts[0].text), false);
+  assert.strictEqual(applyCommand(placed, Blair, display, now + 3), placed);
+  assert.throws(() => applyCommand(placed, Blair, { ...display, id: 'display-second-copy' }, now + 3), /已经摆在主屋/);
+
+  const reloaded = migrateWorld(JSON.parse(JSON.stringify(placed)));
+  const moved = applyCommand(reloaded, Ella, { id: 'move-received-bouquet', action: 'rearrange',
+    furniture: display.id, expected: { x: 2, y: 3, rotation: 2 }, x: 3, y: 2, rotation: 1 }, now + 4);
+  assert.equal(moved.house.furniture[0].x, 3);
+  const packed = applyCommand(moved, Ella, { id: 'pack-received-bouquet', action: 'pack', furniture: display.id }, now + 5);
+  assert.equal(packed.house.furniture.length, 0);
+  assert.equal(packed.bouquetGifts[0].furnitureId, undefined);
+  assert.equal(packed.bouquetGifts[0].text, placed.bouquetGifts[0].text);
+  assert.deepEqual(packed.inventory, received.inventory);
+  assert.equal(applyCommand(packed, Blair, { ...display, id: 'display-bouquet-again' }, now + 6).house.furniture.length, 1);
+});

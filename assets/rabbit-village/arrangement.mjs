@@ -1,4 +1,4 @@
-import { footprint, placementProblem, roomSize } from './model.mjs?v=east-road-20261213';
+import { footprint, placementProblem, roomSize } from './model.mjs?v=bouquet-display-1';
 
 export function createPlacement(world, item, source = null) {
   if (source) return { ...source, expected: { x: source.x, y: source.y, rotation: source.rotation || 0 }, pending: null };

@@ -1,23 +1,24 @@
-import { InteractionQueue, targetKey } from './interaction-target.mjs?v=outline-20261213';
-import { VILLAGE_APP } from './connection-version.mjs';
+import { DISPLAY_BOUQUET } from './bouquet-display.mjs';
+import { InteractionQueue, targetKey } from './interaction-target.mjs?v=bouquet-display-1';
+import { VILLAGE_APP } from './connection-version.mjs?v=bouquet-display-1';
 import { FLOWER_CROPS, FLOWER_BEDS, FLOWER_BED_SIZE, FLOWER_BENCH, villageSpace } from './village-spaces.mjs?v=flower-beds-1';
-import { HouseTour, TOUR_ACTOR } from './house-tour.mjs?v=east-road-20261213';
+import { HouseTour, TOUR_ACTOR } from './house-tour.mjs?v=bouquet-display-1';
 import { createFishBook } from './fish-book.mjs?v=east-road-20261213';
-import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, SEED_BED, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, villageCollision, distance, footprint, placementProblem, sameFurniturePose, pushContact } from './model.mjs?v=bouquets-1';
-import { WorldRenderer } from './render-forest-v6.mjs?v=outline-20261213';
+import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, SEED_BED, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, villageCollision, distance, footprint, placementProblem, sameFurniturePose, pushContact } from './model.mjs?v=bouquet-display-1';
+import { WorldRenderer } from './render-forest-v6.mjs?v=bouquet-display-1';
 import { clearMovement, slideMovement } from './collision.mjs';
 import { walkingPath } from './pathfinding.mjs';
-import { nearbyTarget, worldTargets, promptIcon } from './proximity.mjs?v=bouquets-1';
-import { bouquetInbox, createBouquetWorkshop } from './bouquet-ui.mjs?v=bouquets-1';
+import { nearbyTarget, worldTargets, promptIcon } from './proximity.mjs?v=bouquet-display-1';
+import { bouquetInbox, createBouquetWorkshop } from './bouquet-ui.mjs?v=bouquet-display-1';
 import { createChat } from './chat-ui.mjs?v=bouquets-1';
 import { placeControl } from './control-position.mjs';
 import { icon } from './ui-icons.mjs?v=3d-arrange-20261213';
 import { fishingAim, onShore } from './fishing-qte.mjs?v=fishbook-20261212';
 import { readSession, rememberSession, clearSession } from './session.mjs?v=east-road-20261213';
 import { MEMES, MEME_CATEGORIES } from './memes.mjs';
-import { primaryInteraction, destination, missingCost, actionFeedback, interactionRange } from './gameplay.mjs?v=bouquets-1';
+import { primaryInteraction, destination, missingCost, actionFeedback, interactionRange } from './gameplay.mjs?v=bouquet-display-1';
 import {WORKBENCH,PROJECTS,RECIPES,cropDuration,farmRank,upgrade,itemName,affordable,projectQuote} from './homestead.mjs?v=east-road-20261213';
-import {growthPanel,workbenchPanel,shopPanel,bagPanel,constructionPanel,growText,uiState} from './homestead-ui.mjs?v=bouquets-1';
+import {growthPanel,workbenchPanel,shopPanel,bagPanel,constructionPanel,growText,uiState} from './homestead-ui.mjs?v=bouquet-display-1';
 import { atKitchen, KITCHEN_BAY, kitchenStation } from './cottage-layout.mjs';
 import { kitchenPanel } from './kitchen-ui.mjs?v=east-road-20261213';
 import { shiftPanel } from './kitchen-shift-ui.mjs?v=east-road-20261213';
@@ -27,8 +28,8 @@ const page=document.querySelector('.village-page'),$=id=>document.getElementById
 const service=new URL(page.dataset.service);
 const preview=page.dataset.preview==='true'&&['localhost','127.0.0.1'].includes(location.hostname);
 if(preview&&new URLSearchParams(location.search).get('motion')==='reduce')renderer.reduced=true;
-import { createPlacement, turnPlacement } from './arrangement.mjs?v=east-road-20261213';
-import { arrangementList } from './arrangement-list.mjs?v=east-road-20261213';
+import { createPlacement, turnPlacement } from './arrangement.mjs?v=bouquet-display-1';
+import { arrangementList } from './arrangement-list.mjs?v=bouquet-display-1';
 const tour=new HouseTour(),interactionQueue=new InteractionQueue();
 const viewPlayer=()=>tour.player||me(),viewActor=()=>tour.active?TOUR_ACTOR:userId;
 const homeState=uiState();
@@ -37,7 +38,16 @@ let world,userId=null,controller=false,connected=false,restoring=false,socket,cr
 const fishBook=createFishBook();
 const florist=createBouquetWorkshop(bouquetCommand);
 const announcedBouquets=new Set();
-let bouquetViewer=null;
+let bouquetViewer=null,bouquetToPlace=null;
+function displayBouquet(gift){
+  if(!canPlay()||gift.openedAt==null||gift.furnitureId)return;
+  if(me()?.zone==='inside')startPlacement(DISPLAY_BOUQUET,null,true,gift.id);
+  else {
+    bouquetToPlace=gift.id;
+    closeSheet(false);
+    chooseGoal('home');
+  }
+}
 function bouquetCommand(kind,detail={}) {
   const id=command(kind,detail);
   if(id)renderPanel(true);
@@ -76,7 +86,7 @@ function showFeedback(text,error=false,quiet=false){
 function clearCredential(){clearSession();credential=null;}
 function renderIdentity(){
   florist.setActor(userId);
-  if(bouquetViewer!==userId){bouquetViewer=userId;announcedBouquets.clear();}
+  if(bouquetViewer!==userId){bouquetViewer=userId;bouquetToPlace=null;announcedBouquets.clear();}
   page.dataset.guest=String(!userId);
   $('village-bag').hidden=!userId;
   $('village-bag').disabled=!world;$('village-help-tool').disabled=!world;
@@ -105,7 +115,8 @@ function accept(data){
       shiftNotice=input.action==='shift-use'&&input.kind==='serve'?'订单完成，便当已放进共享背包。':'';
       return;
     }
-    if(tab!=='bouquet-workshop'||sheet.hidden||input?.action!=='send-bouquet')showFeedback(actionFeedback(input),false,input?.action==='cast');renderIdentity();tell(preview?'已保存在本机预览中，线上存档未改动。':'已经保存到我们的共享家园。');return;}
+    const packedBouquet=input?.action==='pack'&&world.house.furniture.some(item=>item.id===input.furniture&&item.item===DISPLAY_BOUQUET);
+    if(tab!=='bouquet-workshop'||sheet.hidden||input?.action!=='send-bouquet')showFeedback(packedBouquet?'花束已收回信箱。':actionFeedback(input),false,input?.action==='cast');renderIdentity();tell(preview?'已保存在本机预览中，线上存档未改动。':'已经保存到我们的共享家园。');return;}
   if(data.type==='error'){
     if(data.code==='movement'&&data.player&&me()){
       Object.assign(me(),data.player);
@@ -117,6 +128,7 @@ function accept(data){
     if(tab==='kitchen'&&pending.get(data.id)?.action==='craft')kitchenState.notice=message;
     if(tab==='shift'&&pending.get(data.id)?.action.startsWith('shift-'))shiftNotice=message;
     if(placement?.pending===data.id)placement.pending=null;
+    if(['enter','exit','stand'].includes(pending.get(data.id)?.action))bouquetToPlace=null;
     florist.finish(pending.get(data.id),message);
     chat.reject(pending.get(data.id),message);pending.delete(data.id);renderIdentity();if(data.code==='expired'){placement=null;clearCredential();pending.clear();userId=null;controller=false;socket?.close();}if(data.player&&me()){Object.assign(me(),data.player);walkPath=[];}tell(message,true);renderPanel(true);return;}
   if(data.type==='world'){
@@ -159,7 +171,13 @@ function accept(data){
     $('village-coin-balance').textContent=String(world.coins);
     $('village-wood-balance').textContent=world.inventory.wood||0;
     $('village-stone-balance').textContent=world.inventory.stone||0;
-    if(finished){showFeedback(projectName+'完成啦！');if(!sheet.hidden&&sheetTarget?.kind==='site')closeSheet(false);}else if(rankBefore&&farmRank(world)>rankBefore)showFeedback('家园升到 Lv'+farmRank(world)+'，奖励的兔兔币已到账。');if(selected?.kind==='site'&&world.house.level)selected=null;if(selected?.kind==='furniture'&&!world.house.furniture.some(item=>item.id===selected.item.id))selected=null;online=data.online||[];connected=true;retry=0;if(view3d&&me()?.zone!=='inside')stop3D();renderIdentity();renderPanel(true);if(goalAfterExit&&me()?.zone==='outside'){const intent=goalAfterExit;goalAfterExit=null;chooseGoal(intent);}return;
+    if(finished){showFeedback(projectName+'完成啦！');if(!sheet.hidden&&sheetTarget?.kind==='site')closeSheet(false);}else if(rankBefore&&farmRank(world)>rankBefore)showFeedback('家园升到 Lv'+farmRank(world)+'，奖励的兔兔币已到账。');if(selected?.kind==='site'&&world.house.level)selected=null;if(selected?.kind==='furniture'&&!world.house.furniture.some(item=>item.id===selected.item.id))selected=null;online=data.online||[];connected=true;retry=0;if(view3d&&me()?.zone!=='inside')stop3D();renderIdentity();renderPanel(true);if(goalAfterExit&&me()?.zone==='outside'){const intent=goalAfterExit;goalAfterExit=null;chooseGoal(intent);}
+    if(bouquetToPlace&&old?.zone!=='inside'&&next?.zone==='inside'){
+      const gift=world.bouquetInbox?.find(gift=>gift.id===bouquetToPlace);
+      bouquetToPlace=null;
+      if(gift)displayBouquet(gift);
+    }
+    return;
   }
   if(data.type==='positions'&&world){
     for(const[id,p]of Object.entries(data.players))if(id!==userId||!controller)world.players[id]=p;
@@ -236,6 +254,7 @@ function routeTo(target){
 }
 function interactWith(target){
   if(!canPlay()||!target?.kind||pending.size)return;
+  if(target.kind!=='house')bouquetToPlace=null;
   selected={...target};
   if(me()?.zone==='lakeside'||distance(me(),target)<=interactionRange(target.kind)){use(target);return;}
   interactionQueue.request(target,me().zone,world);routeTo(target);
@@ -249,6 +268,7 @@ function backgroundInert(active){
 function openSheet(view,target=currentTarget()){
   if(!userId&&view!=='help')return;
   if(placement?.pending)return;
+  bouquetToPlace=null;
   placement=null;
   if(view==='home'&&target?.kind==='furniture'){
     homeSection='placed';homeState.selected.placed=target.item.id;
@@ -340,7 +360,7 @@ function renderPanel(force=false){
   if(tab==='bouquet-inbox'){
     const waiting=new Set([...pending.values()].filter(input=>input.action==='receive-bouquet').map(input=>input.gift));
     append(node('h2','花束信箱'),bouquetInbox(world.bouquetInbox||[],PEOPLE,
-      gift=>bouquetCommand('receive-bouquet',{gift}),waiting,canPlay()));
+      gift=>bouquetCommand('receive-bouquet',{gift}),waiting,canPlay(),world.bouquetDisplays?displayBouquet:null));
   }else if(fishView){
     if(!world.fishBook)append(node('h2','鱼类图鉴'),node('p','Ella 和 Blair 登录后可以查看双人图鉴。'));
     else append(fishBook.panel({...homesteadOptions,tank:tab==='aquarium',inside:player?.zone==='inside',reduced:renderer.reduced,
@@ -360,7 +380,7 @@ function renderPanel(force=false){
     append(node('h2','家园小手册'),growthPanel(world),node('p','菜园旁的工具台可以合建、制作和查看作物图鉴；种子铺会不断收到新订单。小萝卜半分钟长成，草莓可以连采三轮。堆肥让一轮作物长得更快、多收一份；走近屋里的炉灶就能做便当，也可以和搭档一起接单出餐。食用料理可获得收获加成，每次收菜多得 1 份，剩余次数由两个人共享，收菜时消耗，不按时间减少。'),node('p','靠近可互动的物品或建筑时，轮廓会亮起，直接点物品即可操作。点较远的建筑会走近后打开。长按或右键点物品可查看详情。木头和石头补充期间不会高亮。'),node('p','湖边抛竿后，等红白鱼漂进入亮框，点「收竿」。鱼漂会往返一次，每竿只能按一次。背包里的鱼类图鉴会分别记录两个人的渔获。每种鱼都有稀有款，进小屋后可以放入水族箱，每种展示一条。食用星鳞玉米浓汤可提高接下来 6 次成功钓获的稀有款概率，两人共享次数，空竿不消耗。'),node('p','播种后浇一次水，离开也会继续长大。鱼和蔬菜可以在种子铺换兔兔币。背包随时可以打开。小屋里轻点家具就能调整位置和朝向，用箭头微调、旋转后确认摆放，切到 3D 后点「调整家具」也能直接拖动家具，左右拖动家具旁的圆柄即可旋转；点「调整视角」可拖动查看四周。'),node('p','点带轮廓的物品互动，B 打开背包、Enter 开始聊天。输入消息时，小兔会停下；Escape 回到游戏。'),node('p','相碰时按住方向键可以推对方。在 2D 画面里走近对方，按 F 或点「挥木锤」。被锤成兔饼后，小兔会自己弹回原样。'),node('p','只有 Ella 和 Blair 可以操作家园、发送消息。文字消息只对你们两人可见，最近 40 条会保留。进度保存在共享家园，重新打开会自动恢复登录。'));
     if(world.house.level&&world.villageSpaces){
       append(node('p','花艺小屋在原来的小屋空地 1，四季果园在菜地南侧。进花艺小屋后，走近花圃选花种，点花圃浇水和采摘。花种用完后可以去种子铺补充。'));
-      if(world.bouquetInbox)append(node('p','扎好花束后，可以在花艺工作台写一句留言送给对方。收到的花束会留在「消息」里的花束信箱。'));
+      if(world.bouquetInbox)append(node('p','扎好花束后，可以在花艺工作台写一句留言送给对方。收到的花束会留在「消息」里的花束信箱。收下后可以摆在主屋。'));
       if(canPlay())append(actions(travel('去花艺小屋','flower-house'),travel('去四季果园','orchard')));
       else if(!userId)append(actions(
         button('参观花艺小屋',()=>{closeSheet(false);startTour('flower-house');}),
@@ -450,7 +470,7 @@ function leaveTour(){
   renderIdentity();renderPanel(true);
   tell('已回到院子，可以继续拖动地图观看。');focusGame();
 }
-$('village-view').addEventListener('click',async()=>{if(view3d){stop3D();return;}if(modeLoading||placement||viewPlayer()?.zone!=='inside')return;const actor=viewActor();modeLoading=true;$('village-view').disabled=true;$('village-view').setAttribute('aria-busy','true');try{const [{InteriorView},{InteriorArrangement}]=await Promise.all([import('./interior-forest-v5.mjs?v=outline-20261213'),import('./interior-arrangement.mjs?v=east-road-20261213')]);if(viewPlayer()?.zone!=='inside'||viewActor()!==actor)return;view3d=new InteriorView($('village-three'),stop3D);view3d.yaw=viewPlayer().heading;if(canPlay())view3d.arrangement=new InteriorArrangement(view3d,{world:()=>world,draft:()=>placement,handle:$('village-rotation-handle'),handleBounds:rotationHandleBounds,canEdit:()=>canPlay()&&sheet.hidden,select:saved=>startPlacement(saved.item,saved,false),changed:renderPlacement});canvas.hidden=true;$('village-three').hidden=false;labelButton($('village-view'),'返回 2D','house');$('village-controls').textContent='WASD 移动；触控板按住拖动或点击后移动指针看四周；Esc 释放指针。手机拖动画面看四周。';view3d.renderer.domElement.focus({preventScroll:true});}catch{stop3D('这台设备暂时不能打开 3D，仍可继续玩 2D。');}finally{modeLoading=false;$('village-view').disabled=false;$('village-view').removeAttribute('aria-busy');renderContext();}});
+$('village-view').addEventListener('click',async()=>{if(view3d){stop3D();return;}if(modeLoading||placement||viewPlayer()?.zone!=='inside')return;const actor=viewActor();modeLoading=true;$('village-view').disabled=true;$('village-view').setAttribute('aria-busy','true');try{const [{InteriorView},{InteriorArrangement}]=await Promise.all([import('./interior-forest-v5.mjs?v=bouquet-display-1'),import('./interior-arrangement.mjs?v=bouquet-display-1')]);if(viewPlayer()?.zone!=='inside'||viewActor()!==actor)return;view3d=new InteriorView($('village-three'),stop3D);view3d.yaw=viewPlayer().heading;if(canPlay())view3d.arrangement=new InteriorArrangement(view3d,{world:()=>world,draft:()=>placement,handle:$('village-rotation-handle'),handleBounds:rotationHandleBounds,canEdit:()=>canPlay()&&sheet.hidden,select:saved=>startPlacement(saved.item,saved,false),changed:renderPlacement});canvas.hidden=true;$('village-three').hidden=false;labelButton($('village-view'),'返回 2D','house');$('village-controls').textContent='WASD 移动；触控板按住拖动或点击后移动指针看四周；Esc 释放指针。手机拖动画面看四周。';view3d.renderer.domElement.focus({preventScroll:true});}catch{stop3D('这台设备暂时不能打开 3D，仍可继续玩 2D。');}finally{modeLoading=false;$('village-view').disabled=false;$('village-view').removeAttribute('aria-busy');renderContext();}});
 const stage=page.querySelector('.village-stage');
 let focusReturn;
 function focusMode(active){
@@ -579,7 +599,7 @@ function positionPrompt(){
   const point=placeControl({x:x-box.offsetWidth/2,y:y-box.offsetHeight,width:box.offsetWidth,height:box.offsetHeight},bounds,obstacles),centerX=point.x+box.offsetWidth/2,bottomY=point.y+box.offsetHeight;
   const key=Math.round(centerX)+','+Math.round(bottomY);if(key!==promptPosition){promptPosition=key;box.style.left=centerX+'px';box.style.top=bottomY+'px';}
 }
-function stopWalking(){if(placement?.pending)return;stopMotion();selected=null;goalAfterExit=null;placement=null;renderPanel(true);focusGame();}
+function stopWalking(){if(placement?.pending)return;stopMotion();selected=null;goalAfterExit=null;placement=null;bouquetToPlace=null;renderPanel(true);focusGame();}
 function chooseGoal(intent){
   if(!world)return;if(canPlay()&&(me()?.zone==='inside'||villageSpace(me()?.zone))){goalAfterExit=intent;command('exit');return;}
   if(canPlay()&&me()?.zone==='lakeside'){goalAfterExit=intent;command('stand');return;}
@@ -587,10 +607,11 @@ function chooseGoal(intent){
   if(canPlay())interactWith(target);else{selected=target;renderer.camera.x=target.x;renderer.camera.y=target.y;}
 }
 $('village-stop').addEventListener('click',stopWalking);
-function startPlacement(item, source=null,focus=true){
+function startPlacement(item, source=null,focus=true,gift=null){
   if(!canPlay()||me()?.zone!=='inside')return;
   stopMotion();chat.close();closeSheet(false);
   placement=createPlacement(world,item,source);
+  if(gift)placement.gift=gift;
   if(view3d){if(!arranging3D())view3d.arrangement.setActive(true);view3d.arrangement.setLooking(false);if(focus)view3d.arrangement.focus(placement);}
   selected=null;
   renderContext();focusGame();
@@ -635,8 +656,9 @@ function turnFurniture(){
 }
 function confirmPlacement(){
   if(!placement||placement.pending||$('village-confirm-place').disabled)return;
-  const {id,item,x,y,rotation,expected}=placement;
-  const request=id?command('rearrange',{furniture:id,x,y,rotation,expected}):command('place',{item,x,y,rotation});
+  const {id,item,x,y,rotation,expected,gift}=placement;
+  const request=id?command('rearrange',{furniture:id,x,y,rotation,expected})
+    :gift?command('place-bouquet',{gift,x,y,rotation}):command('place',{item,x,y,rotation});
   if(request)placement.pending=request;
   renderPlacement();focusGame();
 }
@@ -734,7 +756,7 @@ window.addEventListener('keydown',e=>{
     if(key==='Escape'){e.preventDefault();stopWalking();return;}
   }
   if(arranging3D()){if(key==='Escape'){e.preventDefault();stopMotion();view3d.arrangement.setActive(false);renderContext();}else if(key==='b'&&!e.repeat){e.preventDefault();openSheet('bag');}return;}
-  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(key)){e.preventDefault();interactionQueue.cancel();keys[key]=true;walkPath=[];selected=null;goalAfterExit=null;}
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(key)){e.preventDefault();interactionQueue.cancel();keys[key]=true;walkPath=[];selected=null;goalAfterExit=null;bouquetToPlace=null;}
   if(key==='Enter'&&(document.activeElement===canvas||document.activeElement===view3d?.renderer.domElement)&&canPlay()){e.preventDefault();chat.open();}
   if(key==='b'&&!e.repeat){e.preventDefault();openSheet('bag');}
   if(key==='e'&&!e.repeat){
@@ -748,7 +770,7 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=false;});window.addEventListener('blur',()=>{keys=Object.create(null);walkPath=[];renderContext();});
 for(const b of page.querySelectorAll('[data-move]')){const release=()=>{keys[b.dataset.move]=false;};b.addEventListener('pointerdown',e=>{e.preventDefault();keys[b.dataset.move]=true;walkPath=[];b.setPointerCapture(e.pointerId);});b.addEventListener('pointerup',release);b.addEventListener('pointercancel',release);b.addEventListener('lostpointercapture',release);}
 const stick=$('village-stick');let stickPointer=null;
-function moveStick(event){interactionQueue.cancel();const box=stick.getBoundingClientRect(),dx=event.clientX-box.left-box.width/2,dy=event.clientY-box.top-box.height/2,length=Math.hypot(dx,dy),scale=Math.min(1,30/(length||1));keys.touchX=Math.abs(dx)<6?0:dx*scale/30;keys.touchY=Math.abs(dy)<6?0:dy*scale/30;stick.style.setProperty('--stick-x',dx*scale+'px');stick.style.setProperty('--stick-y',dy*scale+'px');walkPath=[];selected=null;goalAfterExit=null;}
+function moveStick(event){interactionQueue.cancel();const box=stick.getBoundingClientRect(),dx=event.clientX-box.left-box.width/2,dy=event.clientY-box.top-box.height/2,length=Math.hypot(dx,dy),scale=Math.min(1,30/(length||1));keys.touchX=Math.abs(dx)<6?0:dx*scale/30;keys.touchY=Math.abs(dy)<6?0:dy*scale/30;stick.style.setProperty('--stick-x',dx*scale+'px');stick.style.setProperty('--stick-y',dy*scale+'px');walkPath=[];selected=null;goalAfterExit=null;bouquetToPlace=null;}
 stick.addEventListener('pointerdown',event=>{event.preventDefault();stickPointer=event.pointerId;stick.setPointerCapture(event.pointerId);moveStick(event);});stick.addEventListener('pointermove',event=>{if(event.pointerId===stickPointer)moveStick(event);});for(const type of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(type,()=>{stickPointer=null;keys.touchX=keys.touchY=0;stick.style.setProperty('--stick-x','0px');stick.style.setProperty('--stick-y','0px');});
 let pointer;
 canvas.addEventListener('pointerdown',e=>{
@@ -810,7 +832,7 @@ canvas.addEventListener('pointerup',e=>{
   const tappedKitchen=kitchen&&point.x>=w-.15&&point.x<=w+KITCHEN_BAY.width+.12&&point.y>=KITCHEN_BAY.start&&point.y<=KITCHEN_BAY.end;
   const target=tappedKitchen?kitchen:renderer.targetAt(point);
   if(!userId&&target?.kind==='space-entry'){startTour(target.space);return;}
-  if(canPlay()){if(target)interactWith(target);else{interactionQueue.cancel();routeTo(point);}}
+  if(canPlay()){if(target)interactWith(target);else{interactionQueue.cancel();bouquetToPlace=null;routeTo(point);}}
   else if(target)selected=target;
 });
 function frame(time){

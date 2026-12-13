@@ -1,5 +1,6 @@
 import { SHOP, SEED_BED } from './village-layout.mjs?v=east-road-20261213';
 export { SHOP, SEED_BED } from './village-layout.mjs?v=east-road-20261213';
+import { DISPLAY_BOUQUET } from './bouquet-display.mjs';
 import { MEMES } from './memes.mjs';
 import { FISH, recordCatch } from './fish-species.mjs';
 import { onShore, startCast, resolveReel } from './fishing-qte.mjs';
@@ -17,6 +18,7 @@ export const FURNITURE = {
   chair: { name: '靠背椅', price: 6, w: 1, h: 1 }, rug: { name: '花瓣地毯', price: 10, w: 2, h: 2, walkable: true },
   lamp: { name: '暖光灯', price: 12, w: 1, h: 1 }, shelf: { name: '故事书架', price: 20, w: 2, h: 1 },
   plant: { name: '窗边绿植', price: 8, w: 1, h: 1 }, sofa: { name: '双人沙发', price: 30, w: 2, h: 1 },
+  [DISPLAY_BOUQUET]: { name: '四季花束', w: 1, h: 1 },
 };
 export const MOODS = { sunrise: '朝霞', afternoon: '晴日', sunset: '落日', fireflies: '萤火', stars: '星空', aurora: '极光' };
 export const SITES = [{ x: 5, y: 4 }, { x: 12, y: 3 }, { x: 4, y: 17 }];
@@ -133,7 +135,7 @@ export function publicWorld(world, actor = null) {
     const bouquetInbox = (bouquetGifts || []).filter(gift => gift.recipient === actor);
     Object.assign(visible, { messages: messages || [], fishBook, kitchenShift, bouquetInbox });
   }
-  return structuredClone({ ...visible, villageSpaces: true });
+  return structuredClone({ ...visible, villageSpaces: true, bouquetDisplays: true });
 }
 export function movePlayer(world, actor, command, now) {
   requireThat(Object.hasOwn(PEOPLE, actor), '只有 Ella 和 Blair 可以操作。');
@@ -325,8 +327,21 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
       gift.openedAt = now;
       break;
     }
+    case 'place-bouquet': {
+      requireThat(p.zone === 'inside', '先回主屋，再选个地方摆花吧。');
+      const gift = world.bouquetGifts?.find(gift => gift.recipient === actor && gift.id === command.gift);
+      requireThat(gift?.openedAt != null, '先在信箱收下这束花。');
+      requireThat(!gift.furnitureId, '这束花已经摆在主屋了。');
+      const item = { id: command.id, item: DISPLAY_BOUQUET, x: command.x, y: command.y, rotation: command.rotation ?? 0 };
+      const problem = placementProblem(world, item);
+      requireThat(!problem, problem);
+      world.house.furniture.push(item);
+      gift.furnitureId = item.id;
+      world.progress.bouquetDisplayStarted = true;
+      break;
+    }
     case 'place': {
-      requireThat(p.zone === 'inside' && FURNITURE[command.item] && (world.inventory['furniture:' + command.item] || 0) > 0, '背包里没有这件家具。');
+      requireThat(p.zone === 'inside' && command.item !== DISPLAY_BOUQUET && Object.hasOwn(FURNITURE, command.item) && (world.inventory['furniture:' + command.item] || 0) > 0, '背包里没有这件家具。');
       const item = { id: command.id, item: command.item, x: command.x, y: command.y, rotation: command.rotation ?? 0 };
       const problem = placementProblem(world, item);
       requireThat(!problem, problem);
@@ -343,7 +358,17 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
       Object.assign(item, next);
       break;
     }
-    case 'pack': { requireThat(p.zone === 'inside', '请先进入小屋。'); const index = world.house.furniture.findIndex(f => f.id === command.furniture); requireThat(index >= 0, '这件家具已经收好了。'); add('furniture:' + world.house.furniture[index].item, 1); world.house.furniture.splice(index, 1); break; }
+    case 'pack': {
+      requireThat(p.zone === 'inside', '请先进入小屋。');
+      const index = world.house.furniture.findIndex(item => item.id === command.furniture);
+      requireThat(index >= 0, '这件家具已经收好了。');
+      const [item] = world.house.furniture.splice(index, 1);
+      if (item.item === DISPLAY_BOUQUET) {
+        const gift = world.bouquetGifts?.find(gift => gift.furnitureId === item.id);
+        if (gift) delete gift.furnitureId;
+      } else add('furniture:' + item.item, 1);
+      break;
+    }
     case 'cast': {
       requireThat(onShore(p), '走到湖岸边再抛竿吧。');
       requireThat(!p.fishing || p.fishing.until < now, '鱼漂还在水里。');

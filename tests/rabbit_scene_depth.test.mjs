@@ -1,3 +1,5 @@
+import { DISPLAY_BOUQUET } from '../assets/rabbit-village/bouquet-display.mjs';
+import { furnitureView } from '../assets/rabbit-village/furniture-views.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../assets/rabbit-village/vendor/three.module.js';
@@ -22,13 +24,22 @@ test('occlusion contours appear only for an intersecting foreground object, incl
   assert.deepEqual(occluders(player,items,'z').map(x=>x.key),['shelf']);
 });
 test('all eight atlas objects keep their floor anchor and valid source cells in both orientations',()=>{
-  assert.deepEqual(Object.keys(FURNITURE_CELLS).sort(),Object.keys(FURNITURE).sort());
-  for(const item of Object.keys(FURNITURE))for(const rotation of [0,1]){
+  assert.deepEqual(Object.keys(FURNITURE_CELLS).sort(),Object.keys(FURNITURE).filter(item=>item!==DISPLAY_BOUQUET).sort());
+  for(const item of Object.keys(FURNITURE_CELLS))for(const rotation of [0,1]){
     const cell=FURNITURE_CELLS[item][rotation],object={item,rotation,x:3,y:4},f=footprint(object),bounds=furnitureBounds(object,cell);
     assert.ok([cell.x,cell.y,cell.w,cell.h].every(Number.isInteger));
     assert.ok(cell.w>0&&cell.h>0&&cell.x>=0&&cell.y>=0&&cell.x+cell.w<=1024&&cell.y+cell.h<=1024);
     assert.ok(Math.abs(bounds.x+bounds.width/2-(object.x+f.w/2))<1e-9);
     assert.ok(Math.abs(bounds.y+bounds.height-(object.y+f.h-.04))<1e-9);
+  }
+});
+test('the bouquet sprite stays on the floor anchor through all four rotations',()=>{
+  for(const rotation of [0,1,2,3]){
+    const object={item:DISPLAY_BOUQUET,rotation,x:3,y:4};
+    const {cell,standalone}=furnitureView(object),bounds=furnitureBounds(object,cell);
+    assert.equal(standalone,'bouquet-display');
+    assert.equal(bounds.x+bounds.width/2,3.5);
+    assert.ok(Math.abs(bounds.y+bounds.height-4.96)<1e-9);
   }
 });
 test('3D furniture remains finite, centered and within its saved footprint after rotation',()=>{

@@ -1,5 +1,5 @@
 // Player-facing decisions share the authoritative farming and construction rules.
-import { CROPS, NODES, SHOP, BENCH, SITES, BUILD_COST, roomSize, houseDoor, distance } from './model.mjs?v=east-road-20261213';
+import { CROPS, NODES, SHOP, BENCH, SITES, BUILD_COST, roomSize, houseDoor, distance } from './model.mjs?v=bouquet-display-1';
 import { WORKBENCH, cropDuration, cropReady, upgrade, itemName, farmRank, projectTarget, RECIPES } from './homestead.mjs?v=east-road-20261213';
 import { atKitchen, KITCHEN_RANGE } from './cottage-layout.mjs';
 import { BOUQUET_COST, FLOWER_CROPS, SPACE_ACTIVITY_RANGE, SPACE_ENTRY_RANGE, villageSpace, spaceEntrance, spacePickingTime } from './village-spaces.mjs?v=flower-beds-1';
@@ -132,6 +132,7 @@ export function actionFeedback(input) {
   if(input.action==='space-pick')return '采摘已放进共享背包。';
   if(input.action==='make-bouquet')return '四季花束扎好啦，已放进共享背包。';
   if(input.action==='send-bouquet')return '花束和留言已送出。';
+  if(input.action==='place-bouquet')return '四季花束已经摆在主屋了。';
   if(input.action==='receive-bouquet')return '花束已收下，可以在信箱里再看。';
   if(input.action==='gather')return '材料已放进共享背包';
   return ({ 'start-project':'合建蓝图已展开，材料可以慢慢投入',contribute:'材料已经投入蓝图','cancel-project':'蓝图已收起，材料都退回共享背包',craft:'制作完成，已经放进共享背包',fertilize:'施好肥啦，这一轮会多收 1 份',deliver:'订单交付啦，报酬和经验已存好',eat:'收获加成已生效，每次收菜多得 1 份，两人共享次数',plant: '种好啦', water: '浇好水啦，等它慢慢长大', harvest: '收获已放进共享背包', cast: '抛好竿啦，留意鱼漂', buy: '买好啦，已放进背包', sell: '卖出成功，兔兔币已存好', build: '我们的小屋建好啦', upgrade: '小屋扩建好啦', enter: '欢迎回家', exit: '出门走走吧', place: '摆好啦，家又暖了一点', pack: '家具已收回背包', sit: '坐下来，和你看一会儿', stand: '走吧，再去村里转转' })[input.action] || '';

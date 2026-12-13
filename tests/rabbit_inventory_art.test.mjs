@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {CROPS,FISH,FURNITURE} from '../assets/rabbit-village/model.mjs';
+import { DISPLAY_BOUQUET, BOUQUET_SPRITE } from '../assets/rabbit-village/bouquet-display.mjs';
 import {FISH_ART_IDS} from '../assets/rabbit-village/fish-art.mjs';
 import {PROJECTS,RECIPES} from '../assets/rabbit-village/homestead.mjs';
 import {PAINTED_ITEMS,PAINTED_SHEETS} from '../assets/rabbit-village/inventory-painted-v1/regions.mjs';
@@ -16,6 +17,12 @@ test('every fish has a dedicated illustration and the existing painted atlases s
  const expected=['wood','stone','coins','fallback',...Object.keys(CROPS).flatMap(id=>['crop:'+id,'seed:'+id]),'fish:minnow','fish:perch','fish:carp',...Object.keys(FURNITURE).map(id=>'furniture:'+id),...Object.keys(PROJECTS).map(id=>'project:'+id),...Object.values(RECIPES).map(r=>r.output),...Object.keys(SPACE_ITEMS)];
  const seen=new Map();
  for(const key of new Set(expected)){
+  if(key==='furniture:'+DISPLAY_BOUQUET){
+   const sprite=readFileSync(new URL('../assets/rabbit-village/spaces-v1/bouquet-display.webp',import.meta.url));
+   assert.equal(sprite.toString('ascii',8,12),'WEBP');assert.ok(sprite.length<90_000);
+   assert.deepEqual([BOUQUET_SPRITE.w,BOUQUET_SPRITE.h],[384,512]);
+   continue;
+  }
   if(key==='meal:starsoup'){
    const svg=readFileSync(new URL('../assets/rabbit-village/meals-v1/starsoup.svg',import.meta.url),'utf8');
    assert.match(svg,/viewBox="0 0 320 320"/);assert.ok(!svg.includes('<image'),'The soup icon must stay self-contained');continue;

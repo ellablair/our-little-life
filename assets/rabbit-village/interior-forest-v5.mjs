@@ -1,9 +1,11 @@
+import { DISPLAY_BOUQUET } from './bouquet-display.mjs';
+import { bouquetDisplay } from './cottage-v5/bouquet.mjs';
 import { InteriorInteraction } from './interior-interaction.mjs?v=outline-20261213';
 // Detailed cottage pass. Earlier art modules, approved rabbits, controls and save data stay intact.
 import { InteriorView as PreviousInterior } from './interior-forest-v4.mjs?v=east-road-20261213';
 import * as THREE from './vendor/three.module.js';
-import { FURNITURE, footprint, roomSize } from './model.mjs?v=east-road-20261213';
-import { COTTAGE as C } from './scene-depth.mjs?v=east-road-20261213';
+import { FURNITURE, footprint, roomSize } from './model.mjs?v=bouquet-display-1';
+import { COTTAGE as C } from './scene-depth.mjs?v=bouquet-display-1';
 import { batchFurniture, leafGeometry } from './cottage-v5/geometry.mjs';
 import { cottageGarden } from './cottage-v5/garden.mjs';
 
@@ -13,7 +15,7 @@ import { mountKitchen } from './cottage-v5/kitchen.mjs?v=east-road-20261213';
 import { curtains } from './cottage-v5/curtains.mjs?v=east-road-20261213';
 import { bookcase } from './cottage-v5/bookcase.mjs?v=east-road-20261213';
 import { upholsteredFurniture } from './cottage-v5/upholstery.mjs?v=east-road-20261213';
-import { windowProbe, lightRoom, contactMap } from './cottage-v5/daylight.mjs?v=east-road-20261213';
+import { windowProbe, lightRoom, contactMap } from './cottage-v5/daylight.mjs?v=bouquet-display-1';
 import { surfaces, surfaceUV, floorUV, vesselUV, wallShade, wallUV } from './cottage-v5/surfaces.mjs';
 
 export class InteriorView extends PreviousInterior {
@@ -138,7 +140,8 @@ export class InteriorView extends PreviousInterior {
     return g;
   }
   furnishing(parent,item){
-    if(item.item==='plant')this.pottedPlant(parent,item);
+    if(item.item===DISPLAY_BOUQUET)bouquetDisplay(this,parent,item);
+    else if(item.item==='plant')this.pottedPlant(parent,item);
     else if(item.item==='bed'||item.item==='sofa')upholsteredFurniture(this,parent,item);
     else if(item.item==='shelf')bookcase(this,parent,item);
     else super.furnishing(parent,item);

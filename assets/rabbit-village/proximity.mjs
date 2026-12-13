@@ -1,7 +1,7 @@
-import { NODES, SITES, SHOP, BENCH, FURNITURE, houseDoor, roomSize, distance } from './model.mjs?v=east-road-20261213';
+import { NODES, SITES, SHOP, BENCH, FURNITURE, houseDoor, roomSize, distance } from './model.mjs?v=bouquet-display-1';
 import { onShore } from './fishing-qte.mjs?v=fishbook-20261212';
 import {WORKBENCH,cropReady} from './homestead.mjs?v=east-road-20261213';
-import { interactionRange } from './gameplay.mjs?v=bouquets-1';
+import { interactionRange } from './gameplay.mjs?v=bouquet-display-1';
 import { kitchenStation } from './cottage-layout.mjs';
 import { SPACE_IDS, FLOWER_BENCH, SPACE_ITEMS, FLOWER_BEDS, villageSpace, spaceExit, spaceEntrance, spacePickingTime } from './village-spaces.mjs?v=flower-beds-1';
 

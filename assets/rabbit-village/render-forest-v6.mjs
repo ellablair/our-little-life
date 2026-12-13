@@ -1,16 +1,16 @@
-import { targetKey } from './interaction-target.mjs?v=outline-20261213';
-import { worldTargets } from './proximity.mjs?v=bouquets-1';
+import { targetKey } from './interaction-target.mjs?v=bouquet-display-1';
+import { worldTargets } from './proximity.mjs?v=bouquet-display-1';
 import { InteractionOutline, lakeSilhouette } from './interaction-outline.mjs?v=outline-20261213';
 // Homestead progression presentation; earlier forest art versions stay intact.
 import { WalkMotion } from './walk-motion.mjs?v=village-spaces-1';
 import { drawFish } from './fish-art.mjs';
 import { GatherEffects } from './gather-effects.mjs?v=east-road-20261213';
 import { FishingMotion } from './fishing-motion.mjs?v=arms-20261213';
-import { CROPS, FISH, PEOPLE, SITES, NODES, SHOP, BENCH, SEED_BED, SPRINKLERS, FURNITURE, roomSize, footprint } from './model.mjs?v=bouquets-1';
+import { CROPS, FISH, PEOPLE, SITES, NODES, SHOP, BENCH, SEED_BED, SPRINKLERS, FURNITURE, roomSize, footprint } from './model.mjs?v=bouquet-display-1';
 import {WORKBENCH,upgrade,projectProgress,cropDuration} from './homestead.mjs?v=east-road-20261213';
 import {FarmEffects} from './farm-effects.mjs';
-import { COTTAGE, KITCHEN_BAY, furnitureBounds, compareDepth, occluders, playerBounds } from './scene-depth.mjs?v=east-road-20261213';
-import { furnitureView } from './furniture-views.mjs';
+import { COTTAGE, KITCHEN_BAY, furnitureBounds, compareDepth, occluders, playerBounds } from './scene-depth.mjs?v=bouquet-display-1';
+import { furnitureView } from './furniture-views.mjs?v=bouquet-display-1';
 import { aquariumSurface } from './aquarium.mjs?v=turn-20261213';
 import { HammerMotion, drawHammer, drawHammerImpact, squashPose, hammerPose } from './hammer-motion.mjs?v=east-road-20261213';
 import { drawActionArms, posePoint, hammerPatches } from './action-arms.mjs?v=hammer-transition-20261213';
@@ -112,7 +112,7 @@ export class WorldRenderer {
     g.restore();
   }
   furniture(item) {
-    const {cell,reverse}=furnitureView(item),img=reverse?this.furnitureReverse:this.furnitureArt;
+    const {cell,reverse,standalone}=furnitureView(item),img=standalone?this.spaceArt(standalone):reverse?this.furnitureReverse:this.furnitureArt;
     if(!cell||!img?.complete||!img.naturalWidth){this.legacyFurniture(item);return;}
     const b=furnitureBounds(item,cell);
     this.g.drawImage(img,cell.x,cell.y,cell.w,cell.h,b.x,b.y,b.width,b.height);
@@ -123,9 +123,9 @@ export class WorldRenderer {
       return b.y+footprint(b).h-a.y-footprint(a).h || b.id.localeCompare(a.id);
     });
     for (const item of pieces) {
-      const {cell,reverse}=furnitureView(item),b=furnitureBounds(item,cell);
+      const {cell,reverse,standalone}=furnitureView(item),b=furnitureBounds(item,cell);
       if(point.x<b.x||point.y<b.y||point.x>b.x+b.width||point.y>b.y+b.height)continue;
-      const art=reverse?this.furnitureReverse:this.furnitureArt;
+      const art=standalone?this.spaceArt(standalone):reverse?this.furnitureReverse:this.furnitureArt;
       if(!art?.complete||!art.naturalWidth)return item;
       this.hitCanvas ||= document.createElement('canvas');
       this.hitCanvas.width=this.hitCanvas.height=1;

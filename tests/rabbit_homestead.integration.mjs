@@ -305,3 +305,37 @@ test('a bouquet and its private note survive an offline recipient, retries and r
   assert.ok(received[0].openedAt>0);
   restored.ws.close();
 });
+
+test('the received flower vase synchronizes, survives hibernation and packs back into the recipient inbox',async t=>{
+  const mf=runtime();t.after(()=>mf.dispose());
+  const ns=await mf.getDurableObjectNamespace('RABBIT_HOME'),name='display-bouquet',stub=ns.get(ns.idFromName(name));
+  const world=migrateWorld(fixture());
+  world.house={level:1,site:1,furniture:[]};
+  const gift='received-bouquet-id',note='这束花给你。';
+  world.bouquetGifts=[{id:gift,actor:E,recipient:B,text:note,createdAt:40,openedAt:41}];
+  Object.assign(world.players[E],{zone:'inside',x:6.2,y:5.3});
+  Object.assign(world.players[B],{zone:'inside',x:4,y:5.2});
+  await seed(mf,stub,name,world);
+
+  const receiver=await join(stub,B,7),other=await join(stub,E,7),old=await join(stub,null,6);
+  const result=await send(receiver,'place-bouquet','display-gift-socket',{gift,x:2,y:2,rotation:1});
+  assert.equal(result.type,'ack');
+  const shown=(await other.m.wait(d=>d.world?.house.furniture.length===1)).world;
+  assert.equal(shown.house.furniture[0].item,'gift-bouquet');
+  assert.equal(shown.bouquetInbox.length,0);
+  assert.equal(JSON.stringify(shown).includes(note),false);
+  await old.m.wait(d=>d.code==='update');
+  assert.equal((await stub.fetch('https://home/world?app=6')).status,409);
+  receiver.ws.close();other.ws.close();old.ws.close();
+
+  await mf.unsafeEvictDurableObject('homestead-test','RabbitHome',{name,webSockets:'hibernate'});
+  const restored=await join(stub,B,7);
+  const saved=(await restored.m.wait(d=>d.type==='world')).world;
+  assert.equal(saved.bouquetInbox[0].furnitureId,'display-gift-socket');
+  assert.equal(saved.house.furniture[0].rotation,1);
+  assert.equal((await send(restored,'pack','pack-gift-socket',{furniture:'display-gift-socket'})).type,'ack');
+  const packed=(await restored.m.wait(d=>d.world?.house.furniture.length===0)).world;
+  assert.equal(packed.bouquetInbox[0].furnitureId,undefined);
+  assert.equal(packed.bouquetInbox[0].text,note);
+  restored.ws.close();
+});

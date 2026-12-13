@@ -35,7 +35,7 @@ export class RabbitHome {
   snapshot(actor = null) { return { type: 'world', world: publicWorld(this.world, actor), online: this.presence(), serverTime: Date.now() }; }
   needsUpdate(version) {
     // Refresh legacy clients after the world starts using rules they cannot represent.
-    return (version < 2 && this.world.progress.started) || (version < 3 && this.world.progress.fishingStarted) || (version < 4 && this.world.progress.fishingCuisineStarted) || (version < 5 && this.world.progress.spacesStarted) || (version < 6 && this.world.progress.flowerBedsStarted);
+    return (version < 2 && this.world.progress.started) || (version < 3 && this.world.progress.fishingStarted) || (version < 4 && this.world.progress.fishingCuisineStarted) || (version < 5 && this.world.progress.spacesStarted) || (version < 6 && this.world.progress.flowerBedsStarted) || (version < 7 && this.world.progress.bouquetDisplayStarted);
   }
   broadcastWorld() {
     for (const ws of this.ctx.getWebSockets()) {
@@ -116,7 +116,7 @@ export class RabbitHome {
         || command.action === 'enter-space' && command.space === 'flower-house'
         || command.action === 'space-pick' && this.world.players[identity.actor].zone === 'flower-house';
       if (this.needsUpdate(version) || (version < 5 && ['enter-space','space-pick','make-bouquet'].includes(command.action))
-        || (version < 6 && flowerInteraction) || (version < 3 && command.action==='cast')) {
+        || (version < 6 && flowerInteraction) || (version < 7 && command.action==='place-bouquet') || (version < 3 && command.action==='cast')) {
         throw Object.assign(new Error(refreshMessage), { code: 'update' });
       }
       if (command.action === 'move') {

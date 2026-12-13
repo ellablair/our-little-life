@@ -1,5 +1,6 @@
-import { FURNITURE } from './model.mjs?v=east-road-20261213';
-import { collection, control, el, hero } from './pocket-ui.mjs?v=east-road-20261213';
+import { DISPLAY_BOUQUET } from './bouquet-display.mjs';
+import { FURNITURE } from './model.mjs?v=bouquet-display-1';
+import { collection, control, el, hero } from './pocket-ui.mjs?v=bouquet-display-1';
 
 export function arrangementList({ world, state, section, change, refresh, selected, enabled, adjust, pack, place, footer }) {
   const placed = section === 'placed';
@@ -24,7 +25,7 @@ export function arrangementList({ world, state, section, change, refresh, select
         const p = tile.source;
         detail.append(el('p', '位置 ' + (p.x + 1) + ' · ' + (p.y + 1), 'pocket-notice'));
         detail.append(control('调整位置与朝向', () => adjust(p), { enabled, key: 'arrange:' + p.id, primary: true, icon: 'furniture' }));
-        detail.append(control('收回背包', () => pack(p), { enabled, key: 'pack:' + p.id, icon: 'bag' }));
+        detail.append(control(p.item===DISPLAY_BOUQUET?'收回信箱':'收回背包', () => pack(p), { enabled, key: 'pack:' + p.id, icon: 'bag' }));
       } else detail.append(control('摆放', () => place(tile.key), { enabled, key: 'place:' + tile.key, primary: true, icon: 'furniture' }));
       return detail;
     }
