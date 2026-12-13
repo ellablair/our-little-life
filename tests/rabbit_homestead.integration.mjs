@@ -262,3 +262,46 @@ test('both gardeners share flower beds and only one seed or flower changes hands
   assert.equal(harvested.flowerBeds[0].crop,null);
   a.ws.close();b.ws.close();
 });
+
+test('a bouquet and its private note survive an offline recipient, retries and reopening the inbox',async t=>{
+  const mf=runtime();t.after(()=>mf.dispose());
+  const ns=await mf.getDurableObjectNamespace('RABBIT_HOME'),name='private-bouquet',stub=ns.get(ns.idFromName(name));
+  const world=migrateWorld(fixture());
+  world.house={level:1,site:1,furniture:[]};
+  Object.assign(world.players[E],{zone:'flower-house',x:5.25,y:3.24});
+  world.inventory['flower:bouquet']=1;
+  await seed(mf,stub,name,world);
+  const ella=await join(stub,E,6),guest=await join(stub,null,6);
+  const text='在温室摘了一束花。<给你> 🌷',gift='bouquet-deliver-offline';
+  const sends=await Promise.all([
+    send(ella,'send-bouquet',gift,{text}),
+    send(ella,'send-bouquet','bouquet-second-send',{text:'还有一束。'}),
+  ]);
+  assert.equal(sends.filter(r=>r.type==='ack').length,1);
+  assert.equal(sends[0].type,'ack');
+  const updated=await ella.m.wait(d=>d.world?.inventory['flower:bouquet']===0);
+  assert.deepEqual(updated.world.bouquetInbox,[]);
+  const publicView=await guest.m.wait(d=>d.world?.inventory['flower:bouquet']===0);
+  assert.equal(publicView.world.bouquetInbox,undefined);
+  assert.equal(JSON.stringify(publicView).includes(text),false);
+  assert.equal((await send(guest,'receive-bouquet','guest-bouquet-claim',{gift})).type,'error');
+  assert.equal((await send(ella,'receive-bouquet','sender-bouquet-claim',{gift})).type,'error');
+  ella.ws.close();guest.ws.close();
+
+  await mf.unsafeEvictDurableObject('homestead-test','RabbitHome',{name,webSockets:'hibernate'});
+  const blair=await join(stub,B,6);
+  const inbox=(await blair.m.wait(d=>d.type==='world')).world.bouquetInbox;
+  assert.equal(inbox.length,1);
+  assert.equal(inbox[0].text,text);
+  assert.equal(inbox[0].openedAt,null);
+  assert.equal((await send(blair,'receive-bouquet','blair-bouquet-claim',{gift})).type,'ack');
+  await blair.m.wait(d=>d.world?.bouquetInbox?.[0]?.openedAt!=null);
+  blair.ws.close();
+  await mf.unsafeEvictDurableObject('homestead-test','RabbitHome',{name,webSockets:'hibernate'});
+  const restored=await join(stub,B,6);
+  const received=(await restored.m.wait(d=>d.type==='world')).world.bouquetInbox;
+  assert.equal(received.length,1);
+  assert.equal(received[0].text,text);
+  assert.ok(received[0].openedAt>0);
+  restored.ws.close();
+});

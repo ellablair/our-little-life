@@ -1,12 +1,12 @@
 import { targetKey } from './interaction-target.mjs?v=outline-20261213';
-import { worldTargets } from './proximity.mjs?v=east-road-20261213';
+import { worldTargets } from './proximity.mjs?v=bouquets-1';
 import { InteractionOutline, lakeSilhouette } from './interaction-outline.mjs?v=outline-20261213';
 // Homestead progression presentation; earlier forest art versions stay intact.
 import { WalkMotion } from './walk-motion.mjs?v=village-spaces-1';
 import { drawFish } from './fish-art.mjs';
 import { GatherEffects } from './gather-effects.mjs?v=east-road-20261213';
 import { FishingMotion } from './fishing-motion.mjs?v=arms-20261213';
-import { CROPS, FISH, PEOPLE, SITES, NODES, SHOP, BENCH, SEED_BED, SPRINKLERS, FURNITURE, roomSize, footprint } from './model.mjs?v=east-road-20261213';
+import { CROPS, FISH, PEOPLE, SITES, NODES, SHOP, BENCH, SEED_BED, SPRINKLERS, FURNITURE, roomSize, footprint } from './model.mjs?v=bouquets-1';
 import {WORKBENCH,upgrade,projectProgress,cropDuration} from './homestead.mjs?v=east-road-20261213';
 import {FarmEffects} from './farm-effects.mjs';
 import { COTTAGE, KITCHEN_BAY, furnitureBounds, compareDepth, occluders, playerBounds } from './scene-depth.mjs?v=east-road-20261213';

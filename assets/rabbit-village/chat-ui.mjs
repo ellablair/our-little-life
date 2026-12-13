@@ -8,9 +8,18 @@ import { placeControl } from './control-position.mjs';
 
 export function createChat({send,stop}){
  const root=document.getElementById('village-chat'),form=document.getElementById('village-chat-form'),input=document.getElementById('village-message'),submit=document.getElementById('village-send'),log=document.getElementById('village-chat-log'),status=document.getElementById('village-chat-status'),history=document.getElementById('village-chat-history');
- const drafts=new Map(),actorDrafts=new Map(),bubbles=new Map(),speech=new SpeechMessages(),host=document.getElementById('village-speech'),toggle=document.getElementById('village-chat-toggle'),announcement=document.getElementById('village-chat-announcement');let actor=null,ready=false,composing=false,signature='',lastActor,wasConnected,unread=0;
+ const drafts=new Map(),actorDrafts=new Map(),bubbles=new Map(),speech=new SpeechMessages(),host=document.getElementById('village-speech'),toggle=document.getElementById('village-chat-toggle'),announcement=document.getElementById('village-chat-announcement');let actor=null,ready=false,composing=false,signature='',lastActor,wasConnected,unread=0,unopenedBouquets=0;
+ const bouquetInbox=document.getElementById('village-bouquet-inbox');
  const movable=makeChatMovable(root,stop),badge=document.createElement('span');badge.className='village-chat-unread';badge.hidden=true;badge.setAttribute('aria-hidden','true');toggle.replaceChildren(icon('chat'),document.createTextNode('消息'),badge);document.getElementById('village-chat-close').replaceChildren(icon('close'));
- const updateToggle=()=>{toggle.setAttribute('aria-expanded',String(!root.hidden));toggle.setAttribute('aria-label',root.hidden?'打开消息'+(unread?'，有 '+unread+' 条新消息':''):'关闭消息');badge.hidden=!unread;badge.textContent=unread>9?'9+':String(unread);};
+ const updateToggle=()=>{
+  const count=unread+unopenedBouquets;
+  toggle.setAttribute('aria-expanded',String(!root.hidden));
+  toggle.setAttribute('aria-label',root.hidden
+    ?'打开消息'+(unread?'，有 '+unread+' 条新消息':'')+(unopenedBouquets?'，有 '+unopenedBouquets+' 束待收花束':'')
+    :'关闭消息');
+  badge.hidden=!count;
+  badge.textContent=count>9?'9+':String(count);
+ };
  function setOpen(open,restore=false){
   stop();movable.cancel();root.hidden=!open;
   if(open){unread=0;announcement.textContent='';movable.layout();log.scrollTop=log.scrollHeight;(input.disabled?document.getElementById('village-chat-close'):input).focus({preventScroll:true});}
@@ -51,6 +60,12 @@ export function createChat({send,stop}){
    input.disabled=!actor;submit.disabled=!ready;document.getElementById('village-meme-toggle').disabled=!actor||!canPlay;
    input.placeholder=actor?'和你说句话…':'Ella 和 Blair 登录后可以聊天';
    if(lastActor!==actor){if(lastActor)actorDrafts.set(lastActor,input.value);input.value=actor?actorDrafts.get(actor)||'':'';signature='';lastActor=actor;report(actor?'只有 Ella 和 Blair 能看到文字消息。':'登录后，文字消息只对你们两人可见。');if(!actor){speech.clear();host.replaceChildren();bubbles.clear();unread=0;announcement.textContent='';updateToggle();}}
+   const gifts=actor?world?.bouquetInbox:null;
+   bouquetInbox.hidden=!gifts;
+   const nextBouquets=gifts?.filter(gift=>gift.openedAt==null).length||0;
+   if(unopenedBouquets!==nextBouquets){unopenedBouquets=nextBouquets;updateToggle();}
+   const inboxLabel='花束信箱'+(unopenedBouquets?' · '+unopenedBouquets+' 束待收':'');
+   if(bouquetInbox.textContent!==inboxLabel)bouquetInbox.textContent=inboxLabel;
    if(actor&&!connected)report('连接恢复后再发送，这句话会留在输入框里。');else if(actor&&wasConnected===false)report('只有 Ella 和 Blair 能看到文字消息。');wasConnected=connected;
    const messages=actor?[...(world?.messages||[]),...(world?.memes||[])].filter(m=>Object.hasOwn(PEOPLE,m.actor)&&(typeof m.text==='string'||Object.hasOwn(MEMES,m.meme))).sort((a,b)=>a.createdAt-b.createdAt).slice(-40):[];
    const next=JSON.stringify([actor,messages.map(m=>m.id)]);if(next===signature)return;signature=next;

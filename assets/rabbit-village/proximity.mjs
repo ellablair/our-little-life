@@ -1,7 +1,7 @@
 import { NODES, SITES, SHOP, BENCH, FURNITURE, houseDoor, roomSize, distance } from './model.mjs?v=east-road-20261213';
 import { onShore } from './fishing-qte.mjs?v=fishbook-20261212';
 import {WORKBENCH,cropReady} from './homestead.mjs?v=east-road-20261213';
-import { interactionRange } from './gameplay.mjs?v=east-road-20261213';
+import { interactionRange } from './gameplay.mjs?v=bouquets-1';
 import { kitchenStation } from './cottage-layout.mjs';
 import { SPACE_IDS, FLOWER_BENCH, SPACE_ITEMS, FLOWER_BEDS, villageSpace, spaceExit, spaceEntrance, spacePickingTime } from './village-spaces.mjs?v=flower-beds-1';
 
@@ -70,5 +70,5 @@ export function promptIcon(intent, target) {
   if(target?.kind==='aquarium')return 'aquarium';
   if(target?.kind==='node'&&target.node?.startsWith('stone-'))return 'pickaxe';
   return ({ fertilize:'seed',cast: 'fish', catch: 'fish', plant: 'seed', water: 'water', harvest: 'harvest', gather: 'gather', enter: 'house', 'enter-space': 'house', 'make-bouquet': 'harvest', 'water-flower': 'water', 'harvest-flower': 'harvest', exit: 'exit', sit: 'bench', stand: 'exit', build: 'hammer' })[intent.action]
-    || ({ fish: 'fish', plot: 'seed', node: 'gather', site: 'hammer', house: 'house', furniture: 'chair', workbench:'hammer','flower-bed':'seed',shop: 'shop', bench: 'bench', exit: 'exit' })[target?.kind] || 'hand';
+    || ({ fish: 'fish', plot: 'seed', node: 'gather', site: 'hammer', house: 'house', furniture: 'chair', workbench:'hammer','flower-bed':'seed','flower-bench':'harvest',shop: 'shop', bench: 'bench', exit: 'exit' })[target?.kind] || 'hand';
 }

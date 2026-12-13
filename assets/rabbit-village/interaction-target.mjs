@@ -1,6 +1,6 @@
-import { distance } from './model.mjs?v=east-road-20261213';
-import { interactionRange } from './gameplay.mjs?v=east-road-20261213';
-import { worldTargets } from './proximity.mjs?v=east-road-20261213';
+import { distance } from './model.mjs?v=bouquets-1';
+import { interactionRange } from './gameplay.mjs?v=bouquets-1';
+import { worldTargets } from './proximity.mjs?v=bouquets-1';
 
 export function targetKey(target) {
   if (!target) return '';

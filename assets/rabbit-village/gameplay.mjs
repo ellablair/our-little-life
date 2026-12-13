@@ -102,6 +102,7 @@ export function primaryInteraction(world, actor, target, time = Date.now(), pref
     return { ...result, label: '生长中', hint: name + '还需 ' + duration(bed.wateredAt + cropDuration(bed) - time) + ' 开花。' };
   }
   if (target.kind === 'flower-bench') {
+    if (world.bouquetInbox) return { ...result, label: '打开花艺工作台', enabled: true, menu: 'bouquet-workshop' };
     const missing = missingCost(world, BOUQUET_COST);
     const hint = '郁金香和小雏菊各一朵，可以扎成一束。';
     return missing ? { ...result, label: '扎花束', hint }
@@ -130,6 +131,8 @@ export function actionFeedback(input) {
   if(input.action==='harvest-flower')return '花已放进共享背包，花圃可以重新播种。';
   if(input.action==='space-pick')return '采摘已放进共享背包。';
   if(input.action==='make-bouquet')return '四季花束扎好啦，已放进共享背包。';
+  if(input.action==='send-bouquet')return '花束和留言已送出。';
+  if(input.action==='receive-bouquet')return '花束已收下，可以在信箱里再看。';
   if(input.action==='gather')return '材料已放进共享背包';
   return ({ 'start-project':'合建蓝图已展开，材料可以慢慢投入',contribute:'材料已经投入蓝图','cancel-project':'蓝图已收起，材料都退回共享背包',craft:'制作完成，已经放进共享背包',fertilize:'施好肥啦，这一轮会多收 1 份',deliver:'订单交付啦，报酬和经验已存好',eat:'收获加成已生效，每次收菜多得 1 份，两人共享次数',plant: '种好啦', water: '浇好水啦，等它慢慢长大', harvest: '收获已放进共享背包', cast: '抛好竿啦，留意鱼漂', buy: '买好啦，已放进背包', sell: '卖出成功，兔兔币已存好', build: '我们的小屋建好啦', upgrade: '小屋扩建好啦', enter: '欢迎回家', exit: '出门走走吧', place: '摆好啦，家又暖了一点', pack: '家具已收回背包', sit: '坐下来，和你看一会儿', stand: '走吧，再去村里转转' })[input.action] || '';
 }

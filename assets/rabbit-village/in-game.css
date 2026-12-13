@@ -251,3 +251,24 @@
 .village-rotation-handle>span{padding:3px 8px;border-radius:12px;background:var(--color-sheet);color:var(--color-ink);font-size:11px;line-height:1.5;white-space:nowrap;box-shadow:0 2px 8px #3d352724}
 #village-rotation-grip:hover,.village-rotation-handle[data-dragging=true] #village-rotation-grip{background:var(--color-accent);color:var(--color-sheet)}
 #village-rotation-grip:focus-visible{outline:3px solid var(--color-accent)}
+
+#village-bouquet-inbox{display:block;width:100%;min-height:44px;margin:0 0 6px;padding:8px 12px;text-align:left;font-size:14px;background:var(--color-sheet);color:var(--color-accent)}
+#village-bouquet-inbox[hidden]{display:none}
+.bouquet-workshop-heading{display:flex;align-items:center;gap:12px}
+.bouquet-workshop-heading .pocket-art,.bouquet-card>.pocket-art{flex:none;width:62px;height:62px}
+.bouquet-workshop-heading h3,.bouquet-card h3{margin:0;font-size:16px}
+.bouquet-workshop .bouquet-count,.bouquet-workshop .bouquet-hint,.bouquet-workshop .bouquet-status{margin:0;color:var(--color-muted);font-size:13px}
+.bouquet-letter{display:grid;gap:8px;margin-top:8px;padding-top:14px;border-top:1px solid var(--color-rule)}
+.bouquet-letter label{font-size:15px;font-weight:600}
+.bouquet-letter textarea{width:100%;min-width:0;min-height:76px;box-sizing:border-box;resize:vertical;padding:8px 10px;border:1px solid var(--color-rule);border-radius:8px;background:var(--color-sheet);color:var(--color-ink);font:inherit;font-size:16px}
+.bouquet-letter textarea::placeholder{color:var(--color-muted)}
+.bouquet-letter button,.bouquet-card button{min-height:44px;justify-self:start}
+.bouquet-inbox{display:grid;gap:10px;padding:0;margin:0;list-style:none}
+.bouquet-card{display:flex;align-items:flex-start;gap:12px;padding:12px;border:1px solid var(--color-rule);border-radius:10px;background:var(--color-sheet)}
+.bouquet-card-body{min-width:0}
+.bouquet-card time,.bouquet-opened{display:block;color:var(--color-muted);font-size:12px}
+.bouquet-card blockquote{margin:8px 0;padding:0;border:0;font:inherit;overflow-wrap:anywhere}
+@media(max-width:420px){
+ .bouquet-workshop-heading .pocket-art,.bouquet-card>.pocket-art{width:48px;height:48px}
+ .bouquet-card{gap:8px;padding:10px}
+}
