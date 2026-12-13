@@ -39,8 +39,8 @@ export function quantity(state,key,max,refresh){
 }
 export function notice(text){return el('p',text,'pocket-notice');}
 export function empty(text,icon='bag'){const n=el('div',null,'pocket-empty');n.append(menuIcon(icon),el('p',text));return n;}
-export function collection({id,title,world,categories,section,change,items,state,refresh,detail,footer}){
- const n=el('div',null,'pocket-menu');n.dataset.collection=id;n.append(el('h2',title),overview(world));
+export function collection({id,title,world,categories,section,change,items,state,refresh,detail,footer,showOverview=true,emptyText='这一类还没有物品',emptyHint='收获、采集或制作，慢慢装满背包。'}){
+ const n=el('div',null,'pocket-menu');n.dataset.collection=id;n.append(el('h2',title));if(showOverview)n.append(overview(world));
  const nav=el('div',null,'pocket-categories');nav.setAttribute('role','group');nav.setAttribute('aria-label',title+'分类');
  for(const[key,label,icon]of categories){const b=control(label,()=>change(key),{icon:icon||key,key:id+':category:'+key});b.setAttribute('aria-pressed',String(section===key));nav.append(b);}if(categories.length)n.append(nav);
  const body=el('div',null,'pocket-browser'),list=el('div',null,'pocket-grid-scroll'),grid=el('div',null,'pocket-grid'),info=el('section',null,'pocket-detail');
@@ -61,6 +61,6 @@ export function collection({id,title,world,categories,section,change,items,state
   else if(['ArrowDown','ArrowUp'].includes(event.key)){const columns=buttons.findIndex(b=>b.getBoundingClientRect().top>buttons[0].getBoundingClientRect().top+2)||buttons.length;next=i+(event.key==='ArrowDown'?1:-1)*(columns<0?buttons.length:columns);}
   if(next!=null){event.preventDefault();const b=buttons[Math.max(0,Math.min(buttons.length-1,next))];b.focus({preventScroll:true});b.click();}
  });
- if(items.length){list.append(grid);info.append(detail(selected));}else{list.append(empty('这一类还没有物品'));info.append(empty('收获、采集或制作，慢慢装满背包。','seeds'));}
+ if(items.length){list.append(grid);info.append(detail(selected));}else{list.append(empty(emptyText));info.append(empty(emptyHint,'home'));}
  body.append(list,info);n.append(body);if(footer)n.append(footer);return n;
 }

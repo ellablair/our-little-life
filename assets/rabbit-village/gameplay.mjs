@@ -94,6 +94,7 @@ export function primaryInteraction(world, actor, target, time = Date.now(), pref
   return result;
 }
 export function actionFeedback(input) {
+  if(input?.action==='rearrange')return '家具的新位置和朝向已保存';
   if (!input) return '';
   if(input.action==='stock-fish')return '已放入水族箱。';
   if(input.action==='retrieve-fish')return '已收回共享背包。';

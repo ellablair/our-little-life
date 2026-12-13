@@ -1,7 +1,7 @@
 // Retain the established controls and rabbits; only the cottage art changes.
 import { InteriorView as PreviousInterior } from './interior-forest-v3.mjs?v=daylight-20261212';
 import * as THREE from './vendor/three.module.js';
-import { FURNITURE, footprint, roomSize, PEOPLE } from './model.mjs';
+import { FURNITURE, footprint, roomSize, PEOPLE } from './model.mjs?v=arrange-20261213';
 import { COTTAGE as C, KITCHEN_BAY } from './scene-depth.mjs?v=projects-20261212';
 import { upgrade } from './homestead.mjs';
 
@@ -70,7 +70,7 @@ export class InteriorView extends PreviousInterior {
   }
   furnishing(parent,item){
     const f=footprint(item),def=FURNITURE[item.item],w=def.w,d=def.h,g=new THREE.Group();
-    g.position.set(item.x+f.w/2,0,item.y+f.h/2);g.rotation.y=item.rotation===1?Math.PI/2:0;parent.add(g);
+    g.position.set(item.x+f.w/2,0,item.y+f.h/2);g.rotation.y=(item.rotation||0)*Math.PI/2;parent.add(g);
     if(item.item==='rug'){
       const rug=this.box(g,0,.018,0,w-.08,.026,d-.08,C.cream,'rug');rug.castShadow=false;
       for(let i=0;i<16;i++)for(const side of [-1,1])this.box(g,-w/2+.08+i*(w-.16)/15,.02,side*d/2,.024,.018,.11,C.cream);

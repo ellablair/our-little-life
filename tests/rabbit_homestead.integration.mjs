@@ -105,3 +105,31 @@ test('two signed-in sockets see the same kitchen shift and can pass prepared ing
   assert.deepEqual((await state(stub)).inventory,world.inventory);
   ella.ws.close();blair.ws.close();
 });
+
+test('two players rearrange shared furniture once, survive reopening and reject a stale second edit',async t=>{
+  const mf=runtime();t.after(()=>mf.dispose());
+  const ns=await mf.getDurableObjectNamespace('RABBIT_HOME'),name='shared-arrangement',stub=ns.get(ns.idFromName(name)),old=fixture();
+  old.house={level:2,site:0,furniture:[{id:'our-chair',item:'chair',x:2,y:2,rotation:0}]};
+  Object.assign(old.players[E],{zone:'inside',x:7,y:8});Object.assign(old.players[B],{zone:'inside',x:9,y:8});
+  await seed(mf,stub,name,old);
+  const initial=await state(stub);
+  const e=await join(stub,E,3),b=await join(stub,B,3);
+  const shared={furniture:'our-chair',expected:{x:2,y:2,rotation:0}};
+  const results=await Promise.all([
+    send(e,'rearrange','ella-chair-move',{...shared,x:3,y:4,rotation:3}),
+    send(b,'rearrange','blair-chair-move',{...shared,x:4,y:4,rotation:2})
+  ]);
+  assert.equal(results.filter(r=>r.type==='ack').length,1);
+  assert.match(results.find(r=>r.type==='error').message,/搭档/);
+  const saved=await state(stub),winner=results[0].type==='ack'?e:b,id=results[0].type==='ack'?'ella-chair-move':'blair-chair-move',pose=results[0].type==='ack'?{x:3,y:4,rotation:3}:{x:4,y:4,rotation:2};
+  assert.deepEqual(saved.house.furniture,[{id:'our-chair',item:'chair',...pose}]);
+  assert.deepEqual(saved.inventory,initial.inventory);
+  assert.equal((await send(winner,'rearrange',id,{...shared,...pose})).type,'ack');
+  assert.equal((await state(stub)).revision,saved.revision);
+  e.ws.close();b.ws.close();
+  await mf.unsafeEvictDurableObject('homestead-test','RabbitHome',{name,webSockets:'hibernate'});
+  const reopened=await join(stub,B,3);
+  assert.deepEqual((await state(stub)).house,saved.house);
+  assert.equal((await send(reopened,'rearrange','reopen-chair-turn',{furniture:'our-chair',expected:pose,...pose,rotation:(pose.rotation+1)%4})).type,'ack');
+  reopened.ws.close();
+});

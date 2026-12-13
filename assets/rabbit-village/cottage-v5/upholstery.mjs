@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import { footprint } from '../model.mjs';
+import { footprint } from '../model.mjs?v=arrange-20261213';
 import { COTTAGE as C } from '../scene-depth.mjs';
 
 // The same surface drives the silhouette, piping, UVs and embroidery. Keep
@@ -182,7 +182,7 @@ function bed(view,g){
 export function upholsteredFurniture(view,parent,item){
   const group=new THREE.Group(),{w,h}=footprint(item);
   group.position.set(item.x+w/2,0,item.y+h/2);
-  group.rotation.y=item.rotation===1?Math.PI/2:0;
+  group.rotation.y=(item.rotation||0)*Math.PI/2;
   parent.add(group);
   if(item.item==='bed')bed(view,group);
   else sofa(view,group);
