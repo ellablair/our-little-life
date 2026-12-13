@@ -3,8 +3,13 @@ import { HAMMER_RECOVERY } from './hammer.mjs';
 const IMPACT = 230;
 const SQUASH_START = 300;
 const BOUNCE_START = 840;
+const WINDUP = 115;
+const FOLLOW_THROUGH = 300;
+const SWING_END = 600;
 const clamp = value => Math.max(0, Math.min(1, value));
 const easeOut = value => 1 - (1 - value) ** 3;
+const smooth = value => { const t=clamp(value);return t*t*(3-2*t); };
+const mix = (from, to, amount) => from+(to-from)*amount;
 
 export class HammerMotion {
   swings = new Map();
@@ -32,16 +37,16 @@ export function squashPose(pose, age, reduced) {
     ? { x: 0, y: 0, rotation: 0, scaleX: 1.22, scaleY: .28 } : pose;
   if (age < BOUNCE_START) {
     const amount = easeOut(clamp((age - IMPACT) / (SQUASH_START - IMPACT)));
-    return { x: 0, y: 0, rotation: 0, scaleX: 1 + .43 * amount, scaleY: 1 - .79 * amount };
+    return { x:mix(pose.x,0,amount), y:mix(pose.y,0,amount), rotation:mix(pose.rotation,0,amount),
+      scaleX:mix(pose.scaleX,1.43,amount), scaleY:mix(pose.scaleY,.21,amount) };
   }
   const elapsed = age - BOUNCE_START;
   const release = easeOut(clamp(elapsed / 220));
   const spring = Math.sin(Math.PI * release) * .24;
-  return {
-    x: 0, y: -.13 * Math.sin(Math.PI * clamp(elapsed / 340)), rotation: 0,
-    scaleX: 1.43 - .43 * release - spring * .35,
-    scaleY: .21 + .79 * release + spring,
-  };
+  const settle=smooth((elapsed-220)/120);
+  return { x:pose.x*settle, y:pose.y*settle-.13*Math.sin(Math.PI*clamp(elapsed/340)),
+    rotation:pose.rotation*settle, scaleX:1.43-.43*release-spring*.35+(pose.scaleX-1)*settle,
+    scaleY:.21+.79*release+spring+(pose.scaleY-1)*settle };
 }
 
 function wood(g, x, y, w, h, radius, fill, stroke = '#563821') {
@@ -55,20 +60,22 @@ function wood(g, x, y, w, h, radius, fill, stroke = '#563821') {
 }
 
 export function hammerPose(player, heading, age, reduced) {
-  if (age < 0 || age >= 540) return null;
+  if (age < 0 || age >= SWING_END) return null;
   const side = Math.sin(heading) < -.1 ? -1 : 1;
-  const lift = age < 110 ? easeOut(age / 110) : 1;
-  const drop = clamp((age - 110) / (IMPACT - 110)) ** 2;
-  const angle = -.12 - .9 * lift + 2.62 * drop + .3 * clamp((age - IMPACT) / 130);
-  const settle = easeOut(clamp((age - 300) / 240));
+  const lift=smooth(age/WINDUP), drop=clamp((age-WINDUP)/(IMPACT-WINDUP))**2;
+  const follow=easeOut(clamp((age-IMPACT)/(FOLLOW_THROUGH-IMPACT)));
+  const settle=smooth((age-FOLLOW_THROUGH)/(SWING_END-FOLLOW_THROUGH));
+  const angle=mix(1.9-2.62*lift+2.32*drop+.43*follow,2.18,settle);
+  const armBlend=reduced?1:smooth(age/95)*(1-smooth((age-410)/190));
+  const alpha=reduced?1:smooth((age-20)/80)*(1-smooth((age-360)/180));
   return {
     side, angle: reduced ? .65 : angle,
-    hand: reduced ? { x: player.x + side * .37, y: player.y - .53 } : {
-      x: player.x + side * (.27 - .15 * lift + .44 * drop - .29 * settle),
-      y: player.y - .42 - .42 * lift + .36 * drop + .12 * settle,
-    },
-    lean: reduced ? 0 : side * (-.075 * lift + .16 * drop - .085 * settle),
-    alpha: 1 - clamp((age - 390) / 150),
+    hand: { x:player.x+side*(reduced?.37:mix(.23-.07*lift+.35*drop+.05*follow,.23,settle)),
+      y:player.y+(reduced?-.53:mix(-.39-.44*lift+.31*drop+.11*follow,-.39,settle)) },
+    support: { x:player.x-side*(.24+.07*(lift-drop)*(1-settle)),
+      y:player.y-.36-(reduced?0:(.11*lift+.06*drop)*(1-settle)) },
+    lean: reduced ? 0 : side * (-.095*lift+.20*drop+.035*follow)*(1-settle),
+    armBlend, alpha,
   };
 }
 
@@ -79,13 +86,16 @@ export function drawHammer(g, player, heading, age, reduced, pose=hammerPose(pla
   g.translate(hand.x,hand.y);
   g.scale(side, 1);
   g.globalAlpha *= alpha;
-  if (!reduced && age > 140 && age < 320) {
+  const trail=smooth((age-145)/42)*(1-smooth((age-235)/82));
+  if (!reduced && trail>0) {
+    g.save();g.globalAlpha*=trail;
     g.beginPath();
     g.arc(0, 0, 1.03, -Math.PI / 2 + angle - 1, -Math.PI / 2 + angle - .13);
     g.lineWidth = .045;
     g.strokeStyle = '#fff0bf';
     g.lineCap = 'round';
     g.stroke();
+    g.restore();
   }
   g.rotate(angle);
   wood(g, -.075, -.9, .15, 1.06, .065, '#ad7442');
