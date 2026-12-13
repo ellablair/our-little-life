@@ -5,7 +5,7 @@ import { FLOWER_CROPS, FLOWER_BEDS, FLOWER_BED_SIZE, FLOWER_BENCH, villageSpace 
 import { HouseTour, TOUR_ACTOR } from './house-tour.mjs?v=bouquet-display-1';
 import { createFishBook } from './fish-book.mjs?v=east-road-20261213';
 import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, SEED_BED, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, villageCollision, distance, footprint, placementProblem, sameFurniturePose, pushContact } from './model.mjs?v=bouquet-display-1';
-import { WorldRenderer } from './render-forest-v6.mjs?v=bouquet-display-1';
+import { WorldRenderer } from './render-forest-v6.mjs?v=flower-terrarium-20261213';
 import { clearMovement, slideMovement } from './collision.mjs';
 import { walkingPath } from './pathfinding.mjs';
 import { nearbyTarget, worldTargets, promptIcon } from './proximity.mjs?v=bouquet-display-1';

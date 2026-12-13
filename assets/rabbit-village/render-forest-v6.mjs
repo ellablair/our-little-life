@@ -17,6 +17,7 @@ import { drawActionArms, posePoint, hammerPatches } from './action-arms.mjs?v=ha
 import { CROP_COLUMNS, CROP_CELL, CROP_BASELINE, cropStage } from './crops-v1/frames.mjs?v=east-road-20261213';
 import { SPACE_IDS, SPACE_ITEMS, FLOWER_BENCH, FLOWER_BEDS, FLOWER_BED_SIZE, villageSpace, spaceEntrance, spaceExit, spacePickingTime } from './village-spaces.mjs?v=flower-beds-1';
 import { SPACE_ITEM_REGIONS } from './spaces-v1/items.mjs';
+import { flowerArt, drawFlowerRoom } from './flower-terrarium.mjs?v=1';
 export function gamePalette() {
   const style = getComputedStyle(document.documentElement), colors = {};
   for (const key of ['grass','grass-deep','grass-light','path','soil','soil-dark','water','water-light','water-deep','wood','wood-dark','leaf','leaf-light','flower','petal','roof','wall','blue','stone','shadow','orange','tomato','night','aurora','sky','curtain','window-frame','wood-light','clay','sunlight','clear','glasses','ella-white']) colors[key] = style.getPropertyValue('--rv-' + key).trim();
@@ -469,7 +470,7 @@ export class WorldRenderer {
     const {x,y}=spaceEntrance(world,id),p=this.p;
     const flower=id==='flower-house';
     this.ellipse(x,y-.01,flower?1.1:1.26,.34,p.path);
-    if(flower)this.flowerHouse(x,y-.65);
+    if(flower)flowerArt(this.g,'front',x,y-.65);
     else if(!this.spaceSprite('orchard-gate',x,y-.37,2.86)){
       for(const dx of [-.89,.89])this.rect(x+dx-.11,y-1.97,.22,1.61,.06,p.wood,p['wood-dark']);
       this.rect(x-1.01,y-2.03,2.02,.29,.14,p.wood,p['wood-dark']);
@@ -477,11 +478,15 @@ export class WorldRenderer {
 
   }
   spaceRoom(zone,room,world,time,scene){
-    const p=this.p,g=this.g,art=this.spaceArt(zone);
-    g.fillStyle=zone==='orchard'?'#425237':'#544b3c';g.fillRect(-30,-30,70,70);
-    this.rect(-.085,-.085,room.w+.17,room.h+.17,.11,'#7b694b','#c19462');
-    if(art.naturalWidth)g.drawImage(art,0,0,room.w,room.h);
-    else this.rect(0,0,room.w,room.h,.05,zone==='orchard'?'#a0a969':'#cea17f');
+    const p=this.p,g=this.g;
+    if(zone==='flower-house')drawFlowerRoom(g,room.w,room.h);
+    else {
+      const art=this.spaceArt(zone);
+      g.fillStyle='#425237';g.fillRect(-30,-30,70,70);
+      this.rect(-.085,-.085,room.w+.17,room.h+.17,.11,'#7b694b','#c19462');
+      if(art.naturalWidth)g.drawImage(art,0,0,room.w,room.h);
+      else this.rect(0,0,room.w,room.h,.05,'#a0a969');
+    }
 
     if(zone==='flower-house'){
       for(const [index,plot] of FLOWER_BEDS.entries()){
@@ -569,7 +574,7 @@ export class WorldRenderer {
     if(target.kind==='aquarium')return{target,bounds:{x:room.w/2-1.6,y:-1.31,width:3.2,height:1.2},draw:()=>{if(this.aquarium)this.g.drawImage(this.aquarium.canvas,room.w/2-1.58,-1.29,3.16,1.17);}};
     if(target.kind==='kitchen')return{target,bounds:{x:room.w-.15,y:KITCHEN_BAY.start-.05,width:KITCHEN_BAY.width+.35,height:KITCHEN_BAY.end-KITCHEN_BAY.start+.1},draw:()=>this.kitchen(room.w)};
     if(target.kind==='exit')return{target,bounds:{x:room.w/2-.83,y:room.h-.8,width:1.66,height:.85},draw:()=>this.rect(room.w/2-.7,room.h-.73,1.4,.52,.08,this.p.paper)};
-    if(target.kind==='flower-bench')return{target,bounds:{x:x-1,y:y-.8,width:2,height:1},draw:()=>this.rect(x-.9,y-.7,1.8,.8,.08,this.p.wood)};
+    if(target.kind==='flower-bench')return{target,bounds:{x:x-1.05,y:y-1.30,width:2.1,height:1.5},draw:()=>flowerArt(this.g,'bench',x,y)};
     if(target.kind==='fish')return{target,bounds:{x:20,y:4.5,width:12,height:14},clip:{x:target.x,y:target.y,radius:2.4},hitBounds:{x:target.x-.6,y:target.y-1.2,width:2.4,height:2.4},draw:()=>{this.lakeMask ||= lakeSilhouette(this.terrain);if(this.lakeMask)this.g.drawImage(this.lakeMask,20,4.5,12,14);}};
     return null;
   }
