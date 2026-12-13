@@ -1,8 +1,8 @@
 import * as THREE from './vendor/three.module.js';
-import { footprint, placementProblem, roomSize } from './model.mjs?v=east-road-20261213';
-import { contactMap } from './cottage-v5/daylight.mjs?v=east-road-20261213';
+import { footprint, placementProblem, roomSize } from './model.mjs?v=bouquet-display-1';
+import { contactMap } from './cottage-v5/daylight.mjs?v=bouquet-display-1';
 
-import { RotationHandle } from './rotation-handle.mjs?v=east-road-20261213';
+import { RotationHandle } from './rotation-handle.mjs?v=bouquet-display-1';
 
 const UP = new THREE.Vector3(0, 1, 0);
 

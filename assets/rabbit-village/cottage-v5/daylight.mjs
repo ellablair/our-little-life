@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import { footprint } from '../model.mjs?v=east-road-20261213';
+import { footprint } from '../model.mjs?v=bouquet-display-1';
 
 // An inexpensive HDR reflection probe. The two arched lights are on the
 // garden side (-Z). Three prefilters it once, so glossy highlights move

@@ -10,3 +10,5 @@ Artwork was generated for Rabbit Village using OpenAI ImageGen. The exterior gla
 | `items.webp` | `exec-6f3d2fe5-0b25-4bfc-b24e-f66acd7d0758.png` | Watercolor inventory art for two flowers, a bouquet, two fruits, two recipes and the seedling bed. |
 
 The scene backgrounds are 1,440 pixels wide. Tree and gate sprites were cropped from the original transparent sheet. The inventory sprites were isolated and centered in transparent 192-pixel cells. Runtime textures use WebP.
+
+The furnished cottage flower vase sprite, `bouquet-display.webp`, was generated for Rabbit Village with OpenAI ImageGen. The source `exec-ca1533bf-9f93-4144-bd50-a84647792a65.png` is retained locally. The transparent sprite was trimmed and bottom-centered in a 384 × 512 WebP. The 3D vase and stand are built with the cottage's existing geometry and material helpers.

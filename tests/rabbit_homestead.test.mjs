@@ -16,7 +16,7 @@ const build=(w,id,at=time)=>{w=act(w,'start-project',{project:id},at);go(w,proje
 test('the public gateway forwards the client format without forwarding an editing identity',async()=>{
   let forwarded;
   const env={RABBIT_HOME:{idFromName:name=>name,get:()=>({fetch:async request=>{forwarded=request;return Response.json({type:'world',world:newWorld()});}})}};
-  for(const app of [2,3,4,5,6]){
+  for(const app of [2,3,4,5,6,7]){
     const response=await homeRoute(new Request('https://service/rabbit-home/world?app='+app+'&actor='+E),env);
     assert.equal(response.status,200);assert.equal(new URL(forwarded.url).searchParams.get('app'),String(app));assert.equal(new URL(forwarded.url).searchParams.get('actor'),null);assert.equal(forwarded.headers.get('X-Home-Actor'),null);
   }

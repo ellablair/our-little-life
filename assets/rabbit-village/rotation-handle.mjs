@@ -1,4 +1,4 @@
-import { turnPlacement } from './arrangement.mjs?v=east-road-20261213';
+import { turnPlacement } from './arrangement.mjs?v=bouquet-display-1';
 
 // Recompute from the gesture's origin, so reversing a drag cannot accumulate
 // rounding drift for rectangular furniture on the integer floor grid.

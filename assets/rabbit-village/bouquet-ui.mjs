@@ -106,7 +106,7 @@ export function createBouquetWorkshop(send) {
   };
 }
 
-export function bouquetInbox(gifts, people, receive, pending, canReceive) {
+export function bouquetInbox(gifts, people, receive, pending, canReceive, display) {
   if (!gifts.length) return el('p', '这里还没有收到花束。');
   const list = el('ul', null, 'bouquet-inbox');
   list.setAttribute('aria-label', '收到的花束');
@@ -124,8 +124,13 @@ export function bouquetInbox(gifts, people, receive, pending, canReceive) {
       details.append(control(busy ? '正在收下…' : '收下花束', () => receive(gift.id), {
         enabled: canReceive && !busy, key: 'bouquet:' + gift.id, primary: true,
       }));
+    } else if (gift.furnitureId) {
+      details.append(el('span', '已摆在主屋', 'bouquet-opened'));
     } else {
       details.append(el('span', '已收下', 'bouquet-opened'));
+      if (display) details.append(control('摆到主屋', () => display(gift), {
+        enabled: canReceive, key: 'display-bouquet:' + gift.id, primary: true, icon: 'furniture',
+      }));
     }
     card.append(resourceIcon(bouquet), details);
     list.append(card);
