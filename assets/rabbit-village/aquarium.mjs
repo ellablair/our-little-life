@@ -1,5 +1,5 @@
-import { drawSwimmingFish } from './fish-art.mjs?v=swim-20261213';
-import { aquariumPoses } from './aquarium-motion.mjs';
+import { drawSwimmingFish } from './fish-art.mjs?v=turn-20261213';
+import { aquariumPoses } from './aquarium-motion.mjs?v=turn-20261213';
 
 // One illustrated 540 × 200 composition for the wall, first-person glass and the album.
 const W=540, H=200;
@@ -80,11 +80,23 @@ function pool(g,t){
   for(const x of [25,73,121,318,429,494,515])plants(g,x,184,.32+.13*Math.sin(x),t);
 }
 
+let volume,loading=false,unavailable=false,revision=0;
 function swimmers(g,ids,time,reduced){
-  for(const p of aquariumPoses(ids,time,reduced)){
+  // Load the existing 3D engine only when there is a fish to display.
+  if(ids.length&&!volume&&!loading&&!unavailable){
+    loading=true;
+    import('./aquarium-volume.mjs?v=turn-20261213').then(({createAquariumVolume})=>{
+      try{volume=createAquariumVolume(()=>revision++);revision++;}catch(error){unavailable=true;console.warn('Aquarium volume unavailable',error);}
+      loading=false;
+    }).catch(error=>{unavailable=true;loading=false;console.warn('Aquarium volume could not load',error);});
+  }
+  const poses=aquariumPoses(ids,time,reduced);
+  try{if(volume?.draw(g,poses,time,reduced))return;}
+  catch(error){volume?.dispose();volume=null;unavailable=true;revision++;console.warn('Aquarium volume could not render',error);}
+  for(const p of poses){
     g.save();g.translate(p.x,p.drawY);g.rotate(p.tilt);
     g.globalAlpha=.84+.16*p.depth;
-    drawSwimmingFish(g,p.id,true,0,0,p.width,p);
+    drawSwimmingFish(g,p.id,true,0,0,p.width,{...p,facing:p.facing<0?-1:1});
     g.restore();
   }
 }
@@ -124,8 +136,8 @@ export function aquariumSurface(scale=1){
   const g=canvas.getContext('2d');
   let previous='',last=-Infinity;
   return {canvas,update(ids=[],time=0,reduced=false){
-    const key=(reduced?'still:':'swim:')+ids.join(',');
-    if(previous===key&&(reduced||time-last<1000/24))return false;
+    const key=revision+':'+(reduced?'still:':'swim:')+ids.join(',');
+    if(previous===key&&(reduced||time>=last&&time-last<1000/24))return false;
     previous=key;last=time;
     drawAquarium(g,ids,time,reduced,0,0,canvas.width,canvas.height);
     return true;

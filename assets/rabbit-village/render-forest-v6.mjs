@@ -8,7 +8,7 @@ import {WORKBENCH,PROJECTS,upgrade,projectProgress} from './homestead.mjs?v=fish
 import {FarmEffects} from './farm-effects.mjs';
 import { COTTAGE, KITCHEN_BAY, furnitureBounds, compareDepth, occluders, playerBounds } from './scene-depth.mjs?v=arrange-20261213';
 import { furnitureView } from './furniture-views.mjs';
-import { aquariumSurface } from './aquarium.mjs?v=swim-20261213';
+import { aquariumSurface } from './aquarium.mjs?v=turn-20261213';
 import { HammerMotion, drawHammer, drawHammerImpact, squashPose } from './hammer-motion.mjs';
 import { CROP_COLUMNS, CROP_CELL, CROP_BASELINE, cropStage } from './crops-v1/frames.mjs';
 export function gamePalette() {
