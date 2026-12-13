@@ -6,7 +6,7 @@ import { WalkMotion } from './walk-motion.mjs?v=village-spaces-1';
 import { drawFish } from './fish-art.mjs';
 import { GatherEffects } from './gather-effects.mjs?v=east-road-20261213';
 import { FishingMotion } from './fishing-motion.mjs?v=arms-20261213';
-import { CROPS, FISH, PEOPLE, SITES, NODES, SHOP, BENCH, SEED_BED, SPRINKLERS, FURNITURE, roomSize, footprint } from './model.mjs?v=bouquet-display-1';
+import { CROPS, FISH, SITES, NODES, SHOP, BENCH, SEED_BED, SPRINKLERS, FURNITURE, roomSize, footprint } from './model.mjs?v=bouquet-display-1';
 import {WORKBENCH,upgrade,projectProgress,cropDuration} from './homestead.mjs?v=east-road-20261213';
 import {FarmEffects} from './farm-effects.mjs';
 import { COTTAGE, KITCHEN_BAY, furnitureBounds, compareDepth, occluders, playerBounds } from './scene-depth.mjs?v=bouquet-display-1';
@@ -259,20 +259,16 @@ export class WorldRenderer {
     actual.save();actual.beginPath();for(const item of front){const b=item.bounds;actual.rect(b.x,b.y,b.width,b.height);}actual.clip();actual.globalAlpha=.9;
     actual.drawImage(edge,left,top,3.2,3.2);actual.restore();
   }
-  names(players,actor) {
-    const g=this.g,p=this.p,scale=this.transform.scale;
+  overlapMarkers(players,actor) {
+    const g=this.g,p=this.p;
     for(const [id,player] of players){
-      let x=player.x;
-      const other=players.find(([otherId,q])=>otherId!==id&&Math.abs(q.x-player.x)<1.35&&Math.abs(q.y-player.y)<.8);
-      if(other){
-        const [otherId,partner]=other,left=player.x===partner.x?id<otherId:player.x<partner.x;
-        x=(player.x+partner.x)/2+(left?-.62:.62);
-      }
-      const size=Math.max(.25,11/scale);g.font=size+'px '+p.font;
-      const width=g.measureText(PEOPLE[id]).width+.28;
-      this.rect(x-width/2,player.y+.3,width,size+.15,.09,p.paper);
-      this.label(PEOPLE[id],x,player.y+.3+size+.015,size,id===actor?p.accent:p['wood-dark']);
-      if(other){g.strokeStyle=id===actor?p.accent:p['wood-dark'];g.lineWidth=.03;g.beginPath();g.ellipse(player.x,player.y+.13,.32,.12,0,0,Math.PI*2);g.stroke();}
+      const nearby=players.some(([otherId,other])=>otherId!==id&&Math.abs(other.x-player.x)<1.35&&Math.abs(other.y-player.y)<.8);
+      if(!nearby)continue;
+      g.strokeStyle=id===actor?p.accent:p['wood-dark'];
+      g.lineWidth=.03;
+      g.beginPath();
+      g.ellipse(player.x,player.y+.13,.32,.12,0,0,Math.PI*2);
+      g.stroke();
     }
   }
   scenic(world,w,h,time) {
@@ -712,7 +708,7 @@ export class WorldRenderer {
       const shape=this.interactionShape(world,this.interactionTarget,scene,serverTime);
       if(shape){this.interactionOutline ||= new InteractionOutline();this.interactionRect=this.interactionOutline.draw(this,shape,targetKey(this.interactionTarget)+':'+world.revision+':'+interactionArtRevision+':'+JSON.stringify(this.interactionTarget.item||null)+':'+(['plot','flower-bed'].includes(this.interactionTarget.kind)?Math.floor(serverTime/1000):0));}
     }
-    this.names(players,actor);
+    this.overlapMarkers(players,actor);
     if(arranging)this.placementOutline(placement);
     if(!inside&&!space){this.collectionFeedback(time);this.farmFeedback(time);this.fishing(fishing);}
     g.restore();

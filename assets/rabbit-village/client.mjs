@@ -5,12 +5,12 @@ import { FLOWER_CROPS, FLOWER_BEDS, FLOWER_BED_SIZE, FLOWER_BENCH, villageSpace 
 import { HouseTour, TOUR_ACTOR } from './house-tour.mjs?v=bouquet-display-1';
 import { createFishBook } from './fish-book.mjs?v=east-road-20261213';
 import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, SEED_BED, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, villageCollision, distance, footprint, placementProblem, sameFurniturePose, pushContact } from './model.mjs?v=glasshouse-1';
-import { WorldRenderer } from './render-forest-v6.mjs?v=forest-garden-restored-20261213';
+import { WorldRenderer } from './render-forest-v6.mjs?v=hide-nameplates-1';
 import { clearMovement, slideMovement } from './collision.mjs';
 import { walkingPath } from './pathfinding.mjs';
 import { nearbyTarget, worldTargets, promptIcon } from './proximity.mjs?v=bouquet-display-1';
 import { bouquetInbox, createBouquetWorkshop } from './bouquet-ui.mjs?v=glasshouse-1';
-import { createChat } from './chat-ui.mjs?v=bouquets-1';
+import { createChat } from './chat-ui.mjs?v=hide-nameplates-1';
 import { placeControl } from './control-position.mjs';
 import { icon } from './ui-icons.mjs?v=3d-arrange-20261213';
 import { fishingAim, onShore } from './fishing-qte.mjs?v=fishbook-20261212';
@@ -91,8 +91,8 @@ function renderIdentity(){
   $('village-bag').hidden=!userId;
   $('village-bag').disabled=!world;$('village-help-tool').disabled=!world;
   $('village-signin').hidden=Boolean(userId)||restoring;$('village-signout').hidden=!userId;$('village-takeover').hidden=!userId||controller||!connected;
-  $('village-connection').textContent=preview?(userId?PEOPLE[userId]+' · 本机预览存档':'本地访客预览'):restoring?'正在恢复登录…':!connected?(navigator.onLine?'正在重新连接…':'离线，操作已暂停'):controller?(pending.size?'正在保存…':PEOPLE[userId]+' 正在家园里'):userId?'另一个窗口正在操作':'访客观看中';
-  $('village-presence').textContent=online.length?online.map(id=>PEOPLE[id]).join(' 和 ')+' 在村里':'小兔们暂时在休息';
+  $('village-connection').textContent=preview?(userId?'本机预览存档':'本地访客预览'):restoring?'正在恢复登录…':!connected?(navigator.onLine?'正在重新连接…':'离线，操作已暂停'):controller?(pending.size?'正在保存…':'已登录家园'):userId?'另一个窗口正在操作':'访客观看中';
+  $('village-presence').textContent=online.length?online.length+' 只小兔在村里':'小兔们暂时在休息';
   if(tour.active&&!userId)$('village-connection').textContent='访客参观中 · 只读';
   renderMemes();chat.render(world,userId,connected,canPlay(),pending);renderContext();
 }
