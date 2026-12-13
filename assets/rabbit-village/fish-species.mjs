@@ -1,5 +1,9 @@
 // Roll a species on cast. Roll the special colour only after a successful reel.
 export const RARE_CHANCE = 1 / 8;
+export const RARE_BONUS_CHANCE = 1 / 4;
+export const RARE_BONUS_USES = 6;
+export const RARE_BONUS_LIMIT = 12;
+export const rareChance = world => world.progress?.rareFishCatches>0 ? RARE_BONUS_CHANCE : RARE_CHANCE;
 export const FISH = {
   minnow:    {name:'小银鱼', rareName:'月光银鱼',   rarity:'常见', weight:25, difficulty:1, sweep:1700, width:.26, sell:4},
   crucian:   {name:'鲫鱼',   rareName:'樱花鲫',     rarity:'常见', weight:18, difficulty:1, sweep:1600, width:.24, sell:6},
@@ -24,6 +28,9 @@ export function rollSpecies(random) {
 // Old saves have a shared inventory and at most the last reel for each player.
 // Record only what those fields prove. Never infer an owner or a date from a stack.
 export function migrateFishing(world) {
+  world.progress.rareFishCatches ??= 0;
+  if(!Number.isSafeInteger(world.progress.rareFishCatches)||world.progress.rareFishCatches<0||world.progress.rareFishCatches>RARE_BONUS_LIMIT)throw new Error('Invalid fishing bonus save');
+  if(world.progress.rareFishCatches>0||world.inventory['meal:starsoup']>0)world.progress.fishingCuisineStarted=true;
   if (world.fishBook == null) {
     world.fishBook = {};
     for (const id of Object.keys(FISH)) {
@@ -46,7 +53,9 @@ export function recordCatch(world, actor, reel, now, random) {
   const id = reel.fish;
   const entry = world.fishBook[id] ??= {};
   const record = entry[actor] ??= {count:0, rare:0, firstAt:now};
-  reel.rare = random() < RARE_CHANCE;
+  reel.rareChance = rareChance(world);
+  reel.rare = random() < reel.rareChance;
+  if(world.progress.rareFishCatches>0)world.progress.rareFishCatches--;
   record.count++;
   if (reel.rare) record.rare++;
   const key = (reel.rare ? 'rare:' : 'fish:') + id;

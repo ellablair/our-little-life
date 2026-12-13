@@ -1,8 +1,8 @@
-import { FISH, RARE_CHANCE } from './fish-species.mjs';
+import { FISH, RARE_CHANCE, rareChance } from './fish-species.mjs?v=soup-20261213';
 import { drawFish } from './fish-art.mjs';
 import { aquariumSurface } from './aquarium.mjs?v=turn-20261213';
 import { icon } from './ui-icons.mjs?v=fishbook-20261212';
-import { el, control } from './pocket-ui.mjs?v=fishbook-20261212';
+import { el, control } from './pocket-ui.mjs?v=soup-20261213';
 import { PEOPLE } from './model.mjs?v=fishbook-20261212';
 
 const ids = Object.keys(FISH);
@@ -27,7 +27,7 @@ function fisher(name,record) {
   return row;
 }
 
-function fishDetail(id,rare,entry,choose) {
+function fishDetail(id,rare,entry,choose,chance=RARE_CHANCE) {
   const def=FISH[id],detail=el('section',null,'specimen-page');
   const head=el('div',null,'specimen-title');
   head.append(el('h3',rare?def.rareName:def.name),el('span',def.rarity));
@@ -42,7 +42,7 @@ function fishDetail(id,rare,entry,choose) {
   const rating=el('span','难度','fish-difficulty');
   rating.setAttribute('aria-label','钓鱼难度 '+def.difficulty+' / 5');
   for(let i=1;i<=5;i++)rating.append(el('i',null,i<=def.difficulty?'filled':''));
-  info.append(rating,el('span','出没 '+def.weight+'%'),el('span','稀有款 '+RARE_CHANCE*100+'%'));
+  info.append(rating,el('span','出没 '+def.weight+'%'),el('span','稀有款 '+chance*100+'%'));
   const records=el('div',null,'anglers');
   for(const [actor,name] of people)records.append(fisher(name,entry?.[actor]));
   detail.append(picture,head,forms,info,records);
@@ -116,6 +116,7 @@ export function createFishBook(){
       const swap=control(tank?'鱼类图鉴':'水族箱',()=>{selected=id;change(tank?'fishbook':'aquarium');},{key:'fish:swap'});
       swap.prepend(icon(tank?'fishbook':'aquarium'));top.append(score,swap);
       root.append(el('h2',tank?'水族箱':'鱼类图鉴'),top);
+      if(world.progress?.rareFishCatches)root.append(el('p','稀有鱼加成 · 剩余 '+world.progress.rareFishCatches+' 次成功钓获 · 稀有款 25%（原 12.5%），空竿不消耗。','legacy-catch'));
       const body=el('div',null,'fish-spread');
       const select=key=>{selected=key;refresh();};
       const grid=gallery({id,select,tank,book,aquarium,inventory});
@@ -126,7 +127,7 @@ export function createFishBook(){
         surface.update(aquarium,performance.now(),reduced);
         body.append(surface.canvas,grid,tankControls({id,inventory,aquarium,inside,built:world.house.level>0,canPlay,send,travel,busy}));
       }else{
-        body.append(grid,fishDetail(id,rare,book[id],special=>{selected=id;rare=special;refresh();}));
+        body.append(grid,fishDetail(id,rare,book[id],special=>{selected=id;rare=special;refresh();},rareChance(world)));
       }
       root.append(body);
       return root;

@@ -1,7 +1,7 @@
 import { icon } from './ui-icons.mjs?v=fishbook-20261212';
-import { CROPS, RECIPES, PROJECTS, WORKBENCH, farmRank, rankThreshold, upgrade, itemName, salePrice, affordable, projectQuote, projectProgress, projectTarget } from './homestead.mjs?v=harvest-bonus-20261213';
-import { el, control, uiState, collection, overview, costs, hero, metric, harvestBonus, quantity, notice } from './pocket-ui.mjs?v=harvest-bonus-20261213';
-import { itemArt, menuIcon } from './item-icons.mjs?v=fishbook-20261212';
+import { CROPS, RECIPES, PROJECTS, WORKBENCH, farmRank, rankThreshold, upgrade, itemName, salePrice, affordable, projectQuote, projectProgress, projectTarget, mealBonusName, mealBonusUses, canEatMeal, mealDescription } from './homestead.mjs?v=soup-20261213';
+import { el, control, uiState, collection, overview, costs, hero, metric, harvestBonus, fishingBonus, quantity, notice } from './pocket-ui.mjs?v=soup-20261213';
+import { itemArt, menuIcon } from './item-icons.mjs?v=soup-20261213';
 
 export const growText=crop=>(crop.minutes<1?Math.round(crop.minutes*60)+' 秒':crop.minutes+' 分钟')+(crop.repeat?'，连采 '+(crop.repeat+1)+' 轮':'');
 const actions=(...nodes)=>{const n=el('div',null,'pocket-actions');n.append(...nodes);return n;};
@@ -10,7 +10,7 @@ const hintTitle=text=>el('h4',text,'pocket-section-title');
 const multiple=(cost,n)=>Object.fromEntries(Object.entries(cost).map(([key,value])=>[key,value*n]));
 const root=()=>el('div',null,'pocket-content');
 const available=(world,key)=>key==='coins'?world.coins:world.inventory[key]||0;
-const recipeHint=(id,recipe)=>recipe.servings?'收获加成 '+recipe.servings+' 次，两人共享。每次收菜多得 1 份。':id==='compost'?'用于生长中的作物：时间减少 25%，收获多 1 份。':recipe.output.startsWith('furniture:')?'制作后收进背包，可在小屋摆放。':'建造家园的基础材料。';
+const recipeHint=(id,recipe)=>recipe.servings?mealDescription(recipe):id==='compost'?'用于生长中的作物：时间减少 25%，收获多 1 份。':recipe.output.startsWith('furniture:')?'制作后收进背包，可在小屋摆放。':'建造家园的基础材料。';
 const classify=key=>key.startsWith('seed:')?'seeds':key.startsWith('furniture:')?'furniture':key.startsWith('meal:')?'meals':/^(crop|fish|rare):/.test(key)?'harvest':'materials';
 export { uiState };
 
@@ -123,10 +123,10 @@ export function bagPanel({world,canPlay,state,refresh,section,change,furniture,p
   }else if(kind==='rare'){
    if(fishGuide)n.append(control('查看水族箱',()=>fishGuide(id,true,true),{key:'bag:tank:'+id,primary:true}));
   }else if(kind==='meal'){
-   const charges=world.progress.mealHarvests||0;n.append(harvestBonus(charges));
-   const ready=upgrade(world,'kitchen')>0&&charges<12;
-   if(!ready)n.append(notice(charges>=12?'先消耗一些收获加成次数，再食用下一份料理。':'先合建小厨房。'));
-   n.append(control('食用 · 收获加成 +'+recipe.servings+' 次',()=>send('eat',{meal:id}),{enabled:canPlay&&ready,key:'bag:eat:'+id,icon:'meals',primary:true}));
+   const charges=mealBonusUses(world,recipe),fishing=recipe.effect==='rare-fish';n.append((fishing?fishingBonus:harvestBonus)(charges));
+   const ready=canEatMeal(world,recipe);
+   if(!ready)n.append(notice(!upgrade(world,'kitchen')?'先合建小厨房。':fishing?'稀有鱼加成最多保留 12 次，先钓几条鱼再食用。':'先消耗一些收获加成次数，再食用下一份料理。'));
+   n.append(control('食用 · '+mealBonusName(recipe)+' +'+recipe.servings+' 次',()=>send('eat',{meal:id}),{enabled:canPlay&&ready,key:'bag:eat:'+id,icon:'meals',primary:true}));
   }else if(kind==='furniture'){
    const f=furniture[id];n.append(metric('home','占地',f.w+' × '+f.h));
    n.append(control(inside?'摆放家具':'去小屋摆放',()=>inside?place(id):travel('home'),{enabled:canPlay,key:'bag:place:'+id,icon:'furniture',primary:true}));

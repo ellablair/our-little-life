@@ -58,6 +58,10 @@ function flatItemArt(key){
  return svg;
 }
 export function itemArt(key){
+ if(key==='meal:starsoup'){
+  const image=document.createElement('img');image.src=new URL('./meals-v1/starsoup.svg',import.meta.url).href;
+  image.alt='';image.setAttribute('aria-hidden','true');image.className='pocket-art';image.dataset.iconKey=key;return image;
+ }
  if(key==='coins')return coinImage('pocket-art');
  const [kind,id]=key.split(':');
  if((kind==='fish'||kind==='rare')&&FISH_ART_IDS.includes(id)){

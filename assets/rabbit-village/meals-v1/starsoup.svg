@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+  <metadata>Original vector illustration for Ours. Star-scale corn soup. No external assets.</metadata>
+  <defs>
+    <linearGradient id="bowl" x2="0.2" y2="1"><stop stop-color="#fff6de"/><stop offset=".6" stop-color="#ecd7ad"/><stop offset="1" stop-color="#c89c71"/></linearGradient>
+    <radialGradient id="soup" cx=".4" cy=".3"><stop stop-color="#fff0b1"/><stop offset=".72" stop-color="#edc66e"/><stop offset="1" stop-color="#cb8e49"/></radialGradient>
+    <linearGradient id="fish" x2=".3" y2="1"><stop stop-color="#fff7d6"/><stop offset="1" stop-color="#dfb66f"/></linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <ellipse cx="164" cy="262" rx="99" ry="12" fill="#795b40" opacity=".15" filter="url(#soft)"/>
+  <g fill="none" stroke="#bda98a" stroke-width="6" stroke-linecap="round" opacity=".7">
+    <path d="M113 80q-13-16 0-30t-2-27M154 77q-14-15 0-29t-1-29M197 83q13-17 0-31t2-26"/>
+  </g>
+  <g stroke="#806046" stroke-width="4" stroke-linejoin="round">
+    <path d="M54 145q-29-9-28 11 2 23 42 22M263 145q28-9 30 11-2 23-40 22" fill="#dcb886"/>
+    <path d="M48 132q7 112 109 120 108-4 115-119Z" fill="url(#bowl)"/>
+    <path d="M81 180q20 48 69 52" fill="none" stroke="#fff9e7" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="160" cy="132" rx="113" ry="54" fill="#fff1d0"/>
+    <ellipse cx="160" cy="133" rx="101" ry="44" fill="url(#soup)" stroke="#b58348" stroke-width="3"/>
+  </g>
+  <path d="M83 128q10-22 45-23m73 58q29-4 41-18" fill="none" stroke="#fff2bc" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#ffe39a" stroke="#c6994c" stroke-width="2">
+    <path d="M91 139q-8-13 2-15t13 9q-1 10-15 6ZM119 154q-3-13 8-12 12 4 5 13-9 6-13-1ZM211 117q-5-12 7-13 12 3 5 13-8 7-12 0ZM221 142q-3-13 7-11 12 3 5 13-9 5-12-2ZM74 118q-2-9 7-9 9 3 3 10Z"/>
+  </g>
+  <g transform="translate(149 133) rotate(-13)" stroke="#927148" stroke-width="2.6" stroke-linejoin="round">
+    <path d="M-30 0q27-32 64-1-33 32-64 1l-22 16 2-31Z" fill="url(#fish)"/>
+    <path d="m-4-15 10-8 8 10m-18 25 8 7 7-9" fill="#f4d58f"/>
+    <path d="M13-10q-8 11 1 21M-23-1q6-8 11-8m-7 15 9 3" fill="none" stroke="#d5b177" stroke-width="2"/>
+    <circle cx="23" cy="-2" r="2.8" fill="#594334" stroke="none"/>
+  </g>
+  <g fill="#8eaa68" stroke="#617a49" stroke-width="2">
+    <path d="M178 159q5-24 29-18-8 23-29 18ZM173 158q-23-2-21-18 24-2 21 18Z"/>
+  </g>
+  <path d="m147 204 9 2 6-9 3 11 10 2-8 7 1 11-10-5-10 5 2-12-8-6Z" fill="#e2b65b" stroke="#ac813d" stroke-width="2"/>
+  <g fill="#ffedb8" stroke="#b98a42" stroke-width="2">
+    <path d="m247 65 5 13 13 4-13 4-5 13-4-13-13-4 13-4Z"/>
+    <path d="m76 64 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/>
+  </g>
+</svg>

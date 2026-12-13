@@ -1,0 +1,12 @@
+{
+  "starsoup": {
+    "file": "starsoup.svg",
+    "source": "Original code-authored vector illustration for Ours",
+    "license": "Original project artwork, no third-party assets",
+    "width": 320,
+    "height": 320,
+    "transparent_background": true,
+    "technical_checks_passed": true,
+    "validation": "XML parsed, 320 by 320 viewBox, transparent and self-contained, 2783 bytes, inspected in desktop and 390px mobile game menus"
+  }
+}

@@ -1,7 +1,7 @@
 import { PEOPLE, migrateWorld, newWorld, publicWorld, applyCommand, movePlayer, repairPlayerPositions, leaveBench } from '../assets/rabbit-village/model.mjs';
 import { swingHammer } from '../assets/rabbit-village/hammer.mjs';
 
-const clientVersion = url => url.searchParams.get('app')==='3' ? 3 : url.searchParams.get('app')==='2' ? 2 : 1;
+const clientVersion = url => ['2','3','4'].includes(url.searchParams.get('app')) ? Number(url.searchParams.get('app')) : 1;
 const refreshMessage = '家园有新玩法啦，请刷新页面。登录和共享进度都会保留。';
 
 export class RabbitHome {
@@ -27,7 +27,7 @@ export class RabbitHome {
   snapshot(actor = null) { return { type: 'world', world: publicWorld(this.world, actor), online: this.presence(), serverTime: Date.now() }; }
   needsUpdate(version) {
     // Legacy clients only know three timing profiles and cannot render a new species.
-    return (version < 2 && this.world.progress.started) || (version < 3 && this.world.progress.fishingStarted);
+    return (version < 2 && this.world.progress.started) || (version < 3 && this.world.progress.fishingStarted) || (version < 4 && this.world.progress.fishingCuisineStarted);
   }
   broadcastWorld() {
     for (const ws of this.ctx.getWebSockets()) {
