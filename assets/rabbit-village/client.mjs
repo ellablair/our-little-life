@@ -808,9 +808,7 @@ canvas.addEventListener('pointerup',e=>{
   if(canPlay()&&currentTarget()?.kind==='fish'&&renderer.waterAt(point)){use(currentTarget());return;}
   const kitchen=me()?.zone==='inside'?kitchenStation(world):null,w=roomSize(world).w;
   const tappedKitchen=kitchen&&point.x>=w-.15&&point.x<=w+KITCHEN_BAY.width+.12&&point.y>=KITCHEN_BAY.start&&point.y<=KITCHEN_BAY.end;
-  const [nearest]=targets().sort((a,b)=>distance(a,point)-distance(b,point));
-  const tappedEntrance=targets().find(t=>t.kind==='space-entry'&&Math.abs(point.x-t.x)<1.62&&point.y>=t.y-3&&point.y<t.y+.64);
-  const target=tappedKitchen?kitchen:renderer.targetAt(point)||tappedEntrance||(nearest&&distance(nearest,point)<2?nearest:null);
+  const target=tappedKitchen?kitchen:renderer.targetAt(point);
   if(!userId&&target?.kind==='space-entry'){startTour(target.space);return;}
   if(canPlay()){if(target)interactWith(target);else{interactionQueue.cancel();routeTo(point);}}
   else if(target)selected=target;
