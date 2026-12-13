@@ -59,3 +59,10 @@ Inside the cottage, **3D 第一视角 → 调整家具** enables picking and dra
 **调整视角** enables press-drag look without requesting pointer lock. **继续摆放** returns to furniture dragging. Right-button dragging also looks around while editing. Movement and nearby gameplay actions pause during editing. Escape cancels the current preview; with no preview it leaves editing. The existing cottage list and bag can also open a 3D placement preview without returning to 2D.
 
 The renderer owns the preview, cloned materials and temporary contact shadow. It restores the original furnishing on cancel and releases preview resources before a room rebuild or view disposal. World data changes only after the existing explicit `place` or compare-and-set `rearrange` confirmation. Auth, storage, the command protocol and the Worker deployment are unchanged.
+
+
+### Draggable rotation grip, December 13, 2026
+
+Selecting furniture in 3D now shows a 52px rotation grip projected beside the furnishing. Drag it left or right to change orientation in 90-degree steps; the caption and accessible slider value show the current angle. The grip stays at its starting screen position during a drag and avoids the HUD and placement toolbar. It hides while looking around, moving furniture, opening a modal or saving.
+
+Rotation is recomputed from the gesture origin to prevent integer-grid drift when reversing or completing a full turn. Pointer cancellation and focus loss restore that gesture's starting pose. Left/right arrows, Home/End, Enter/Space and the existing rotation button provide alternatives. All changes remain local previews until the existing confirmation action, with unchanged shared-save validation and stale-edit rejection.

@@ -213,7 +213,7 @@ function routeTo(target){
   renderPanel(true);canvas.focus({preventScroll:true});
 }
 function backgroundInert(active){
-  for(const element of stage.querySelectorAll('.village-hud,.village-chat,.village-chat-toggle,.village-touch,.village-prompt,.village-placement,canvas,#village-three'))element.inert=active;
+  for(const element of stage.querySelectorAll('.village-hud,.village-chat,.village-chat-toggle,.village-touch,.village-prompt,.village-placement,.village-rotation-handle,canvas,#village-three'))element.inert=active;
   const outside=active||stage.classList.contains('village-focus');
   for(const element of document.body.children)if(!element.contains(stage))element.inert=outside;
   for(const element of page.children)if(!element.contains(stage))element.inert=outside;
@@ -307,7 +307,7 @@ function renderPanel(force=false){
         changeView('kitchen');
       }}));
   }else if(tab==='help'){
-    append(node('h2','家园小手册'),growthPanel(world),node('p','菜园旁的工具台可以合建、制作和查看作物图鉴；种子铺会不断收到新订单。小萝卜半分钟长成，草莓可以连采三轮。堆肥让一轮作物长得更快、多收一份；走近屋里的炉灶就能做便当，也可以和搭档一起接单出餐。食用料理可获得收获加成，每次收菜多得 1 份，剩余次数由两个人共享，收菜时消耗，不按时间减少。'),node('p','轻点地图走过去，或用方向键 / WASD 移动。靠近木头、石头，或需要浇水、可以收获的菜地时，会显示「E」。按 E 或轻点「E」即可执行对应操作。木头和石头采集后提示会收起，材料补充完成后会再次出现。走近湖岸和小屋，会出现对应的互动图标。'),node('p','湖边抛竿后，等红白鱼漂进入亮框，按 E 或点「收竿」。鱼漂会往返一次，每竿只能按一次。背包里的鱼类图鉴会分别记录两个人的渔获。每种鱼都有稀有款，进小屋后可以放入水族箱，每种展示一条。食用星鳞玉米浓汤可提高接下来 6 次成功钓获的稀有款概率，两人共享次数，空竿不消耗。'),node('p','播种后浇一次水，离开也会继续长大。鱼和蔬菜可以在种子铺换兔兔币。背包随时可以打开。小屋里轻点家具就能调整位置和朝向，用箭头微调、旋转后确认摆放，切到 3D 后点「调整家具」也能直接拖动，点「调整视角」可拖动查看四周。'),node('p','按 E 互动、B 打开背包、Enter 开始聊天。输入消息时，小兔会停下；Escape 回到游戏。'),node('p','相碰时按住方向键可以推对方。在 2D 画面里走近对方，按 F 或点「挥木锤」。被锤成兔饼后，小兔会自己弹回原样。'),node('p','只有 Ella 和 Blair 可以操作家园、发送消息。文字消息只对你们两人可见，最近 40 条会保留。进度保存在共享家园，重新打开会自动恢复登录。'));
+    append(node('h2','家园小手册'),growthPanel(world),node('p','菜园旁的工具台可以合建、制作和查看作物图鉴；种子铺会不断收到新订单。小萝卜半分钟长成，草莓可以连采三轮。堆肥让一轮作物长得更快、多收一份；走近屋里的炉灶就能做便当，也可以和搭档一起接单出餐。食用料理可获得收获加成，每次收菜多得 1 份，剩余次数由两个人共享，收菜时消耗，不按时间减少。'),node('p','轻点地图走过去，或用方向键 / WASD 移动。靠近木头、石头，或需要浇水、可以收获的菜地时，会显示「E」。按 E 或轻点「E」即可执行对应操作。木头和石头采集后提示会收起，材料补充完成后会再次出现。走近湖岸和小屋，会出现对应的互动图标。'),node('p','湖边抛竿后，等红白鱼漂进入亮框，按 E 或点「收竿」。鱼漂会往返一次，每竿只能按一次。背包里的鱼类图鉴会分别记录两个人的渔获。每种鱼都有稀有款，进小屋后可以放入水族箱，每种展示一条。食用星鳞玉米浓汤可提高接下来 6 次成功钓获的稀有款概率，两人共享次数，空竿不消耗。'),node('p','播种后浇一次水，离开也会继续长大。鱼和蔬菜可以在种子铺换兔兔币。背包随时可以打开。小屋里轻点家具就能调整位置和朝向，用箭头微调、旋转后确认摆放，切到 3D 后点「调整家具」也能直接拖动家具，左右拖动家具旁的圆柄即可旋转；点「调整视角」可拖动查看四周。'),node('p','按 E 互动、B 打开背包、Enter 开始聊天。输入消息时，小兔会停下；Escape 回到游戏。'),node('p','相碰时按住方向键可以推对方。在 2D 画面里走近对方，按 F 或点「挥木锤」。被锤成兔饼后，小兔会自己弹回原样。'),node('p','只有 Ella 和 Blair 可以操作家园、发送消息。文字消息只对你们两人可见，最近 40 条会保留。进度保存在共享家园，重新打开会自动恢复登录。'));
   }else if(tab==='bag'){
     append(bagPanel({...homesteadOptions,fishGuide:world.fishBook?(id,rare,tank)=>{if(id)fishBook.select(id,rare);changeView(tank?'aquarium':'fishbook');}:null,state:bagState,refresh:()=>renderPanel(true),section:bagSection,change:value=>{bagSection=value;renderPanel(true);},furniture:FURNITURE,preferredSeed:selectedSeed,
       chooseSeed:id=>{selectedSeed=id;try{localStorage.setItem('ours-village-preferred-seed',id);}catch{}renderPanel(true);},inside:player?.zone==='inside',
@@ -345,6 +345,12 @@ function renderPanel(force=false){
   if(focused?.key){const control=[...panel.querySelectorAll('[data-focus-key]')].find(n=>n.dataset.focusKey===focused.key&&!n.disabled)||panel.querySelector('.pocket-tile[aria-pressed=true]');(control||$('village-sheet-close')).focus({preventScroll:true});if(control?.dataset.itemKey){const area=control.closest('.pocket-grid-scroll'),box=control.getBoundingClientRect(),bounds=area?.getBoundingClientRect();if(bounds){if(box.top<bounds.top+4)area.scrollTop-=bounds.top+4-box.top;else if(box.bottom>bounds.bottom-4)area.scrollTop+=box.bottom-bounds.bottom+4;}}}
   else if(focused){const group=focused.type==='entry'?[...panel.querySelectorAll('.homestead-entry')].find(n=>n.querySelector('h3')?.textContent===focused.group):focused.type==='row'?[...panel.querySelectorAll('.village-item')].find(n=>n.querySelector('span')?.textContent===focused.group):panel;const control=[...(group?.querySelectorAll('button')||[])].find(b=>b.textContent===focused.text&&!b.disabled);(control||$('village-sheet-close')).focus({preventScroll:true});}
 }
+function rotationHandleBounds(){
+  const box=$('village-three').getBoundingClientRect();
+  const hud=stage.querySelector('.village-hud').getBoundingClientRect();
+  const toolbar=$('village-placement').getBoundingClientRect();
+  return {top:Math.max(48,hud.bottom-box.top+48),bottom:toolbar.top-box.top-48};
+}
 function stop3D(message){view3d?.dispose();view3d=null;renderPlacement();$('village-three').hidden=true;canvas.hidden=false;labelButton($('village-view'),'3D 第一视角','house');$('village-controls').textContent=tour.active?'只读参观 · WASD / 方向键或摇杆移动视角 · 可切换 3D':'方向键 / WASD 移动，E 互动；点击地图选择物品。访客可以拖动地图观看。';if(message)tell(message,true);}
 $('village-tour').addEventListener('click',()=>{
   if(userId||!world)return;
@@ -359,7 +365,7 @@ function leaveTour(){
   renderIdentity();renderPanel(true);
   tell('已回到院子，可以继续拖动地图观看。');focusGame();
 }
-$('village-view').addEventListener('click',async()=>{if(view3d){stop3D();return;}if(modeLoading||placement||viewPlayer()?.zone!=='inside')return;const actor=viewActor();modeLoading=true;$('village-view').disabled=true;$('village-view').setAttribute('aria-busy','true');try{const [{InteriorView},{InteriorArrangement}]=await Promise.all([import('./interior-forest-v5.mjs?v=3d-arrange-20261213'),import('./interior-arrangement.mjs')]);if(viewPlayer()?.zone!=='inside'||viewActor()!==actor)return;view3d=new InteriorView($('village-three'),stop3D);view3d.yaw=viewPlayer().heading;if(canPlay())view3d.arrangement=new InteriorArrangement(view3d,{world:()=>world,draft:()=>placement,canEdit:()=>canPlay()&&sheet.hidden,select:saved=>startPlacement(saved.item,saved,false),changed:renderPlacement});canvas.hidden=true;$('village-three').hidden=false;labelButton($('village-view'),'返回 2D','house');$('village-controls').textContent='WASD 移动；触控板按住拖动或点击后移动指针看四周；Esc 释放指针。手机拖动画面看四周。';view3d.renderer.domElement.focus({preventScroll:true});}catch{stop3D('这台设备暂时不能打开 3D，仍可继续玩 2D。');}finally{modeLoading=false;$('village-view').disabled=false;$('village-view').removeAttribute('aria-busy');renderContext();}});
+$('village-view').addEventListener('click',async()=>{if(view3d){stop3D();return;}if(modeLoading||placement||viewPlayer()?.zone!=='inside')return;const actor=viewActor();modeLoading=true;$('village-view').disabled=true;$('village-view').setAttribute('aria-busy','true');try{const [{InteriorView},{InteriorArrangement}]=await Promise.all([import('./interior-forest-v5.mjs?v=rotation-grip-20261213'),import('./interior-arrangement.mjs?v=rotation-grip-20261213')]);if(viewPlayer()?.zone!=='inside'||viewActor()!==actor)return;view3d=new InteriorView($('village-three'),stop3D);view3d.yaw=viewPlayer().heading;if(canPlay())view3d.arrangement=new InteriorArrangement(view3d,{world:()=>world,draft:()=>placement,handle:$('village-rotation-handle'),handleBounds:rotationHandleBounds,canEdit:()=>canPlay()&&sheet.hidden,select:saved=>startPlacement(saved.item,saved,false),changed:renderPlacement});canvas.hidden=true;$('village-three').hidden=false;labelButton($('village-view'),'返回 2D','house');$('village-controls').textContent='WASD 移动；触控板按住拖动或点击后移动指针看四周；Esc 释放指针。手机拖动画面看四周。';view3d.renderer.domElement.focus({preventScroll:true});}catch{stop3D('这台设备暂时不能打开 3D，仍可继续玩 2D。');}finally{modeLoading=false;$('village-view').disabled=false;$('village-view').removeAttribute('aria-busy');renderContext();}});
 const stage=page.querySelector('.village-stage');
 let focusReturn;
 function focusMode(active){
@@ -511,7 +517,7 @@ function renderPlacement(){
   const problem=placementProblem(world,placement,placement.id);
   toolbar.dataset.valid=String(!problem);
   $('village-placement-name').textContent=FURNITURE[placement.item].name+' · '+(['朝下','朝右','朝上','朝左'][placement.rotation]);
-  const hint=view3d?(looking?'拖动画面看四周，再点「继续摆放」':(stage.clientWidth<601?'拖动家具或点地板 · 箭头微调位置':'拖动家具或点地板 · 箭头微调 · R 旋转')):stage.clientWidth<601?'拖动或点地板选位置，用箭头微调':'拖动或点地板选位置 · 方向键微调 · R 旋转';
+  const hint=view3d?(looking?'拖动画面看四周，再点「继续摆放」':(stage.clientWidth<601?'拖动家具移动 · 拖动圆柄旋转':'拖动家具移动 · 拖动圆柄旋转 · R 旋转')):stage.clientWidth<601?'拖动或点地板选位置，用箭头微调':'拖动或点地板选位置 · 方向键微调 · R 旋转';
   $('village-placement-hint').textContent=placement.pending?'正在保存…':problem||hint;
   $('village-confirm-place').disabled=!canPlay()||Boolean(problem)||Boolean(placement.pending)||Boolean(placement.id&&sameFurniturePose(placement,placement.expected));
   for(const b of toolbar.querySelectorAll('button:not(#village-confirm-place)'))b.disabled=Boolean(placement.pending);
@@ -533,6 +539,7 @@ function confirmPlacement(){
   if(request)placement.pending=request;
   renderPlacement();focusGame();
 }
+$('village-rotation-grip').append(icon('rotate'));
 for(const [id,label,kind] of [['village-rotate','旋转','rotate'],['village-cancel-place','取消','close'],['village-confirm-place','确认摆放','check']])labelButton($(id),label,kind);
 for(const b of $('village-placement').querySelectorAll('[data-nudge]')){
   const [dx,dy]=b.dataset.nudge.split(',').map(Number);

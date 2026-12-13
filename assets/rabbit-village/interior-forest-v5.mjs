@@ -284,5 +284,6 @@ export class InteriorView extends PreviousInterior {
     this.partnerInside=together;
     this.arrangement?.sync();
     super.draw(world,actor,time);
+    this.arrangement?.updateHandle();
   }
 }
