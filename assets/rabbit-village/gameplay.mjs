@@ -45,7 +45,8 @@ export function destination(world, actor, intent, time = Date.now()) {
 }
 const seconds = ms => Math.max(0, Math.ceil(ms / 1000));
 const duration = ms => { const n = seconds(ms); return n >= 60 ? Math.floor(n / 60) + ' 分 ' + n % 60 + ' 秒' : n + ' 秒'; };
-export const interactionRange = kind => ({ kitchen: KITCHEN_RANGE, aquarium: 2.5, fish: 1.6, site: 4, house: 2.1, bench: 3.3, node: 2.6, shop: 2.6, workbench:2.8, 'space-entry': SPACE_ENTRY_RANGE, 'space-plant': SPACE_ACTIVITY_RANGE, 'flower-bench': SPACE_ACTIVITY_RANGE })[kind] || 2.2;
+// Leave one position-update interval so an immediately pressed E is also in range on the server.
+export const interactionRange = kind => ({ kitchen: KITCHEN_RANGE, aquarium: 2.5, fish: 1.6, site: 4, house: 2.1, bench: 3.3, node: 2.6, shop: 2.6, workbench:2.8, 'space-entry': SPACE_ENTRY_RANGE - .33, 'space-plant': SPACE_ACTIVITY_RANGE - .33, 'flower-bench': SPACE_ACTIVITY_RANGE - .33 })[kind] || 2.2;
 export function primaryInteraction(world, actor, target, time = Date.now(), preferredCrop=null) {
   const player = world?.players[actor];
   const result = { label: '互动', hint: '轻点地图上的物品，或选一个想去的地方。', enabled: false, phase: 'idle' };
