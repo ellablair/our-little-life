@@ -117,7 +117,7 @@ export function bagPanel({world,canPlay,state,refresh,section,change,furniture,p
  }
  return collection({id:'bag',title:'我们的背包',world,categories:[['all','全部'],['seeds','种子'],['harvest','收获'],['materials','材料'],['meals','料理'],['furniture','家具']],section,change,items,state,refresh,footer,detail:item=>{
   const n=root(),[kind,id]=item.key.split(':'),recipe=RECIPES[id];
-  let description=kind==='rare'?'稀有款 · 只供收藏，可以放入小屋水族箱。':kind==='seed'?(Object.hasOwn(CROPS,id)?'浇水后开始生长，成熟后一直等你来收。':'带去花艺小屋，在空花圃播种。'):kind==='furniture'?'两个人的小屋，慢慢摆成喜欢的样子。':kind==='meal'?recipeHint(id,recipe):kind==='fruit'?'果园采下的水果，可以用来制作拼盘和果酱。':kind==='flower'?(id==='bouquet'?'两种鲜花扎成的花束，可以在种子铺出售。':'可以带到花艺工作台扎花束。'):kind==='crop'||kind==='fish'?'可以出售或交付订单，部分食材还能用来烹饪。':item.key==='supply:compost'?recipeHint('compost',RECIPES.compost):'合建和制作时，会从共享背包中取用。';
+  let description=kind==='rare'?'稀有款 · 只供收藏，可以放入小屋水族箱。':kind==='seed'?(Object.hasOwn(CROPS,id)?'浇水后开始生长，成熟后一直等你来收。':'带去花艺小屋，在空花圃播种。'):kind==='furniture'?'两个人的小屋，慢慢摆成喜欢的样子。':kind==='meal'?recipeHint(id,recipe):kind==='fruit'?'果园采下的水果，可以用来制作拼盘和果酱。':kind==='flower'?(id==='bouquet'?'可以带到花艺工作台写留言送给对方，也可以在种子铺出售。':'可以带到花艺工作台扎花束。'):kind==='crop'||kind==='fish'?'可以出售或交付订单，部分食材还能用来烹饪。':item.key==='supply:compost'?recipeHint('compost',RECIPES.compost):'合建和制作时，会从共享背包中取用。';
   n.append(hero(item.key,item.title+(kind==='seed'?'种子':''),description),stats(metric('bag','拥有',item.count)));
   if(kind==='seed'){
    n.append(stats(metric('clock','生长',growText(SEEDS[id]))));
