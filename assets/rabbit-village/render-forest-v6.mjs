@@ -1,3 +1,6 @@
+import { targetKey } from './interaction-target.mjs?v=outline-20261213';
+import { worldTargets } from './proximity.mjs?v=east-road-20261213';
+import { InteractionOutline, lakeSilhouette } from './interaction-outline.mjs?v=outline-20261213';
 // Homestead progression presentation; earlier forest art versions stay intact.
 import { WalkMotion } from './walk-motion.mjs?v=village-spaces-1';
 import { drawFish } from './fish-art.mjs';
@@ -20,7 +23,8 @@ export function gamePalette() {
   colors.ink = style.getPropertyValue('--color-ink').trim(); colors.paper = style.getPropertyValue('--color-sheet').trim(); colors.accent = style.getPropertyValue('--color-accent').trim(); colors.butter = style.getPropertyValue('--color-butter').trim(); colors.font = style.getPropertyValue('--font-body').trim();
   return colors;
 }
-const image = path => { const img = new Image(); img.src = new URL(path, import.meta.url); return img; };
+let interactionArtRevision=0;
+const image = path => { const img = new Image();img.addEventListener('load',()=>interactionArtRevision++); img.src = new URL(path, import.meta.url); return img; };
 export class WorldRenderer {
   constructor(canvas) {
     this.hammerMotion = new HammerMotion();
@@ -176,7 +180,7 @@ export class WorldRenderer {
     const p=this.p,g=this.g,s=SITES[world.house.site];this.rect(s.x-.18,s.y-.1,5.36,4.45,.2,p.shadow);this.rect(s.x,s.y,5,4,.13,p.wall,p.wood);
     g.beginPath();g.moveTo(s.x-.35,s.y+1);g.lineTo(s.x+2.5,s.y-1.1);g.lineTo(s.x+5.35,s.y+1);g.closePath();g.fillStyle=p.roof;g.fill();g.strokeStyle=p['wood-dark'];g.lineWidth=.06;g.stroke();
     for(let i=0;i<2;i++){this.rect(s.x+.65+i*2.9,s.y+1.55,.8,.9,.1,p.blue,p.wood);g.beginPath();g.moveTo(s.x+1.05+i*2.9,s.y+1.6);g.lineTo(s.x+1.05+i*2.9,s.y+2.4);g.strokeStyle=p.wall;g.stroke();}
-    this.rect(s.x+2.05,s.y+2.5,.9,1.5,.35,p.wood,p['wood-dark']);this.ellipse(s.x+2.7,s.y+3.3,.06,.06,p.butter);this.label(world.house.level>1?'长大一点的家':'我们的小屋',s.x+2.5,s.y+.75,.32,p.paper);
+    this.rect(s.x+2.05,s.y+2.5,.9,1.5,.35,p.wood,p['wood-dark']);this.ellipse(s.x+2.7,s.y+3.3,.06,.06,p.butter);
   }
   room2D(room,fish,time,kitchen) {
     const g=this.g,c=COTTAGE,w=room.w,h=room.h;
@@ -237,7 +241,7 @@ export class WorldRenderer {
       this.rect(center-.81,end-1.49,1.62,.16,.035,c.cream,c.darkOak);
       this.rect(center-.71,end-1.39,.66,.73,.05,c.sage,c.darkOak);
     }
-    this.mapPlaque('小厨房',center,end-.25,1.23);
+
   }
   contour(player,id,pose,front,time,action=null) {
     if(!front.length)return;
@@ -381,8 +385,8 @@ export class WorldRenderer {
       this.rect(x-.65,y+.36,1.3,.13,.06,p.paper);
       this.rect(x-.63,y+.38,1.26*projectProgress(project),.09,.04,p.leaf);
     }
-    this.rect(x-.6,y+.55,1.2,.43,.1,p.paper,p.wood);
-    this.label('工具台',x,y+.85,.28,p['wood-dark']);
+
+
   }
   projectSprite(name,x,y,width){
     const art=this.projectArt[name] ||= image('./forest-v1/'+name+'-v1.webp');
@@ -459,7 +463,7 @@ export class WorldRenderer {
     g.beginPath();g.moveTo(x-1.03,y-.7);g.lineTo(x-.87,y-1.03);g.lineTo(x+.87,y-1.03);g.lineTo(x+1.03,y-.7);g.lineTo(x+1.03,y-.16);g.lineTo(x-1.03,y-.16);g.closePath();g.fill();g.stroke();
     g.beginPath();g.moveTo(x-1.02,y-.7);g.lineTo(x+1.02,y-.7);g.moveTo(x,y-1.03);g.lineTo(x,y-.16);g.stroke();
     g.restore();
-    this.mapPlaque('育苗温床',x,y+.6,1.56);
+
   }
   spaceFront(world,id){
     const {x,y}=spaceEntrance(world,id),p=this.p;
@@ -470,7 +474,7 @@ export class WorldRenderer {
       for(const dx of [-.89,.89])this.rect(x+dx-.11,y-1.97,.22,1.61,.06,p.wood,p['wood-dark']);
       this.rect(x-1.01,y-2.03,2.02,.29,.14,p.wood,p['wood-dark']);
     }
-    this.mapPlaque(villageSpace(id).name,x,y+.51,1.62);
+
   }
   spaceRoom(zone,room,world,time,scene){
     const p=this.p,g=this.g,art=this.spaceArt(zone);
@@ -478,12 +482,12 @@ export class WorldRenderer {
     this.rect(-.085,-.085,room.w+.17,room.h+.17,.11,'#7b694b','#c19462');
     if(art.naturalWidth)g.drawImage(art,0,0,room.w,room.h);
     else this.rect(0,0,room.w,room.h,.05,zone==='orchard'?'#a0a969':'#cea17f');
-    this.mapPlaque(room.name,room.w/2,.55,1.85);
+
     if(zone==='flower-house'){
       for(const [index,plot] of FLOWER_BEDS.entries()){
-        scene.push({key:'flower-bed:'+index,depth:plot.y+.35,draw:()=>this.flowerBed(plot,world.flowerBeds?.[index],index,time)});
+        scene.push({key:'flower-bed:'+index,depth:plot.y+.35,bounds:{x:plot.x-.85,y:plot.y-1,width:1.7,height:1.5},draw:()=>this.flowerBed(plot,world.flowerBeds?.[index],index,time)});
       }
-      this.mapPlaque('扎花束',FLOWER_BENCH.x,FLOWER_BENCH.y+.16,1.35);
+
     } else for(const plant of room.plants){
       const width=2.68;
       scene.push({key:plant.id,depth:plant.y+.07,bounds:{x:plant.x-width/2,y:plant.y-width,width,height:width+.1},cutaway:true,draw:()=>{
@@ -491,11 +495,11 @@ export class WorldRenderer {
         if(!this.spaceSprite(plant.id+'-tree',plant.x,plant.y+.04,width))this.tree(plant.x,plant.y,1.25);
       }});
       const labelY=plant.y+.49;
-      this.mapPlaque(SPACE_ITEMS[plant.item].name,plant.x,labelY,1.17);
+
       this.ellipse(plant.x-.46,labelY-.1,.038,.038,spacePickingTime(world,plant.id)<=time?'#738d48':'#bc8860');
     }
     const exit=spaceExit(room);
-    this.mapPlaque('返回村庄',exit.x,exit.y+.4,1.46);
+
   }
   flowerBed({x,y},bed,index,time){
     const {width,height}=FLOWER_BED_SIZE,g=this.g;
@@ -529,7 +533,7 @@ export class WorldRenderer {
       }
       if(watered&&growth<1&&growth>0)this.rect(left+.09,y+.29,(width-.18)*growth,.029,.012,'#adbb7b');
     }
-    this.mapPlaque('花圃 '+(index+1),x,y+.64,.94);
+
     if(bed?.crop)this.ellipse(x-.35,y+.54,.038,.038,growth===1?'#718c47':watered?'#73939b':'#bc8856');
   }
   sprinkler(x,y){
@@ -545,7 +549,7 @@ export class WorldRenderer {
     this.rect(x+.15,y+.2,4.7,3.5,.12,p['soil-dark'],p.wood);
     for(const dx of [.25,4.65])for(const dy of [.35,3.55])this.rect(x+dx,y+dy-1.5*progress,.14,.4+1.5*progress,.03,p.wood,p['wood-dark']);
     for(let i=0;i<3;i++)this.rect(x+.6+i*.08,y+2.8-i*.18,1.2,.15,.03,p['wood-light'],p['wood-dark']);
-    this.label('两个人的家 · '+Math.round(progress*100)+'%',x+2.5,y+1.8,.33,p.paper);
+    this.label(Math.round(progress*100)+'%',x+2.5,y+1.8,.33,p.paper);
   }
   farmFeedback(time){
     const g=this.g,p=this.p;
@@ -555,6 +559,27 @@ export class WorldRenderer {
       else{const text=effect.type==='harvest'?'+'+effect.amount+' '+CROPS[effect.crop].name:'施好肥啦';this.rect(effect.x-.7,effect.y-1.2-effect.lift,1.4,.4,.08,p.paper);this.label(text,effect.x,effect.y-.92-effect.lift,.24,p['wood-dark']);}
       g.restore();
     }
+  }
+  interactionShape(world,target,scene,time){
+    const item=scene.find(item=>item.key===targetKey(target));
+    if(item?.bounds)return {...item,target};
+    const {x,y}=target,room=villageSpace(world.players[this.interactionActor]?.zone)||roomSize(world);
+    if(target.kind==='plot')return {target,bounds:{x:x-.48,y:y-.44,width:.96,height:.88},draw:()=>this.rect(x-.42,y-.38,.84,.76,.15,this.p.soil)};
+    if(target.kind==='site'){const site=SITES[target.site];return{target,bounds:{x:site.x-.12,y:site.y-.35,width:5.24,height:4.5},draw:()=>this.rect(site.x,site.y,5,4,.12,this.p.wood)};}
+    if(target.kind==='aquarium')return{target,bounds:{x:room.w/2-1.6,y:-1.31,width:3.2,height:1.2},draw:()=>{if(this.aquarium)this.g.drawImage(this.aquarium.canvas,room.w/2-1.58,-1.29,3.16,1.17);}};
+    if(target.kind==='kitchen')return{target,bounds:{x:room.w-.15,y:KITCHEN_BAY.start-.05,width:KITCHEN_BAY.width+.35,height:KITCHEN_BAY.end-KITCHEN_BAY.start+.1},draw:()=>this.kitchen(room.w)};
+    if(target.kind==='exit')return{target,bounds:{x:room.w/2-.83,y:room.h-.8,width:1.66,height:.85},draw:()=>this.rect(room.w/2-.7,room.h-.73,1.4,.52,.08,this.p.paper)};
+    if(target.kind==='flower-bench')return{target,bounds:{x:x-1,y:y-.8,width:2,height:1},draw:()=>this.rect(x-.9,y-.7,1.8,.8,.08,this.p.wood)};
+    if(target.kind==='fish')return{target,bounds:{x:20,y:4.5,width:12,height:14},clip:{x:target.x,y:target.y,radius:2.4},hitBounds:{x:target.x-.6,y:target.y-1.2,width:2.4,height:2.4},draw:()=>{this.lakeMask ||= lakeSilhouette(this.terrain);if(this.lakeMask)this.g.drawImage(this.lakeMask,20,4.5,12,14);}};
+    return null;
+  }
+  waterAt(point){
+    this.lakeMask ||= lakeSilhouette(this.terrain);
+    const x=Math.floor((point.x-20)*32),y=Math.floor((point.y-4.5)*32);
+    return this.lakeMask&&x>=0&&x<384&&y>=0&&y<448?this.lakeMask.getContext('2d').getImageData(x,y,1,1).data[3]>120:false;
+  }
+  targetAt(point){
+    return this.hitTargets?.filter(s=>point.x>=s.bounds.x&&point.x<=s.bounds.x+s.bounds.width&&point.y>=s.bounds.y&&point.y<=s.bounds.y+s.bounds.height).at(-1)?.target||null;
   }
   draw(world,actor,selected,time=0,destination,serverTime=Date.now(),placement=null) {
     const {w,h}=this.size(),g=this.g,p=this.p,me=world.players[actor];g.clearRect(0,0,w,h);
@@ -598,8 +623,8 @@ export class WorldRenderer {
           this.rect(x-.055,y-.28,.11,.28,.03,p['wood-dark']);
           this.rect(x-.067,y-.31,.134,.075,.025,p['wood-light']);
         }
-        this.rect(site.x+1.63,site.y+1.81,1.74,.46,.11,p.paper,p.wood);
-        this.label('小屋空地 '+(i+1),site.x+2.5,site.y+2.13,.26,p['wood-dark']);
+
+
       }
       // Keep the painted ground at the edges of the beds, with deeper furrows where watered.
       const bedHeight=Math.ceil(world.plots.length/4)+.17;
@@ -626,13 +651,13 @@ export class WorldRenderer {
       const project=world.progress?.project;if(project?.id==='house')scene.push({key:'foundation',depth:SITES[project.site].y+4.2,draw:()=>this.foundation(project)});
       for(const node of NODES)scene.push({key:'resource:'+node.id,depth:node.y+.2,bounds:{x:node.x-.8,y:node.y-1.25,width:1.6,height:1.6},draw:()=>this.resource(node,(world.nodes[node.id]||0)>serverTime)});
       scene.push({key:'shop',depth:SHOP.y+.65,bounds:{x:SHOP.x-1.3,y:SHOP.y-1.9,width:2.6,height:2.6},cutaway:true,draw:()=>{
-        if(this.garden.complete&&this.garden.naturalWidth){const sw=this.garden.naturalWidth/2,sh=this.garden.naturalHeight/2;g.drawImage(this.garden,sw,sh,sw,sh,SHOP.x-1.3,SHOP.y-1.9,2.6,2.6);}else this.rect(SHOP.x-.8,SHOP.y-.45,1.6,.9,.08,p.wood,p['wood-dark']);
-        this.rect(SHOP.x-.75,SHOP.y+.65,1.5,.5,.1,p.paper,p.wood);this.label('种子铺',SHOP.x,SHOP.y+1,.28,p['wood-dark']);
+        if(this.garden.complete&&this.garden.naturalWidth){const sw=this.garden.naturalWidth/2,sh=this.garden.naturalHeight/2;this.g.drawImage(this.garden,sw,sh,sw,sh,SHOP.x-1.3,SHOP.y-1.9,2.6,2.6);}else this.rect(SHOP.x-.8,SHOP.y-.45,1.6,.9,.08,p.wood,p['wood-dark']);
+
       }});
       scene.push({key:'bench',depth:BENCH.y+.25,bounds:{x:BENCH.x-1.4,y:BENCH.y-1.65,width:3.4,height:1.9},cutaway:true,draw:()=>{
-        if(this.bench.complete&&this.bench.naturalWidth){const width=3.4,height=width*this.bench.naturalHeight/this.bench.naturalWidth;g.drawImage(this.bench,BENCH.x+.3-width/2,BENCH.y+.25-height,width,height);}
+        if(this.bench.complete&&this.bench.naturalWidth){const width=3.4,height=width*this.bench.naturalHeight/this.bench.naturalWidth;this.g.drawImage(this.bench,BENCH.x+.3-width/2,BENCH.y+.25-height,width,height);}
         else {this.rect(BENCH.x-.8,BENCH.y-.4,2.3,.8,.08,p.wood,p['wood-dark']);for(let i=0;i<3;i++)this.rect(BENCH.x-.7,BENCH.y-.3+i*.2,2.1,.1,.02,p.path);}
-        this.label('一起看湖',BENCH.x+.3,BENCH.y+.95,.34,p.ink);
+
       }});
       if(world.house.level){const s=SITES[world.house.site];scene.push({key:'house',depth:s.y+4.25,bounds:{x:s.x-.5,y:s.y-1.25,width:6,height:5.7},cutaway:true,draw:()=>this.house(world)});}
     }
@@ -664,6 +689,13 @@ export class WorldRenderer {
     for(const [id,player] of players){const {body,pose,action}=poses.get(id);this.contour(body,id,pose,occluders(player,scene,id),time,action);}
     if(destination)this.destinationMark(destination);
     else if(!me&&selected?.x!=null)this.destinationMark({x:selected.x,y:selected.y+.44});
+    this.interactionActor=actor;
+    this.hitTargets=worldTargets(world,actor).filter(t=>t.kind!=='fish').map(t=>this.interactionShape(world,t,scene,serverTime)).filter(Boolean);
+    this.interactionRect=null;
+    if(this.interactionTarget&&!arranging){
+      const shape=this.interactionShape(world,this.interactionTarget,scene,serverTime);
+      if(shape){this.interactionOutline ||= new InteractionOutline();this.interactionRect=this.interactionOutline.draw(this,shape,targetKey(this.interactionTarget)+':'+world.revision+':'+interactionArtRevision+':'+JSON.stringify(this.interactionTarget.item||null)+':'+(['plot','flower-bed'].includes(this.interactionTarget.kind)?Math.floor(serverTime/1000):0));}
+    }
     this.names(players,actor);
     if(arranging)this.placementOutline(placement);
     if(!inside&&!space){this.collectionFeedback(time);this.farmFeedback(time);this.fishing(fishing);}
