@@ -1,5 +1,5 @@
 // Shared catalogue and progression rules. The server owns all costs, rewards and timers.
-import { SPACE_ITEMS } from './village-spaces.mjs';
+import { FLOWER_CROPS, SPACE_ITEMS, prepareFlowerBeds } from './village-spaces.mjs?v=flower-beds-1';
 import { atKitchen } from './cottage-layout.mjs';
 export const CROPS={
   carrot:{name:'胡萝卜',minutes:2,buy:2,sell:5,rank:1,xp:4},
@@ -11,6 +11,7 @@ export const CROPS={
   strawberry:{name:'草莓',minutes:8,buy:10,sell:12,rank:3,xp:7,regrow:2,repeat:2},
   pumpkin:{name:'南瓜',minutes:25,buy:12,sell:38,rank:4,xp:12},
 };
+export const SEEDS = { ...CROPS, ...FLOWER_CROPS };
 import { FISH, migrateFishing, RARE_BONUS_USES, RARE_BONUS_LIMIT, RARE_CHANCE, RARE_BONUS_CHANCE } from './fish-species.mjs?v=soup-20261213';
 export { FISH };
 export const WORKBENCH={x:11.5,y:14.6};
@@ -44,7 +45,7 @@ export const mealDescription = recipe => recipe.effect==='rare-fish'
   ? '食用后，接下来 '+recipe.servings+' 次成功钓获，稀有款概率从 '+RARE_CHANCE*100+'% 提高到 '+RARE_BONUS_CHANCE*100+'%。两人共享，空竿不消耗。'
   : '收获加成 '+recipe.servings+' 次，两人共享。每次收菜多得 1 份。';
 const labels={wood:'木头',stone:'石头',coins:'兔兔币','material:plank':'木板','material:glass':'玻璃','supply:compost':'堆肥'};
-export function itemName(key){const [kind,id]=key.split(':');return labels[key]||SPACE_ITEMS[key]?.name||(kind==='seed'?CROPS[id]?.name+'种子':kind==='crop'?CROPS[id]?.name:kind==='fish'?FISH[id]?.name:kind==='rare'?FISH[id]?.rareName:kind==='meal'?RECIPES[id]?.name:null)||key;}
+export function itemName(key){const [kind,id]=key.split(':');return labels[key]||SPACE_ITEMS[key]?.name||(kind==='seed'&&Object.hasOwn(SEEDS,id)?SEEDS[id].name+'种子':kind==='crop'?CROPS[id]?.name:kind==='fish'?FISH[id]?.name:kind==='rare'?FISH[id]?.rareName:kind==='meal'?RECIPES[id]?.name:null)||key;}
 export function salePrice(key){const[kind,id]=key.split(':');return SPACE_ITEMS[key]?.sell||(kind==='crop'?CROPS[id]:kind==='fish'?FISH[id]:kind==='meal'?RECIPES[id]:null)?.sell||0;}
 export const rankThreshold=level=>(level-1)*level*12;
 export function farmRank(world){return Math.floor((Math.sqrt(1+(world.progress?.xp||0)/3)-1)/2)+1;}
@@ -72,6 +73,7 @@ export function migrateWorld(saved){
   if(!world.progress||!Number.isSafeInteger(world.progress.xp)||world.progress.xp<0||!Array.isArray(world.progress.orders))throw new Error('Invalid progression save');
   if(!world.progress.orders.length)world.progress.orders=[0,1,2].map(slot=>orderFor(world,slot));
   migrateFishing(world);
+  if (world.house.level && Object.values(world.players).some(player => player.zone === 'flower-house')) prepareFlowerBeds(world);
   return world;
 }
 export function projectQuote(world,id,site){

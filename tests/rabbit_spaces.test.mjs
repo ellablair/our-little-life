@@ -8,7 +8,7 @@ import { destination, primaryInteraction } from '../assets/rabbit-village/gamepl
 import { HouseTour, TOUR_ACTOR } from '../assets/rabbit-village/house-tour.mjs';
 import { walkingPath } from '../assets/rabbit-village/pathfinding.mjs';
 import { worldTargets } from '../assets/rabbit-village/proximity.mjs';
-import { FLOWER_BENCH, SPACES, SPACE_IDS, spaceEntrance, spacePickingTime } from '../assets/rabbit-village/village-spaces.mjs';
+import { FLOWER_BENCH, FLOWER_BEDS, FLOWER_CROPS, SPACES, SPACE_IDS, spaceEntrance, spacePickingTime } from '../assets/rabbit-village/village-spaces.mjs';
 
 const E = '362587048', B = '125933835', time = 1_000_000;
 const place = (world, actor, point, zone = 'outside') => Object.assign(world.players[actor], point, { zone });
@@ -21,12 +21,13 @@ let sequence = 0;
 const act = (world, action, detail = {}, actor = E, now = time) =>
   applyCommand(world, actor, { action, ...detail, id: 'space-test-' + ++sequence }, now);
 
-test('all house sites have east flower and southern orchard entrances with walkable round trips', () => {
+test('the flower house uses empty lot 1 and both rooms stay reachable with every cottage site', () => {
   const empty = newWorld();
   assert.throws(() => act(empty, 'enter-space', { space: 'orchard' }), /暂时还没开放/);
   for (const site of [0, 1, 2]) {
     let world = owned(site);
-    assert.ok(spaceEntrance(world,'flower-house').x > houseDoor(world).x + 2.5);
+    if(site===0)assert.ok(spaceEntrance(world,'flower-house').x>houseDoor(world).x+2.5);
+    else assert.deepEqual(spaceEntrance(world,'flower-house'),{x:7.5,y:8.7});
     assert.ok(spaceEntrance(world,'orchard').y > 15);
     assert.throws(() => act(world,'enter-space',{space:'orchard'}),/走近一点/);
     for (const space of SPACE_IDS) {
@@ -56,7 +57,7 @@ test('all house sites have east flower and southern orchard entrances with walka
   }
 });
 
-test('flowers and fruit regrow on the server and supplies feed the right rooms', () => {
+test('orchard fruit still regrows and can be cooked in the cottage', () => {
   let world = owned();
   for (const [zone, room] of Object.entries(SPACES)) {
     for (const [i, plant] of room.plants.entries()) {
@@ -74,17 +75,64 @@ test('flowers and fruit regrow on the server and supplies feed the right rooms',
       place(world,E,{x:13,y:19});
     }
   }
-  assert.throws(() => act(world, 'make-bouquet'), /工作台/);
-  place(world, E, FLOWER_BENCH,'flower-house');
-  world = act(world, 'make-bouquet');
-  assert.equal(world.inventory['flower:bouquet'],1);
-  assert.equal(world.inventory['flower:tulip'],1);
   world.progress.upgrades.kitchen = 1;
   world.progress.xp = 80;
   place(world, E, kitchenStation(world),'inside');
   world = act(world,'craft',{recipe:'orchardjam'});
   assert.equal(world.inventory['meal:orchardjam'], 1);
   assert.equal(world.inventory['fruit:apple'], 0);
+});
+
+test('shared flower beds require planting, watering and waiting, then clear for the next round', () => {
+  let world = owned();
+  world.inventory['flower:tulip']=3;
+  world.progress.spacePicks={daisy:time+60_000,apple:time+200_000};
+  assert.throws(()=>act(world,'plant-flower',{bed:0,crop:'tulip'}),/走近花圃/);
+  place(world,E,spaceEntrance(world,'flower-house'));
+  world=act(world,'enter-space',{space:'flower-house'});
+  assert.equal(world.flowerBeds.length,4);
+  assert.equal(world.inventory['seed:tulip'],2);
+  assert.equal(world.inventory['seed:daisy'],2);
+  assert.equal(world.inventory['flower:tulip'],3);
+  assert.equal(world.progress.spacePicks.apple,time+200_000);
+
+  for(const [index,crop] of ['tulip','daisy'].entries()){
+    const {x,y}=FLOWER_BEDS[index];
+    place(world,E,{x:x+1.18,y},'flower-house');
+    place(world,B,{x:x-1.18,y},'flower-house');
+    const target=worldTargets(world,E).find(t=>t.bed===index);
+    assert.equal(primaryInteraction(world,E,target,time).menu,'flower-seeds');
+    assert.throws(()=>act(world,'water-flower',{bed:index}),/不需要浇水/);
+    assert.throws(()=>act(world,'plant-flower',{bed:index,crop:'carrot'}),/有效的花种/);
+    world=act(world,'plant-flower',{bed:index,crop});
+    assert.equal(world.inventory['seed:'+crop],1);
+    assert.throws(()=>act(world,'plant-flower',{bed:index,crop},B),/空花圃/);
+    assert.equal(primaryInteraction(world,E,target,time).action,'water-flower');
+    assert.throws(()=>act(world,'harvest-flower',{bed:index},B,time+200_000),/没开/);
+    world=act(world,'water-flower',{bed:index},B);
+    assert.throws(()=>act(world,'water-flower',{bed:index}),/不需要浇水/);
+    const ripe=time+FLOWER_CROPS[crop].minutes*60_000, original=world.inventory['flower:'+crop]||0;
+    assert.match(primaryInteraction(world,E,target,ripe-1).hint,/还需 1 秒/);
+    assert.throws(()=>act(world,'harvest-flower',{bed:index},E,ripe-1),/没开/);
+    assert.equal(primaryInteraction(world,E,target,ripe).action,'harvest-flower');
+    world=act(world,'harvest-flower',{bed:index},B,ripe);
+    assert.equal(world.inventory['flower:'+crop],original+1);
+    assert.equal(world.flowerBeds[index].crop,null);
+    assert.throws(()=>act(world,'harvest-flower',{bed:index},E,ripe),/没开/);
+  }
+  place(world,E,{x:FLOWER_BENCH.x,y:3.16},'flower-house');
+  world=act(world,'make-bouquet');
+  assert.equal(world.inventory['flower:bouquet'],1);
+  assert.equal(world.inventory['flower:daisy'],0);
+
+  world=act(world,'exit');
+  world=act(world,'enter-space',{space:'flower-house'});
+  assert.equal(world.inventory['seed:daisy'],1);
+  place(world,E,{x:14,y:17});
+  world=act(world,'buy',{item:'seed:daisy'});
+  assert.equal(world.inventory['seed:daisy'],2);
+  place(world,E,world.plots[0]);
+  assert.throws(()=>act(world,'plant',{plot:0,crop:'daisy'}),/不能播种/);
 });
 
 test('a legacy greenhouse upgrade becomes the temperature bed while read-only tours stay local', () => {

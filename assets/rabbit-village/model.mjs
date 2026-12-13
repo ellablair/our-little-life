@@ -5,11 +5,11 @@ import { messageText, MESSAGE_HISTORY } from './messages.mjs';
 import { roomSize } from './cottage-layout.mjs';
 import { applyKitchenShift, shiftRunning } from './kitchen-shift.mjs';
 import { box, clearMovement, collisionBounds, openPosition, oval, overlapsBody, RABBIT_BODY } from './collision.mjs';
-import { SPACE_IDS, SPACE_ACTIVITY_RANGE, SPACE_ENTRY_RANGE, FLOWER_BENCH, BOUQUET_COST, villageSpace, spaceEntrance, spaceExit, spacePickingTime, spaceNextPick } from './village-spaces.mjs';
+import { SPACE_IDS, SPACE_ACTIVITY_RANGE, SPACE_ENTRY_RANGE, FLOWER_BENCH, BOUQUET_COST, FLOWER_BEDS, FLOWER_BED_SIZE, FLOWER_CROPS, emptyFlowerBed, prepareFlowerBeds, villageSpace, spaceEntrance, spaceExit, spacePickingTime, spaceNextPick } from './village-spaces.mjs?v=flower-beds-1';
 export const PEOPLE = { '125933835': 'Blair', '362587048': 'Ella' };
 export { FISH };
-export { CROPS, migrateWorld } from './homestead.mjs';
-import { CROPS, migrateWorld, applyHomestead, grantXp, upgrade, cropReady, cropDuration, farmRank, salePrice, WORKBENCH } from './homestead.mjs';
+export { CROPS, migrateWorld } from './homestead.mjs?v=flower-beds-1';
+import { CROPS, migrateWorld, applyHomestead, grantXp, upgrade, cropReady, cropDuration, farmRank, salePrice, SEEDS, WORKBENCH } from './homestead.mjs?v=flower-beds-1';
 export const FURNITURE = {
   bed: { name: '软软的床', price: 25, w: 2, h: 2 }, table: { name: '小木桌', price: 12, w: 2, h: 1 },
   chair: { name: '靠背椅', price: 6, w: 1, h: 1 }, rug: { name: '花瓣地毯', price: 10, w: 2, h: 2, walkable: true },
@@ -70,6 +70,10 @@ export function villageCollision(world, zone, actor = null) {
   const space = villageSpace(zone);
   if (space) {
     shapes.push(...space.obstacles.map(shape => box(...shape)));
+    if (zone === 'flower-house') {
+      const { width, height } = FLOWER_BED_SIZE;
+      shapes.push(...FLOWER_BEDS.map(({x,y}) => box(x-width/2, y-height/2, width, height)));
+    }
     if (zone === 'orchard') for (const plant of space.plants) shapes.push(oval(plant.x, plant.y-.12, .47, .34));
     return collisionBounds({left:.35,right:space.w-.35,top:.35,bottom:space.h-.26},shapes);
   }
@@ -224,7 +228,7 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
     case 'water': { const target = plot(); requireThat(target.crop && target.wateredAt==null, '这块菜地不需要浇水。'); target.wateredAt = now; break; }
     case 'harvest': { const target=plot(); requireThat(cropReady(target,now),'蔬菜还在慢慢长大。'); const crop=target.crop,def=CROPS[crop],yieldCount=1+(target.fertilized?1:0)+(world.progress.mealHarvests>0?1:0); add('crop:'+crop,yieldCount);if(world.progress.mealHarvests>0)world.progress.mealHarvests--;world.progress.harvests[crop]=(world.progress.harvests[crop]||0)+yieldCount;grantXp(world,def.xp);if(target.regrows>0){target.regrows--;target.wateredAt=now;target.durationMs=Math.round(def.regrow*60000*(upgrade(world,'greenhouse')?.8:1));target.fertilized=false;}else{target.crop=null;target.wateredAt=null;delete target.durationMs;delete target.fertilized;delete target.regrows;} break; }
     case 'gather': { const node = NODES.find(n => n.id === command.node); requireThat(node, '这里没有材料。'); near(node); requireThat((world.nodes[node.id] || 0) <= now, '材料还没有重新长出来。'); add(node.kind,3+upgrade(world,'tools'));grantXp(world,1);world.nodes[node.id]=now+(upgrade(world,'tools')>=2?120000:300000); break; }
-    case 'buy': { near(SHOP); const quantity = command.quantity ?? 1; requireThat(Number.isInteger(quantity) && quantity > 0 && quantity <= 20, '数量无效。'); const [kind, key] = String(command.item).split(':'); const price = kind === 'seed' ? CROPS[key]?.buy : kind === 'furniture' ? FURNITURE[key]?.price : null; requireThat(price, '这件商品不存在。'); if(kind==='seed')requireThat(farmRank(world)>=CROPS[key].rank,'这种种子还没解锁。'); pay({ coins: price * quantity }); add(command.item, quantity); break; }
+    case 'buy': { near(SHOP); const quantity = command.quantity ?? 1; requireThat(Number.isInteger(quantity) && quantity > 0 && quantity <= 20, '数量无效。'); const [kind, key] = String(command.item).split(':'); const price = kind === 'seed' && Object.hasOwn(SEEDS,key) ? SEEDS[key].buy : kind === 'furniture' ? FURNITURE[key]?.price : null; requireThat(price, '这件商品不存在。'); if(kind==='seed')requireThat(farmRank(world)>=SEEDS[key].rank,'这种种子还没解锁。'); pay({ coins: price * quantity }); add(command.item, quantity); break; }
     case 'sell': { near(SHOP); const quantity = command.quantity ?? 1; const [kind, key] = String(command.item).split(':'); const price = salePrice(command.item); requireThat(price && Number.isInteger(quantity) && quantity > 0 && quantity <= (world.inventory[command.item] || 0), '没有这么多东西可以卖。'); add(command.item, -quantity); world.coins += price * quantity; break; }
     case 'build': { requireThat(world.progress.project?.id!=='house','请在合建蓝图里继续投入材料。'); requireThat(!world.house.level && Number.isInteger(command.site) && SITES[command.site], '请选择一块空地。'); near({ x: SITES[command.site].x + 2.5, y: SITES[command.site].y + 4.7 }, 4); pay(BUILD_COST); world.house.site = command.site; world.house.level = 1; break; }
     case 'upgrade': { requireThat(world.progress.project?.id!=='cottage','请在合建蓝图里继续投入材料。'); requireThat(world.house.level === 1, '小屋暂时不需要扩建。'); near(houseDoor(world), 3); pay(UPGRADE_COST); world.house.level = 2; break; }
@@ -238,6 +242,10 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
       const spot = openPosition(villageCollision(world, command.space, actor), { x: door.x + side, y: door.y - .72 });
       Object.assign(p, spot, { zone: command.space, seat: null, fishing: null });
       world.progress.spacesStarted = true;
+      if (command.space === 'flower-house') {
+        prepareFlowerBeds(world);
+        world.progress.flowerBedsStarted = true;
+      }
       break;
     }
     case 'exit': {
@@ -248,12 +256,37 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
       break;
     }
     case 'space-pick': {
-      const plant = villageSpace(p.zone)?.plants.find(plant => plant.id === command.plant);
+      const plant = p.zone === 'orchard' && villageSpace(p.zone).plants.find(plant => plant.id === command.plant);
       requireThat(plant && distance(p, plant) <= SPACE_ACTIVITY_RANGE, '走近一些再采摘吧。');
       requireThat(spacePickingTime(world, plant.id) <= now, '刚刚采过了，等它重新长好吧。');
       add(plant.item, 1);
       world.progress.spacePicks ??= {};
       world.progress.spacePicks[plant.id] = spaceNextPick(now);
+      break;
+    }
+    case 'plant-flower':
+    case 'water-flower':
+    case 'harvest-flower': {
+      const index = command.bed;
+      const planter = Number.isInteger(index) && FLOWER_BEDS[index];
+      requireThat(p.zone === 'flower-house' && planter && distance(p, planter) <= SPACE_ACTIVITY_RANGE, '走近花圃再试试。');
+      prepareFlowerBeds(world);
+      world.progress.flowerBedsStarted = true;
+      const bed = world.flowerBeds[index];
+      if (command.action === 'plant-flower') {
+        requireThat(!bed.crop && Object.hasOwn(FLOWER_CROPS, command.crop), '请选择空花圃和有效的花种。');
+        const flower = FLOWER_CROPS[command.crop];
+        pay({ ['seed:' + command.crop]: 1 });
+        Object.assign(bed, { crop: command.crop, wateredAt: null, durationMs: flower.minutes * 60_000 });
+      } else if (command.action === 'water-flower') {
+        requireThat(bed.crop && bed.wateredAt == null, '这块花圃现在不需要浇水。');
+        bed.wateredAt = now;
+      } else {
+        requireThat(cropReady(bed, now), '花还没开，再等一会儿吧。');
+        add('flower:' + bed.crop, 1);
+        grantXp(world, FLOWER_CROPS[bed.crop].xp);
+        world.flowerBeds[index] = emptyFlowerBed();
+      }
       break;
     }
     case 'make-bouquet': {

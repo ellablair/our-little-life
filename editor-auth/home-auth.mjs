@@ -1,3 +1,5 @@
+import { villageAppVersion } from '../assets/rabbit-village/connection-version.mjs';
+
 const ORIGIN = 'https://ellablair.github.io', encoder = new TextEncoder();
 const ids = ['125933835', '362587048'];
 const encode = bytes => btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
@@ -25,8 +27,8 @@ export async function homeRoute(request, env, fetcher = fetch) {
   if (!env.RABBIT_HOME) return reply({ error: '家园服务还没有连接好，请稍后再来。' }, 503);
   const path = url.pathname.slice('/rabbit-home'.length);
   const internal = new URL('https://rabbit.internal' + path);
-  const app=url.searchParams.get('app');
-  if(['2','3','4','5'].includes(app))internal.searchParams.set('app',app);
+  const app=villageAppVersion(url);
+  if(app>1)internal.searchParams.set('app',String(app));
   const forwarded = new Headers();
   let renewed;
   if (path === '/ticket' && request.method === 'POST') {

@@ -72,6 +72,7 @@ export function itemArt(key){
  }
  if(key==='coins')return coinImage('pocket-art');
  const [kind,id]=key.split(':');
+ if(kind==='seed'&&Object.hasOwn(SPACE_ITEM_REGIONS,'flower:'+id))return flatItemArt(key);
  if((kind==='fish'||kind==='rare')&&FISH_ART_IDS.includes(id)){
   const canvas=document.createElement('canvas');
   canvas.width=canvas.height=288;canvas.className='pocket-art fish-art';

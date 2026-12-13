@@ -1,8 +1,8 @@
 // Player-facing decisions share the authoritative farming and construction rules.
-import { CROPS, NODES, SHOP, BENCH, SITES, BUILD_COST, roomSize, houseDoor, distance } from './model.mjs?v=village-spaces-1';
-import { WORKBENCH, cropDuration, cropReady, upgrade, itemName, farmRank, projectTarget, RECIPES } from './homestead.mjs?v=village-spaces-1';
+import { CROPS, NODES, SHOP, BENCH, SITES, BUILD_COST, roomSize, houseDoor, distance } from './model.mjs?v=flower-beds-1';
+import { WORKBENCH, cropDuration, cropReady, upgrade, itemName, farmRank, projectTarget, RECIPES } from './homestead.mjs?v=flower-beds-1';
 import { atKitchen, KITCHEN_RANGE } from './cottage-layout.mjs';
-import { BOUQUET_COST, SPACE_ACTIVITY_RANGE, SPACE_ENTRY_RANGE, villageSpace, spaceEntrance, spacePickingTime } from './village-spaces.mjs';
+import { BOUQUET_COST, FLOWER_CROPS, SPACE_ACTIVITY_RANGE, SPACE_ENTRY_RANGE, villageSpace, spaceEntrance, spacePickingTime } from './village-spaces.mjs?v=flower-beds-1';
 export function cropStatus(plot, time) {
   if (!plot.crop) return 'empty';
   if (plot.wateredAt==null) return 'dry';
@@ -46,7 +46,7 @@ export function destination(world, actor, intent, time = Date.now()) {
 const seconds = ms => Math.max(0, Math.ceil(ms / 1000));
 const duration = ms => { const n = seconds(ms); return n >= 60 ? Math.floor(n / 60) + ' 分 ' + n % 60 + ' 秒' : n + ' 秒'; };
 // Leave one position-update interval so an immediately pressed E is also in range on the server.
-export const interactionRange = kind => ({ kitchen: KITCHEN_RANGE, aquarium: 2.5, fish: 1.6, site: 4, house: 2.1, bench: 3.3, node: 2.6, shop: 2.6, workbench:2.8, 'space-entry': SPACE_ENTRY_RANGE - .33, 'space-plant': SPACE_ACTIVITY_RANGE - .33, 'flower-bench': SPACE_ACTIVITY_RANGE - .33 })[kind] || 2.2;
+export const interactionRange = kind => ({ kitchen: KITCHEN_RANGE, aquarium: 2.5, fish: 1.6, site: 4, house: 2.1, bench: 3.3, node: 2.6, shop: 2.6, workbench:2.8, 'space-entry': SPACE_ENTRY_RANGE - .33, 'space-plant': SPACE_ACTIVITY_RANGE - .33, 'flower-bed': SPACE_ACTIVITY_RANGE - .33, 'flower-bench': SPACE_ACTIVITY_RANGE - .33 })[kind] || 2.2;
 export function primaryInteraction(world, actor, target, time = Date.now(), preferredCrop=null) {
   const player = world?.players[actor];
   const result = { label: '互动', hint: '轻点地图上的物品，或选一个想去的地方。', enabled: false, phase: 'idle' };
@@ -92,6 +92,15 @@ export function primaryInteraction(world, actor, target, time = Date.now(), pref
     return remaining > 0 ? { ...result, label: '生长中', hint: '再过 ' + duration(remaining) + ' 可以采摘。' }
       : command('采摘' + target.title, 'space-pick', { plant: target.id }, '采下后会继续生长。');
   }
+  if (target.kind === 'flower-bed') {
+    const bed = world.flowerBeds?.[target.bed];
+    if (!bed?.crop) return { ...result, label: '选花种', hint: '播种后浇一次水。', enabled: true, menu: 'flower-seeds' };
+    const { name } = FLOWER_CROPS[bed.crop];
+    const state = cropStatus(bed, time), detail = { bed: target.bed };
+    if (state === 'dry') return command('给' + name + '浇水', 'water-flower', detail, '刚播种，浇一次水就会开始生长。');
+    if (state === 'ripe') return command('采摘' + name, 'harvest-flower', detail, '开花啦，采进共享背包。');
+    return { ...result, label: '生长中', hint: name + '还需 ' + duration(bed.wateredAt + cropDuration(bed) - time) + ' 开花。' };
+  }
   if (target.kind === 'flower-bench') {
     const missing = missingCost(world, BOUQUET_COST);
     const hint = '郁金香和小雏菊各一朵，可以扎成一束。';
@@ -116,6 +125,9 @@ export function actionFeedback(input) {
   if (!input) return '';
   if(input.action==='stock-fish')return '已放入水族箱。';
   if(input.action==='retrieve-fish')return '已收回共享背包。';
+  if(input.action==='plant-flower')return '花种种下啦，浇一次水就会开始生长。';
+  if(input.action==='water-flower')return '浇好水啦，等花慢慢长大。';
+  if(input.action==='harvest-flower')return '花已放进共享背包，花圃可以重新播种。';
   if(input.action==='space-pick')return '采摘已放进共享背包。';
   if(input.action==='make-bouquet')return '四季花束扎好啦，已放进共享背包。';
   if(input.action==='gather')return '材料已放进共享背包';

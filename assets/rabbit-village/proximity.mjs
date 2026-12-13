@@ -1,9 +1,9 @@
-import { NODES, SITES, SHOP, BENCH, FURNITURE, houseDoor, roomSize, distance } from './model.mjs?v=village-spaces-1';
+import { NODES, SITES, SHOP, BENCH, FURNITURE, houseDoor, roomSize, distance } from './model.mjs?v=flower-beds-1';
 import { onShore } from './fishing-qte.mjs?v=fishbook-20261212';
-import {WORKBENCH} from './homestead.mjs?v=village-spaces-1';
-import { interactionRange } from './gameplay.mjs?v=village-spaces-1';
+import {WORKBENCH} from './homestead.mjs?v=flower-beds-1';
+import { interactionRange } from './gameplay.mjs?v=flower-beds-1';
 import { kitchenStation } from './cottage-layout.mjs';
-import { SPACE_IDS, FLOWER_BENCH, SPACE_ITEMS, villageSpace, spaceExit, spaceEntrance, spacePickingTime } from './village-spaces.mjs';
+import { SPACE_IDS, FLOWER_BENCH, SPACE_ITEMS, FLOWER_BEDS, villageSpace, spaceExit, spaceEntrance, spacePickingTime } from './village-spaces.mjs?v=flower-beds-1';
 
 export function worldTargets(world, actor) {
   if (!world) return [];
@@ -18,7 +18,10 @@ export function worldTargets(world, actor) {
   if (room) return [
     { ...spaceExit(room), kind: 'exit', title: '返回村庄' },
     ...room.plants.map(plant => ({ ...plant, kind: 'space-plant', title: SPACE_ITEMS[plant.item].name })),
-    ...(zone === 'flower-house' ? [{ ...FLOWER_BENCH, kind: 'flower-bench', title: '花艺工作台' }] : []),
+    ...(zone === 'flower-house' ? [
+      ...FLOWER_BEDS.map((plot, bed) => ({ ...plot, bed, kind: 'flower-bed', title: '花圃 ' + (bed + 1) })),
+      { ...FLOWER_BENCH, kind: 'flower-bench', title: '花艺工作台' },
+    ] : []),
   ];
   return [
     ...world.plots.map((p, plot) => ({ ...p, kind: 'plot', title: '菜地 ' + (plot + 1), plot })),
@@ -60,6 +63,6 @@ export function promptIcon(intent, target) {
   if(target?.kind==='kitchen')return 'cook';
   if(target?.kind==='aquarium')return 'aquarium';
   if(target?.kind==='node'&&target.node?.startsWith('stone-'))return 'pickaxe';
-  return ({ fertilize:'seed',cast: 'fish', catch: 'fish', plant: 'seed', water: 'water', harvest: 'harvest', gather: 'gather', enter: 'house', 'enter-space': 'house', 'make-bouquet': 'harvest', exit: 'exit', sit: 'bench', stand: 'exit', build: 'hammer' })[intent.action]
-    || ({ fish: 'fish', plot: 'seed', node: 'gather', site: 'hammer', house: 'house', furniture: 'chair', workbench:'hammer',shop: 'shop', bench: 'bench', exit: 'exit' })[target?.kind] || 'hand';
+  return ({ fertilize:'seed',cast: 'fish', catch: 'fish', plant: 'seed', water: 'water', harvest: 'harvest', gather: 'gather', enter: 'house', 'enter-space': 'house', 'make-bouquet': 'harvest', 'water-flower': 'water', 'harvest-flower': 'harvest', exit: 'exit', sit: 'bench', stand: 'exit', build: 'hammer' })[intent.action]
+    || ({ fish: 'fish', plot: 'seed', node: 'gather', site: 'hammer', house: 'house', furniture: 'chair', workbench:'hammer','flower-bed':'seed',shop: 'shop', bench: 'bench', exit: 'exit' })[target?.kind] || 'hand';
 }

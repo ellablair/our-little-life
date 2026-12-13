@@ -1,7 +1,10 @@
 import { PEOPLE, migrateWorld, newWorld, publicWorld, applyCommand, movePlayers, repairPlayerPositions, leaveBench } from '../assets/rabbit-village/model.mjs';
 import { swingHammer } from '../assets/rabbit-village/hammer.mjs';
 
-const clientVersion = url => ['2','3','4','5'].includes(url.searchParams.get('app')) ? Number(url.searchParams.get('app')) : 1;
+import { villageAppVersion } from '../assets/rabbit-village/connection-version.mjs';
+import { prepareFlowerBeds } from '../assets/rabbit-village/village-spaces.mjs';
+
+const flowerActions = new Set(['plant-flower', 'water-flower', 'harvest-flower']);
 const refreshMessage = '家园有新玩法啦，请刷新页面。登录和共享进度都会保留。';
 
 export class RabbitHome {
@@ -18,10 +21,11 @@ export class RabbitHome {
           if (Object.hasOwn(PEOPLE,actor)&&position?.movedAt>this.world.players[actor].movedAt) this.world.players[actor]=position;
         }
       }
+      if(this.world.house.level&&Object.values(this.world.players).some(p=>p.zone==='flower-house'))prepareFlowerBeds(this.world);
       const relocated=repairPlayerPositions(this.world);
       if(saved&&saved.version!==this.world.version)await ctx.storage.put({'before-homestead-v2':saved,previous:saved,world:this.world});
       else if(saved&&!saved.fishBook)await ctx.storage.put({previous:saved,world:this.world});
-      else if(relocated)await ctx.storage.put('world',this.world);
+      else if(relocated||saved&&!saved.flowerBeds&&this.world.flowerBeds)await ctx.storage.put('world',this.world);
     });
     if (typeof WebSocketRequestResponsePair !== 'undefined') ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
@@ -30,8 +34,8 @@ export class RabbitHome {
   presence() { return Object.keys(PEOPLE).filter(id => this.ctx.getWebSockets().some(ws => { const a = ws.deserializeAttachment(); return a?.actor === id && a.controller && a.expires_at > Date.now(); })); }
   snapshot(actor = null) { return { type: 'world', world: publicWorld(this.world, actor), online: this.presence(), serverTime: Date.now() }; }
   needsUpdate(version) {
-    // Legacy clients only know three timing profiles and cannot render a new species.
-    return (version < 2 && this.world.progress.started) || (version < 3 && this.world.progress.fishingStarted) || (version < 4 && this.world.progress.fishingCuisineStarted) || (version < 5 && this.world.progress.spacesStarted);
+    // Refresh legacy clients after the world starts using rules they cannot represent.
+    return (version < 2 && this.world.progress.started) || (version < 3 && this.world.progress.fishingStarted) || (version < 4 && this.world.progress.fishingCuisineStarted) || (version < 5 && this.world.progress.spacesStarted) || (version < 6 && this.world.progress.flowerBedsStarted);
   }
   broadcastWorld() {
     for (const ws of this.ctx.getWebSockets()) {
@@ -46,7 +50,7 @@ export class RabbitHome {
   }
   async fetch(request) {
     const url = new URL(request.url);
-    if (url.pathname === '/world') return this.needsUpdate(clientVersion(url))?Response.json({error:refreshMessage},{status:409}):Response.json(this.snapshot(), { headers: { 'Cache-Control': 'no-store' } });
+    if (url.pathname === '/world') return this.needsUpdate(villageAppVersion(url))?Response.json({error:refreshMessage},{status:409}):Response.json(this.snapshot(), { headers: { 'Cache-Control': 'no-store' } });
     if (url.pathname === '/ticket' && request.method === 'POST') {
       const actor = request.headers.get('X-Home-Actor'), expires_at = Number(request.headers.get('X-Home-Expires'));
       if (!Object.hasOwn(PEOPLE, actor) || expires_at <= Date.now()) return new Response('Unauthorized', { status: 401 });
@@ -72,7 +76,7 @@ export class RabbitHome {
     const pair = new WebSocketPair(), [client, server] = Object.values(pair);
     const controller = identity.actor && !this.ctx.getWebSockets().some(ws => { const a = ws.deserializeAttachment(); return a.actor === identity.actor && a.controller && a.expires_at > Date.now(); });
     this.ctx.acceptWebSocket(server);
-    server.serializeAttachment({ actor: identity.actor || null, expires_at: identity.expires_at || 0, controller: Boolean(controller), lastMessage: 0, appVersion:clientVersion(url) });
+    server.serializeAttachment({ actor: identity.actor || null, expires_at: identity.expires_at || 0, controller: Boolean(controller), lastMessage: 0, appVersion:villageAppVersion(url) });
     this.send(server, { type: 'identity', user_id: identity.actor || null, controller: Boolean(controller) });
     this.broadcastWorld();
     return new Response(null, { status: 101, webSocket: client, headers: { 'Sec-WebSocket-Protocol': 'rabbit-home.v1' } });
@@ -108,8 +112,13 @@ export class RabbitHome {
         return;
       }
       const version = identity.appVersion || 1;
+      const flowerInteraction = flowerActions.has(command.action)
+        || command.action === 'enter-space' && command.space === 'flower-house'
+        || command.action === 'space-pick' && this.world.players[identity.actor].zone === 'flower-house';
       if (this.needsUpdate(version) || (version < 5 && ['enter-space','space-pick','make-bouquet'].includes(command.action))
-        || (version < 3 && command.action==='cast')) throw new Error(refreshMessage);
+        || (version < 6 && flowerInteraction) || (version < 3 && command.action==='cast')) {
+        throw Object.assign(new Error(refreshMessage), { code: 'update' });
+      }
       if (command.action === 'move') {
         const now=Date.now();
         if(now-identity.lastMessage<70)return;
