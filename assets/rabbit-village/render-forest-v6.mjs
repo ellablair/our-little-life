@@ -9,8 +9,8 @@ import {FarmEffects} from './farm-effects.mjs';
 import { COTTAGE, KITCHEN_BAY, furnitureBounds, compareDepth, occluders, playerBounds } from './scene-depth.mjs?v=arrange-20261213';
 import { furnitureView } from './furniture-views.mjs';
 import { aquariumSurface } from './aquarium.mjs?v=turn-20261213';
-import { HammerMotion, drawHammer, drawHammerImpact, squashPose, hammerPose } from './hammer-motion.mjs?v=arms-20261213';
-import { drawActionArms, posePoint } from './action-arms.mjs';
+import { HammerMotion, drawHammer, drawHammerImpact, squashPose, hammerPose } from './hammer-motion.mjs?v=hammer-transition-20261213';
+import { drawActionArms, posePoint, hammerPatches } from './action-arms.mjs?v=hammer-transition-20261213';
 import { CROP_COLUMNS, CROP_CELL, CROP_BASELINE, cropStage } from './crops-v1/frames.mjs';
 export function gamePalette() {
   const style = getComputedStyle(document.documentElement), colors = {};
@@ -22,6 +22,7 @@ const image = path => { const img = new Image(); img.src = new URL(path, import.
 export class WorldRenderer {
   constructor(canvas) {
     this.hammerMotion = new HammerMotion();
+    this.hammerPatches = new Map();
     this.actionBodies = image('./action-arms-v1/bodies.webp');
     this.farmEffects=new FarmEffects();this.furnitureArt=null;this.windowView=null;this.outlineMask=null;this.outlineCanvas=null;
     this.fishingMotion = new FishingMotion(); this.bench = image('./forest-v1/bench-v1.webp');
@@ -74,22 +75,29 @@ export class WorldRenderer {
     const g=this.g,p=this.p,x=player.x,y=player.y;if(shadow)this.ellipse(x,y+.13,.29*size,.11*size,p.shadow);
     g.save();g.translate(x+pose.x*size,y+.23*size+pose.y*size);g.rotate(pose.rotation);g.scale(pose.scaleX,pose.scaleY);g.translate(-x,-y-.23*size);
     let row=0;if(back)row=3;else if(Math.cos(player.heading)<-.55)row=3;else if(Math.sin(player.heading)<-.55)row=1;else if(Math.sin(player.heading)>.55)row=2;
-    const ella=id==='362587048',sprite=ella?this.ellaSprite:this.sprite,rigged=action&&this.actionBodies.complete&&this.actionBodies.naturalWidth;
+    const ella=id==='362587048',sprite=ella?this.ellaSprite:this.sprite;
+    const hammering=action?.kind==='hammer',fishing=action?.kind==='fishing';
+    const rigged=hammering||fishing&&this.actionBodies.complete&&this.actionBodies.naturalWidth;
     if(sprite.complete&&sprite.naturalWidth){
       const w=sprite.naturalWidth/2,cellHeight=sprite.naturalHeight/4,[sourceY,endY]=ella?this.ellaRows[row]:[row*cellHeight,(row+1)*cellHeight],h=endY-sourceY;
       // Ella's sheet has a wider body and less padding below the feet. Match torso widths without squashing her ears.
       const drawWidth=ella?1.63*size:1.54*size*w/h,drawHeight=drawWidth*h/w;
       const baseline=y+(ella ? .20 : .26)*size;
-      if(rigged){
-        const blend=action.kind==='hammer'?action.alpha:1;
-        if(blend<1)g.drawImage(sprite,ella?0:w,sourceY,w,h,x-drawWidth/2,baseline-drawHeight,drawWidth,drawHeight);
-        g.save();g.globalAlpha*=blend;
-        g.drawImage(this.actionBodies,ella?0:384,row*384,384,384,x-drawWidth/2,baseline-drawHeight,drawWidth,drawHeight);g.restore();
-      }else g.drawImage(sprite,ella?0:w,sourceY,w,h,x-drawWidth/2,baseline-drawHeight,drawWidth,drawHeight);
+      const left=x-drawWidth/2,top=baseline-drawHeight,sourceX=ella?0:w;
+      if(fishing&&rigged)g.drawImage(this.actionBodies,ella?0:384,row*384,384,384,left,top,drawWidth,drawHeight);
+      else g.drawImage(sprite,sourceX,sourceY,w,h,left,top,drawWidth,drawHeight);
+      if(hammering&&action.armBlend>0){
+        const key=id+':'+row,scale=drawWidth/w;
+        if(!this.hammerPatches.has(key))this.hammerPatches.set(key,hammerPatches(sprite,ella,row));
+        g.save();g.globalAlpha*=action.armBlend;
+        for(const patch of this.hammerPatches.get(key))g.drawImage(patch.canvas,
+          left+(patch.x-sourceX)*scale,top+(patch.y-sourceY)*scale,patch.canvas.width*scale,patch.canvas.height*scale);
+        g.restore();
+      }
     }
     else if(ella){this.ellipse(x,y-.25,.28*size,.38*size,p['ella-white']);for(const side of [-1,1]){this.ellipse(x+side*.13*size,y-.8,.065*size,.24*size,p['ella-white']);this.ellipse(x+side*.09*size,y-.4,.022*size,.025*size,p.ink);}}
     else {this.ellipse(x,y-.2,.25*size,.33*size,p.wall);const head=this.heads[id];if(head?.complete&&head.naturalWidth)g.drawImage(head,x-.37*size,y-1.1*size,.74*size,.82*size);this.rect(x-.16*size,y-.36*size,.32*size,.12*size,.04,p.blue);}
-    if(action){
+    if(fishing||hammering&&action.armBlend>0){
       if(rigged)drawActionArms(g,player,id,action);
       if(action.kind==='fishing')this.fishingRod(action);
       else drawHammer(g,player,action.heading,action.age,this.reduced,action);
@@ -535,7 +543,7 @@ export class WorldRenderer {
     this.playerRects=players.map(([,player])=>({x:tx+(player.x-.6)*scale,y:ty+(player.y-1.5)*scale,width:1.2*scale,height:2.15*scale}));
     for(const [id,player] of players){
       const cast=fishing.casts.find(c=>c.id===id),swing=swings.find(event=>event.actor===id),hit=swings.find(event=>event.target===id);
-      const body=cast||swing?{...player,heading:cast?.heading??swing.heading}:player;
+      const body=cast?{...player,heading:cast.heading}:player;
       const walk=this.walkMotion.sample(id,player,time,this.reduced);
       const hammer=swing?hammerPose(body,swing.heading,time-swing.started,this.reduced):null;
       const action=cast?{...cast,kind:'fishing'}:hammer?{...hammer,kind:'hammer',heading:swing.heading,age:time-swing.started}:null;

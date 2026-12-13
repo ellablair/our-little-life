@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FishingMotion } from '../assets/rabbit-village/fishing-motion.mjs';
-import { hammerPose, drawHammer } from '../assets/rabbit-village/hammer-motion.mjs';
+import { hammerPose, drawHammer, squashPose } from '../assets/rabbit-village/hammer-motion.mjs';
 import { posePoint } from '../assets/rabbit-village/action-arms.mjs';
 
 test('casting hands lift, reach forward and settle for either player and shore', () => {
@@ -29,10 +29,18 @@ test('casting hands lift, reach forward and settle for either player and shore',
 test('hammer and paw share their moving grip from windup to follow-through', () => {
   const player={x:4,y:7};
   for (const heading of [-Math.PI/2,Math.PI/2]) {
-    const rest=hammerPose(player,heading,0,false),raised=hammerPose(player,heading,110,false),impact=hammerPose(player,heading,230,false);
+    const rest=hammerPose(player,heading,0,false),raised=hammerPose(player,heading,115,false),impact=hammerPose(player,heading,230,false);
     assert.ok(raised.hand.y<rest.hand.y-.3);
     assert.notDeepEqual(impact.hand,raised.hand);
-    for (const age of [0,55,110,170,230,360,539]) {
+    assert.equal(rest.armBlend,0);
+    assert.equal(rest.alpha,0);
+    assert.equal(Math.abs(rest.lean),0);
+    assert.ok(hammerPose(player,heading,35,false).armBlend<raised.armBlend);
+    const settled=hammerPose(player,heading,599,false);
+    assert.ok(Math.hypot(settled.hand.x-rest.hand.x,settled.hand.y-rest.hand.y)<.001);
+    assert.ok(settled.armBlend<.001&&Math.abs(settled.lean)<.001);
+    assert.equal(settled.alpha,0);
+    for (const age of [0,55,115,170,230,360,599]) {
       const pose=hammerPose(player,heading,age,false),positions=[];
       const g={
         globalAlpha:1,save(){},restore(){},scale(){},rotate(){},
@@ -43,9 +51,17 @@ test('hammer and paw share their moving grip from windup to follow-through', () 
       assert.deepEqual(positions[0],pose.hand);
       assert.ok(Object.values(pose.hand).every(Number.isFinite));
     }
-    assert.equal(hammerPose(player,heading,540,false),null);
+    assert.equal(hammerPose(player,heading,600,false),null);
     assert.equal(hammerPose(player,heading,-1,false),null);
     assert.deepEqual(hammerPose(player,heading,50,true).hand,hammerPose(player,heading,500,true).hand);
+  }
+});
+
+test('a walking rabbit keeps its pose at the impact and recovery boundaries', () => {
+  const walking={x:.02,y:-.04,rotation:.025,scaleX:1.04,scaleY:.98};
+  for(const age of [229,230,1180,1350]){
+    const pose=squashPose(walking,age,false);
+    for(const key of Object.keys(walking))assert.ok(Math.abs(pose[key]-walking[key])<1e-9,key+' differs at '+age);
   }
 });
 

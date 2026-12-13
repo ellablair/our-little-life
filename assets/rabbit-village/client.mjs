@@ -1,7 +1,7 @@
 import { HouseTour, TOUR_ACTOR } from './house-tour.mjs?v=tour-20261213';
 import { createFishBook } from './fish-book.mjs?v=soup-20261213';
 import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, villageCollision, distance, footprint, placementProblem, sameFurniturePose, pushContact } from './model.mjs?v=pushing-20261213';
-import { WorldRenderer } from './render-forest-v6.mjs?v=tour-20261213';
+import { WorldRenderer } from './render-forest-v6.mjs?v=hammer-transition-20261213';
 import { clearMovement, slideMovement } from './collision.mjs';
 import { walkingPath } from './pathfinding.mjs';
 import { nearbyTarget, worldTargets, promptIcon } from './proximity.mjs?v=kitchen-cook-20261212';
