@@ -17,6 +17,7 @@ import { drawActionArms, posePoint, hammerPatches } from './action-arms.mjs?v=ha
 import { CROP_COLUMNS, CROP_CELL, CROP_BASELINE, cropStage } from './crops-v1/frames.mjs?v=east-road-20261213';
 import { SPACE_IDS, FLOWER_BENCH, FLOWER_BEDS, FLOWER_BED_SIZE, villageSpace, spaceEntrance, spacePickingTime } from './village-spaces.mjs?v=flower-beds-1';
 import { SPACE_ITEM_REGIONS } from './spaces-v1/items.mjs?v=glasshouse-1';
+import { flowerArt, drawFlowerRoom } from './flower-terrarium.mjs?v=forest-garden-restored-20261213';
 export function gamePalette() {
   const style = getComputedStyle(document.documentElement), colors = {};
   for (const key of ['grass','grass-deep','grass-light','path','soil','soil-dark','water','water-light','water-deep','wood','wood-dark','leaf','leaf-light','flower','petal','roof','wall','blue','stone','shadow','orange','tomato','night','aurora','sky','curtain','window-frame','wood-light','clay','sunlight','clear','glasses','ella-white']) colors[key] = style.getPropertyValue('--rv-' + key).trim();
@@ -481,31 +482,18 @@ export class WorldRenderer {
     return painted.naturalWidth?painted:this.spaceArt('flower-house');
   }
   flowerBench(x,y){
-    const g=this.g,p=this.p,art=this.flowerInteriorArt(),w=10.5,h=7;
-    g.save();g.translate(x-FLOWER_BENCH.x,y-FLOWER_BENCH.y);
-    g.beginPath();
-    // Follow the painted worktop, front edge and legs so the interaction outline fits the prop.
-    const shape=[[.307,.193],[.696,.193],[.711,.274],[.698,.274],[.698,.389],[.678,.389],[.676,.372],
-      [.324,.372],[.323,.389],[.304,.389],[.299,.274],[.289,.271]];
-    g.moveTo(shape[0][0]*w,shape[0][1]*h);
-    for(const [u,v] of shape.slice(1))g.lineTo(u*w,v*h);
-    g.closePath();g.clip();
-    if(art.naturalWidth)g.drawImage(art,0,0,w,h);
-    else {g.fillStyle=p.wood;g.fillRect(0,0,w,h);}
-    g.restore();
+    flowerArt(this.g,'bench',x,y);
   }
   spaceRoom(zone,room,world,time,scene){
     const p=this.p,g=this.g,flower=zone==='flower-house';
-    const art=flower?this.flowerInteriorArt():this.spaceArt(zone);
-    if(flower){
-      const surround=g.createRadialGradient(room.w/2,room.h/2,2,room.w/2,room.h/2,13);
-      surround.addColorStop(0,'#667258');surround.addColorStop(.72,'#34483b');surround.addColorStop(1,'#243629');
-      g.fillStyle=surround;
-    }else g.fillStyle='#425237';
-    g.fillRect(-30,-30,70,70);
-    this.rect(-.085,-.085,room.w+.17,room.h+.17,.11,flower?'#667566':'#7b694b',flower?'#9da685':'#c19462');
-    if(art.naturalWidth)g.drawImage(art,0,0,room.w,room.h);
-    else this.rect(0,0,room.w,room.h,.05,flower?'#ab7552':'#a0a969');
+    if(flower)drawFlowerRoom(g,room.w,room.h);
+    else {
+      const art=this.spaceArt(zone);
+      g.fillStyle='#425237';g.fillRect(-30,-30,70,70);
+      this.rect(-.085,-.085,room.w+.17,room.h+.17,.11,'#7b694b','#c19462');
+      if(art.naturalWidth)g.drawImage(art,0,0,room.w,room.h);
+      else this.rect(0,0,room.w,room.h,.05,'#a0a969');
+    }
 
     if(zone==='flower-house'){
       for(const [index,plot] of FLOWER_BEDS.entries()){
@@ -597,7 +585,7 @@ export class WorldRenderer {
     if(target.kind==='aquarium')return{target,bounds:{x:room.w/2-1.6,y:-1.31,width:3.2,height:1.2},draw:()=>{if(this.aquarium)this.g.drawImage(this.aquarium.canvas,room.w/2-1.58,-1.29,3.16,1.17);}};
     if(target.kind==='kitchen')return{target,bounds:{x:room.w-.15,y:KITCHEN_BAY.start-.05,width:KITCHEN_BAY.width+.35,height:KITCHEN_BAY.end-KITCHEN_BAY.start+.1},draw:()=>this.kitchen(room.w)};
     if(target.kind==='exit')return{target,bounds:{x:room.w/2-.83,y:room.h-.8,width:1.66,height:.85},draw:()=>this.rect(room.w/2-.7,room.h-.73,1.4,.52,.08,this.p.paper)};
-    if(target.kind==='flower-bench')return{target,bounds:{x:x-2.26,y:y-1.42,width:4.52,height:1.45},draw:()=>this.flowerBench(x,y)};
+    if(target.kind==='flower-bench')return{target,bounds:{x:x-1.65,y:y-1.85,width:3.3,height:1.93},draw:()=>this.flowerBench(x,y)};
     if(target.kind==='fish')return{target,bounds:{x:20,y:4.5,width:12,height:14},clip:{x:target.x,y:target.y,radius:2.4},hitBounds:{x:target.x-.6,y:target.y-1.2,width:2.4,height:2.4},draw:()=>{this.lakeMask ||= lakeSilhouette(this.terrain);if(this.lakeMask)this.g.drawImage(this.lakeMask,20,4.5,12,14);}};
     return null;
   }
