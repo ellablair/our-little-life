@@ -1,8 +1,9 @@
 import { DISPLAY_BOUQUET } from './bouquet-display.mjs';
 // Keep the original vector art as a loading/error fallback for the painted inventory family.
 import { drawFish, FISH_ART_IDS } from './fish-art.mjs';
-import { SPACE_ITEM_REGIONS, SPACE_ITEM_SHEET } from './spaces-v1/items.mjs';
+import { SPACE_ITEM_REGIONS, SPACE_ITEM_SHEET, FLOWER_SEED_REGIONS, FLOWER_SEED_SHEET } from './spaces-v1/items.mjs?v=glasshouse-1';
 import { PAINTED_ITEMS, PAINTED_SHEETS } from './inventory-painted-v1/regions.mjs?v=painted-20261212';
+const sheets = { ...PAINTED_SHEETS, spaces: SPACE_ITEM_SHEET, 'flower-seeds': FLOWER_SEED_SHEET };
 const p=(d,fill='none')=>`<path d="${d}" fill="${fill}"/>`,c=(x,y,r,fill)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`,r=(x,y,w,h,fill,rx=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"/>`;
 const leaf='var(--rv-leaf-light)',green='var(--rv-leaf)',wood='var(--rv-wood-light)',cream='var(--color-sheet)',pink='var(--rv-flower)',orange='var(--rv-orange)',red='var(--rv-tomato)',blue='var(--rv-water-light)',stone='var(--rv-stone)';
 const art={
@@ -74,7 +75,6 @@ export function itemArt(key){
  }
  if(key==='coins')return coinImage('pocket-art');
  const [kind,id]=key.split(':');
- if(kind==='seed'&&Object.hasOwn(SPACE_ITEM_REGIONS,'flower:'+id))return flatItemArt(key);
  if((kind==='fish'||kind==='rare')&&FISH_ART_IDS.includes(id)){
   const canvas=document.createElement('canvas');
   canvas.width=canvas.height=288;canvas.className='pocket-art fish-art';
@@ -82,8 +82,8 @@ export function itemArt(key){
   drawFish(canvas.getContext('2d'),id,kind==='rare',144,144,280);
   return canvas;
  }
- const svg=flatItemArt(key),spaceRegion=SPACE_ITEM_REGIONS[key],region=spaceRegion||PAINTED_ITEMS[key]||PAINTED_ITEMS.fallback;
- const sheet=spaceRegion?SPACE_ITEM_SHEET:PAINTED_SHEETS[region.sheet],ns='http://www.w3.org/2000/svg';
+ const svg=flatItemArt(key),region=FLOWER_SEED_REGIONS[key]||SPACE_ITEM_REGIONS[key]||PAINTED_ITEMS[key]||PAINTED_ITEMS.fallback;
+ const sheet=sheets[region.sheet],ns='http://www.w3.org/2000/svg';
  const fallback=document.createElementNS(ns,'g');while(svg.firstChild)fallback.append(svg.firstChild);svg.append(fallback);
  const raster=document.createElementNS(ns,'image'),scale=64/region.size;
  raster.setAttribute('href',new URL('./inventory-painted-v1/'+sheet.file,import.meta.url).href);

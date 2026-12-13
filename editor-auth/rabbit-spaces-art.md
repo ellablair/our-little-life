@@ -12,3 +12,13 @@ Artwork was generated for Rabbit Village using OpenAI ImageGen. The exterior gla
 The scene backgrounds are 1,440 pixels wide. Tree and gate sprites were cropped from the original transparent sheet. The inventory sprites were isolated and centered in transparent 192-pixel cells. Runtime textures use WebP.
 
 The furnished cottage flower vase sprite, `bouquet-display.webp`, was generated for Rabbit Village with OpenAI ImageGen. The source `exec-ca1533bf-9f93-4144-bd50-a84647792a65.png` is retained locally. The transparent sprite was trimmed and bottom-centered in a 384 × 512 WebP. The 3D vase and stand are built with the cottage's existing geometry and material helpers.
+
+The detailed glasshouse refresh uses the original greenhouse interior from the user's reference as the visual basis. The new scene keeps the clay floor open and follows the same workbench, border planters and door positions. Original user and ImageGen artwork for this project.
+
+| File | ImageGen source |
+| --- | --- |
+| `flower-glasshouse.webp` | `exec-4280997b-09f7-4439-94b5-9ed1f260c628.png` |
+| `flower-seeds.webp` | `exec-9b9a1bba-0255-4348-8cb8-8b93dc17fd5d.png` |
+| `flower-planter.webp` | `exec-42450be3-cca2-4166-a267-63f262f0ce28.png` |
+
+The room painting is 1440 × 960. The seed packets were isolated in transparent 192-pixel cells. The planter was trimmed to its painted silhouette while preserving transparency and is shared by all four bed states.

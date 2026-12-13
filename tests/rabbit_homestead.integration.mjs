@@ -339,3 +339,27 @@ test('the received flower vase synchronizes, survives hibernation and packs back
   assert.equal(packed.bouquetInbox[0].text,note);
   restored.ws.close();
 });
+
+test('both florists can buy seeds without spending the same shared coins twice',async t=>{
+  const mf=runtime();t.after(()=>mf.dispose());
+  const ns=await mf.getDurableObjectNamespace('RABBIT_HOME'),name='florist-seed-sales',stub=ns.get(ns.idFromName(name));
+  const world=migrateWorld(fixture());
+  world.house={level:1,site:1,furniture:[]};
+  world.coins=2;
+  Object.assign(world.players[E],{zone:'flower-house',x:4.72,y:3.2});
+  Object.assign(world.players[B],{zone:'flower-house',x:5.78,y:3.2});
+  await seed(mf,stub,name,world);
+  const a=await join(stub,E,7),b=await join(stub,B,7);
+  const first=(await a.m.wait(d=>d.type==='world')).world;
+  assert.equal(first.flowerSeedShop,true);
+  const purchase={item:'seed:daisy',quantity:2};
+  const results=await Promise.all([send(a,'buy','ella-flower-seed-check',purchase),send(b,'buy','blair-flower-seed-check',purchase)]);
+  assert.equal(results.filter(r=>r.type==='ack').length,1);
+  const latest=(await b.m.wait(d=>d.world?.coins===0)).world;
+  assert.equal(latest.inventory['seed:daisy'],first.inventory['seed:daisy']+2);
+  a.ws.close();b.ws.close();
+  await mf.unsafeEvictDurableObject('homestead-test','RabbitHome',{name,webSockets:'hibernate'});
+  const updated=(await(await stub.fetch('https://home/world?app=7')).json()).world;
+  assert.equal(updated.coins,0);
+  assert.equal(updated.inventory['seed:daisy'],latest.inventory['seed:daisy']);
+});

@@ -171,3 +171,26 @@ test('a legacy greenhouse upgrade becomes the temperature bed while read-only to
     assert.deepEqual(publicSave,before);
   }
 });
+
+test('the flower workbench sells the same two flower seeds as the village shop', () => {
+  let world = owned();
+  world.coins = 7;
+  place(world, E, spaceEntrance(world, 'flower-house'));
+  world = act(world, 'enter-space', { space: 'flower-house' });
+  const tender = { item: 'seed:tulip', quantity: 2 };
+  assert.throws(() => act(world, 'buy', tender), /走近花艺工作台/);
+  place(world, E, { x: FLOWER_BENCH.x, y: FLOWER_BENCH.y + .6 }, 'flower-house');
+  for (const item of ['seed:carrot', 'furniture:chair']) {
+    assert.throws(() => act(world, 'buy', { item }), /只卖花种/);
+  }
+  assert.throws(() => act(world, 'buy', { ...tender, item: 'seed:tulip:invalid' }), /商品不存在/);
+  assert.throws(() => act(world, 'buy', { ...tender, quantity: 21 }), /数量无效/);
+  world = act(world, 'buy', tender);
+  assert.equal(world.inventory['seed:tulip'], 4);
+  assert.equal(world.coins, 7 - FLOWER_CROPS.tulip.buy * 2);
+  assert.throws(() => act(world, 'buy', tender), /兔兔币/);
+  place(world, E, { x: SHOP.x, y: SHOP.y + 1.2 });
+  world = act(world, 'buy', { item: 'seed:daisy' });
+  assert.equal(world.inventory['seed:daisy'], 3);
+  assert.equal(world.coins, 7 - FLOWER_CROPS.tulip.buy * 2 - FLOWER_CROPS.daisy.buy);
+});

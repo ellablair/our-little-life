@@ -135,7 +135,7 @@ export function publicWorld(world, actor = null) {
     const bouquetInbox = (bouquetGifts || []).filter(gift => gift.recipient === actor);
     Object.assign(visible, { messages: messages || [], fishBook, kitchenShift, bouquetInbox });
   }
-  return structuredClone({ ...visible, villageSpaces: true, bouquetDisplays: true });
+  return structuredClone({ ...visible, villageSpaces: true, bouquetDisplays: true, flowerSeedShop: true });
 }
 export function movePlayer(world, actor, command, now) {
   requireThat(Object.hasOwn(PEOPLE, actor), '只有 Ella 和 Blair 可以操作。');
@@ -242,7 +242,24 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
     case 'water': { const target = plot(); requireThat(target.crop && target.wateredAt==null, '这块菜地不需要浇水。'); target.wateredAt = now; break; }
     case 'harvest': { const target=plot(); requireThat(cropReady(target,now),'蔬菜还在慢慢长大。'); const crop=target.crop,def=CROPS[crop],yieldCount=1+(target.fertilized?1:0)+(world.progress.mealHarvests>0?1:0); add('crop:'+crop,yieldCount);if(world.progress.mealHarvests>0)world.progress.mealHarvests--;world.progress.harvests[crop]=(world.progress.harvests[crop]||0)+yieldCount;grantXp(world,def.xp);if(target.regrows>0){target.regrows--;target.wateredAt=now;target.durationMs=Math.round(def.regrow*60000*(upgrade(world,'greenhouse')?.8:1));target.fertilized=false;}else{target.crop=null;target.wateredAt=null;delete target.durationMs;delete target.fertilized;delete target.regrows;} break; }
     case 'gather': { const node = NODES.find(n => n.id === command.node); requireThat(node, '这里没有材料。'); near(node); requireThat((world.nodes[node.id] || 0) <= now, '材料还没有重新长出来。'); add(node.kind,3+upgrade(world,'tools'));grantXp(world,1);world.nodes[node.id]=now+(upgrade(world,'tools')>=2?120000:300000); break; }
-    case 'buy': { near(SHOP); const quantity = command.quantity ?? 1; requireThat(Number.isInteger(quantity) && quantity > 0 && quantity <= 20, '数量无效。'); const [kind, key] = String(command.item).split(':'); const price = kind === 'seed' && Object.hasOwn(SEEDS,key) ? SEEDS[key].buy : kind === 'furniture' ? FURNITURE[key]?.price : null; requireThat(price, '这件商品不存在。'); if(kind==='seed')requireThat(farmRank(world)>=SEEDS[key].rank,'这种种子还没解锁。'); pay({ coins: price * quantity }); add(command.item, quantity); break; }
+    case 'buy': {
+      const [kind, key] = String(command.item).split(':');
+      const flowerShop = p.zone === 'flower-house';
+      if (flowerShop) {
+        requireThat(distance(p, FLOWER_BENCH) <= SPACE_ACTIVITY_RANGE, '走近花艺工作台再买花种吧。');
+        requireThat(kind === 'seed' && Object.hasOwn(FLOWER_CROPS, key), '花艺工作台只卖花种。');
+      } else near(SHOP);
+      const quantity = command.quantity ?? 1;
+      requireThat(Number.isInteger(quantity) && quantity > 0 && quantity <= 20, '数量无效。');
+      const price = kind === 'seed' && Object.hasOwn(SEEDS, key) ? SEEDS[key].buy : kind === 'furniture' ? FURNITURE[key]?.price : null;
+      requireThat(price, '这件商品不存在。');
+      if (kind === 'seed') requireThat(farmRank(world) >= SEEDS[key].rank, '这种种子还没解锁。');
+      const item = kind + ':' + key;
+      requireThat(command.item === item, '这件商品不存在。');
+      pay({ coins: price * quantity });
+      add(item, quantity);
+      break;
+    }
     case 'sell': { near(SHOP); const quantity = command.quantity ?? 1; const [kind, key] = String(command.item).split(':'); const price = salePrice(command.item); requireThat(price && Number.isInteger(quantity) && quantity > 0 && quantity <= (world.inventory[command.item] || 0), '没有这么多东西可以卖。'); add(command.item, -quantity); world.coins += price * quantity; break; }
     case 'build': { requireThat(world.progress.project?.id!=='house','请在合建蓝图里继续投入材料。'); requireThat(!world.house.level && Number.isInteger(command.site) && SITES[command.site], '请选择一块空地。'); near({ x: SITES[command.site].x + 2.5, y: SITES[command.site].y + 4.7 }, 4); pay(BUILD_COST); world.house.site = command.site; world.house.level = 1; break; }
     case 'upgrade': { requireThat(world.progress.project?.id!=='cottage','请在合建蓝图里继续投入材料。'); requireThat(world.house.level === 1, '小屋暂时不需要扩建。'); near(houseDoor(world), 3); pay(UPGRADE_COST); world.house.level = 2; break; }
