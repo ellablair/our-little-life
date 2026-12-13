@@ -3,7 +3,7 @@ import { FISH, recordCatch } from './fish-species.mjs';
 import { onShore, startCast, resolveReel } from './fishing-qte.mjs';
 import { messageText, MESSAGE_HISTORY } from './messages.mjs';
 import { roomSize } from './cottage-layout.mjs';
-import { applyKitchenShift } from './kitchen-shift.mjs';
+import { applyKitchenShift, shiftRunning } from './kitchen-shift.mjs';
 import { box, clearMovement, collisionBounds, openPosition, oval, overlapsBody, RABBIT_BODY } from './collision.mjs';
 export const PEOPLE = { '125933835': 'Blair', '362587048': 'Ella' };
 export { FISH };
@@ -127,6 +127,61 @@ export function movePlayer(world, actor, command, now) {
   if (!onShore(next)) next.fishing = null;
   return next;
 }
+
+const PUSH_SPEED = 1.2;
+const PUSH_CONTACT = .145;
+const RESIST_TIME = 260;
+
+export function pushContact(world, actor, player, dx, dy) {
+  return Object.entries(world.players).find(([id,partner])=>{
+    if(id===actor||partner.zone!==player.zone||partner.zone==='lakeside')return false;
+    const x=partner.x-player.x,y=partner.y-player.y;
+    // Require the input to head toward the body rather than drag it sideways or pull it.
+    return x*dx/(RABBIT_BODY.x**2)+y*dy/(RABBIT_BODY.y**2)>0 &&
+      overlapsBody(oval(partner.x,partner.y,RABBIT_BODY.x,RABBIT_BODY.y),player.x+dx,player.y+dy);
+  });
+}
+
+export function movePlayers(world, actor, command, now, pressure) {
+  const player=movePlayer(world,actor,command,now);
+  const players={...world.players,[actor]:player};
+  const input=command.push;
+  if(!Number.isFinite(input?.x)||!Number.isFinite(input?.y)||Math.hypot(input.x,input.y)<.01){
+    pressure.delete(actor);
+    return {players};
+  }
+  const angle=Math.atan2(input.y,input.x),dx=Math.cos(angle),dy=Math.sin(angle);
+  const contact=pushContact(world,actor,player,dx*PUSH_CONTACT,dy*PUSH_CONTACT);
+  if(!contact){
+    pressure.delete(actor);
+    return {players};
+  }
+  const [target,partner]=contact,opposite=pressure.get(target);
+  pressure.set(actor,{target,dx,dy,at:now});
+  if(opposite?.target===actor&&now-opposite.at<RESIST_TIME&&dx*opposite.dx+dy*opposite.dy<-.4)return {players};
+  const shift=world.kitchenShift;
+  if(shiftRunning(shift,now)&&(shift.cooks[actor]||shift.cooks[target]))return {players};
+
+  // Apply the same bounded displacement to both bodies. A wall under either
+  // rabbit stops the pair, including when a network update covers several frames.
+  const field=villageCollision(world,player.zone);
+  const elapsed=Math.min(150,Math.max(0,now-world.players[actor].movedAt));
+  const requested=PUSH_SPEED*elapsed/1000;
+  const steps=Math.ceil(requested/.035);
+  let amount=0;
+  for(let i=1;i<=steps;i++){
+    const travel=requested*i/steps,x=dx*travel,y=dy*travel;
+    if(field.blocked(player.x+x,player.y+y)||field.blocked(partner.x+x,partner.y+y))break;
+    amount=travel;
+  }
+  if(!amount)return {players};
+  for(const id of [actor,target]){
+    const p=players[id]={...players[id],x:players[id].x+dx*amount,y:players[id].y+dy*amount,movedAt:now};
+    if(!onShore(p))p.fishing=null;
+  }
+  return {players,push:{actor,target}};
+}
+
 export function applyCommand(current, actor, command, now = Date.now(), random = Math.random) {
   requireThat(Object.hasOwn(PEOPLE, actor), '只有 Ella 和 Blair 可以操作。');
   requireThat(command && typeof command.id === 'string' && /^[a-zA-Z0-9_-]{8,80}$/.test(command.id), '操作编号无效。');
