@@ -4,6 +4,8 @@ import {newWorld,applyCommand,migrateWorld,SHOP,houseDoor} from '../assets/rabbi
 import {CROPS,RECIPES,WORKBENCH,farmRank,projectQuote,projectProgress,projectTarget,cropDuration,cropReady,upgrade,orderFor} from '../assets/rabbit-village/homestead.mjs';
 import {FarmEffects} from '../assets/rabbit-village/farm-effects.mjs';
 import {homeRoute} from '../editor-auth/home-auth.mjs';
+import { kitchenStation } from '../assets/rabbit-village/cottage-layout.mjs';
+import { nearbyTarget } from '../assets/rabbit-village/proximity.mjs';
 const E='362587048',B='125933835',time=1_000_000;let serial=0;
 const act=(w,action,detail={},at=time,actor=E)=>applyCommand(w,actor,{id:'homestead-test-'+(++serial),action,...detail},at);
 const go=(w,target,actor=E)=>Object.assign(w.players[actor],target,{zone:'outside'});
@@ -48,6 +50,25 @@ test('blueprints reject wrong sites, locked upgrades, parallel projects and remo
 test('crafting validates quantity, station, unlocks and all inputs before spending anything',()=>{
   let w=newWorld();go(w,WORKBENCH);w.inventory.wood=6;w=act(w,'craft',{recipe:'plank',quantity:2});assert.equal(w.inventory.wood,0);assert.equal(w.inventory['material:plank'],2);
   const before=JSON.stringify(w);for(const quantity of [-1,0,1.5,11,'2'])assert.throws(()=>act(w,'craft',{recipe:'plank',quantity}));assert.throws(()=>act(w,'craft',{recipe:'plank'}),/材料/);assert.throws(()=>act(w,'craft',{recipe:'stew'}),/等级|厨房/);assert.equal(JSON.stringify(w),before);
+});
+
+test('both cottage sizes allow only meal recipes at the built indoor kitchen',()=>{
+  for(const level of [1,2]){
+    let w=stocked();
+    w.house.level=level;
+    Object.assign(w.inventory,RECIPES.stew.cost,{wood:5});
+    Object.assign(w.players[E],{zone:'inside',x:8,y:2});
+    assert.throws(()=>act(w,'craft',{recipe:'stew'}),/小厨房蓝图/);
+    w.progress.upgrades.kitchen=1;
+    const station=kitchenStation(w);
+    Object.assign(w.players[E],{x:station.x,y:station.y+2.2});
+    assert.throws(()=>act(w,'craft',{recipe:'stew'}),/走近小厨房/);
+    Object.assign(w.players[E],{x:station.x,y:station.y});
+    assert.equal(nearbyTarget(w,E)?.kind,'kitchen');
+    assert.throws(()=>act(w,'craft',{recipe:'plank'}),/走近/);
+    w=act(w,'craft',{recipe:'stew'});
+    assert.deepEqual([w.inventory['meal:stew'],w.inventory['crop:carrot'],w.inventory['crop:potato'],w.inventory.wood],[1,0,0,5]);
+  }
 });
 
 test('the crafting graph has no circular ingredient requirements and all inputs have a source',()=>{

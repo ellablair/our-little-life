@@ -42,7 +42,7 @@ export function empty(text,icon='bag'){const n=el('div',null,'pocket-empty');n.a
 export function collection({id,title,world,categories,section,change,items,state,refresh,detail,footer}){
  const n=el('div',null,'pocket-menu');n.dataset.collection=id;n.append(el('h2',title),overview(world));
  const nav=el('div',null,'pocket-categories');nav.setAttribute('role','group');nav.setAttribute('aria-label',title+'分类');
- for(const[key,label,icon]of categories){const b=control(label,()=>change(key),{icon:icon||key,key:id+':category:'+key});b.setAttribute('aria-pressed',String(section===key));nav.append(b);}n.append(nav);
+ for(const[key,label,icon]of categories){const b=control(label,()=>change(key),{icon:icon||key,key:id+':category:'+key});b.setAttribute('aria-pressed',String(section===key));nav.append(b);}if(categories.length)n.append(nav);
  const body=el('div',null,'pocket-browser'),list=el('div',null,'pocket-grid-scroll'),grid=el('div',null,'pocket-grid'),info=el('section',null,'pocket-detail');
  body.dataset.scrollKey=id+':'+section+':body';list.dataset.scrollKey=id+':'+section+':grid';info.dataset.scrollKey=id+':'+section+':detail';grid.setAttribute('role','group');grid.setAttribute('aria-label',categories.find(([key])=>key===section)?.[1]||'物品');info.setAttribute('aria-label','选中物品详情');
  const selected=items.find(item=>item.key===state.selected[section])||items.find(item=>item.state==='active')||items.find(item=>!['done','locked'].includes(item.state))||items[0];if(selected)state.selected[section]=selected.key;info.dataset.scrollKey=id+':'+section+':detail:'+selected?.key;

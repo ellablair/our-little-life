@@ -2,6 +2,7 @@ import { MEMES } from './memes.mjs';
 import { FISH, recordCatch } from './fish-species.mjs';
 import { onShore, startCast, resolveReel } from './fishing-qte.mjs';
 import { messageText, MESSAGE_HISTORY } from './messages.mjs';
+import { roomSize } from './cottage-layout.mjs';
 export const PEOPLE = { '125933835': 'Blair', '362587048': 'Ella' };
 export { FISH };
 export { CROPS, migrateWorld } from './homestead.mjs';
@@ -22,7 +23,7 @@ export function newWorld() {
     plots: Array.from({ length: 12 }, (_, i) => ({ x: 5 + i % 4, y: 11 + Math.floor(i / 4), crop: null, wateredAt: null })),
     players: Object.fromEntries(Object.keys(PEOPLE).map((id, i) => [id, { x: 13 + i, y: 19, zone: 'outside', heading: 0, seat: null, fishing: null, movedAt: 0 }])) });
 }
-export function roomSize(world) { return world.house.level > 1 ? { w: 14, h: 10 } : { w: 10, h: 8 }; }
+export { roomSize };
 export function footprint(item) {
   const def = FURNITURE[item.item];
   return item.rotation === 1 ? { w: def.h, h: def.w } : { w: def.w, h: def.h };

@@ -5,6 +5,7 @@ export function createPreview(receive){
   if(!['127.0.0.1','localhost'].includes(location.hostname))throw new Error('Local preview only');
   const query=new URLSearchParams(location.search),actor=query.get('user')==='visitor'?null:query.get('user')==='blair'?'125933835':'362587048';
   const projectReview=query.get('review')==='village-projects';
+  const kitchenReview=query.get('review')==='kitchen';
   const farmReview=query.get('review')==='homestead',craftReview=query.get('review')==='cottage-craft',cottageReview=craftReview||query.get('review')==='cottage-depth',chatReview=query.get('review')==='chat-bubbles',lakesideReview=cottageReview||chatReview||query.get('review')==='lake-details',inGameReview=lakesideReview||query.get('review')==='in-game',gameReview=farmReview||inGameReview||query.get('review')==='game-design',scenario=['new','garden','fishing','inside','lake','gathering','inside-overlap','outside-overlap','window','furniture','lounge','workbench','orders','construction','aquarium'].includes(query.get('scenario'))?query.get('scenario'):'garden';
   const KEY=farmReview?'ours-village-homestead-review-v1-'+scenario:cottageReview?'ours-village-cottage-review-'+(craftReview?'v5c':'v4')+'-'+scenario:chatReview?'ours-village-chat-review-v1-'+scenario:lakesideReview?'ours-village-lake-details-v1-'+scenario+'-'+(query.get('motion')==='reduce'?'reduce':'normal'):inGameReview?'ours-village-in-game-v1-'+scenario:gameReview?'ours-village-game-design-v1-'+scenario:'ours-refinement-village-v1';
   let seeded;
@@ -77,7 +78,15 @@ export function createPreview(receive){
       ?{zone:'inside',x:w-2.94,y:2.56,heading:Math.PI/2+.18}
       :{zone:'outside',x:10.1,y:15.55,heading:0});
   }
-  const storageKey=projectReview?'ours-village-project-art-v1-'+scenario:KEY;
+  if(kitchenReview){
+    seeded.progress.upgrades.kitchen=1;
+    seeded.progress.xp=180;
+    Object.assign(seeded.inventory,{'crop:carrot':18,'crop:potato':12,'crop:lettuce':12,'crop:strawberry':18});
+    const {w}=roomSize(seeded);
+    Object.assign(seeded.players['362587048'],{zone:'inside',x:w-1.75,y:2.45,heading:Math.PI/2+.25});
+    Object.assign(seeded.players['125933835'],{zone:'inside',x:w-1.45,y:1.35,heading:Math.PI/2-.2});
+  }
+  const storageKey=kitchenReview?'ours-village-kitchen-review-v1':projectReview?'ours-village-project-art-v1-'+scenario:KEY;
   let storageAvailable=true;
   const read=()=>{try{const saved=JSON.parse(localStorage.getItem(storageKey));return saved&&[1,2].includes(saved.version)?migrateWorld(saved):null;}catch{return null;}};
   let world=read()||seeded;

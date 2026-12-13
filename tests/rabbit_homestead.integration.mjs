@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {Miniflare} from 'miniflare';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
+import { kitchenStation } from '../assets/rabbit-village/cottage-layout.mjs';
+import { migrateWorld, RECIPES } from '../assets/rabbit-village/homestead.mjs';
 const E='362587048',B='125933835';
 const fixture=()=>JSON.parse(readFileSync('tests/fixtures/homestead-v1.json','utf8'));
 const runtime=()=>new Miniflare({workers:[{config:{name:'homestead-test',compatibilityDate:'2026-11-30',manifest:{mainModule:'fixture.mjs',modules:{'worker.mjs':{type:'esm',contents:readFileSync(resolve('editor-auth/data/rabbit-worker/worker.js'),'utf8')},'fixture.mjs':{type:'esm',contents:readFileSync('tests/fixtures/homestead-worker.mjs','utf8')}}},env:{GITHUB_CLIENT_SECRET:{type:'text',value:'integration-test-only'},RABBIT_HOME:{type:'durable-object',worker:'homestead-test',exportName:'RabbitHome'}},exports:{RabbitHome:{type:'durable-object',storage:'sqlite'}}},dev:{unsafeRegisterWorker:false}}]});
@@ -40,4 +42,27 @@ test('concurrent harvesting and deliveries conserve shared rewards and restore c
   const a=await join(orderStub,E),c=await join(orderStub,B),coins=(await state(orderStub)).coins;
   const deliveries=await Promise.all([send(a,'deliver','order-ella-123',{order:order.id}),send(c,'deliver','order-blair-123',{order:order.id})]);assert.equal(deliveries.filter(d=>d.type==='ack').length,1,JSON.stringify(deliveries));saved=await state(orderStub);assert.equal(saved.progress.completedOrders,1);assert.equal(saved.coins,coins+order.coins);assert.equal(saved.inventory[Object.keys(order.items)[0]],0);
   a.ws.close();c.ws.close();await mf.unsafeEvictDurableObject('homestead-test','RabbitHome',{name:orderName,webSockets:'hibernate'});assert.deepEqual((await state(orderStub)).progress.orders,saved.progress.orders);
+});
+
+test('both cooks share the same ingredients and the finished meal survives reconnecting',async t=>{
+  const mf=runtime();t.after(()=>mf.dispose());
+  const ns=await mf.getDurableObjectNamespace('RABBIT_HOME'),name='shared-kitchen',stub=ns.get(ns.idFromName(name));
+  const world=migrateWorld(fixture());
+  world.progress.upgrades.kitchen=1;
+  world.progress.xp=90;
+  world.house={level:1,site:0,furniture:[]};
+  for(const [key,count] of Object.entries(RECIPES.stew.cost))world.inventory[key]=count;
+  const {x,y}=kitchenStation(world);
+  for(const player of Object.values(world.players))Object.assign(player,{zone:'inside',x,y});
+  await seed(mf,stub,name,world);
+  const ella=await join(stub,E),blair=await join(stub,B);
+  const results=await Promise.all([send(ella,'craft','ella-kitchen-stew',{recipe:'stew'}),send(blair,'craft','blair-kitchen-stew',{recipe:'stew'})]);
+  assert.equal(results.filter(r=>r.type==='ack').length,1);
+  assert.equal((await state(stub)).inventory['meal:stew'],1);
+  for(const key of Object.keys(RECIPES.stew.cost))assert.equal((await state(stub)).inventory[key],0);
+  ella.ws.close();blair.ws.close();
+  await mf.unsafeEvictDurableObject('homestead-test','RabbitHome',{name,webSockets:'hibernate'});
+  const restored=await join(stub,B);
+  assert.equal((await state(stub)).inventory['meal:stew'],1);
+  restored.ws.close();
 });
