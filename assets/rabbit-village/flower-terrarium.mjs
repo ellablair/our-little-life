@@ -2,6 +2,7 @@
  * instead of replacing natural foliage with repeated vector leaves. */
 const load=path=>{const img=new Image();img.src=new URL(path,import.meta.url);return img;};
 const roomArt=load('./spaces-v1/flower-house.webp');
+const gardenArt=load('./spaces-v1/forest-garden-v3.webp');
 const forest=load('./forest-v1/lakeside.jpg');
 const ground=load('./forest-v1/terrain.jpg');
 const wood=load('./cottage-v5/boards.webp');
@@ -139,9 +140,34 @@ function surround(){
   }
   rain(g,1200,900,135,.24);return a;
 }
+// Align the cabinets with the original back-wall collision line; the four
+// interactive flower beds are still rendered independently by WorldRenderer.
+function drawGardenPainting(g,w,h){
+  const iw=gardenArt.naturalWidth,ih=gardenArt.naturalHeight;
+  const back=Math.round(ih*.48), top=-1.55, threshold=2.72;
+  g.drawImage(gardenArt,0,0,iw,back,0,top,w,threshold-top);
+  g.drawImage(gardenArt,0,back,iw,ih-back,0,threshold,w,h-threshold);
+}
+function gardenBenchOutline(g,x,y){
+  g.save();g.translate(x-5.25,y-2.75);
+  // The real flower-arranging counter, including its legs, is highlighted.
+  const tx=n=>n*10.5,ty=n=>-1.55+n/.48*(2.72+1.55);
+  const points=[[.355,.292],[.613,.292],[.622,.336],[.617,.448],[.603,.448],[.603,.439],[.394,.439],[.394,.448],[.379,.448],[.374,.343],[.351,.334]];
+  poly(g,points.map(([a,b])=>[tx(a),ty(b)]));g.clip();
+  drawGardenPainting(g,10.5,7);g.restore();
+}
 export function drawFlowerRoom(g,w,h){
   g.save();g.fillStyle='#10352d';g.fillRect(-30,-30,70,70);
-  if(complete()){
+  if(ready(gardenArt)){
+    // The scene is a single new painted composition, not old windows
+    // composited over furniture. Extend the forest past the playable deck.
+    if(ready(forest)){
+      backdrop ||= surround();
+      g.drawImage(backdrop,-3.7,-2.4,w+7.4,h+4.8);
+    }
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    drawGardenPainting(g,w,h);
+  }else if(complete()){
     backdrop ||= surround();interior ||= makeRoom();
     g.drawImage(backdrop,-3.7,-2.4,w+7.4,h+4.8);
     ellipse(g,w/2,h-.12,w*.53,.39,'rgba(4,24,20,.47)');
@@ -155,6 +181,7 @@ export function flowerArt(g,mode,x=0,y=0){
     if(complete()){exterior ||= makeExterior();g.drawImage(exterior,x-1.64,y-2.47,3.28,2.77);}
     else {ellipse(g,x,y-.9,1.45,1.12,'#4c8b63','#265542',.05);}
   }else if(mode==='bench'){
+    if(ready(gardenArt)){gardenBenchOutline(g,x,y);return;}
     g.save();g.translate(x-5.25,y-2.75);g.scale(10.5/1440,7/960);
     g.save();benchClip(g);g.clip();
     if(ready(roomArt))g.drawImage(roomArt,0,0,1440,960);

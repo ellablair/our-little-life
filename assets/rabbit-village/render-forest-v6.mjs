@@ -17,7 +17,7 @@ import { drawActionArms, posePoint, hammerPatches } from './action-arms.mjs?v=ha
 import { CROP_COLUMNS, CROP_CELL, CROP_BASELINE, cropStage } from './crops-v1/frames.mjs?v=east-road-20261213';
 import { SPACE_IDS, SPACE_ITEMS, FLOWER_BENCH, FLOWER_BEDS, FLOWER_BED_SIZE, villageSpace, spaceEntrance, spaceExit, spacePickingTime } from './village-spaces.mjs?v=flower-beds-1';
 import { SPACE_ITEM_REGIONS } from './spaces-v1/items.mjs';
-import { flowerArt, drawFlowerRoom } from './flower-terrarium.mjs?v=painted-2';
+import { flowerArt, drawFlowerRoom } from './flower-terrarium.mjs?v=forest-garden-v3';
 export function gamePalette() {
   const style = getComputedStyle(document.documentElement), colors = {};
   for (const key of ['grass','grass-deep','grass-light','path','soil','soil-dark','water','water-light','water-deep','wood','wood-dark','leaf','leaf-light','flower','petal','roof','wall','blue','stone','shadow','orange','tomato','night','aurora','sky','curtain','window-frame','wood-light','clay','sunlight','clear','glasses','ella-white']) colors[key] = style.getPropertyValue('--rv-' + key).trim();
@@ -574,7 +574,7 @@ export class WorldRenderer {
     if(target.kind==='aquarium')return{target,bounds:{x:room.w/2-1.6,y:-1.31,width:3.2,height:1.2},draw:()=>{if(this.aquarium)this.g.drawImage(this.aquarium.canvas,room.w/2-1.58,-1.29,3.16,1.17);}};
     if(target.kind==='kitchen')return{target,bounds:{x:room.w-.15,y:KITCHEN_BAY.start-.05,width:KITCHEN_BAY.width+.35,height:KITCHEN_BAY.end-KITCHEN_BAY.start+.1},draw:()=>this.kitchen(room.w)};
     if(target.kind==='exit')return{target,bounds:{x:room.w/2-.83,y:room.h-.8,width:1.66,height:.85},draw:()=>this.rect(room.w/2-.7,room.h-.73,1.4,.52,.08,this.p.paper)};
-    if(target.kind==='flower-bench')return{target,bounds:{x:x-2.25,y:y-1.45,width:4.5,height:1.49},draw:()=>flowerArt(this.g,'bench',x,y)};
+    if(target.kind==='flower-bench')return{target,bounds:{x:x-1.65,y:y-1.85,width:3.3,height:1.93},draw:()=>flowerArt(this.g,'bench',x,y)};
     if(target.kind==='fish')return{target,bounds:{x:20,y:4.5,width:12,height:14},clip:{x:target.x,y:target.y,radius:2.4},hitBounds:{x:target.x-.6,y:target.y-1.2,width:2.4,height:2.4},draw:()=>{this.lakeMask ||= lakeSilhouette(this.terrain);if(this.lakeMask)this.g.drawImage(this.lakeMask,20,4.5,12,14);}};
     return null;
   }

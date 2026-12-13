@@ -1,0 +1,29 @@
+{
+  "asset": "forest-garden-v3.webp",
+  "dimensions": [
+    576,
+    384
+  ],
+  "source_dimensions": [
+    1536,
+    1024
+  ],
+  "purpose": "Flower house interior, hand-painted forest greenhouse clearing with warm timber floor and freestanding cabinetry",
+  "source": {
+    "kind": "generated",
+    "date": "2026-12-13"
+  },
+  "runtime": {
+    "room": [
+      10.5,
+      7
+    ],
+    "back_collision_line": 2.72,
+    "flower_beds": "rendered dynamically with unchanged world coordinates",
+    "original_exterior": "unchanged"
+  },
+  "verification": {
+    "git_blob": "2eb9ffad340b20b0d6d5a43b5bcbe7a3ad0ce134",
+    "drawing_smoke_test": "passed"
+  }
+}
