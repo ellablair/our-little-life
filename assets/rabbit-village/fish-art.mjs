@@ -158,7 +158,7 @@ function illustrate(ctx, id, rare, part='all') {
   ctx.restore();
 
   }
-  if(part==='all'||part==='body'){
+  if(part==='all'||part==='body'||part==='skin'){
   const body = paint(plate.body,gradient(60,17,65,53,back,flank,belly,root));
   ctx.save();
   ctx.clip(body);
@@ -255,6 +255,19 @@ function illustrate(ctx, id, rare, part='all') {
 
 // Reuse the plate at aquarium frame rates. Keep the vector path for large prints.
 const sprites = new Map();
+// A continuous painted skin wraps the volume, including the forehead and belly.
+export function fishSkin(id,rare=true){
+  const plate=plates[id],colors=plate.colors[rare?1:0].split(' '),key=id+(rare?'-rare':'')+'-skin';
+  if(!sprites.has(key)){
+    const canvas=document.createElement('canvas');canvas.width=600;canvas.height=420;
+    const g=canvas.getContext('2d');g.scale(6,6);
+    const wash=g.createLinearGradient(0,12,0,58);
+    for(const [t,color]of [[0,colors[0]],[.45,colors[1]],[1,colors[2]]])wash.addColorStop(t,color);
+    g.fillStyle=wash;g.fillRect(0,0,100,70);illustrate(g,id,rare,'skin');sprites.set(key,canvas);
+  }
+  return {canvas:sprites.get(key),colors,eye:plate.eye};
+}
+
 export function drawFish(ctx,id,rare,x,y,width) {
   if(!Object.hasOwn(plates,id) || !(width>0))return;
   ctx.save();
