@@ -110,12 +110,12 @@ test('tool upgrades change actual yield and node regrowth without depending on t
 });
 
 test('orders repeat indefinitely, keep their requirements through reloads, and stale deliveries spend nothing',()=>{
-  let w=stocked();go(w,{x:14,y:17});
+  let w=stocked();go(w,{x:SHOP.x,y:SHOP.y+1});
   for(let i=0;i<60;i++){const order=w.progress.orders[i%3];for(const[key,n]of Object.entries(order.items))w.inventory[key]=(w.inventory[key]||0)+n;const id=order.id;w=act(w,'deliver',{order:id});assert.notEqual(w.progress.orders[i%3].id,id);const before=JSON.stringify(w);assert.throws(()=>act(w,'deliver',{order:id}),/已经交付/);assert.equal(JSON.stringify(w),before);w=migrateWorld(JSON.parse(JSON.stringify(w)));}
   assert.equal(w.progress.completedOrders,60);assert.ok(farmRank(w)>4);
 });
 
 test('seed unlocks are authoritative and future orders only ask for accessible harvests or unlocked cooking',()=>{
-  let w=newWorld();go(w,{x:14,y:17});assert.throws(()=>act(w,'buy',{item:'seed:pumpkin'}),/解锁/);
+  let w=newWorld();go(w,{x:SHOP.x,y:SHOP.y+1});assert.throws(()=>act(w,'buy',{item:'seed:pumpkin'}),/解锁/);
   for(let cycle=0;cycle<20;cycle++)for(let slot=0;slot<3;slot++)for(const key of Object.keys(orderFor(w,slot,cycle).items)){const[kind,id]=key.split(':');assert.ok(kind==='fish'||kind==='crop'&&CROPS[id].rank<=farmRank(w));}
 });

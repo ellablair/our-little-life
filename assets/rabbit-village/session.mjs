@@ -1,4 +1,4 @@
-import { PEOPLE } from './model.mjs';
+import { PEOPLE } from './model.mjs?v=east-road-20261213';
 
 export const SESSION_KEY = 'ours-rabbit-home-session-v1';
 const valid = value => typeof value?.session === 'string' && value.session.startsWith('rh1.') && Object.hasOwn(PEOPLE, value.user_id) && Number.isFinite(value.expires_at) && value.expires_at > Date.now();

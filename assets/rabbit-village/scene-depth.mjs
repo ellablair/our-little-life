@@ -1,4 +1,4 @@
-import { footprint } from './model.mjs?v=arrange-20261213';
+import { footprint } from './model.mjs?v=east-road-20261213';
 import { FURNITURE_CELLS } from './cottage-v4/cells.mjs';
 
 export const COTTAGE = Object.freeze({

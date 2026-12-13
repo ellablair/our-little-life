@@ -2,8 +2,8 @@
 import { WalkMotion } from './walk-motion.mjs';
 import { bindInteriorLook } from './interior-look.mjs?v=3d-arrange-20261213';
 import * as THREE from './vendor/three.module.js';
-import { FURNITURE, roomSize, footprint, PEOPLE } from './model.mjs';
-import { gamePalette } from './render-forest-v3.mjs';
+import { FURNITURE, roomSize, footprint, PEOPLE } from './model.mjs?v=east-road-20261213';
+import { gamePalette } from './render-forest-v3.mjs?v=east-road-20261213';
 
 export class InteriorView {
   constructor(host, onFailure) {

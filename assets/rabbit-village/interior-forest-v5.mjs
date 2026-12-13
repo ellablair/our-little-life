@@ -1,18 +1,18 @@
 // Detailed cottage pass. Earlier art modules, approved rabbits, controls and save data stay intact.
-import { InteriorView as PreviousInterior } from './interior-forest-v4.mjs?v=3d-arrange-20261213';
+import { InteriorView as PreviousInterior } from './interior-forest-v4.mjs?v=east-road-20261213';
 import * as THREE from './vendor/three.module.js';
-import { FURNITURE, footprint, roomSize } from './model.mjs?v=arrange-20261213';
-import { COTTAGE as C } from './scene-depth.mjs';
+import { FURNITURE, footprint, roomSize } from './model.mjs?v=east-road-20261213';
+import { COTTAGE as C } from './scene-depth.mjs?v=east-road-20261213';
 import { batchFurniture, leafGeometry } from './cottage-v5/geometry.mjs';
 import { cottageGarden } from './cottage-v5/garden.mjs';
 
 import { aquariumSurface } from './aquarium.mjs?v=turn-20261213';
-import { upgrade } from './homestead.mjs';
-import { mountKitchen } from './cottage-v5/kitchen.mjs';
-import { curtains } from './cottage-v5/curtains.mjs';
-import { bookcase } from './cottage-v5/bookcase.mjs?v=arrange-20261213';
-import { upholsteredFurniture } from './cottage-v5/upholstery.mjs?v=arrange-20261213';
-import { windowProbe, lightRoom, contactMap } from './cottage-v5/daylight.mjs?v=arrange-20261213';
+import { upgrade } from './homestead.mjs?v=east-road-20261213';
+import { mountKitchen } from './cottage-v5/kitchen.mjs?v=east-road-20261213';
+import { curtains } from './cottage-v5/curtains.mjs?v=east-road-20261213';
+import { bookcase } from './cottage-v5/bookcase.mjs?v=east-road-20261213';
+import { upholsteredFurniture } from './cottage-v5/upholstery.mjs?v=east-road-20261213';
+import { windowProbe, lightRoom, contactMap } from './cottage-v5/daylight.mjs?v=east-road-20261213';
 import { surfaces, surfaceUV, floorUV, vesselUV, wallShade, wallUV } from './cottage-v5/surfaces.mjs';
 
 export class InteriorView extends PreviousInterior {

@@ -1,5 +1,5 @@
-import { blocked, distance } from './model.mjs';
-import { shiftRunning } from './kitchen-shift.mjs';
+import { blocked, distance } from './model.mjs?v=east-road-20261213';
+import { shiftRunning } from './kitchen-shift.mjs?v=east-road-20261213';
 
 export const HAMMER_COOLDOWN = 1900;
 export const HAMMER_RECOVERY = 1350;

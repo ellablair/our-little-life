@@ -1,4 +1,4 @@
-import { cropDuration, cropReady } from '../homestead.mjs?v=fishbook-20261212';
+import { cropDuration, cropReady } from '../homestead.mjs?v=east-road-20261213';
 
 export const CROP_COLUMNS = ['carrot', 'lettuce', 'tomato', 'radish', 'potato', 'corn', 'strawberry', 'pumpkin'];
 export const CROP_CELL = 224;

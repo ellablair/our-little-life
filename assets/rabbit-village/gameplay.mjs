@@ -1,6 +1,6 @@
 // Player-facing decisions share the authoritative farming and construction rules.
-import { CROPS, NODES, SHOP, BENCH, SITES, BUILD_COST, roomSize, houseDoor, distance } from './model.mjs?v=flower-beds-1';
-import { WORKBENCH, cropDuration, cropReady, upgrade, itemName, farmRank, projectTarget, RECIPES } from './homestead.mjs?v=flower-beds-1';
+import { CROPS, NODES, SHOP, BENCH, SITES, BUILD_COST, roomSize, houseDoor, distance } from './model.mjs?v=east-road-20261213';
+import { WORKBENCH, cropDuration, cropReady, upgrade, itemName, farmRank, projectTarget, RECIPES } from './homestead.mjs?v=east-road-20261213';
 import { atKitchen, KITCHEN_RANGE } from './cottage-layout.mjs';
 import { BOUQUET_COST, FLOWER_CROPS, SPACE_ACTIVITY_RANGE, SPACE_ENTRY_RANGE, villageSpace, spaceEntrance, spacePickingTime } from './village-spaces.mjs?v=flower-beds-1';
 export function cropStatus(plot, time) {

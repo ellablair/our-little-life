@@ -1,8 +1,8 @@
 // Separate forest art option. The previous renderer and its assets stay intact.
 import { WalkMotion } from './walk-motion.mjs';
-import { GatherEffects } from './gather-effects.mjs';
+import { GatherEffects } from './gather-effects.mjs?v=east-road-20261213';
 import { FishingMotion } from './fishing-motion.mjs';
-import { CROPS, PEOPLE, SITES, NODES, SHOP, BENCH, FURNITURE, roomSize, footprint } from './model.mjs';
+import { CROPS, PEOPLE, SITES, NODES, SHOP, BENCH, FURNITURE, roomSize, footprint } from './model.mjs?v=east-road-20261213';
 export function gamePalette() {
   const style = getComputedStyle(document.documentElement), colors = {};
   for (const key of ['grass','grass-deep','grass-light','path','soil','soil-dark','water','water-light','water-deep','wood','wood-dark','leaf','leaf-light','flower','petal','roof','wall','blue','stone','shadow','orange','tomato','night','aurora','sky','curtain','window-frame','wood-light','clay','sunlight','clear','glasses','ella-white']) colors[key] = style.getPropertyValue('--rv-' + key).trim();

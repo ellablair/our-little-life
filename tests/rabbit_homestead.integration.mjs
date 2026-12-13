@@ -1,3 +1,4 @@
+import { SHOP, WORKBENCH } from '../assets/rabbit-village/village-layout.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Miniflare} from 'miniflare';
@@ -16,6 +17,7 @@ async function seed(mf,stub,name,world){await stub.fetch('https://home/__fixture
 
 test('real shared construction migrates an old save, records both builders, and survives hibernation',async t=>{
   const mf=runtime();t.after(()=>mf.dispose());const namespace=await mf.getDurableObjectNamespace('RABBIT_HOME'),name='legacy-construction',stub=namespace.get(namespace.idFromName(name)),old=fixture();
+  for(const [i,p]of Object.values(old.players).entries())Object.assign(p,{x:WORKBENCH.x-.5+i*1.1,y:WORKBENCH.y+1.2});
   await seed(mf,stub,name,old);const migrated=await state(stub);assert.equal(migrated.version,2);assert.deepEqual(migrated.house,old.house);assert.deepEqual(migrated.inventory['seed:carrot'],6);assert.deepEqual(await(await stub.fetch('https://home/__fixture_backup')).json(),old);
   const e=await join(stub,E),b=await join(stub,B),viewer=await join(stub),legacy=await join(stub,null,1);
   assert.equal((await send(viewer,'craft','viewer-craft-123',{recipe:'plank'})).type,'error');
@@ -38,7 +40,7 @@ test('concurrent harvesting and deliveries conserve shared rewards and restore c
   const replies=await Promise.all([send(e,'harvest','harvest-ella-123',{plot:0}),send(b,'harvest','harvest-blair-123',{plot:0})]);assert.equal(replies.filter(d=>d.type==='ack').length,1);let saved=await state(stub);assert.equal(saved.inventory['crop:carrot'],1);assert.equal(saved.progress.harvests.carrot,1);
   e.ws.close();b.ws.close();await mf.unsafeEvictDurableObject('homestead-test','RabbitHome',{name,webSockets:'hibernate'});const rejoined=await join(stub,B);assert.equal((await state(stub)).inventory['crop:carrot'],1);rejoined.ws.close();
   // A separate local fixture places both players by the shop with one order's exact ingredients.
-  const orderName='shared-orders',orderStub=ns.get(ns.idFromName(orderName)),next=await state(stub),order=next.progress.orders[0];next.recent=[];for(const p of Object.values(next.players))Object.assign(p,{x:14,y:17.2});for(const[key,n]of Object.entries(order.items))next.inventory[key]=n;await seed(mf,orderStub,orderName,next);
+  const orderName='shared-orders',orderStub=ns.get(ns.idFromName(orderName)),next=await state(stub),order=next.progress.orders[0];next.recent=[];for(const p of Object.values(next.players))Object.assign(p,{x:SHOP.x,y:SHOP.y+1.2});for(const[key,n]of Object.entries(order.items))next.inventory[key]=n;await seed(mf,orderStub,orderName,next);
   const a=await join(orderStub,E),c=await join(orderStub,B),coins=(await state(orderStub)).coins;
   const deliveries=await Promise.all([send(a,'deliver','order-ella-123',{order:order.id}),send(c,'deliver','order-blair-123',{order:order.id})]);assert.equal(deliveries.filter(d=>d.type==='ack').length,1,JSON.stringify(deliveries));saved=await state(orderStub);assert.equal(saved.progress.completedOrders,1);assert.equal(saved.coins,coins+order.coins);assert.equal(saved.inventory[Object.keys(order.items)[0]],0);
   a.ws.close();c.ws.close();await mf.unsafeEvictDurableObject('homestead-test','RabbitHome',{name:orderName,webSockets:'hibernate'});assert.deepEqual((await state(orderStub)).progress.orders,saved.progress.orders);
@@ -73,7 +75,7 @@ test('fishing soup charges are shared, survive hibernation and are spent once by
   const read=async()=>(await(await stub.fetch('https://home/world?app=4')).json()).world;
   let world=migrateWorld(fixture());world.progress.upgrades.kitchen=1;world.progress.xp=90;
   world.house={level:1,site:0,furniture:[]};
-  for(const player of Object.values(world.players))Object.assign(player,{zone:'outside',x:11.5,y:14.6});
+  for(const player of Object.values(world.players))Object.assign(player,{zone:'outside',x:WORKBENCH.x,y:WORKBENCH.y+1.2});
   for(const[key,n]of Object.entries(RECIPES.starsoup.cost))world.inventory[key]=n;
   await seed(mf,stub,name,world);
   let ella=await join(stub,E,4),blair=await join(stub,B,4);const legacy=await join(stub,null,3);

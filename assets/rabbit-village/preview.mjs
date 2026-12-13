@@ -1,6 +1,6 @@
 // Local-only visual review. This module never connects to or replaces the real shared save.
-import { newWorld, applyCommand, movePlayers, repairPlayerPositions } from './model.mjs';
-import { swingHammer } from './hammer.mjs';
+import { newWorld, applyCommand, movePlayers, repairPlayerPositions } from './model.mjs?v=east-road-20261213';
+import { swingHammer } from './hammer.mjs?v=east-road-20261213';
 export function createPreview(receive){
   if(!['127.0.0.1','localhost'].includes(location.hostname))throw new Error('Local preview only');
   const query=new URLSearchParams(location.search),actor=query.get('user')==='blair'?'125933835':'362587048';

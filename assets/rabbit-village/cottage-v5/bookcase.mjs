@@ -1,6 +1,6 @@
 import * as THREE from '../vendor/three.module.js';
-import { footprint } from '../model.mjs?v=arrange-20261213';
-import { COTTAGE as C } from '../scene-depth.mjs';
+import { footprint } from '../model.mjs?v=east-road-20261213';
+import { COTTAGE as C } from '../scene-depth.mjs?v=east-road-20261213';
 import { leafGeometry } from './geometry.mjs';
 
 const gold='#d4ab64', linen=['#46716b','#b96657','#94a26a','#c99455'];

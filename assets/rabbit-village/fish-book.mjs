@@ -2,8 +2,8 @@ import { FISH, RARE_CHANCE, rareChance } from './fish-species.mjs?v=soup-2026121
 import { drawFish } from './fish-art.mjs';
 import { aquariumSurface } from './aquarium.mjs?v=turn-20261213';
 import { icon } from './ui-icons.mjs?v=fishbook-20261212';
-import { el, control } from './pocket-ui.mjs?v=soup-20261213';
-import { PEOPLE } from './model.mjs?v=fishbook-20261212';
+import { el, control } from './pocket-ui.mjs?v=east-road-20261213';
+import { PEOPLE } from './model.mjs?v=east-road-20261213';
 
 const ids = Object.keys(FISH);
 const portraits = { Ella:'ella-bunny-bow.webp', Blair:'blair-bunny-glasses-v2.webp' };

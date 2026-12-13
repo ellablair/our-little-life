@@ -1,15 +1,17 @@
+import { SHOP, SEED_BED } from './village-layout.mjs?v=east-road-20261213';
+export { SHOP, SEED_BED } from './village-layout.mjs?v=east-road-20261213';
 import { MEMES } from './memes.mjs';
 import { FISH, recordCatch } from './fish-species.mjs';
 import { onShore, startCast, resolveReel } from './fishing-qte.mjs';
 import { messageText, MESSAGE_HISTORY } from './messages.mjs';
 import { roomSize } from './cottage-layout.mjs';
-import { applyKitchenShift, shiftRunning } from './kitchen-shift.mjs';
+import { applyKitchenShift, shiftRunning } from './kitchen-shift.mjs?v=east-road-20261213';
 import { box, clearMovement, collisionBounds, openPosition, oval, overlapsBody, RABBIT_BODY } from './collision.mjs';
 import { SPACE_IDS, SPACE_ACTIVITY_RANGE, SPACE_ENTRY_RANGE, FLOWER_BENCH, BOUQUET_COST, FLOWER_BEDS, FLOWER_BED_SIZE, FLOWER_CROPS, emptyFlowerBed, prepareFlowerBeds, villageSpace, spaceEntrance, spaceExit, spacePickingTime, spaceNextPick } from './village-spaces.mjs?v=flower-beds-1';
 export const PEOPLE = { '125933835': 'Blair', '362587048': 'Ella' };
 export { FISH };
-export { CROPS, migrateWorld } from './homestead.mjs?v=flower-beds-1';
-import { CROPS, migrateWorld, applyHomestead, grantXp, upgrade, cropReady, cropDuration, farmRank, salePrice, SEEDS, WORKBENCH } from './homestead.mjs?v=flower-beds-1';
+export { CROPS, migrateWorld } from './homestead.mjs?v=east-road-20261213';
+import { CROPS, migrateWorld, applyHomestead, grantXp, upgrade, cropReady, cropDuration, farmRank, salePrice, SEEDS, WORKBENCH } from './homestead.mjs?v=east-road-20261213';
 export const FURNITURE = {
   bed: { name: '软软的床', price: 25, w: 2, h: 2 }, table: { name: '小木桌', price: 12, w: 2, h: 1 },
   chair: { name: '靠背椅', price: 6, w: 1, h: 1 }, rug: { name: '花瓣地毯', price: 10, w: 2, h: 2, walkable: true },
@@ -19,9 +21,9 @@ export const FURNITURE = {
 export const MOODS = { sunrise: '朝霞', afternoon: '晴日', sunset: '落日', fireflies: '萤火', stars: '星空', aurora: '极光' };
 export const SITES = [{ x: 5, y: 4 }, { x: 12, y: 3 }, { x: 4, y: 17 }];
 export const NODES = [{ id: 'wood-1', x: 3, y: 5, kind: 'wood' }, { id: 'wood-2', x: 16, y: 8, kind: 'wood' }, { id: 'wood-3', x: 18, y: 18, kind: 'wood' }, { id: 'stone-1', x: 10, y: 18, kind: 'stone' }, { id: 'stone-2', x: 18, y: 11, kind: 'stone' }, { id: 'stone-3', x: 3, y: 14, kind: 'stone' }];
-export const SHOP = { x: 14, y: 16 }, BENCH = { x: 22, y: 18.5 };
+export const BENCH = { x: 22, y: 18.5 };
 // Keep the old export for callers that refer to the same upgrade location.
-export const SEED_BED = { x: 11.4, y: 11.8 }, GREENHOUSE = SEED_BED;
+export const GREENHOUSE = SEED_BED;
 export const SPRINKLERS = [{ x: 4.1, y: 11.6 }, { x: 9, y: 13.6 }];
 export const BUILD_COST = { coins: 30, wood: 20, stone: 10 }, UPGRADE_COST = { coins: 100, wood: 40, stone: 25 };
 export function newWorld() {

@@ -1,7 +1,7 @@
 import { openPosition } from '../assets/rabbit-village/collision.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { applyCommand, distance, houseDoor, newWorld, publicWorld, villageCollision } from '../assets/rabbit-village/model.mjs';
+import { applyCommand, distance, houseDoor, newWorld, SHOP, publicWorld, villageCollision } from '../assets/rabbit-village/model.mjs';
 import { kitchenStation } from '../assets/rabbit-village/cottage-layout.mjs';
 import { cropDuration, projectQuote } from '../assets/rabbit-village/homestead.mjs';
 import { destination, primaryInteraction } from '../assets/rabbit-village/gameplay.mjs';
@@ -128,7 +128,7 @@ test('shared flower beds require planting, watering and waiting, then clear for 
   world=act(world,'exit');
   world=act(world,'enter-space',{space:'flower-house'});
   assert.equal(world.inventory['seed:daisy'],1);
-  place(world,E,{x:14,y:17});
+  place(world,E,{x:SHOP.x,y:SHOP.y+1});
   world=act(world,'buy',{item:'seed:daisy'});
   assert.equal(world.inventory['seed:daisy'],2);
   place(world,E,world.plots[0]);

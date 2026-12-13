@@ -1,9 +1,9 @@
 // Retain the established controls and rabbits; only the cottage art changes.
-import { InteriorView as PreviousInterior } from './interior-forest-v3.mjs?v=3d-arrange-20261213';
+import { InteriorView as PreviousInterior } from './interior-forest-v3.mjs?v=east-road-20261213';
 import * as THREE from './vendor/three.module.js';
-import { FURNITURE, footprint, roomSize, PEOPLE } from './model.mjs?v=arrange-20261213';
-import { COTTAGE as C, KITCHEN_BAY } from './scene-depth.mjs?v=projects-20261212';
-import { upgrade } from './homestead.mjs';
+import { FURNITURE, footprint, roomSize, PEOPLE } from './model.mjs?v=east-road-20261213';
+import { COTTAGE as C, KITCHEN_BAY } from './scene-depth.mjs?v=east-road-20261213';
+import { upgrade } from './homestead.mjs?v=east-road-20261213';
 
 function arch(width,height,x=0,y=0,Type=THREE.Shape){
   const s=new Type(),r=width/2;

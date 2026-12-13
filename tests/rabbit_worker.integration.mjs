@@ -1,3 +1,4 @@
+import { SHOP } from '../assets/rabbit-village/village-layout.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Miniflare } from 'miniflare';
@@ -69,28 +70,32 @@ test('wooden hammer swings sync in both directions and leave the shared save unt
 });
 
 test('real Durable Object sockets enforce read-only viewers, controller takeover, idempotency and shared persistence',async t=>{
- const mf=runtime();t.after(()=>mf.dispose());const ns=await mf.getDurableObjectNamespace('RABBIT_HOME'),stub=ns.get(ns.idFromName('integration-world'));
+ const mf=runtime({fixture:true});t.after(()=>mf.dispose());const ns=await mf.getDurableObjectNamespace('RABBIT_HOME'),stub=ns.get(ns.idFromName('integration-world'));
+ const seeded=newWorld();
+ for(const [i,p]of Object.values(seeded.players).entries())Object.assign(p,{x:SHOP.x-1+i,y:SHOP.y+3});
+ await stub.fetch('https://home/__fixture_seed',{method:'POST',body:JSON.stringify(seeded)});
+ await mf.unsafeEvictDurableObject('rabbit-test','RabbitHome',{name:'integration-world',webSockets:'hibernate'});
  const e=await join(stub,E),b=await join(stub,B),viewer=await join(stub),second=await join(stub,E);
  assert.equal((await e.m.wait(d=>d.type==='identity')).controller,true);assert.equal((await second.m.wait(d=>d.type==='identity')).controller,false);
  viewer.ws.send(JSON.stringify({action:'buy',item:'seed:carrot',id:'viewer-write-123'}));assert.match((await viewer.m.wait(d=>d.type==='error')).message,/登录/);
  // Server-owned state persists a valid action and broadcasts exactly one revision.
- e.ws.send(JSON.stringify({action:'move',x:13.7,y:18.2,heading:0}));await e.m.wait(d=>d.type==='positions');
+ e.ws.send(JSON.stringify({action:'move',x:SHOP.x-.3,y:SHOP.y+2.2,heading:0}));await e.m.wait(d=>d.type==='positions');
  e.ws.send(JSON.stringify({action:'buy',item:'seed:carrot',id:'purchase-once-123'}));await e.m.wait(d=>d.type==='ack'&&d.id==='purchase-once-123');
  const shared=await b.m.wait(d=>d.type==='world'&&d.world.revision===1);assert.equal(shared.world.coins,18);assert.equal(shared.world.inventory['seed:carrot'],7);
  e.ws.send(JSON.stringify({action:'buy',item:'seed:carrot',id:'purchase-once-123'}));
  const saved=await(await stub.fetch('https://home/world')).json();assert.equal(saved.world.revision,1);assert.equal(saved.world.coins,18);
- b.ws.send(JSON.stringify({action:'move',x:13.7,y:18.2,heading:0}));
- assert.equal((await b.m.wait(d=>d.type==='error'&&d.code==='movement')).player.y,19);
- b.ws.send(JSON.stringify({action:'move',x:12.7,y:18.2,heading:0}));await b.m.wait(d=>d.type==='positions'&&d.players[B].y===18.2);
+ b.ws.send(JSON.stringify({action:'move',x:SHOP.x-.3,y:SHOP.y+2.2,heading:0}));
+ assert.equal((await b.m.wait(d=>d.type==='error'&&d.code==='movement')).player.y,SHOP.y+3);
+ b.ws.send(JSON.stringify({action:'move',x:SHOP.x-1.3,y:SHOP.y+2.2,heading:0}));await b.m.wait(d=>d.type==='positions'&&d.players[B].y===SHOP.y+2.2);
  e.ws.send(JSON.stringify({action:'buy',item:'seed:tomato',id:'concurrent-ella-123'}));b.ws.send(JSON.stringify({action:'buy',item:'seed:tomato',id:'concurrent-blair-123'}));
  await Promise.all([e.m.wait(d=>d.type==='ack'&&d.id==='concurrent-ella-123'),b.m.wait(d=>d.type==='ack'&&d.id==='concurrent-blair-123')]);
  const concurrent=await(await stub.fetch('https://home/world')).json();assert.equal(concurrent.world.coins,2);assert.equal(concurrent.world.inventory['seed:tomato'],2);assert.equal(concurrent.world.revision,3);
  e.ws.send(JSON.stringify({action:'buy',item:'seed:carrot',id:'last-coins-ella-123'}));b.ws.send(JSON.stringify({action:'buy',item:'seed:carrot',id:'last-coins-blair-123'}));
  await Promise.all([e.m.wait(d=>['ack','error'].includes(d.type)&&d.id==='last-coins-ella-123'),b.m.wait(d=>['ack','error'].includes(d.type)&&d.id==='last-coins-blair-123')]);
  const conserved=await(await stub.fetch('https://home/world')).json();assert.equal(conserved.world.coins,0);assert.equal(conserved.world.inventory['seed:carrot'],8);assert.equal(conserved.world.revision,4);
- await new Promise(resolve=>setTimeout(resolve,100));e.ws.send(JSON.stringify({action:'move',x:13.7,y:18.6,heading:0}));await e.m.wait(d=>d.type==='positions'&&d.players[E].y===18.6);
+ await new Promise(resolve=>setTimeout(resolve,100));e.ws.send(JSON.stringify({action:'move',x:SHOP.x-.3,y:SHOP.y+2.6,heading:0}));await e.m.wait(d=>d.type==='positions'&&d.players[E].y===SHOP.y+2.6);
  await mf.unsafeEvictDurableObject('rabbit-test','RabbitHome',{name:'integration-world',webSockets:'hibernate'});
- const awakened=await(await stub.fetch('https://home/world')).json();assert.equal(awakened.world.players[E].y,18.6);assert.equal(awakened.world.coins,0);
+ const awakened=await(await stub.fetch('https://home/world')).json();assert.equal(awakened.world.players[E].y,SHOP.y+2.6);assert.equal(awakened.world.coins,0);
  const replay=await stub.fetch('https://home/socket',{headers:{Upgrade:'websocket','Sec-WebSocket-Protocol':'rabbit-home.v1, ticket.'+e.ticket}});assert.equal(replay.status,401);
  second.ws.send(JSON.stringify({action:'takeover'}));await e.m.wait(d=>d.type==='identity'&&d.controller===false);assert.equal((await second.m.wait(d=>d.type==='identity'&&d.controller===true)).user_id,E);
  e.ws.send(JSON.stringify({action:'buy',item:'seed:carrot',id:'old-controller-123'}));assert.match((await e.m.wait(d=>d.type==='error'&&d.id==='old-controller-123')).message,/另一个窗口/);
