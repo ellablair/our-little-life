@@ -1,7 +1,8 @@
+import { SHOP, WORKBENCH } from './village-layout.mjs?v=east-road-20261213';
 // Isolated design-review world. Never imported by a production build.
-import { createPreview as seedPreview } from './preview.mjs';
-import { applyCommand, movePlayers, newWorld, publicWorld, migrateWorld, roomSize, repairPlayerPositions } from './model.mjs';
-import { HAMMER_RECOVERY, swingHammer } from './hammer.mjs';
+import { createPreview as seedPreview } from './preview.mjs?v=east-road-20261213';
+import { applyCommand, movePlayers, newWorld, publicWorld, migrateWorld, roomSize, repairPlayerPositions } from './model.mjs?v=east-road-20261213';
+import { HAMMER_RECOVERY, swingHammer } from './hammer.mjs?v=east-road-20261213';
 export function createPreview(receive){
   if(!['127.0.0.1','localhost'].includes(location.hostname))throw new Error('Local preview only');
   const query=new URLSearchParams(location.search),actor=query.get('user')==='visitor'?null:query.get('user')==='blair'?'125933835':'362587048';
@@ -56,7 +57,7 @@ export function createPreview(receive){
   if(farmReview){
     seeded.progress.xp=180;seeded.inventory={...seeded.inventory,'material:plank':24,'material:glass':16,'supply:compost':12,'crop:radish':8,'crop:carrot':4,'crop:strawberry':4,'fish:minnow':4,'meal:stew':1};
     for(const id of ['potato','corn','strawberry','pumpkin'])seeded.inventory['seed:'+id]=4;
-    Object.assign(seeded.players[actor||'362587048'],{zone:'outside',x:scenario==='orders'?14:scenario==='construction'?7.5:11.5,y:scenario==='orders'?17.4:scenario==='construction'?8.7:16.3});
+    Object.assign(seeded.players[actor||'362587048'],{zone:'outside',x:scenario==='orders'?SHOP.x:scenario==='construction'?7.5:WORKBENCH.x,y:scenario==='orders'?SHOP.y+1.2:scenario==='construction'?8.7:WORKBENCH.y+1.3});
     if(scenario==='construction'){seeded.house={level:0,site:null,furniture:[]};seeded.progress.xp=0;}
   }
   if(craftReview&&scenario==='aquarium'){

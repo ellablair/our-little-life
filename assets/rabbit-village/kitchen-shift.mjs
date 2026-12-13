@@ -1,4 +1,4 @@
-import { RECIPES, affordable, farmRank, grantXp } from './homestead.mjs';
+import { RECIPES, affordable, farmRank, grantXp } from './homestead.mjs?v=east-road-20261213';
 import { atKitchen } from './cottage-layout.mjs';
 
 export const SHIFT_LENGTH = 90000;

@@ -1,4 +1,4 @@
-import { PEOPLE } from './model.mjs';
+import { PEOPLE } from './model.mjs?v=east-road-20261213';
 import { MEMES } from './memes.mjs';
 import { messageText } from './messages.mjs';
 

@@ -20,7 +20,7 @@ test('village props and planted crops have footprints while empty soil and rugs 
   Object.assign(world.progress.upgrades,{greenhouse:1,tools:1,irrigation:1,kitchen:1});
   world.plots[0].crop='carrot';
   const yard=villageCollision(world,'outside');
-  for(const object of [...NODES,SHOP,BENCH,WORKBENCH,GREENHOUSE,...SPRINKLERS,world.plots[0],{x:12.93,y:14.7},{x:7,y:6}]){
+  for(const object of [...NODES,SHOP,BENCH,WORKBENCH,GREENHOUSE,...SPRINKLERS,world.plots[0],{x:WORKBENCH.x+1.43,y:WORKBENCH.y+.11},{x:7,y:6}]){
     assert.equal(yard.blocked(object.x,object.y),true,JSON.stringify(object));
   }
   assert.equal(yard.blocked(world.plots[1].x,world.plots[1].y),false);
@@ -36,16 +36,16 @@ test('the Worker rejects a sweep through a crop or a partner and allows movement
   world.plots[0].crop='carrot';
   setPlayer(world,E,5,10.55);
   assert.throws(()=>movePlayer(world,E,{x:5,y:11.45},10000),/走不过去/);
-  setPlayer(world,E,15,15);
-  setPlayer(world,B,16,15);
-  assert.throws(()=>movePlayer(world,E,{x:15.7,y:15},10000),/走不过去/);
-  setPlayer(world,B,16,15,'inside');
-  assert.equal(movePlayer(world,E,{x:15.7,y:15},10000).x,15.7);
+  setPlayer(world,E,14,20);
+  setPlayer(world,B,15,20);
+  assert.throws(()=>movePlayer(world,E,{x:14.7,y:20},10000),/走不过去/);
+  setPlayer(world,B,15,20,'inside');
+  assert.equal(movePlayer(world,E,{x:14.7,y:20},10000).x,14.7);
 });
 
 test('route segments take a walkable detour and finish within reach of a prop',()=>{
   const world=newWorld();
-  const yard=villageCollision(world,'outside',E), start={x:12.4,y:16}, far={x:16,y:16};
+  const yard=villageCollision(world,'outside',E), start={x:SHOP.x-2,y:SHOP.y}, far={x:SHOP.x+2,y:SHOP.y};
   assert.equal(clearMovement(yard,start,far),false);
   const path=walkingPath(yard,start,far);
   assert.deepEqual(path.at(-1),far);
@@ -53,8 +53,8 @@ test('route segments take a walkable detour and finish within reach of a prop',(
   for(const [i,point] of path.entries())assert.equal(clearMovement(yard,i?path[i-1]:start,point),true);
   const approach=walkingPath(yard,start,SHOP,1.4);
   assert.ok(Math.hypot(approach.at(-1).x-SHOP.x,approach.at(-1).y-SHOP.y)<1.4);
-  const beside={x:12.56,y:15.7};
-  assert.deepEqual(slideMovement(yard,beside,{x:12.72,y:15.6}),{x:12.56,y:15.6});
+  const beside={x:SHOP.x-1.5,y:SHOP.y+.1};
+  assert.deepEqual(slideMovement(yard,beside,{x:SHOP.x-1.3,y:SHOP.y}),{x:beside.x,y:SHOP.y});
 });
 
 test('entering, exiting and repairing old overlaps keep both rabbits in reachable space',()=>{

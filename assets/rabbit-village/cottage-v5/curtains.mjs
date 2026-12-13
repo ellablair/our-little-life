@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import { COTTAGE as C } from '../scene-depth.mjs';
+import { COTTAGE as C } from '../scene-depth.mjs?v=east-road-20261213';
 import { batchFurniture } from './geometry.mjs';
 
 const brass = '#bf975d', rodY = 2.63, depth = .26;

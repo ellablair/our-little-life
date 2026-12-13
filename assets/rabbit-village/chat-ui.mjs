@@ -1,9 +1,9 @@
-import { PEOPLE } from './model.mjs';
+import { PEOPLE } from './model.mjs?v=east-road-20261213';
 import { MEMES } from './memes.mjs';
 import { messageText } from './messages.mjs';
 import { icon } from './ui-icons.mjs';
 import { makeChatMovable } from './movable-chat.mjs?v=chat-20261211';
-import { SpeechMessages } from './speech-messages.mjs';
+import { SpeechMessages } from './speech-messages.mjs?v=east-road-20261213';
 import { placeControl } from './control-position.mjs';
 
 export function createChat({send,stop}){

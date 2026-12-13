@@ -1,3 +1,5 @@
+import { SHOP, WORKBENCH } from './village-layout.mjs?v=east-road-20261213';
+export { WORKBENCH } from './village-layout.mjs?v=east-road-20261213';
 // Shared catalogue and progression rules. The server owns all costs, rewards and timers.
 import { SPACE_ITEMS } from './village-spaces.mjs';
 import { atKitchen } from './cottage-layout.mjs';
@@ -13,7 +15,6 @@ export const CROPS={
 };
 import { FISH, migrateFishing, RARE_BONUS_USES, RARE_BONUS_LIMIT, RARE_CHANCE, RARE_BONUS_CHANCE } from './fish-species.mjs?v=soup-20261213';
 export { FISH };
-export const WORKBENCH={x:11.5,y:14.6};
 export const PROJECTS={
   house:{name:'搭起我们的小屋',cost:{coins:30,wood:20,stone:10},max:1,rank:1,description:'可以进屋、布置家具和切换 3D，并开放花艺小屋和四季果园。'},
   cottage:{name:'扩建小屋',cost:{coins:100,wood:40,stone:25},max:1,rank:1,house:1,description:'更宽敞的房间，原来的家具保留。'},
@@ -21,7 +22,7 @@ export const PROJECTS={
   tools:{name:'升级工具架',cost:{coins:25,'material:plank':3,stone:5},max:2,rank:1,description:'每级让每次采集多 1 份材料；满级后材料补充更快。'},
   irrigation:{name:'铺设灌溉',cost:{coins:65,'material:plank':6,'material:glass':3},max:1,rank:2,description:'新播种的作物自动浇水，也浇好当前干燥的菜地。'},
   kitchen:{name:'布置小厨房',cost:{coins:60,'material:plank':6,stone:10},max:1,rank:2,house:1,description:'解锁烹饪，食用料理获得收获加成，每次收菜多得 1 份，两人共享次数。'},
-  greenhouse:{name:'建造育苗温床',cost:{coins:150,'material:plank':12,'material:glass':10},max:1,rank:4,house:1,description:'在菜地旁建造育苗温床，新一轮作物的生长时间缩短 20%。'},
+  greenhouse:{name:'建造育苗温床',cost:{coins:150,'material:plank':12,'material:glass':10},max:1,rank:4,house:1,description:'在道路东侧建造育苗温床，新一轮作物的生长时间缩短 20%。'},
 };
 export const RECIPES={
   plank:{name:'木板',cost:{wood:3},output:'material:plank',count:1,rank:1},
@@ -135,7 +136,7 @@ export function applyHomestead(world,actor,input,{near,add,pay,now}){
       requireThat(plot.crop&&plot.wateredAt!=null&&!plot.fertilized&&!cropReady(plot,now),'选择正在生长、还没有施肥的作物。');pay({'supply:compost':1});plot.durationMs=Math.round(cropDuration(plot)*.75);plot.fertilized=true;break;
     }
     case 'deliver':{
-      near({x:14,y:16},2.6);const order=progress.orders.find(order=>order.id===input.order);requireThat(order,'这张订单已经交付，请看看新的订单。');
+      near(SHOP,2.6);const order=progress.orders.find(order=>order.id===input.order);requireThat(order,'这张订单已经交付，请看看新的订单。');
       pay(order.items);world.coins+=order.coins;grantXp(world,order.xp);progress.completedOrders++;progress.orders[order.slot]=orderFor(world,order.slot,order.cycle+1);break;
     }
     case 'eat':{

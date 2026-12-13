@@ -1,6 +1,7 @@
+import { SHOP } from './village-layout.mjs?v=east-road-20261213';
 import { icon } from './ui-icons.mjs?v=fishbook-20261212';
-import { CROPS, RECIPES, PROJECTS, WORKBENCH, farmRank, rankThreshold, upgrade, itemName, salePrice, affordable, projectQuote, projectProgress, projectTarget, mealBonusName, mealBonusUses, canEatMeal, mealDescription } from './homestead.mjs?v=village-spaces-1';
-import { el, control, uiState, collection, overview, costs, hero, metric, harvestBonus, fishingBonus, quantity, notice } from './pocket-ui.mjs?v=village-spaces-1';
+import { CROPS, RECIPES, PROJECTS, WORKBENCH, farmRank, rankThreshold, upgrade, itemName, salePrice, affordable, projectQuote, projectProgress, projectTarget, mealBonusName, mealBonusUses, canEatMeal, mealDescription } from './homestead.mjs?v=east-road-20261213';
+import { el, control, uiState, collection, overview, costs, hero, metric, harvestBonus, fishingBonus, quantity, notice } from './pocket-ui.mjs?v=east-road-20261213';
 import { itemArt, menuIcon } from './item-icons.mjs?v=village-spaces-1';
 
 export const growText=crop=>(crop.minutes<1?Math.round(crop.minutes*60)+' 秒':crop.minutes+' 分钟')+(crop.repeat?'，连采 '+(crop.repeat+1)+' 轮':'');
@@ -80,7 +81,7 @@ export function workbenchPanel(options){
 }
 
 export function shopPanel(options){
- const {world,canPlay,reach,send,travel,section,change,furniture,state,refresh}=options,close=reach({x:14,y:16},2.6),rank=farmRank(world);
+ const {world,canPlay,reach,send,travel,section,change,furniture,state,refresh}=options,close=reach(SHOP,2.6),rank=farmRank(world);
  let items=[];
  if(section==='orders')items=(world.progress?.orders||[]).map(order=>({key:'order:'+order.slot,art:Object.keys(order.items)[0],title:order.name,count:Object.values(order.items)[0],meta:order.coins,metaIcon:'coin',state:affordable(world,order.items)?'ready':''}));
  else if(section==='seeds')items=Object.entries(CROPS).map(([id,c])=>({key:'seed:'+id,title:c.name,accessibleName:c.name+'种子',count:world.inventory['seed:'+id]||0,state:rank<c.rank?'locked':'',meta:c.buy,metaIcon:'coin'}));

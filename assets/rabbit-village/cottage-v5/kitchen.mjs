@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import { COTTAGE as C, KITCHEN_BAY } from '../scene-depth.mjs?v=projects-20261212';
+import { COTTAGE as C, KITCHEN_BAY } from '../scene-depth.mjs?v=east-road-20261213';
 import { batchFurniture } from './geometry.mjs';
 
 export function mountKitchen(view, wallX){

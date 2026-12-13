@@ -1,5 +1,5 @@
-import { RECIPES, affordable, farmRank, mealBonusName, mealDescription } from './homestead.mjs?v=village-spaces-1';
-import { collection, control, costs, el, hero, notice } from './pocket-ui.mjs?v=village-spaces-1';
+import { RECIPES, affordable, farmRank, mealBonusName, mealDescription } from './homestead.mjs?v=east-road-20261213';
+import { collection, control, costs, el, hero, notice } from './pocket-ui.mjs?v=east-road-20261213';
 
 const meals = Object.entries(RECIPES).filter(([,recipe]) => recipe.kitchen);
 

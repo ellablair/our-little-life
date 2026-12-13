@@ -1,31 +1,31 @@
 import { villageSpace } from './village-spaces.mjs';
-import { HouseTour, TOUR_ACTOR } from './house-tour.mjs?v=village-spaces-1';
-import { createFishBook } from './fish-book.mjs?v=soup-20261213';
-import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, villageCollision, distance, footprint, placementProblem, sameFurniturePose, pushContact } from './model.mjs?v=village-spaces-1';
-import { WorldRenderer } from './render-forest-v6.mjs?v=village-spaces-1';
+import { HouseTour, TOUR_ACTOR } from './house-tour.mjs?v=east-road-20261213';
+import { createFishBook } from './fish-book.mjs?v=east-road-20261213';
+import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, SEED_BED, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, villageCollision, distance, footprint, placementProblem, sameFurniturePose, pushContact } from './model.mjs?v=east-road-20261213';
+import { WorldRenderer } from './render-forest-v6.mjs?v=east-road-20261213';
 import { clearMovement, slideMovement } from './collision.mjs';
 import { walkingPath } from './pathfinding.mjs';
-import { nearbyTarget, worldTargets, promptIcon } from './proximity.mjs?v=village-spaces-1';
-import { createChat } from './chat-ui.mjs?v=chat-20261211';
+import { nearbyTarget, worldTargets, promptIcon } from './proximity.mjs?v=east-road-20261213';
+import { createChat } from './chat-ui.mjs?v=east-road-20261213';
 import { placeControl } from './control-position.mjs';
 import { icon } from './ui-icons.mjs?v=3d-arrange-20261213';
 import { fishingAim, onShore } from './fishing-qte.mjs?v=fishbook-20261212';
-import { readSession, rememberSession, clearSession } from './session.mjs';
+import { readSession, rememberSession, clearSession } from './session.mjs?v=east-road-20261213';
 import { MEMES, MEME_CATEGORIES } from './memes.mjs';
-import { primaryInteraction, destination, missingCost, actionFeedback, interactionRange } from './gameplay.mjs?v=village-spaces-1';
-import {WORKBENCH,PROJECTS,RECIPES,cropDuration,farmRank,upgrade,itemName,affordable,projectQuote} from './homestead.mjs?v=village-spaces-1';
-import {growthPanel,workbenchPanel,shopPanel,bagPanel,constructionPanel,growText,uiState} from './homestead-ui.mjs?v=village-spaces-1';
+import { primaryInteraction, destination, missingCost, actionFeedback, interactionRange } from './gameplay.mjs?v=east-road-20261213';
+import {WORKBENCH,PROJECTS,RECIPES,cropDuration,farmRank,upgrade,itemName,affordable,projectQuote} from './homestead.mjs?v=east-road-20261213';
+import {growthPanel,workbenchPanel,shopPanel,bagPanel,constructionPanel,growText,uiState} from './homestead-ui.mjs?v=east-road-20261213';
 import { atKitchen, KITCHEN_BAY, kitchenStation } from './cottage-layout.mjs';
-import { kitchenPanel } from './kitchen-ui.mjs?v=village-spaces-1';
-import { shiftPanel } from './kitchen-shift-ui.mjs?v=soup-20261213';
-import { KITCHEN_GRID, shiftAction, shiftRunning } from './kitchen-shift.mjs?v=kitchen-shift-20261212';
-import { canSwingHammer, HAMMER_COOLDOWN, hammerTarget } from './hammer.mjs';
+import { kitchenPanel } from './kitchen-ui.mjs?v=east-road-20261213';
+import { shiftPanel } from './kitchen-shift-ui.mjs?v=east-road-20261213';
+import { KITCHEN_GRID, shiftAction, shiftRunning } from './kitchen-shift.mjs?v=east-road-20261213';
+import { canSwingHammer, HAMMER_COOLDOWN, hammerTarget } from './hammer.mjs?v=east-road-20261213';
 const page=document.querySelector('.village-page'),$=id=>document.getElementById(id),canvas=$('village-canvas'),renderer=new WorldRenderer(canvas),panel=$('village-panel-body'),sheet=$('village-sheet');
 const service=new URL(page.dataset.service);
 const preview=page.dataset.preview==='true'&&['localhost','127.0.0.1'].includes(location.hostname);
 if(preview&&new URLSearchParams(location.search).get('motion')==='reduce')renderer.reduced=true;
-import { createPlacement, turnPlacement } from './arrangement.mjs';
-import { arrangementList } from './arrangement-list.mjs?v=soup-20261213';
+import { createPlacement, turnPlacement } from './arrangement.mjs?v=east-road-20261213';
+import { arrangementList } from './arrangement-list.mjs?v=east-road-20261213';
 const tour=new HouseTour();
 const viewPlayer=()=>tour.player||me(),viewActor=()=>tour.active?TOUR_ACTOR:userId;
 const homeState=uiState();
@@ -382,7 +382,7 @@ function leaveTour(){
   renderIdentity();renderPanel(true);
   tell('已回到院子，可以继续拖动地图观看。');focusGame();
 }
-$('village-view').addEventListener('click',async()=>{if(view3d){stop3D();return;}if(modeLoading||placement||viewPlayer()?.zone!=='inside')return;const actor=viewActor();modeLoading=true;$('village-view').disabled=true;$('village-view').setAttribute('aria-busy','true');try{const [{InteriorView},{InteriorArrangement}]=await Promise.all([import('./interior-forest-v5.mjs?v=rotation-grip-20261213'),import('./interior-arrangement.mjs?v=rotation-grip-20261213')]);if(viewPlayer()?.zone!=='inside'||viewActor()!==actor)return;view3d=new InteriorView($('village-three'),stop3D);view3d.yaw=viewPlayer().heading;if(canPlay())view3d.arrangement=new InteriorArrangement(view3d,{world:()=>world,draft:()=>placement,handle:$('village-rotation-handle'),handleBounds:rotationHandleBounds,canEdit:()=>canPlay()&&sheet.hidden,select:saved=>startPlacement(saved.item,saved,false),changed:renderPlacement});canvas.hidden=true;$('village-three').hidden=false;labelButton($('village-view'),'返回 2D','house');$('village-controls').textContent='WASD 移动；触控板按住拖动或点击后移动指针看四周；Esc 释放指针。手机拖动画面看四周。';view3d.renderer.domElement.focus({preventScroll:true});}catch{stop3D('这台设备暂时不能打开 3D，仍可继续玩 2D。');}finally{modeLoading=false;$('village-view').disabled=false;$('village-view').removeAttribute('aria-busy');renderContext();}});
+$('village-view').addEventListener('click',async()=>{if(view3d){stop3D();return;}if(modeLoading||placement||viewPlayer()?.zone!=='inside')return;const actor=viewActor();modeLoading=true;$('village-view').disabled=true;$('village-view').setAttribute('aria-busy','true');try{const [{InteriorView},{InteriorArrangement}]=await Promise.all([import('./interior-forest-v5.mjs?v=east-road-20261213'),import('./interior-arrangement.mjs?v=east-road-20261213')]);if(viewPlayer()?.zone!=='inside'||viewActor()!==actor)return;view3d=new InteriorView($('village-three'),stop3D);view3d.yaw=viewPlayer().heading;if(canPlay())view3d.arrangement=new InteriorArrangement(view3d,{world:()=>world,draft:()=>placement,handle:$('village-rotation-handle'),handleBounds:rotationHandleBounds,canEdit:()=>canPlay()&&sheet.hidden,select:saved=>startPlacement(saved.item,saved,false),changed:renderPlacement});canvas.hidden=true;$('village-three').hidden=false;labelButton($('village-view'),'返回 2D','house');$('village-controls').textContent='WASD 移动；触控板按住拖动或点击后移动指针看四周；Esc 释放指针。手机拖动画面看四周。';view3d.renderer.domElement.focus({preventScroll:true});}catch{stop3D('这台设备暂时不能打开 3D，仍可继续玩 2D。');}finally{modeLoading=false;$('village-view').disabled=false;$('village-view').removeAttribute('aria-busy');renderContext();}});
 const stage=page.querySelector('.village-stage');
 let focusReturn;
 function focusMode(active){
@@ -487,7 +487,7 @@ function positionPrompt(){
   }
   if(!fixed&&promptTarget.kind==='workbench'){
     obstacles.push({x:t.x+(promptTarget.x-1.3)*t.scale,y:t.y+(promptTarget.y-1.66)*t.scale,width:(upgrade(world,'tools')?3.24:2.6)*t.scale,height:2*t.scale});
-    if(upgrade(world,'greenhouse'))obstacles.push({x:t.x+10.33*t.scale,y:t.y+10.75*t.scale,width:2.14*t.scale,height:1.72*t.scale});
+    if(upgrade(world,'greenhouse'))obstacles.push({x:t.x+(SEED_BED.x-1.07)*t.scale,y:t.y+(SEED_BED.y-1.05)*t.scale,width:2.14*t.scale,height:1.72*t.scale});
   }
   const anchorX=promptTarget.x+(promptTarget.kind==='fish'?(p.x<=26?-2.2:2.2):0);
   const x=fixed?w/2:Math.max(125,Math.min(w-125,t.x+anchorX*t.scale));
@@ -757,5 +757,5 @@ function frame(time){
 }
 setInterval(()=>{if(socket?.readyState===WebSocket.OPEN)socket.send('ping');},25000);
 window.addEventListener('pagehide',()=>{disposed=true;clearTimeout(reconnectTimer);socket?.close();view3d?.dispose();});
-if(preview){const {createPreview}=page.dataset.previewWorld==='refinement'?await import('./preview-refinement.mjs?v=village-spaces-1'):await import('./preview.mjs?v=pushing-20261213');previewAdapter=createPreview(accept);previewAdapter.start();}else{credential=readSession();connect();}
+if(preview){const {createPreview}=page.dataset.previewWorld==='refinement'?await import('./preview-refinement.mjs?v=east-road-20261213'):await import('./preview.mjs?v=east-road-20261213');previewAdapter=createPreview(accept);previewAdapter.start();}else{credential=readSession();connect();}
 requestAnimationFrame(frame);

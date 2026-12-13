@@ -1,6 +1,6 @@
-import { RECIPES, itemName } from './homestead.mjs?v=soup-20261213';
-import { foodLabel, KITCHEN_GRID, shiftAction, shiftRunning, stationAt, STATIONS, SHIFT_GOAL } from './kitchen-shift.mjs?v=kitchen-shift-20261212';
-import { el, control, costs } from './pocket-ui.mjs?v=soup-20261213';
+import { RECIPES, itemName } from './homestead.mjs?v=east-road-20261213';
+import { foodLabel, KITCHEN_GRID, shiftAction, shiftRunning, stationAt, STATIONS, SHIFT_GOAL } from './kitchen-shift.mjs?v=east-road-20261213';
+import { el, control, costs } from './pocket-ui.mjs?v=east-road-20261213';
 import { itemArt } from './item-icons.mjs?v=soup-20261213';
 
 const portraits={
