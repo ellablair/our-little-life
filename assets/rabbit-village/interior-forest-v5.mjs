@@ -1,5 +1,5 @@
 // Detailed cottage pass. Earlier art modules, approved rabbits, controls and save data stay intact.
-import { InteriorView as PreviousInterior } from './interior-forest-v4.mjs?v=daylight-20261212';
+import { InteriorView as PreviousInterior } from './interior-forest-v4.mjs?v=projects-20261212';
 import * as THREE from './vendor/three.module.js';
 import { FURNITURE, footprint, roomSize } from './model.mjs';
 import { COTTAGE as C } from './scene-depth.mjs';
@@ -7,6 +7,8 @@ import { batchFurniture, leafGeometry } from './cottage-v5/geometry.mjs';
 import { cottageGarden } from './cottage-v5/garden.mjs';
 
 import { aquariumSurface } from './aquarium.mjs';
+import { upgrade } from './homestead.mjs';
+import { mountKitchen } from './cottage-v5/kitchen.mjs';
 import { curtains } from './cottage-v5/curtains.mjs';
 import { bookcase } from './cottage-v5/bookcase.mjs';
 import { upholsteredFurniture } from './cottage-v5/upholstery.mjs';
@@ -244,6 +246,7 @@ export class InteriorView extends PreviousInterior {
     this.mesh(new THREE.SphereGeometry(.017,12,8),'#ba9056',trim,w/2,1.95,.185,'brass');
     batchFurniture(trim,this.roomResources);
     this.mountAquarium(w/2,world.aquarium);
+    if(upgrade(world,'kitchen'))mountKitchen(this,w);
     this.buildingRoom=false;
     this.windowGarden=cottageGarden(this,w,this.gardenTexture);this.room.add(this.windowGarden.group);
     lightRoom(this,w,h);
@@ -267,6 +270,8 @@ export class InteriorView extends PreviousInterior {
     super.dispose();
   }
   draw(world,actor,time=performance.now()){
+    const kitchen=upgrade(world,'kitchen')>0;
+    if(kitchen!==Boolean(this.kitchenBuilt)){this.kitchenBuilt=kitchen;this.signature='';}
     if(this.tankSurface?.update(world.aquarium,time,this.reduced))this.tankTexture.needsUpdate=true;
     if(this.windowGarden){const wave=this.reduced?0:Math.sin(time*.00035);this.windowGarden.shimmer.position.x=wave*.12;if(!this.reduced)this.waterNormals.offset.set(time*.000002,time*.000001);}
     // The scene is static until furniture moves or the partner walks in.

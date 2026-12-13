@@ -5,6 +5,8 @@ import * as THREE from '../assets/rabbit-village/vendor/three.module.js';
 import { InteriorView } from '../assets/rabbit-village/interior-forest-v5.mjs';
 import { windowProbe, lightRoom } from '../assets/rabbit-village/cottage-v5/daylight.mjs';
 import { surfaceUV, floorUV, wallUV } from '../assets/rabbit-village/cottage-v5/surfaces.mjs';
+import { applyCommand, migrateWorld, newWorld } from '../assets/rabbit-village/model.mjs';
+import { WORKBENCH } from '../assets/rabbit-village/homestead.mjs';
 
 test('the cottage uses matched colour and relief pairs within its 550 KiB transfer budget',()=>{
   let bytes=0;
@@ -104,4 +106,30 @@ test('looking around reuses the canvas size and shadows refresh when the second 
   assert.equal(resizes,1);
   size.width=400;view.draw({house,players},'a',1);
   assert.equal(resizes,2);assert.equal(view.camera.aspect,1);
+});
+
+test('a saved kitchen appears in a cottage already open when the other player builds it',()=>{
+  const ella='362587048',blair='125933835';
+  let world=newWorld();
+  world.house={level:1,site:0,furniture:[]};
+  world.coins=120;
+  Object.assign(world.inventory,{stone:20,'material:plank':12});
+  Object.assign(world.progress,{xp:90});
+  Object.assign(world.players[blair],WORKBENCH);
+  Object.assign(world.players[ella],{zone:'inside',x:5,y:6});
+  const roomBuilds=[];
+  const view=Object.assign(Object.create(InteriorView.prototype),{
+    models:new Map(),host:{getBoundingClientRect:()=>({width:800,height:400})},
+    camera:new THREE.PerspectiveCamera(),renderer:{setSize(){},render(){}},yaw:0,pitch:0,
+    rebuild(state){roomBuilds.push(state.progress.upgrades.kitchen||0);}
+  });
+  view.draw(world,ella,0);
+  world=applyCommand(world,blair,{id:'kitchen-test-blueprint',action:'start-project',project:'kitchen'},100);
+  view.draw(world,ella,10);
+  world=applyCommand(world,blair,{id:'kitchen-test-build',action:'contribute'},200);
+  world=migrateWorld(JSON.parse(JSON.stringify(world)));
+  view.draw(world,ella,20);
+  view.draw(world,ella,30);
+  assert.deepEqual(roomBuilds,[0,1]);
+  assert.equal(world.house.furniture.length,0);
 });

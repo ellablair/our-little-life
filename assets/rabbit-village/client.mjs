@@ -1,6 +1,6 @@
 import { createFishBook } from './fish-book.mjs';
 import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, blocked, distance } from './model.mjs?v=fishbook-20261212';
-import { WorldRenderer } from './render-forest-v6.mjs?v=village-ui-20261212';
+import { WorldRenderer } from './render-forest-v6.mjs?v=projects-20261212';
 import { nearbyTarget, worldTargets, promptIcon } from './proximity.mjs?v=village-ui-20261212';
 import { createChat } from './chat-ui.mjs?v=chat-20261211';
 import { placeControl } from './control-position.mjs';
@@ -10,7 +10,7 @@ import { readSession, rememberSession, clearSession } from './session.mjs';
 import { MEMES, MEME_CATEGORIES } from './memes.mjs';
 import { primaryInteraction, destination, missingCost, actionFeedback, interactionRange } from './gameplay.mjs?v=village-ui-20261212';
 import {WORKBENCH,PROJECTS,RECIPES,cropDuration,farmRank,upgrade,itemName,affordable,projectQuote} from './homestead.mjs?v=fishbook-20261212';
-import {growthPanel,workbenchPanel,shopPanel,bagPanel,constructionPanel,growText,uiState} from './homestead-ui.mjs?v=village-ui-20261212';
+import {growthPanel,workbenchPanel,shopPanel,bagPanel,constructionPanel,growText,uiState} from './homestead-ui.mjs?v=projects-20261212';
 const page=document.querySelector('.village-page'),$=id=>document.getElementById(id),canvas=$('village-canvas'),renderer=new WorldRenderer(canvas),panel=$('village-panel-body'),sheet=$('village-sheet');
 const service=new URL(page.dataset.service);
 const preview=page.dataset.preview==='true'&&['localhost','127.0.0.1'].includes(location.hostname);
@@ -205,7 +205,7 @@ function renderPanel(force=false){
   else if(focused){const group=focused.type==='entry'?[...panel.querySelectorAll('.homestead-entry')].find(n=>n.querySelector('h3')?.textContent===focused.group):focused.type==='row'?[...panel.querySelectorAll('.village-item')].find(n=>n.querySelector('span')?.textContent===focused.group):panel;const control=[...(group?.querySelectorAll('button')||[])].find(b=>b.textContent===focused.text&&!b.disabled);(control||$('village-sheet-close')).focus({preventScroll:true});}
 }
 function stop3D(message){view3d?.dispose();view3d=null;$('village-three').hidden=true;canvas.hidden=false;labelButton($('village-view'),'3D 第一视角','house');$('village-controls').textContent='方向键 / WASD 移动，E 互动；点击地图选择物品。访客可以拖动地图观看。';if(message)tell(message,true);}
-$('village-view').addEventListener('click',async()=>{if(view3d){stop3D();return;}if(modeLoading||placing||me()?.zone!=='inside')return;modeLoading=true;$('village-view').disabled=true;$('village-view').setAttribute('aria-busy','true');try{const {InteriorView}=await import('./interior-forest-v5.mjs?v=fishbook-20261212');if(me()?.zone!=='inside')return;view3d=new InteriorView($('village-three'),stop3D);view3d.yaw=me().heading;canvas.hidden=true;$('village-three').hidden=false;labelButton($('village-view'),'返回 2D','house');$('village-controls').textContent='WASD 移动；触控板按住拖动或点击后移动指针看四周；Esc 释放指针。手机拖动画面看四周。';view3d.renderer.domElement.focus({preventScroll:true});}catch{stop3D('这台设备暂时不能打开 3D，仍可继续玩 2D。');}finally{modeLoading=false;$('village-view').disabled=false;$('village-view').removeAttribute('aria-busy');}});
+$('village-view').addEventListener('click',async()=>{if(view3d){stop3D();return;}if(modeLoading||placing||me()?.zone!=='inside')return;modeLoading=true;$('village-view').disabled=true;$('village-view').setAttribute('aria-busy','true');try{const {InteriorView}=await import('./interior-forest-v5.mjs?v=projects-20261212');if(me()?.zone!=='inside')return;view3d=new InteriorView($('village-three'),stop3D);view3d.yaw=me().heading;canvas.hidden=true;$('village-three').hidden=false;labelButton($('village-view'),'返回 2D','house');$('village-controls').textContent='WASD 移动；触控板按住拖动或点击后移动指针看四周；Esc 释放指针。手机拖动画面看四周。';view3d.renderer.domElement.focus({preventScroll:true});}catch{stop3D('这台设备暂时不能打开 3D，仍可继续玩 2D。');}finally{modeLoading=false;$('village-view').disabled=false;$('village-view').removeAttribute('aria-busy');}});
 const stage=page.querySelector('.village-stage');
 let focusReturn;
 function focusMode(active){
@@ -297,7 +297,8 @@ function positionPrompt(){
     obstacles.push({x:t.x+(promptTarget.x-1.6)*t.scale,y:t.y-1.3*t.scale,width:3.2*t.scale,height:1.2*t.scale});
   }
   if(!fixed&&promptTarget.kind==='workbench'){
-    obstacles.push({x:t.x+(promptTarget.x-1.3)*t.scale,y:t.y+(promptTarget.y-1.66)*t.scale,width:2.6*t.scale,height:2*t.scale});
+    obstacles.push({x:t.x+(promptTarget.x-1.3)*t.scale,y:t.y+(promptTarget.y-1.66)*t.scale,width:(upgrade(world,'tools')?3.24:2.6)*t.scale,height:2*t.scale});
+    if(upgrade(world,'greenhouse'))obstacles.push({x:t.x+9.75*t.scale,y:t.y+8.92*t.scale,width:3.3*t.scale,height:3.74*t.scale});
   }
   const anchorX=promptTarget.x+(promptTarget.kind==='fish'?(p.x<=26?-2.2:2.2):0);
   const x=fixed?w/2:Math.max(125,Math.min(w-125,t.x+anchorX*t.scale));

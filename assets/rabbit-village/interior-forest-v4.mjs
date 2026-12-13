@@ -2,7 +2,8 @@
 import { InteriorView as PreviousInterior } from './interior-forest-v3.mjs?v=daylight-20261212';
 import * as THREE from './vendor/three.module.js';
 import { FURNITURE, footprint, roomSize, PEOPLE } from './model.mjs';
-import { COTTAGE as C } from './scene-depth.mjs';
+import { COTTAGE as C, KITCHEN_BAY } from './scene-depth.mjs?v=projects-20261212';
+import { upgrade } from './homestead.mjs';
 
 function arch(width,height,x=0,y=0,Type=THREE.Shape){
   const s=new Type(),r=width/2;
@@ -177,9 +178,15 @@ export class InteriorView extends PreviousInterior {
     for(const x of [2,w-2])wall.holes.push(arch(2.3,1.75,x,.85,THREE.Path));
     this.mesh(new THREE.ExtrudeGeometry(wall,{depth:.18,bevelEnabled:false}),C.plaster,g,0,0,-.2);
     for(const x of [0,w]){
-      this.box(g,x,1.45,h/2,.16,2.9,h,C.plaster);this.box(g,x,.38,h/2,.18,.76,h,C.trim);
-      this.rounded(g,x,.79,h/2,.22,.07,h,C.oak,'wood',.025);this.rounded(g,x,.07,h/2,.22,.14,h,C.darkOak,'wood',.025);
-      for(let z=.4;z<h;z+=.85)this.box(g,x+(x===0?.11:-.11),.38,z,.025,.65,.035,'#71836b');
+      const kitchenOpening=x===w&&upgrade(world,'kitchen');
+      const spans=kitchenOpening?[[0,KITCHEN_BAY.start],[KITCHEN_BAY.end,h]]:[[0,h]];
+      for(const [start,end] of spans){
+        const width=end-start,center=(start+end)/2;
+        this.box(g,x,1.45,center,.16,2.9,width,C.plaster);this.box(g,x,.38,center,.18,.76,width,C.trim);
+        this.rounded(g,x,.79,center,.22,.07,width,C.oak,'wood',.025);
+        this.rounded(g,x,.07,center,.22,.14,width,C.darkOak,'wood',.025);
+        for(let z=start+.4;z<end;z+=.85)this.box(g,x+(x===0?.11:-.11),.38,z,.025,.65,.035,'#71836b');
+      }
     }
     this.box(g,w/2,.38,.01,w,.76,.09,C.trim);this.rounded(g,w/2,.79,.04,w,.07,.14,C.oak,'wood',.02);
     for(let x=.4;x<w;x+=.85)this.box(g,x,.38,.065,.035,.65,.02,'#71836b');

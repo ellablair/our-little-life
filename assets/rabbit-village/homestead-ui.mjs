@@ -56,8 +56,9 @@ export function workbenchPanel(options){
   if(section==='projects'){
    const def=PROJECTS[id],quote=projectQuote(world,id);
    if(active?.id===id){n.append(constructionPanel(options));return n;}
-   n.append(hero('project:'+id,def.name,def.description));
-   if(item.state==='done'){n.append(notice('已建成，两个人都能使用。'));return n;}
+   const description=id==='kitchen'?'给小屋添一处炉灶和橱柜。建好后，便当配方会出现在工具台的「制作」里。':def.description;
+   n.append(hero('project:'+id,def.name,description));
+   if(item.state==='done'){n.append(notice(id==='kitchen'?'已建成。进小屋后，厨房就在右侧墙边。':'已建成，两个人都能使用。'));return n;}
    n.append(hintTitle('所需材料'),costs(world,quote.cost));
    if(id==='house'||id==='cottage'){
     n.append(control(id==='house'?'去空地建造':'去家门口扩建',()=>travel('home'),{enabled:canPlay&&!active,key:'workbench:home',icon:'arrow',primary:true}));return n;
