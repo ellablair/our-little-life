@@ -10,7 +10,7 @@ export const CROPS={
   strawberry:{name:'草莓',minutes:8,buy:10,sell:12,rank:3,xp:7,regrow:2,repeat:2},
   pumpkin:{name:'南瓜',minutes:25,buy:12,sell:38,rank:4,xp:12},
 };
-import { FISH, migrateFishing } from './fish-species.mjs';
+import { FISH, migrateFishing, RARE_BONUS_USES, RARE_BONUS_LIMIT, RARE_CHANCE, RARE_BONUS_CHANCE } from './fish-species.mjs?v=soup-20261213';
 export { FISH };
 export const WORKBENCH={x:11.5,y:14.6};
 export const PROJECTS={
@@ -32,7 +32,14 @@ export const RECIPES={
   stew:{name:'田园炖菜',cost:{'crop:carrot':2,'crop:potato':1},output:'meal:stew',count:1,rank:2,kitchen:true,sell:26,servings:4},
   salad:{name:'双人沙拉',cost:{'crop:lettuce':2,'crop:tomato':1},output:'meal:salad',count:1,rank:2,kitchen:true,sell:55,servings:6},
   berryjam:{name:'草莓果酱',cost:{'crop:strawberry':3},output:'meal:berryjam',count:1,rank:3,kitchen:true,sell:48,servings:6},
+  starsoup:{name:'星鳞玉米浓汤',cost:{'crop:corn':2,'crop:potato':1,'fish:minnow':1},output:'meal:starsoup',count:1,rank:3,kitchen:true,sell:52,servings:RARE_BONUS_USES,effect:'rare-fish'},
 };
+export const mealBonusName = recipe => recipe.effect==='rare-fish'?'稀有鱼加成':'收获加成';
+export const mealBonusUses = (world,recipe) => world.progress[recipe.effect==='rare-fish'?'rareFishCatches':'mealHarvests']||0;
+export const canEatMeal = (world,recipe) => Boolean(upgrade(world,'kitchen'))&&(recipe.effect==='rare-fish'?mealBonusUses(world,recipe)+recipe.servings<=RARE_BONUS_LIMIT:mealBonusUses(world,recipe)<12);
+export const mealDescription = recipe => recipe.effect==='rare-fish'
+  ? '食用后，接下来 '+recipe.servings+' 次成功钓获，稀有款概率从 '+RARE_CHANCE*100+'% 提高到 '+RARE_BONUS_CHANCE*100+'%。两人共享，空竿不消耗。'
+  : '收获加成 '+recipe.servings+' 次，两人共享。每次收菜多得 1 份。';
 const labels={wood:'木头',stone:'石头',coins:'兔兔币','material:plank':'木板','material:glass':'玻璃','supply:compost':'堆肥'};
 export function itemName(key){const [kind,id]=key.split(':');return labels[key]||(kind==='seed'?CROPS[id]?.name+'种子':kind==='crop'?CROPS[id]?.name:kind==='fish'?FISH[id]?.name:kind==='rare'?FISH[id]?.rareName:kind==='meal'?RECIPES[id]?.name:null)||key;}
 export function salePrice(key){const[kind,id]=key.split(':');return(kind==='crop'?CROPS[id]:kind==='fish'?FISH[id]:kind==='meal'?RECIPES[id]:null)?.sell||0;}
@@ -118,7 +125,7 @@ export function applyHomestead(world,actor,input,{near,add,pay,now}){
       requireThat(farmRank(world)>=recipe.rank,'家园等级还不够，收获和完成订单可以成长。');requireThat(!recipe.kitchen||upgrade(world,'kitchen'),'先完成小厨房蓝图。');
       if(recipe.kitchen&&world.players[actor].zone==='inside')requireThat(atKitchen(world,actor),'走近小厨房再做便当吧。');
       else near(WORKBENCH,2.8);
-      pay(Object.fromEntries(Object.entries(recipe.cost).map(([key,n])=>[key,n*quantity])));add(recipe.output,recipe.count*quantity);grantXp(world,quantity);break;
+      pay(Object.fromEntries(Object.entries(recipe.cost).map(([key,n])=>[key,n*quantity])));add(recipe.output,recipe.count*quantity);grantXp(world,quantity);if(recipe.effect==='rare-fish')progress.fishingCuisineStarted=true;break;
     }
     case 'fertilize':{
       requireThat(Number.isInteger(input.plot)&&world.plots[input.plot],'菜地不存在。');const plot=world.plots[input.plot];near(plot,2.2);
@@ -129,8 +136,10 @@ export function applyHomestead(world,actor,input,{near,add,pay,now}){
       pay(order.items);world.coins+=order.coins;grantXp(world,order.xp);progress.completedOrders++;progress.orders[order.slot]=orderFor(world,order.slot,order.cycle+1);break;
     }
     case 'eat':{
-      const meal=RECIPES[input.meal];requireThat(meal?.servings&&upgrade(world,'kitchen'),'先在小厨房做好便当。');requireThat(progress.mealHarvests<12,'收获加成次数较多，先收菜消耗一些再食用。');
-      pay({['meal:'+input.meal]:1});progress.mealHarvests+=meal.servings;break;
+      const meal=RECIPES[input.meal];requireThat(meal?.servings&&upgrade(world,'kitchen'),'先在小厨房做好便当。');
+      requireThat(canEatMeal(world,meal),meal.effect==='rare-fish'?'稀有鱼加成最多保留 12 次，先钓几条鱼再食用。':'收获加成次数较多，先收菜消耗一些再食用。');
+      pay({['meal:'+input.meal]:1});
+      const field=meal.effect==='rare-fish'?'rareFishCatches':'mealHarvests';progress[field]+=meal.servings;if(meal.effect==='rare-fish')progress.fishingCuisineStarted=true;break;
     }
     default:return false;
   }

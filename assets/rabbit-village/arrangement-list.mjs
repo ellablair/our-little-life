@@ -1,5 +1,5 @@
 import { FURNITURE } from './model.mjs?v=arrange-20261213';
-import { collection, control, el, hero } from './pocket-ui.mjs?v=harvest-bonus-20261213';
+import { collection, control, el, hero } from './pocket-ui.mjs?v=soup-20261213';
 
 export function arrangementList({ world, state, section, change, refresh, selected, enabled, adjust, pack, place, footer }) {
   const placed = section === 'placed';

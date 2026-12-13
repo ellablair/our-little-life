@@ -1,5 +1,5 @@
-import { RECIPES, affordable, farmRank } from './homestead.mjs?v=harvest-bonus-20261213';
-import { collection, control, costs, el, hero, notice } from './pocket-ui.mjs?v=harvest-bonus-20261213';
+import { RECIPES, affordable, farmRank, mealBonusName, mealDescription } from './homestead.mjs?v=soup-20261213';
+import { collection, control, costs, el, hero, notice } from './pocket-ui.mjs?v=soup-20261213';
 
 const meals = Object.entries(RECIPES).filter(([,recipe]) => recipe.kitchen);
 
@@ -7,7 +7,7 @@ export function kitchenPanel({world,canCook,busy,state,send,refresh,openShift,ac
   const rank=farmRank(world);
   const items=meals.map(([id,recipe])=>({
     key:id,art:recipe.output,title:recipe.name,count:world.inventory[recipe.output]||0,
-    state:rank<recipe.rank?'locked':'',meta:'收获加成 '+recipe.servings+' 次'
+    state:rank<recipe.rank?'locked':'',meta:(recipe.effect==='rare-fish'?'稀有加成':mealBonusName(recipe))+' '+recipe.servings+' 次'
   }));
   return collection({id:'kitchen',title:'小厨房',world,categories:[],section:'meals',items,state,refresh,detail:item=>{
     const recipe=RECIPES[item.key],n=el('div',null,'pocket-content');
@@ -16,7 +16,7 @@ export function kitchenPanel({world,canCook,busy,state,send,refresh,openShift,ac
     const finish=()=>{
       if(send('craft',{recipe:item.key,quantity:1})){state.notice='';refresh();}
     };
-    n.append(hero(recipe.output,recipe.name,'收获加成 '+recipe.servings+' 次，两人共享。每次收菜多得 1 份。'),
+    n.append(hero(recipe.output,recipe.name,mealDescription(recipe)),
       el('h4','所需食材','pocket-section-title'),costs(world,recipe.cost));
     if(!canCook)n.append(notice('走到小厨房的炉灶边就能制作。'));
     else if(!unlocked)n.append(notice('家园 Lv.'+recipe.rank+' 解锁。'));

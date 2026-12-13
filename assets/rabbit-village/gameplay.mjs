@@ -1,6 +1,6 @@
 // Player-facing decisions share the authoritative farming and construction rules.
 import { CROPS, NODES, SHOP, BENCH, SITES, BUILD_COST, roomSize, houseDoor, distance } from './model.mjs?v=fishbook-20261212';
-import { WORKBENCH, cropDuration, cropReady, upgrade, itemName, farmRank, projectTarget } from './homestead.mjs?v=harvest-bonus-20261213';
+import { WORKBENCH, cropDuration, cropReady, upgrade, itemName, farmRank, projectTarget, RECIPES } from './homestead.mjs?v=soup-20261213';
 import { atKitchen, KITCHEN_RANGE } from './cottage-layout.mjs';
 export function cropStatus(plot, time) {
   if (!plot.crop) return 'empty';
@@ -94,6 +94,7 @@ export function primaryInteraction(world, actor, target, time = Date.now(), pref
   return result;
 }
 export function actionFeedback(input) {
+  if(input?.action==='eat'&&RECIPES[input.meal]?.effect==='rare-fish')return '稀有鱼加成已生效，稀有款概率 25%，接下来 6 次成功钓获有效。';
   if(input?.action==='rearrange')return '家具的新位置和朝向已保存';
   if (!input) return '';
   if(input.action==='stock-fish')return '已放入水族箱。';

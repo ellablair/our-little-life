@@ -104,6 +104,7 @@ export function applyKitchenShift(world, actor, input, { now, pay, add }) {
     case 'serve': {
       const recipe=RECIPES[shift.recipe];
       pay(recipe.cost);add(recipe.output,recipe.count);grantXp(world,1);
+      if(recipe.effect==='rare-fish')world.progress.fishingCuisineStarted=true;
       shift.food=null;shift.served++;
       const choices=availableOrders(world);
       if(!choices.length)shift.endsAt=now;

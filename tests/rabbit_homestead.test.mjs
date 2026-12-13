@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newWorld,applyCommand,migrateWorld,SHOP,houseDoor} from '../assets/rabbit-village/model.mjs';
+import {newWorld,applyCommand,migrateWorld,SHOP,houseDoor,FISH} from '../assets/rabbit-village/model.mjs';
 import {CROPS,RECIPES,WORKBENCH,farmRank,projectQuote,projectProgress,projectTarget,cropDuration,cropReady,upgrade,orderFor} from '../assets/rabbit-village/homestead.mjs';
 import {FarmEffects} from '../assets/rabbit-village/farm-effects.mjs';
 import {homeRoute} from '../editor-auth/home-auth.mjs';
@@ -15,8 +15,10 @@ const build=(w,id,at=time)=>{w=act(w,'start-project',{project:id},at);go(w,proje
 test('the public gateway forwards the client format without forwarding an editing identity',async()=>{
   let forwarded;
   const env={RABBIT_HOME:{idFromName:name=>name,get:()=>({fetch:async request=>{forwarded=request;return Response.json({type:'world',world:newWorld()});}})}};
-  const response=await homeRoute(new Request('https://service/rabbit-home/world?app=2&actor='+E),env);
-  assert.equal(response.status,200);assert.equal(new URL(forwarded.url).searchParams.get('app'),'2');assert.equal(new URL(forwarded.url).searchParams.get('actor'),null);assert.equal(forwarded.headers.get('X-Home-Actor'),null);
+  for(const app of [2,3,4]){
+    const response=await homeRoute(new Request('https://service/rabbit-home/world?app='+app+'&actor='+E),env);
+    assert.equal(response.status,200);assert.equal(new URL(forwarded.url).searchParams.get('app'),String(app));assert.equal(new URL(forwarded.url).searchParams.get('actor'),null);assert.equal(forwarded.headers.get('X-Home-Actor'),null);
+  }
 });
 
 test('legacy saves migrate once without resetting possessions, crops, furniture, players or messages',()=>{
@@ -72,7 +74,7 @@ test('both cottage sizes allow only meal recipes at the built indoor kitchen',()
 });
 
 test('the crafting graph has no circular ingredient requirements and all inputs have a source',()=>{
-  const available=new Set(['wood','stone',...Object.keys(CROPS).map(id=>'crop:'+id)]),remaining=new Set(Object.keys(RECIPES));
+  const available=new Set(['wood','stone',...Object.keys(CROPS).map(id=>'crop:'+id),...Object.keys(FISH).map(id=>'fish:'+id)]),remaining=new Set(Object.keys(RECIPES));
   for(let pass=0;pass<20&&remaining.size;pass++)for(const id of [...remaining]){const r=RECIPES[id];assert.ok(!Object.hasOwn(r.cost,r.output));if(Object.keys(r.cost).every(key=>available.has(key))){available.add(r.output);remaining.delete(id);}}
   assert.equal(remaining.size,0);
 });
