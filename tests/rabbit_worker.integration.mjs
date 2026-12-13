@@ -15,6 +15,26 @@ function runtime({fixture=false}={}){
 function messages(ws){const seen=[],waiters=[];ws.addEventListener('message',event=>{const data=JSON.parse(event.data);seen.push(data);for(const waiter of [...waiters])if(waiter.predicate(data)){clearTimeout(waiter.timer);waiters.splice(waiters.indexOf(waiter),1);waiter.resolve(data);}});return{seen,wait(predicate){const previous=seen.find(predicate);if(previous)return Promise.resolve(previous);return new Promise((resolve,reject)=>{const waiter={predicate,resolve,timer:setTimeout(()=>reject(new Error('WebSocket response timed out: '+predicate.toString()+'; received '+JSON.stringify(seen.slice(-8).map(d=>({type:d.type,id:d.id,message:d.message,revision:d.world?.revision}))))),4000)};waiters.push(waiter);});}};}
 async function join(stub,actor){let ticket;if(actor){const r=await stub.fetch('https://home/ticket',{method:'POST',headers:{'X-Home-Actor':actor,'X-Home-Expires':String(Date.now()+3600000)}});ticket=(await r.json()).ticket;}const headers={Upgrade:'websocket','Sec-WebSocket-Protocol':'rabbit-home.v1'+(ticket?', ticket.'+ticket:'')};const r=await stub.fetch('https://home/socket?app=3',{headers});assert.equal(r.status,101);const ws=r.webSocket,m=messages(ws);ws.accept();await m.wait(d=>d.type==='world');return {ws,m,ticket};}
 
+test('a push reaches both sockets and preserves the pair across hibernation',async t=>{
+ const mf=runtime();t.after(()=>mf.dispose());
+ const ns=await mf.getDurableObjectNamespace('RABBIT_HOME'),name='rabbit-pushing',stub=ns.get(ns.idFromName(name));
+ const ella=await join(stub,E),blair=await join(stub,B);
+ const original=(await ella.m.wait(d=>d.type==='world')).world;
+ const {x,y}=original.players[E];
+ ella.ws.send(JSON.stringify({action:'move',x,y,heading:-Math.PI/2,push:{x:-1,y:0}}));
+ const pushed=d=>d.type==='positions'&&d.push?.target===B;
+ const result=await ella.m.wait(pushed);
+ assert.deepEqual(await blair.m.wait(pushed),result);
+ assert.ok(result.players[B].x<original.players[B].x);
+ assert.ok(result.players[E].x<original.players[E].x);
+ await mf.unsafeEvictDurableObject('rabbit-test','RabbitHome',{name,webSockets:'hibernate'});
+ const current=(await(await stub.fetch('https://home/world?app=3')).json()).world;
+ assert.deepEqual(current.players,result.players);
+ assert.deepEqual(current.inventory,original.inventory);
+ assert.equal(current.revision,original.revision);
+ ella.ws.close();blair.ws.close();
+});
+
 test('wooden hammer swings sync in both directions and leave the shared save untouched', async t => {
  const mf=runtime();t.after(()=>mf.dispose());
  const ns=await mf.getDurableObjectNamespace('RABBIT_HOME'),stub=ns.get(ns.idFromName('hammer-world'));

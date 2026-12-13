@@ -1,5 +1,5 @@
 import { createFishBook } from './fish-book.mjs?v=soup-20261213';
-import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, villageCollision, distance, footprint, placementProblem, sameFurniturePose } from './model.mjs?v=collisions-20261213';
+import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, villageCollision, distance, footprint, placementProblem, sameFurniturePose, pushContact } from './model.mjs?v=pushing-20261213';
 import { WorldRenderer } from './render-forest-v6.mjs?v=arms-20261213';
 import { clearMovement, slideMovement } from './collision.mjs';
 import { walkingPath } from './pathfinding.mjs';
@@ -137,9 +137,10 @@ function accept(data){
     for(const[id,p]of Object.entries(data.players))if(id!==userId||!controller)world.players[id]=p;
     const player=me(),confirmed=data.players[userId];
     if(controller&&player&&confirmed){
-      if(player.zone!==confirmed.zone||villageCollision(world,player.zone,userId).blocked(player.x,player.y)){
+      if(data.push?.actor===userId||data.push?.target===userId||player.zone!==confirmed.zone||villageCollision(world,player.zone,userId).blocked(player.x,player.y)){
         Object.assign(player,confirmed);
-        sentPosition={...confirmed};
+        sentPosition={...confirmed,pushing:sentPosition?.pushing};
+        if(data.push?.target===userId&&walkPath.length&&selected)routeTo(selected);
       }else player.fishing=confirmed.fishing;
     }
     online=data.online||[];renderIdentity();
@@ -297,7 +298,7 @@ function renderPanel(force=false){
         changeView('kitchen');
       }}));
   }else if(tab==='help'){
-    append(node('h2','家园小手册'),growthPanel(world),node('p','菜园旁的工具台可以合建、制作和查看作物图鉴；种子铺会不断收到新订单。小萝卜半分钟长成，草莓可以连采三轮。堆肥让一轮作物长得更快、多收一份；走近屋里的炉灶就能做便当，也可以和搭档一起接单出餐。食用料理可获得收获加成，每次收菜多得 1 份，剩余次数由两个人共享，收菜时消耗，不按时间减少。'),node('p','轻点地图走过去，或用方向键 / WASD 移动。靠近木头、石头，或需要浇水、可以收获的菜地时，会显示「E」。按 E 或轻点「E」即可执行对应操作。木头和石头采集后提示会收起，材料补充完成后会再次出现。走近湖岸和小屋，会出现对应的互动图标。'),node('p','湖边抛竿后，等红白鱼漂进入亮框，按 E 或点「收竿」。鱼漂会往返一次，每竿只能按一次。背包里的鱼类图鉴会分别记录两个人的渔获。每种鱼都有稀有款，进小屋后可以放入水族箱，每种展示一条。食用星鳞玉米浓汤可提高接下来 6 次成功钓获的稀有款概率，两人共享次数，空竿不消耗。'),node('p','播种后浇一次水，离开也会继续长大。鱼和蔬菜可以在种子铺换兔兔币。背包随时可以打开。小屋里轻点家具就能调整位置和朝向，用箭头微调、旋转后确认摆放，切到 3D 后点「调整家具」也能直接拖动，点「调整视角」可拖动查看四周。'),node('p','按 E 互动、B 打开背包、Enter 开始聊天。输入消息时，小兔会停下；Escape 回到游戏。'),node('p','在 2D 画面里走近对方，按 F 或点「挥木锤」。被锤成兔饼后，小兔会自己弹回原样。'),node('p','只有 Ella 和 Blair 可以操作家园、发送消息。文字消息只对你们两人可见，最近 40 条会保留。进度保存在共享家园，重新打开会自动恢复登录。'));
+    append(node('h2','家园小手册'),growthPanel(world),node('p','菜园旁的工具台可以合建、制作和查看作物图鉴；种子铺会不断收到新订单。小萝卜半分钟长成，草莓可以连采三轮。堆肥让一轮作物长得更快、多收一份；走近屋里的炉灶就能做便当，也可以和搭档一起接单出餐。食用料理可获得收获加成，每次收菜多得 1 份，剩余次数由两个人共享，收菜时消耗，不按时间减少。'),node('p','轻点地图走过去，或用方向键 / WASD 移动。靠近木头、石头，或需要浇水、可以收获的菜地时，会显示「E」。按 E 或轻点「E」即可执行对应操作。木头和石头采集后提示会收起，材料补充完成后会再次出现。走近湖岸和小屋，会出现对应的互动图标。'),node('p','湖边抛竿后，等红白鱼漂进入亮框，按 E 或点「收竿」。鱼漂会往返一次，每竿只能按一次。背包里的鱼类图鉴会分别记录两个人的渔获。每种鱼都有稀有款，进小屋后可以放入水族箱，每种展示一条。食用星鳞玉米浓汤可提高接下来 6 次成功钓获的稀有款概率，两人共享次数，空竿不消耗。'),node('p','播种后浇一次水，离开也会继续长大。鱼和蔬菜可以在种子铺换兔兔币。背包随时可以打开。小屋里轻点家具就能调整位置和朝向，用箭头微调、旋转后确认摆放，切到 3D 后点「调整家具」也能直接拖动，点「调整视角」可拖动查看四周。'),node('p','按 E 互动、B 打开背包、Enter 开始聊天。输入消息时，小兔会停下；Escape 回到游戏。'),node('p','相碰时按住方向键可以推对方。在 2D 画面里走近对方，按 F 或点「挥木锤」。被锤成兔饼后，小兔会自己弹回原样。'),node('p','只有 Ella 和 Blair 可以操作家园、发送消息。文字消息只对你们两人可见，最近 40 条会保留。进度保存在共享家园，重新打开会自动恢复登录。'));
   }else if(tab==='bag'){
     append(bagPanel({...homesteadOptions,fishGuide:world.fishBook?(id,rare,tank)=>{if(id)fishBook.select(id,rare);changeView(tank?'aquarium':'fishbook');}:null,state:bagState,refresh:()=>renderPanel(true),section:bagSection,change:value=>{bagSection=value;renderPanel(true);},furniture:FURNITURE,preferredSeed:selectedSeed,
       chooseSeed:id=>{selectedSeed=id;try{localStorage.setItem('ours-village-preferred-seed',id);}catch{}renderPanel(true);},inside:player?.zone==='inside',
@@ -637,7 +638,7 @@ canvas.addEventListener('pointerup',e=>{
 function frame(time){
   const dt=Math.min(.05,(time-lastFrame)/1000||0);lastFrame=time;
   if(world){const p=me();if(p&&canPlay()&&!placement&&!arranging3D()&&p.zone!=='lakeside'){
-    let dx=0,dy=0,waypoint=null;
+    let dx=0,dy=0,waypoint=null,push=null;
     if(view3d){const vector=view3d.vector(keys);dx=vector.x;dy=vector.y;p.heading=view3d.yaw;}
     else{
       dx=(keys.touchX||0)+(keys.right||keys.d||keys.ArrowRight?1:0)-(keys.left||keys.a||keys.ArrowLeft?1:0);
@@ -651,14 +652,16 @@ function frame(time){
     }
     if(dx||dy){
       const length=Math.hypot(dx,dy),step=waypoint?Math.min(dt*2.6,length):dt*2.6;
-      const next=slideMovement(villageCollision(world,p.zone,userId),p,{x:p.x+dx/length*step,y:p.y+dy/length*step});
+      const x=dx/length,y=dy/length;
+      if(!waypoint&&step>0&&pushContact(world,userId,p,x*step,y*step))push={x,y};
+      const next=push?p:slideMovement(villageCollision(world,p.zone,userId),p,{x:p.x+x*step,y:p.y+y*step});
       if(next.x!==p.x||next.y!==p.y){p.x=next.x;p.y=next.y;p.movedAt=now();}
       else if(waypoint&&selected&&time>nextReplan){nextReplan=time+250;routeTo(selected);}
     }
     if(view3d&&p.y>roomSize(world).h-.58&&Math.abs(p.x-roomSize(world).w/2)<.7&&![...pending.values()].some(c=>c.action==='exit')){command('exit');keys=Object.create(null);}
-    if(time-lastSend>120&&(p.x!==sentPosition?.x||p.y!==sentPosition?.y||p.heading!==sentPosition?.heading||p.zone!==sentPosition?.zone)){
-      lastSend=time;sentPosition={x:p.x,y:p.y,heading:p.heading,zone:p.zone};
-      const input={action:'move',x:p.x,y:p.y,heading:p.heading};
+    if(time-lastSend>120&&(push||sentPosition?.pushing||p.x!==sentPosition?.x||p.y!==sentPosition?.y||p.heading!==sentPosition?.heading||p.zone!==sentPosition?.zone)){
+      lastSend=time;sentPosition={x:p.x,y:p.y,heading:p.heading,zone:p.zone,pushing:Boolean(push)};
+      const input={action:'move',x:p.x,y:p.y,heading:p.heading,...(push?{push}:{})};
       if(p.fishing&&!onShore(p))p.fishing=null;
       if(preview)previewAdapter.move(input);else if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify(input));
     }
@@ -680,5 +683,5 @@ function frame(time){
 }
 setInterval(()=>{if(socket?.readyState===WebSocket.OPEN)socket.send('ping');},25000);
 window.addEventListener('pagehide',()=>{disposed=true;clearTimeout(reconnectTimer);socket?.close();view3d?.dispose();});
-if(preview){const {createPreview}=page.dataset.previewWorld==='refinement'?await import('./preview-refinement.mjs?v=collisions-20261213'):await import('./preview.mjs?v=collisions-20261213');previewAdapter=createPreview(accept);previewAdapter.start();}else{credential=readSession();connect();}
+if(preview){const {createPreview}=page.dataset.previewWorld==='refinement'?await import('./preview-refinement.mjs?v=pushing-20261213'):await import('./preview.mjs?v=pushing-20261213');previewAdapter=createPreview(accept);previewAdapter.start();}else{credential=readSession();connect();}
 requestAnimationFrame(frame);
