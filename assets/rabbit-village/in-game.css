@@ -128,7 +128,7 @@
 /* A prompt is an action in the world; its empty area never intercepts map input. */
 .village-prompt{padding:0;border:0;background:transparent;pointer-events:none;max-width:240px}
 .village-prompt-actions button{pointer-events:auto}
-#village-use.village-gather-key{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border-radius:8px;background:var(--color-sheet);border-color:var(--color-rule);color:var(--color-ink);font-size:18px;font-weight:600;line-height:1;box-shadow:0 2px 3px rgb(68 51 31 / 18%)}
+#village-use.village-interaction-key{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border-radius:8px;background:var(--color-sheet);border-color:var(--color-rule);color:var(--color-ink);font-size:18px;font-weight:600;line-height:1;box-shadow:0 2px 3px rgb(68 51 31 / 18%)}
 .village-target{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #village-context-hint{display:none;position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);width:max-content;margin:0;padding:5px 8px;border-radius:6px;background:var(--color-sheet);max-width:24ch}
 .village-prompt:is(:hover,:focus-within) #village-context-hint{display:block}

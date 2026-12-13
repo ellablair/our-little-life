@@ -19,7 +19,7 @@ export const PROJECTS={
   beds:{name:'拓展菜园',cost:{coins:25,'material:plank':4,stone:6},max:2,rank:2,description:'每次增加 4 块菜地，最多 20 块。'},
   tools:{name:'升级工具架',cost:{coins:25,'material:plank':3,stone:5},max:2,rank:1,description:'每级让每次采集多 1 份材料；满级后材料补充更快。'},
   irrigation:{name:'铺设灌溉',cost:{coins:65,'material:plank':6,'material:glass':3},max:1,rank:2,description:'新播种的作物自动浇水，也浇好当前干燥的菜地。'},
-  kitchen:{name:'布置小厨房',cost:{coins:60,'material:plank':6,stone:10},max:1,rank:2,house:1,description:'解锁烹饪；做便当，给两个人的收获加餐。'},
+  kitchen:{name:'布置小厨房',cost:{coins:60,'material:plank':6,stone:10},max:1,rank:2,house:1,description:'解锁烹饪，食用料理获得收获加成，每次收菜多得 1 份，两人共享次数。'},
   greenhouse:{name:'建造玻璃暖房',cost:{coins:150,'material:plank':12,'material:glass':10},max:1,rank:4,house:1,description:'所有新一轮作物生长加快 20%，菜园旁出现玻璃暖房。'},
 };
 export const RECIPES={
@@ -129,7 +129,7 @@ export function applyHomestead(world,actor,input,{near,add,pay,now}){
       pay(order.items);world.coins+=order.coins;grantXp(world,order.xp);progress.completedOrders++;progress.orders[order.slot]=orderFor(world,order.slot,order.cycle+1);break;
     }
     case 'eat':{
-      const meal=RECIPES[input.meal];requireThat(meal?.servings&&upgrade(world,'kitchen'),'先在小厨房做好便当。');requireThat(progress.mealHarvests<12,'加餐还没吃完，先去收获吧。');
+      const meal=RECIPES[input.meal];requireThat(meal?.servings&&upgrade(world,'kitchen'),'先在小厨房做好便当。');requireThat(progress.mealHarvests<12,'收获加成次数较多，先收菜消耗一些再食用。');
       pay({['meal:'+input.meal]:1});progress.mealHarvests+=meal.servings;break;
     }
     default:return false;
