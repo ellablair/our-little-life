@@ -1,6 +1,6 @@
 // Player-facing decisions share the authoritative farming and construction rules.
 import { CROPS, NODES, SHOP, BENCH, SITES, BUILD_COST, roomSize, houseDoor, distance } from './model.mjs?v=fishbook-20261212';
-import { WORKBENCH, cropDuration, cropReady, upgrade, itemName, farmRank, projectTarget } from './homestead.mjs?v=fishbook-20261212';
+import { WORKBENCH, cropDuration, cropReady, upgrade, itemName, farmRank, projectTarget } from './homestead.mjs?v=harvest-bonus-20261213';
 import { atKitchen, KITCHEN_RANGE } from './cottage-layout.mjs';
 export function cropStatus(plot, time) {
   if (!plot.crop) return 'empty';
@@ -99,5 +99,5 @@ export function actionFeedback(input) {
   if(input.action==='stock-fish')return '已放入水族箱。';
   if(input.action==='retrieve-fish')return '已收回共享背包。';
   if(input.action==='gather')return '材料已放进共享背包';
-  return ({ 'start-project':'合建蓝图已展开，材料可以慢慢投入',contribute:'材料已经投入蓝图','cancel-project':'蓝图已收起，材料都退回共享背包',craft:'制作完成，已经放进共享背包',fertilize:'施好肥啦，这一轮会多收 1 份',deliver:'订单交付啦，报酬和经验已存好',eat:'便当加餐准备好了，两个人的收获都能享用',plant: '种好啦', water: '浇好水啦，等它慢慢长大', harvest: '收获已放进共享背包', cast: '抛好竿啦，留意鱼漂', buy: '买好啦，已放进背包', sell: '卖出成功，兔兔币已存好', build: '我们的小屋建好啦', upgrade: '小屋扩建好啦', enter: '欢迎回家', exit: '出门走走吧', place: '摆好啦，家又暖了一点', pack: '家具已收回背包', sit: '坐下来，和你看一会儿', stand: '走吧，再去村里转转' })[input.action] || '';
+  return ({ 'start-project':'合建蓝图已展开，材料可以慢慢投入',contribute:'材料已经投入蓝图','cancel-project':'蓝图已收起，材料都退回共享背包',craft:'制作完成，已经放进共享背包',fertilize:'施好肥啦，这一轮会多收 1 份',deliver:'订单交付啦，报酬和经验已存好',eat:'收获加成已生效，每次收菜多得 1 份，两人共享次数',plant: '种好啦', water: '浇好水啦，等它慢慢长大', harvest: '收获已放进共享背包', cast: '抛好竿啦，留意鱼漂', buy: '买好啦，已放进背包', sell: '卖出成功，兔兔币已存好', build: '我们的小屋建好啦', upgrade: '小屋扩建好啦', enter: '欢迎回家', exit: '出门走走吧', place: '摆好啦，家又暖了一点', pack: '家具已收回背包', sit: '坐下来，和你看一会儿', stand: '走吧，再去村里转转' })[input.action] || '';
 }

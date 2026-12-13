@@ -1,5 +1,5 @@
 import { itemArt, menuIcon } from './item-icons.mjs?v=fishbook-20261212';
-import { itemName, farmRank, rankThreshold } from './homestead.mjs?v=fishbook-20261212';
+import { itemName, farmRank, rankThreshold } from './homestead.mjs?v=harvest-bonus-20261213';
 
 export const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 export function control(text,run,{enabled=true,key,icon,primary=false}={}){
@@ -14,10 +14,15 @@ export function metric(icon,label,value){
  if(icon==='coin'&&label!==itemName('coins'))n.append(el('span',itemName('coins')));
  return n;
 }
+export function harvestBonus(charges){
+ const n=el('div',null,'pocket-harvest-bonus');
+ n.append(metric('meals','收获加成','剩余 '+charges+' 次'),el('small','每次收菜多得 1 份'));
+ return n;
+}
 export function overview(world){
  const n=el('div',null,'pocket-overview'),level=farmRank(world),xp=world.progress?.xp||0,base=rankThreshold(level),end=rankThreshold(level+1),rank=el('span',null,'pocket-rank');
  rank.append(menuIcon('home'),el('strong','Lv.'+level));const meter=el('progress');meter.max=end-base;meter.value=xp-base;meter.setAttribute('aria-label','家园等级进度 '+(xp-base)+' / '+(end-base));rank.append(meter);rank.title='下一级还需 '+(end-xp)+' 经验';
- n.append(rank,metric('coin',itemName('coins'),world.coins));if(world.progress?.mealHarvests)n.append(metric('meals','加餐',world.progress.mealHarvests));return n;
+ n.append(rank,metric('coin',itemName('coins'),world.coins));if(world.progress?.mealHarvests)n.append(harvestBonus(world.progress.mealHarvests));return n;
 }
 export function costs(world,cost,{paid,contribute,enabled=true,prefix='需要'}={}){
  const wrap=el('div',null,'pocket-costs');wrap.setAttribute('role','group');wrap.setAttribute('aria-label',prefix+'材料');

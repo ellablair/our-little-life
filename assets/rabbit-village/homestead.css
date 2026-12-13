@@ -22,6 +22,9 @@
 .pocket-metric strong{color:var(--color-ink);font-weight:600;overflow-wrap:anywhere}
 .pocket-metric .pocket-symbol{width:18px;height:18px}
 .pocket-metric .rabbit-coin{width:22px;height:22px}
+.pocket-harvest-bonus{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;max-width:100%;color:var(--color-muted)}
+.pocket-harvest-bonus .pocket-metric{white-space:nowrap}
+.pocket-harvest-bonus small{font-size:12px;line-height:1.5}
 .pocket-overview .pocket-metric:has(.rabbit-coin){color:var(--pocket-coin)}
 .pocket-categories{flex:none;display:flex;align-items:stretch;gap:4px;padding:6px 16px;border-bottom:1px solid var(--pocket-line)}
 .village-sheet .pocket-categories button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:7px 14px;border-color:transparent;border-radius:6px;background:transparent;font-size:14px}
