@@ -2,14 +2,15 @@
 import { WalkMotion } from './walk-motion.mjs';
 import { drawFish } from './fish-art.mjs';
 import { GatherEffects } from './gather-effects.mjs?v=homestead-20261212';
-import { FishingMotion } from './fishing-motion.mjs?v=fishbook-20261212';
+import { FishingMotion } from './fishing-motion.mjs?v=arms-20261213';
 import { CROPS, FISH, PEOPLE, SITES, NODES, SHOP, BENCH, GREENHOUSE, SPRINKLERS, FURNITURE, roomSize, footprint } from './model.mjs?v=collisions-20261213';
 import {WORKBENCH,PROJECTS,upgrade,projectProgress} from './homestead.mjs?v=fishbook-20261212';
 import {FarmEffects} from './farm-effects.mjs';
 import { COTTAGE, KITCHEN_BAY, furnitureBounds, compareDepth, occluders, playerBounds } from './scene-depth.mjs?v=arrange-20261213';
 import { furnitureView } from './furniture-views.mjs';
 import { aquariumSurface } from './aquarium.mjs?v=turn-20261213';
-import { HammerMotion, drawHammer, drawHammerImpact, squashPose } from './hammer-motion.mjs';
+import { HammerMotion, drawHammer, drawHammerImpact, squashPose, hammerPose } from './hammer-motion.mjs?v=arms-20261213';
+import { drawActionArms, posePoint } from './action-arms.mjs';
 import { CROP_COLUMNS, CROP_CELL, CROP_BASELINE, cropStage } from './crops-v1/frames.mjs';
 export function gamePalette() {
   const style = getComputedStyle(document.documentElement), colors = {};
@@ -21,6 +22,7 @@ const image = path => { const img = new Image(); img.src = new URL(path, import.
 export class WorldRenderer {
   constructor(canvas) {
     this.hammerMotion = new HammerMotion();
+    this.actionBodies = image('./action-arms-v1/bodies.webp');
     this.farmEffects=new FarmEffects();this.furnitureArt=null;this.windowView=null;this.outlineMask=null;this.outlineCanvas=null;
     this.fishingMotion = new FishingMotion(); this.bench = image('./forest-v1/bench-v1.webp');
     this.workbenchArt = image('./forest-v1/workbench-v1.webp');
@@ -68,20 +70,31 @@ export class WorldRenderer {
       this.label((effect.kind==='wood'?'木头':'石头')+' +'+effect.amount,1.23,-.55-effect.lift,.3,p['wood-dark']);g.restore();
     }
   }
-  bunny(player,id,size=1,back=false,time=performance.now(),pose=this.walkMotion.sample(id,player,time,this.reduced),shadow=true) {
+  bunny(player,id,size=1,back=false,time=performance.now(),pose=this.walkMotion.sample(id,player,time,this.reduced),shadow=true,action=null) {
     const g=this.g,p=this.p,x=player.x,y=player.y;if(shadow)this.ellipse(x,y+.13,.29*size,.11*size,p.shadow);
     g.save();g.translate(x+pose.x*size,y+.23*size+pose.y*size);g.rotate(pose.rotation);g.scale(pose.scaleX,pose.scaleY);g.translate(-x,-y-.23*size);
     let row=0;if(back)row=3;else if(Math.cos(player.heading)<-.55)row=3;else if(Math.sin(player.heading)<-.55)row=1;else if(Math.sin(player.heading)>.55)row=2;
-    const ella=id==='362587048',sprite=ella?this.ellaSprite:this.sprite;
+    const ella=id==='362587048',sprite=ella?this.ellaSprite:this.sprite,rigged=action&&this.actionBodies.complete&&this.actionBodies.naturalWidth;
     if(sprite.complete&&sprite.naturalWidth){
       const w=sprite.naturalWidth/2,cellHeight=sprite.naturalHeight/4,[sourceY,endY]=ella?this.ellaRows[row]:[row*cellHeight,(row+1)*cellHeight],h=endY-sourceY;
       // Ella's sheet has a wider body and less padding below the feet. Match torso widths without squashing her ears.
       const drawWidth=ella?1.63*size:1.54*size*w/h,drawHeight=drawWidth*h/w;
       const baseline=y+(ella ? .20 : .26)*size;
-      g.drawImage(sprite,ella?0:w,sourceY,w,h,x-drawWidth/2,baseline-drawHeight,drawWidth,drawHeight);
+      if(rigged){
+        const blend=action.kind==='hammer'?action.alpha:1;
+        if(blend<1)g.drawImage(sprite,ella?0:w,sourceY,w,h,x-drawWidth/2,baseline-drawHeight,drawWidth,drawHeight);
+        g.save();g.globalAlpha*=blend;
+        g.drawImage(this.actionBodies,ella?0:384,row*384,384,384,x-drawWidth/2,baseline-drawHeight,drawWidth,drawHeight);g.restore();
+      }else g.drawImage(sprite,ella?0:w,sourceY,w,h,x-drawWidth/2,baseline-drawHeight,drawWidth,drawHeight);
     }
     else if(ella){this.ellipse(x,y-.25,.28*size,.38*size,p['ella-white']);for(const side of [-1,1]){this.ellipse(x+side*.13*size,y-.8,.065*size,.24*size,p['ella-white']);this.ellipse(x+side*.09*size,y-.4,.022*size,.025*size,p.ink);}}
     else {this.ellipse(x,y-.2,.25*size,.33*size,p.wall);const head=this.heads[id];if(head?.complete&&head.naturalWidth)g.drawImage(head,x-.37*size,y-1.1*size,.74*size,.82*size);this.rect(x-.16*size,y-.36*size,.32*size,.12*size,.04,p.blue);}
+    if(action){
+      if(rigged)drawActionArms(g,player,id,action);
+      if(action.kind==='fishing')this.fishingRod(action);
+      else drawHammer(g,player,action.heading,action.age,this.reduced,action);
+      if(rigged)drawActionArms(g,player,id,action,{pawsOnly:true});
+    }
     g.restore();
   }
   furniture(item) {
@@ -216,7 +229,7 @@ export class WorldRenderer {
     }
     this.mapPlaque('小厨房',center,end-.25,1.23);
   }
-  contour(player,id,pose,front,time) {
+  contour(player,id,pose,front,time,action=null) {
     if(!front.length)return;
     this.outlineMask ||= document.createElement('canvas');this.outlineCanvas ||= document.createElement('canvas');
     const mask=this.outlineMask,edge=this.outlineCanvas;if(mask.width!==256)mask.width=mask.height=edge.width=edge.height=256;
@@ -224,7 +237,7 @@ export class WorldRenderer {
     for(const c of [ctx,out]){c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.clearRect(0,0,256,256);}
     ctx.setTransform(80,0,0,80,-left*80,-top*80);
     const actual=this.g;this.g=ctx;
-    try{this.bunny(player,id,1,false,time,pose,false);}finally{this.g=actual;}
+    try{this.bunny(player,id,1,false,time,pose,false,action);}finally{this.g=actual;}
     ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-in';ctx.fillStyle=this.p.accent;ctx.fillRect(0,0,256,256);
     for(const [x,y] of [[-4,0],[4,0],[0,-4],[0,4],[-3,-3],[3,-3],[-3,3],[3,3]])out.drawImage(mask,x,y);
     out.globalCompositeOperation='destination-out';out.drawImage(mask,0,0);
@@ -263,12 +276,17 @@ export class WorldRenderer {
       for(const[id,player]of Object.entries(world.players)){if(player.zone!=='lakeside')continue;g.save();g.translate((player.seat===0?350:525)/1536*img.naturalWidth,735/1024*img.naturalHeight);const rabbitScale=175/1536*img.naturalWidth;g.scale(rabbitScale,rabbitScale);this.bunny({x:0,y:0,heading:Math.PI},id,1,true,time);g.restore();}g.restore();}
   }
 
+  fishingRod({hand,tip}){
+    const g=this.g,p=this.p;
+    g.save();g.lineCap='round';g.strokeStyle=p['wood-dark'];g.lineWidth=.075;
+    g.beginPath();g.moveTo(hand.x,hand.y);g.quadraticCurveTo((hand.x+tip.x)/2,tip.y-.15,tip.x,tip.y);g.stroke();
+    g.lineWidth=.035;g.strokeStyle=p['wood-light'];g.stroke();g.restore();
+  }
   fishing(pose) {
     const g=this.g,p=this.p;
     for(const cast of pose.casts){
-      const {hand,tip,bobber,bite,progress,ripple}=cast;
-      g.save();g.lineCap='round';g.strokeStyle=p['wood-dark'];g.lineWidth=.075;g.beginPath();g.moveTo(hand.x,hand.y);g.quadraticCurveTo((hand.x+tip.x)/2,tip.y-.15,tip.x,tip.y);g.stroke();
-      g.lineWidth=.035;g.strokeStyle=p['wood-light'];g.stroke();
+      const {bobber,bite,progress,ripple}=cast,tip=cast.renderTip||cast.tip;
+      g.save();g.lineCap='round';
       g.lineWidth=.025;g.strokeStyle=p.paper;g.beginPath();g.moveTo(tip.x,tip.y);g.quadraticCurveTo((tip.x+bobber.x)/2,(tip.y+bobber.y)/2+(bite?.03:.25),bobber.x,bobber.y);g.stroke();
       if(progress===1){
         for(let i=0;i<2;i++){const phase=(ripple+i*.5)%1;g.globalAlpha=(1-phase)*.65;g.strokeStyle=p.paper;g.lineWidth=.025;g.beginPath();g.ellipse(cast.target.x,cast.target.y,.18+phase*(bite?.8:.45),.06+phase*.2,0,0,Math.PI*2);g.stroke();}g.globalAlpha=1;
@@ -519,17 +537,20 @@ export class WorldRenderer {
       const cast=fishing.casts.find(c=>c.id===id),swing=swings.find(event=>event.actor===id),hit=swings.find(event=>event.target===id);
       const body=cast||swing?{...player,heading:cast?.heading??swing.heading}:player;
       const walk=this.walkMotion.sample(id,player,time,this.reduced);
-      const pose=hit?squashPose(walk,time-hit.started,this.reduced):walk;
-      poses.set(id,{body,pose});
+      const hammer=swing?hammerPose(body,swing.heading,time-swing.started,this.reduced):null;
+      const action=cast?{...cast,kind:'fishing'}:hammer?{...hammer,kind:'hammer',heading:swing.heading,age:time-swing.started}:null;
+      const basePose=hit?squashPose(walk,time-hit.started,this.reduced):walk;
+      const pose=action?{...basePose,rotation:basePose.rotation+(action.lean||0)}:basePose;
+      if(cast)cast.renderTip=posePoint(cast.tip,body,pose);
+      poses.set(id,{body,pose,action});
       scene.push({key:'player:'+id,depth:player.y+.13,bounds:playerBounds(player),draw:()=>{
-        this.bunny(body,id,1,false,time,pose);
-        if(swing)drawHammer(g,body,swing.heading,time-swing.started,this.reduced);
+        this.bunny(body,id,1,false,time,pose,true,action);
         if(hit)drawHammerImpact(g,body,time-hit.started,this.reduced);
       }});
     }
     const faded=new Set(me?occluders(me,scene,actor).filter(item=>item.cutaway):[]);
     for(const item of scene.sort(compareDepth)){g.save();if(faded.has(item))g.globalAlpha=.42;item.draw();g.restore();}
-    for(const [id,player] of players){const {body,pose}=poses.get(id);this.contour(body,id,pose,occluders(player,scene,id),time);}
+    for(const [id,player] of players){const {body,pose,action}=poses.get(id);this.contour(body,id,pose,occluders(player,scene,id),time,action);}
     if(destination)this.destinationMark(destination);
     else if(!me&&selected?.x!=null)this.destinationMark({x:selected.x,y:selected.y+.44});
     this.names(players,actor);
