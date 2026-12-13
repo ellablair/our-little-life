@@ -1,0 +1,23 @@
+{
+  "asset": "bench-vintage.webp",
+  "purpose": "Rear-view vintage two-person lakeside bench on the forest map",
+  "dimensions": [
+    224,
+    143
+  ],
+  "runtime": {
+    "world_width": 3.4,
+    "collision": "unchanged BENCH coordinates and seat reservations"
+  },
+  "source": {
+    "kind": "generated",
+    "tool": "image_gen",
+    "date": "2026-12-13"
+  },
+  "normalization": "Trimmed transparent margins; resized and compressed to WebP for the map scale.",
+  "technical_checks": {
+    "verified_blob_sha": "c3bb8a5cd60302e889f99ca6157943542db77201",
+    "real_alpha": true
+  },
+  "approval_status": "published at user request"
+}

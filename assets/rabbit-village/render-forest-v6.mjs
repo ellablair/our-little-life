@@ -32,7 +32,7 @@ export class WorldRenderer {
     this.hammerPatches = new Map();
     this.actionBodies = image('./action-arms-v1/bodies.webp');
     this.farmEffects=new FarmEffects();this.furnitureArt=null;this.windowView=null;this.outlineMask=null;this.outlineCanvas=null;
-    this.fishingMotion = new FishingMotion(); this.bench = image('./forest-v1/bench-v1.webp');
+    this.fishingMotion = new FishingMotion(); this.bench = image('./forest-v1/bench-vintage.webp');
     this.workbenchArt = image('./forest-v1/workbench-v1.webp');
     this.projectArt = {};
     this.cropArt = image('./crops-v1/plants.webp');
