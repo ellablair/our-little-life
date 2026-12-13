@@ -1,7 +1,7 @@
 // Detailed cottage pass. Earlier art modules, approved rabbits, controls and save data stay intact.
-import { InteriorView as PreviousInterior } from './interior-forest-v4.mjs?v=projects-20261212';
+import { InteriorView as PreviousInterior } from './interior-forest-v4.mjs?v=arrange-20261213';
 import * as THREE from './vendor/three.module.js';
-import { FURNITURE, footprint, roomSize } from './model.mjs';
+import { FURNITURE, footprint, roomSize } from './model.mjs?v=arrange-20261213';
 import { COTTAGE as C } from './scene-depth.mjs';
 import { batchFurniture, leafGeometry } from './cottage-v5/geometry.mjs';
 import { cottageGarden } from './cottage-v5/garden.mjs';
@@ -10,9 +10,9 @@ import { aquariumSurface } from './aquarium.mjs?v=turn-20261213';
 import { upgrade } from './homestead.mjs';
 import { mountKitchen } from './cottage-v5/kitchen.mjs';
 import { curtains } from './cottage-v5/curtains.mjs';
-import { bookcase } from './cottage-v5/bookcase.mjs';
-import { upholsteredFurniture } from './cottage-v5/upholstery.mjs';
-import { windowProbe, lightRoom, contactMap } from './cottage-v5/daylight.mjs';
+import { bookcase } from './cottage-v5/bookcase.mjs?v=arrange-20261213';
+import { upholsteredFurniture } from './cottage-v5/upholstery.mjs?v=arrange-20261213';
+import { windowProbe, lightRoom, contactMap } from './cottage-v5/daylight.mjs?v=arrange-20261213';
 import { surfaces, surfaceUV, floorUV, vesselUV, wallShade, wallUV } from './cottage-v5/surfaces.mjs';
 
 export class InteriorView extends PreviousInterior {
@@ -124,7 +124,7 @@ export class InteriorView extends PreviousInterior {
     this.mesh(new THREE.TorusGeometry(.064,.002,5,28),'#b9a57c',g,x,.929,z,'brass').rotation.x=Math.PI/2;
   }
   pottedPlant(parent,item){
-    const g=new THREE.Group(),f=footprint(item);g.position.set(item.x+f.w/2,0,item.y+f.h/2);g.rotation.y=item.rotation===1?Math.PI/2:0;parent.add(g);
+    const g=new THREE.Group(),f=footprint(item);g.position.set(item.x+f.w/2,0,item.y+f.h/2);g.rotation.y=(item.rotation||0)*Math.PI/2;parent.add(g);
     const profile=[[.18,0],[.2,.04],[.245,.3],[.26,.32],[.26,.38],[.23,.39]].map(p=>new THREE.Vector2(...p));
     this.mesh(new THREE.LatheGeometry(profile,28),C.clay,g,0,.003,0,'ceramic');
     this.mesh(new THREE.CylinderGeometry(.226,.226,.018,24),'#665a3b',g,0,.365,0);
