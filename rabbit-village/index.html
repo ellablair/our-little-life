@@ -32,6 +32,11 @@ rabbit_village: true
         </div>
         <div class="village-touch" aria-label="移动与互动"><div id="village-stick" class="village-stick" tabindex="0" role="group" aria-label="移动摇杆，拖动移动；也可使用方向键"><span aria-hidden="true"></span></div><button id="village-stop" class="village-quiet" type="button" hidden>停下</button></div>
         <p id="village-arrange-hint" class="village-arrange-hint" role="status" hidden></p>
+        <div id="village-rotation-handle" class="village-rotation-handle" hidden>
+          <div id="village-rotation-grip" role="slider" tabindex="0" aria-label="拖动旋转家具" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="270" aria-valuenow="0" aria-describedby="village-rotation-help"></div>
+          <span aria-hidden="true">左右拖动 · <span data-rotation-angle>0°</span></span>
+        </div>
+        <span id="village-rotation-help" class="visually-hidden">向左或向右拖动，每格旋转 90 度。也可用左右方向键旋转，或使用下方的旋转按钮。确认摆放后保存。</span>
         <div id="village-placement" class="village-placement" role="group" aria-label="调整家具" hidden>
           <div class="village-placement-caption"><strong id="village-placement-name">摆放家具</strong><span id="village-placement-hint" role="status"></span></div>
           <div class="village-placement-nudge" role="group" aria-label="微调位置">
