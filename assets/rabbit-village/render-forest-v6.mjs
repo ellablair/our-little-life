@@ -1,9 +1,9 @@
 // Homestead progression presentation; earlier forest art versions stay intact.
-import { WalkMotion } from './walk-motion.mjs';
+import { WalkMotion } from './walk-motion.mjs?v=village-spaces-1';
 import { drawFish } from './fish-art.mjs';
 import { GatherEffects } from './gather-effects.mjs?v=homestead-20261212';
 import { FishingMotion } from './fishing-motion.mjs?v=arms-20261213';
-import { CROPS, FISH, PEOPLE, SITES, NODES, SHOP, BENCH, GREENHOUSE, SPRINKLERS, FURNITURE, roomSize, footprint } from './model.mjs?v=collisions-20261213';
+import { CROPS, FISH, PEOPLE, SITES, NODES, SHOP, BENCH, SEED_BED, SPRINKLERS, FURNITURE, roomSize, footprint } from './model.mjs?v=village-spaces-1';
 import {WORKBENCH,PROJECTS,upgrade,projectProgress} from './homestead.mjs?v=fishbook-20261212';
 import {FarmEffects} from './farm-effects.mjs';
 import { COTTAGE, KITCHEN_BAY, furnitureBounds, compareDepth, occluders, playerBounds } from './scene-depth.mjs?v=arrange-20261213';
@@ -12,6 +12,7 @@ import { aquariumSurface } from './aquarium.mjs?v=turn-20261213';
 import { HammerMotion, drawHammer, drawHammerImpact, squashPose, hammerPose } from './hammer-motion.mjs?v=hammer-transition-20261213';
 import { drawActionArms, posePoint, hammerPatches } from './action-arms.mjs?v=hammer-transition-20261213';
 import { CROP_COLUMNS, CROP_CELL, CROP_BASELINE, cropStage } from './crops-v1/frames.mjs';
+import { SPACE_IDS, SPACE_ITEMS, FLOWER_BENCH, villageSpace, spaceEntrance, spaceExit, spacePickingTime } from './village-spaces.mjs';
 export function gamePalette() {
   const style = getComputedStyle(document.documentElement), colors = {};
   for (const key of ['grass','grass-deep','grass-light','path','soil','soil-dark','water','water-light','water-deep','wood','wood-dark','leaf','leaf-light','flower','petal','roof','wall','blue','stone','shadow','orange','tomato','night','aurora','sky','curtain','window-frame','wood-light','clay','sunlight','clear','glasses','ella-white']) colors[key] = style.getPropertyValue('--rv-' + key).trim();
@@ -424,16 +425,74 @@ export class WorldRenderer {
     g.fill();
     g.restore();
   }
-  greenhouse(){
-    const p=this.p,g=this.g,{x,y}=GREENHOUSE;
+  flowerHouse(x,y){
+    const p=this.p,g=this.g;
     this.ellipse(x,y+.21,1.52,.27,p.shadow);
-    this.mapPlaque('玻璃暖房',x,y+.75,1.63);
     if(this.projectSprite('greenhouse',x,y+.24,3.28))return;
     this.rect(x-1.25,y-1.65,2.5,1.7,.08,p['water-light'],p.wood);
     g.save();g.globalAlpha=.48;this.rect(x-1.14,y-1.55,2.28,1.48,.03,p.paper);g.restore();
     g.strokeStyle=p.wood;g.lineWidth=.055;for(const dx of [-1.2,-.6,0,.6,1.2]){g.beginPath();g.moveTo(x+dx,y);g.lineTo(x+dx,y-1.65);g.lineTo(x,y-2.4);g.stroke();}
     g.beginPath();g.moveTo(x-1.25,y-1.65);g.lineTo(x,y-2.4);g.lineTo(x+1.25,y-1.65);g.moveTo(x-1.25,y-.85);g.lineTo(x+1.25,y-.85);g.stroke();
     this.rect(x-.3,y-.65,.6,.72,.03,p['water-light'],p.wood);
+  }
+  spaceArt(name) { return this.projectArt[name] ||= image('./spaces-v1/'+name+'.webp'); }
+  spaceSprite(name,x,y,width) {
+    const art=this.spaceArt(name);
+    if(!art.naturalWidth)return false;
+    const height=width*art.naturalHeight/art.naturalWidth;
+    this.g.drawImage(art,x-width/2,y-height,width,height);
+    return true;
+  }
+  seedBed(){
+    const {x,y}=SEED_BED,p=this.p,g=this.g;
+    this.ellipse(x,y+.13,1.12,.23,p.shadow);
+    this.rect(x-1.05,y-.73,2.1,.88,.11,'#ae7448','#684a37');
+    this.rect(x-.94,y-.66,1.88,.53,.07,'#674736');
+    for(const [i,dx] of [-.73,-.43,-.15,.14,.43,.72].entries()){
+      const sy=y-.29+(i%2)*.06;
+      g.strokeStyle='#586a39';g.lineWidth=.035;g.beginPath();g.moveTo(x+dx,sy+.07);g.lineTo(x+dx,sy-.19);g.stroke();
+      this.ellipse(x+dx-.058,sy-.15,.08,.041,'#7d9551');
+      this.ellipse(x+dx+.061,sy-.19,.083,.048,'#a6af66');
+    }
+    g.save();g.fillStyle='rgba(200,241,228,.32)';g.strokeStyle='#855e41';g.lineWidth=.045;
+    g.beginPath();g.moveTo(x-1.03,y-.7);g.lineTo(x-.87,y-1.03);g.lineTo(x+.87,y-1.03);g.lineTo(x+1.03,y-.7);g.lineTo(x+1.03,y-.16);g.lineTo(x-1.03,y-.16);g.closePath();g.fill();g.stroke();
+    g.beginPath();g.moveTo(x-1.02,y-.7);g.lineTo(x+1.02,y-.7);g.moveTo(x,y-1.03);g.lineTo(x,y-.16);g.stroke();
+    g.restore();
+    this.mapPlaque('育苗温床',x,y+.6,1.56);
+  }
+  spaceFront(world,id){
+    const {x,y}=spaceEntrance(world,id),p=this.p;
+    const flower=id==='flower-house';
+    this.ellipse(x,y-.01,flower?1.1:1.26,.34,p.path);
+    if(flower)this.flowerHouse(x,y-.65);
+    else if(!this.spaceSprite('orchard-gate',x,y-.37,2.86)){
+      for(const dx of [-.89,.89])this.rect(x+dx-.11,y-1.97,.22,1.61,.06,p.wood,p['wood-dark']);
+      this.rect(x-1.01,y-2.03,2.02,.29,.14,p.wood,p['wood-dark']);
+    }
+    this.mapPlaque(villageSpace(id).name,x,y+.51,1.62);
+  }
+  spaceRoom(zone,room,world,time,scene){
+    const p=this.p,g=this.g,art=this.spaceArt(zone);
+    g.fillStyle=zone==='orchard'?'#425237':'#544b3c';g.fillRect(-30,-30,70,70);
+    this.rect(-.085,-.085,room.w+.17,room.h+.17,.11,'#7b694b','#c19462');
+    if(art.naturalWidth)g.drawImage(art,0,0,room.w,room.h);
+    else this.rect(0,0,room.w,room.h,.05,zone==='orchard'?'#a0a969':'#cea17f');
+    this.mapPlaque(room.name,room.w/2,.55,1.85);
+    for(const plant of room.plants){
+      const orchard=zone==='orchard', width=2.68;
+      if(orchard)scene.push({key:plant.id,depth:plant.y+.07,bounds:{x:plant.x-width/2,y:plant.y-width,width,height:width+.1},cutaway:true,draw:()=>{
+        this.ellipse(plant.x+.11,plant.y+.04,.86,.19,p.shadow);
+        if(!this.spaceSprite(plant.id+'-tree',plant.x,plant.y+.04,width))this.tree(plant.x,plant.y,1.25);
+      }});
+      const labelX=orchard?plant.x:plant.x+(plant.x<room.w/2?.49:-.49);
+      const labelY=orchard?plant.y+.49:plant.y+.12;
+      const ripe=spacePickingTime(world,plant.id)<=time;
+      this.mapPlaque(SPACE_ITEMS[plant.item].name,labelX,labelY,1.17);
+      this.ellipse(labelX-.46,labelY-.1,.038,.038,ripe?'#738d48':'#bc8860');
+    }
+    if(zone==='flower-house')this.mapPlaque('扎花束',FLOWER_BENCH.x,FLOWER_BENCH.y+.16,1.35);
+    const exit=spaceExit(room);
+    this.mapPlaque('返回村庄',exit.x,exit.y+.4,1.46);
   }
   sprinkler(x,y){
     const p=this.p;
@@ -462,15 +521,15 @@ export class WorldRenderer {
   draw(world,actor,selected,time=0,destination,serverTime=Date.now(),placement=null) {
     const {w,h}=this.size(),g=this.g,p=this.p,me=world.players[actor];g.clearRect(0,0,w,h);
     if(me?.zone==='lakeside'){this.scenic(world,w,h,time);return;}
-    const inside=me?.zone==='inside', room=roomSize(world), centerY=(room.h-1.8)/2;
+    const inside=me?.zone==='inside', space=villageSpace(me?.zone), room=space||roomSize(world), centerY=space?room.h/2:(room.h-1.8)/2;
     const kitchen=inside&&upgrade(world,'kitchen')>0, roomWidth=room.w+(kitchen?KITCHEN_BAY.width:0);
     const arranging=inside&&placement;
     const smallRoom=inside&&w<700,scale=arranging?
-      Math.max(10,Math.min(w/(roomWidth+1.2),(h-placement.insets.top-placement.insets.bottom)/(room.h+2.3))):inside?(smallRoom?Math.max(30,Math.min(w/9.5,h/10.5)):Math.min(w/(roomWidth+1.8),h/(room.h+3))):(w>=700?Math.max(w/32,h/22):Math.max(40,Math.min(w/20,h/14)));
-    if(inside)this.camera={x:roomWidth/2,y:centerY};else if(me)this.camera={x:me.x,y:me.y};
+      Math.max(10,Math.min(w/(roomWidth+1.2),(h-placement.insets.top-placement.insets.bottom)/(room.h+2.3))):space?Math.min(w/(room.w+.65),h/(room.h+3.3)):inside?(smallRoom?Math.max(30,Math.min(w/9.5,h/10.5)):Math.min(w/(roomWidth+1.8),h/(room.h+3))):(w>=700?Math.max(w/32,h/22):Math.max(40,Math.min(w/20,h/14)));
+    if(inside||space)this.camera={x:roomWidth/2,y:centerY};else if(me)this.camera={x:me.x,y:me.y};
     // Approaching the right wall in a narrow view also brings the alcove into frame.
     const roomFocusX=smallRoom&&kitchen?me.x+Math.max(0,me.x-room.w+4)*.8:me?.x;
-    const cx=inside?(smallRoom&&w/scale<roomWidth?Math.max(w/(2*scale),Math.min(roomWidth-w/(2*scale),roomFocusX)):roomWidth/2):w/scale>=32?16:Math.max(w/(2*scale),Math.min(32-w/(2*scale),this.camera.x)),cy=inside?(smallRoom&&h/scale<room.h+2?Math.max(h/(2*scale)-1.8,Math.min(room.h+.2-h/(2*scale),me.y)):centerY):h/scale>=22?11:Math.max(h/(2*scale),Math.min(22-h/(2*scale),this.camera.y));
+    const cx=space?room.w/2:inside?(smallRoom&&w/scale<roomWidth?Math.max(w/(2*scale),Math.min(roomWidth-w/(2*scale),roomFocusX)):roomWidth/2):w/scale>=32?16:Math.max(w/(2*scale),Math.min(32-w/(2*scale),this.camera.x)),cy=space?centerY:inside?(smallRoom&&h/scale<room.h+2?Math.max(h/(2*scale)-1.8,Math.min(room.h+.2-h/(2*scale),me.y)):centerY):h/scale>=22?11:Math.max(h/(2*scale),Math.min(22-h/(2*scale),this.camera.y));
     const tx=w/2-(arranging?roomWidth/2:cx)*scale,ty=arranging?placement.insets.top+1.9*scale:h/2-cy*scale;this.transform={scale,x:tx,y:ty};g.save();g.translate(tx,ty);g.scale(scale,scale);
     const scene=[];
     if(inside){
@@ -483,6 +542,8 @@ export class WorldRenderer {
         const f=footprint(item),{cell}=furnitureView(item);
         scene.push({key:'furniture:'+item.id,depth:item.y+f.h,bounds:furnitureBounds(item,cell),cutaway:true,draw:()=>{g.save();if(item===placement)g.globalAlpha=.8;this.furniture(item);g.restore();}});
       }
+    } else if(space) {
+      this.spaceRoom(me.zone,space,world,serverTime,scene);
     } else {
       if(this.terrain.complete&&this.terrain.naturalWidth)g.drawImage(this.terrain,0,0,32,22);else{
       g.fillStyle=p['grass-deep'];g.fillRect(-10,-10,55,45);this.rect(.2,.2,31.6,21.6,.7,p.grass);
@@ -493,7 +554,7 @@ export class WorldRenderer {
       for(let i=0;i<32;i++)this.tree(i+.3,.8+(i%3)*.2,.85);for(let i=0;i<21;i++){this.tree(.4,i+1,.85);this.tree(31.8,i+1,.7);}
       }
       for(const [i,site] of SITES.entries()){
-        if(world.house.level&&world.house.site===i)continue;
+        if(world.house.level&&(world.house.site===i||world.villageSpaces&&(i===2||i===1&&world.house.site===0)))continue;
         for(const x of [site.x,site.x+5])for(const y of [site.y,site.y+4]){
           this.ellipse(x,y,.16,.07,p.shadow);
           this.rect(x-.055,y-.28,.11,.28,.03,p['wood-dark']);
@@ -518,7 +579,11 @@ export class WorldRenderer {
         if(plot.crop)scene.push({key:'crop:'+i,depth:plot.y+.12,bounds:{x:plot.x-.52,y:plot.y-.97,width:1.04,height:1.16},draw:()=>this.crop(plot,serverTime)});
       }
       scene.push({key:'workbench',depth:WORKBENCH.y+.3,bounds:{x:WORKBENCH.x-1.3,y:WORKBENCH.y-1.66,width:upgrade(world,'tools')?3.24:2.6,height:2},cutaway:true,draw:()=>this.workbench(world)});
-      if(upgrade(world,'greenhouse'))scene.push({key:'greenhouse',depth:GREENHOUSE.y+.4,bounds:{x:GREENHOUSE.x-1.65,y:GREENHOUSE.y-2.88,width:3.3,height:3.3},cutaway:true,draw:()=>this.greenhouse()});
+      if(upgrade(world,'greenhouse'))scene.push({key:'seed-bed',depth:SEED_BED.y+.16,bounds:{x:SEED_BED.x-1.1,y:SEED_BED.y-1.05,width:2.2,height:1.22},cutaway:true,draw:()=>world.villageSpaces?this.seedBed():this.flowerHouse(SEED_BED.x,SEED_BED.y)});
+      if(world.house.level&&world.villageSpaces)for(const id of SPACE_IDS){
+        const {x,y}=spaceEntrance(world,id);
+        scene.push({key:id,depth:y-.31,bounds:{x:x-1.64,y:y-3.1,width:3.28,height:2.82},cutaway:true,draw:()=>this.spaceFront(world,id)});
+      }
       if(upgrade(world,'irrigation'))for(const {x,y} of SPRINKLERS)scene.push({key:'sprinkler:'+x,depth:y+.14,draw:()=>this.sprinkler(x,y)});
       const project=world.progress?.project;if(project?.id==='house')scene.push({key:'foundation',depth:SITES[project.site].y+4.2,draw:()=>this.foundation(project)});
       for(const node of NODES)scene.push({key:'resource:'+node.id,depth:node.y+.2,bounds:{x:node.x-.8,y:node.y-1.25,width:1.6,height:1.6},draw:()=>this.resource(node,(world.nodes[node.id]||0)>serverTime)});
@@ -537,7 +602,7 @@ export class WorldRenderer {
     // Reserve the final float and its bite cue even during the casting animation.
     const landing=fishing.casts.find(c=>c.id===actor)?.target;
     this.floatRect=landing&&{x:tx+(landing.x-1.55)*scale,y:ty+(landing.y-1)*scale,width:3.1*scale,height:1.45*scale};
-    const zone=inside?'inside':'outside';
+    const zone=me?.zone||'outside';
     const players=Object.entries(world.players).filter(([,player])=>player.zone===zone&&!player.spectator),poses=new Map();
     const swings=this.hammerMotion.frame(time,zone);
     this.playerRects=players.map(([,player])=>({x:tx+(player.x-.6)*scale,y:ty+(player.y-1.5)*scale,width:1.2*scale,height:2.15*scale}));
@@ -563,7 +628,7 @@ export class WorldRenderer {
     else if(!me&&selected?.x!=null)this.destinationMark({x:selected.x,y:selected.y+.44});
     this.names(players,actor);
     if(arranging)this.placementOutline(placement);
-    if(!inside){this.collectionFeedback(time);this.farmFeedback(time);this.fishing(fishing);}
+    if(!inside&&!space){this.collectionFeedback(time);this.farmFeedback(time);this.fishing(fishing);}
     g.restore();
   }
 }

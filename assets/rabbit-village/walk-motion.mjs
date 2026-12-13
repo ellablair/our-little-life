@@ -1,3 +1,5 @@
+import { villageSpace } from './village-spaces.mjs';
+
 const STILL = Object.freeze({ x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1 });
 
 export class WalkMotion {
@@ -7,7 +9,7 @@ export class WalkMotion {
     const before = this.players.get(id), elapsed = before ? time - before.time : 0;
     const comparable = before && before.zone === player.zone && elapsed > 0 && elapsed < 250;
     const distance = comparable ? Math.hypot(player.x - before.x, player.y - before.y) : 0;
-    const reset = !comparable || !Number.isFinite(distance) || distance >= .6 || !['outside', 'inside'].includes(player.zone);
+    const reset = !comparable || !Number.isFinite(distance) || distance >= .6 || (!['outside', 'inside'].includes(player.zone) && !villageSpace(player.zone));
     const moved = !reset && distance > .0001;
     const lastMove = moved ? time : comparable ? before.lastMove : -Infinity;
     // Hold across the normal 120ms network updates, then settle after stopping.

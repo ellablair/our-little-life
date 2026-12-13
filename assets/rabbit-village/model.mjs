@@ -5,6 +5,7 @@ import { messageText, MESSAGE_HISTORY } from './messages.mjs';
 import { roomSize } from './cottage-layout.mjs';
 import { applyKitchenShift, shiftRunning } from './kitchen-shift.mjs';
 import { box, clearMovement, collisionBounds, openPosition, oval, overlapsBody, RABBIT_BODY } from './collision.mjs';
+import { SPACE_IDS, SPACE_ACTIVITY_RANGE, SPACE_ENTRY_RANGE, FLOWER_BENCH, BOUQUET_COST, villageSpace, spaceEntrance, spaceExit, spacePickingTime, spaceNextPick } from './village-spaces.mjs';
 export const PEOPLE = { '125933835': 'Blair', '362587048': 'Ella' };
 export { FISH };
 export { CROPS, migrateWorld } from './homestead.mjs';
@@ -19,7 +20,8 @@ export const MOODS = { sunrise: '朝霞', afternoon: '晴日', sunset: '落日',
 export const SITES = [{ x: 5, y: 4 }, { x: 12, y: 3 }, { x: 4, y: 17 }];
 export const NODES = [{ id: 'wood-1', x: 3, y: 5, kind: 'wood' }, { id: 'wood-2', x: 16, y: 8, kind: 'wood' }, { id: 'wood-3', x: 18, y: 18, kind: 'wood' }, { id: 'stone-1', x: 10, y: 18, kind: 'stone' }, { id: 'stone-2', x: 18, y: 11, kind: 'stone' }, { id: 'stone-3', x: 3, y: 14, kind: 'stone' }];
 export const SHOP = { x: 14, y: 16 }, BENCH = { x: 22, y: 18.5 };
-export const GREENHOUSE = { x: 11.4, y: 11.8 };
+// Keep the old export for callers that refer to the same upgrade location.
+export const SEED_BED = { x: 11.4, y: 11.8 }, GREENHOUSE = SEED_BED;
 export const SPRINKLERS = [{ x: 4.1, y: 11.6 }, { x: 9, y: 13.6 }];
 export const BUILD_COST = { coins: 30, wood: 20, stone: 10 }, UPGRADE_COST = { coins: 100, wood: 40, stone: 25 };
 export function newWorld() {
@@ -65,6 +67,12 @@ export function villageCollision(world, zone, actor = null) {
     }
     return collisionBounds({left:.35,right:w-.35,top:.35,bottom:h-.35},shapes);
   }
+  const space = villageSpace(zone);
+  if (space) {
+    shapes.push(...space.obstacles.map(shape => box(...shape)));
+    if (zone === 'orchard') for (const plant of space.plants) shapes.push(oval(plant.x, plant.y-.12, .47, .34));
+    return collisionBounds({left:.35,right:space.w-.35,top:.35,bottom:space.h-.26},shapes);
+  }
   shapes.push(oval(26,11.5,5.3,6.4),
     box(SHOP.x-1,SHOP.y-.46,2,.96), box(BENCH.x-.94,BENCH.y-.43,2.48,.76),
     box(WORKBENCH.x-.98,WORKBENCH.y-.48,1.96,.75));
@@ -73,18 +81,23 @@ export function villageCollision(world, zone, actor = null) {
     if (plot.crop) shapes.push(oval(plot.x,plot.y,.19,.15));
   }
   if (upgrade(world,'tools')) shapes.push(oval(WORKBENCH.x+1.43,WORKBENCH.y+.11,.33,.21));
-  if (upgrade(world,'greenhouse')) shapes.push(box(GREENHOUSE.x-1.48,GREENHOUSE.y-1.72,2.96,1.87));
+  if (upgrade(world,'greenhouse')) shapes.push(box(SEED_BED.x-1.03,SEED_BED.y-.76,2.06,.91));
   if (upgrade(world,'irrigation')) {
     for (const sprinkler of SPRINKLERS) shapes.push(oval(sprinkler.x,sprinkler.y,.29,.18));
   }
   if (world.house.level) {
     const site = SITES[world.house.site];
     shapes.push(box(site.x,site.y,5,4));
+    for (const id of SPACE_IDS) {
+      const { x, y } = spaceEntrance(world, id);
+      if (id === 'flower-house') shapes.push(box(x-1.45,y-2.38,2.9,1.69));
+      else shapes.push(oval(x-1.03,y-.64,.39,.28),oval(x+1.03,y-.64,.39,.28));
+    }
   } else if (world.progress?.project?.id === 'house') {
     const site = SITES[world.progress.project.site];
     shapes.push(box(site.x+.15,site.y+.2,4.7,3.5));
   }
-  return collisionBounds({left:.6,right:31.4,top:.6,bottom:21.4},shapes);
+  return collisionBounds({left:.6,right:31.4,top:.6,bottom:21.55},shapes);
 }
 export function blocked(world, zone, x, y) {
   return villageCollision(world,zone).blocked(x,y);
@@ -111,7 +124,7 @@ const requireThat = (value, message) => { if (!value) throw new Error(message); 
 export function publicWorld(world, actor = null) {
   const { recent, messages, fishBook, kitchenShift, ...visible } = world;
   if (Object.hasOwn(PEOPLE, actor)) Object.assign(visible, {messages:messages || [], fishBook, kitchenShift});
-  return structuredClone(visible);
+  return structuredClone({ ...visible, villageSpaces: true });
 }
 export function movePlayer(world, actor, command, now) {
   requireThat(Object.hasOwn(PEOPLE, actor), '只有 Ella 和 Blair 可以操作。');
@@ -216,7 +229,40 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
     case 'build': { requireThat(world.progress.project?.id!=='house','请在合建蓝图里继续投入材料。'); requireThat(!world.house.level && Number.isInteger(command.site) && SITES[command.site], '请选择一块空地。'); near({ x: SITES[command.site].x + 2.5, y: SITES[command.site].y + 4.7 }, 4); pay(BUILD_COST); world.house.site = command.site; world.house.level = 1; break; }
     case 'upgrade': { requireThat(world.progress.project?.id!=='cottage','请在合建蓝图里继续投入材料。'); requireThat(world.house.level === 1, '小屋暂时不需要扩建。'); near(houseDoor(world), 3); pay(UPGRADE_COST); world.house.level = 2; break; }
     case 'enter': { requireThat(world.house.level, '先一起建好小屋吧。'); near(houseDoor(world), 2.1); const { w, h } = roomSize(world); const spot=openPosition(villageCollision(world,'inside',actor),{x:w/2,y:h-.8});Object.assign(p,spot,{zone:'inside',seat:null,fishing:null});break; }
-    case 'exit': { requireThat(p.zone === 'inside', '已经在屋外啦。'); Object.assign(p, openPosition(villageCollision(world,'outside',actor),houseDoor(world)), { zone: 'outside' }); break; }
+    case 'enter-space': {
+      const space = villageSpace(command.space);
+      requireThat(world.house.level && space, '这个空间暂时还没开放。');
+      near(spaceEntrance(world, command.space), SPACE_ENTRY_RANGE);
+      const door = spaceExit(space);
+      const side = actor === Object.keys(PEOPLE)[0] ? -.54 : .54;
+      const spot = openPosition(villageCollision(world, command.space, actor), { x: door.x + side, y: door.y - .72 });
+      Object.assign(p, spot, { zone: command.space, seat: null, fishing: null });
+      world.progress.spacesStarted = true;
+      break;
+    }
+    case 'exit': {
+      const space = villageSpace(p.zone);
+      requireThat(p.zone === 'inside' || space, '已经在屋外啦。');
+      const door = space ? spaceEntrance(world, p.zone) : houseDoor(world);
+      Object.assign(p, openPosition(villageCollision(world,'outside',actor),door), { zone: 'outside' });
+      break;
+    }
+    case 'space-pick': {
+      const plant = villageSpace(p.zone)?.plants.find(plant => plant.id === command.plant);
+      requireThat(plant && distance(p, plant) <= SPACE_ACTIVITY_RANGE, '走近一些再采摘吧。');
+      requireThat(spacePickingTime(world, plant.id) <= now, '刚刚采过了，等它重新长好吧。');
+      add(plant.item, 1);
+      world.progress.spacePicks ??= {};
+      world.progress.spacePicks[plant.id] = spaceNextPick(now);
+      break;
+    }
+    case 'make-bouquet': {
+      requireThat(p.zone === 'flower-house' && distance(p, FLOWER_BENCH) <= SPACE_ACTIVITY_RANGE, '走近花艺工作台再扎花束吧。');
+      requireThat(Object.entries(BOUQUET_COST).every(([item, count]) => world.inventory[item] >= count), '需要郁金香和小雏菊各一朵。');
+      pay(BOUQUET_COST);
+      add('flower:bouquet', 1);
+      break;
+    }
     case 'place': {
       requireThat(p.zone === 'inside' && FURNITURE[command.item] && (world.inventory['furniture:' + command.item] || 0) > 0, '背包里没有这件家具。');
       const item = { id: command.id, item: command.item, x: command.x, y: command.y, rotation: command.rotation ?? 0 };

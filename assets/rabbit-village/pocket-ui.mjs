@@ -1,5 +1,5 @@
-import { itemArt, menuIcon } from './item-icons.mjs?v=soup-20261213';
-import { itemName, farmRank, rankThreshold } from './homestead.mjs?v=soup-20261213';
+import { itemArt, menuIcon } from './item-icons.mjs?v=village-spaces-1';
+import { itemName, farmRank, rankThreshold } from './homestead.mjs?v=village-spaces-1';
 import {RARE_CHANCE, RARE_BONUS_CHANCE} from './fish-species.mjs?v=soup-20261213';
 
 export const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};

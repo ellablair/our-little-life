@@ -1,5 +1,6 @@
 // Keep the original vector art as a loading/error fallback for the painted inventory family.
 import { drawFish, FISH_ART_IDS } from './fish-art.mjs';
+import { SPACE_ITEM_REGIONS, SPACE_ITEM_SHEET } from './spaces-v1/items.mjs';
 import { PAINTED_ITEMS, PAINTED_SHEETS } from './inventory-painted-v1/regions.mjs?v=painted-20261212';
 const p=(d,fill='none')=>`<path d="${d}" fill="${fill}"/>`,c=(x,y,r,fill)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`,r=(x,y,w,h,fill,rx=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"/>`;
 const leaf='var(--rv-leaf-light)',green='var(--rv-leaf)',wood='var(--rv-wood-light)',cream='var(--color-sheet)',pink='var(--rv-flower)',orange='var(--rv-orange)',red='var(--rv-tomato)',blue='var(--rv-water-light)',stone='var(--rv-stone)';
@@ -34,7 +35,14 @@ const art={
  tools:r(13,12,41,40,wood)+p('M19 23h29M21 27v19m23-21v21m-9-19v19')+p('m17 19 5-7 8 7-5 5-8-5Zm22-5q9-3 12 5l-8-1-5 7 1-11Z',stone),
  irrigation:p('M8 48h49M18 48V31m28 17V31M10 31h16m12 0h16',stone)+p('M18 16Q6 9 8 24m10-8q12-7 11 8M46 16Q34 9 35 24m11-8q12-7 11 8',blue)+p('M18 19v7m28-7v7'),
  kitchen:r(9,27,47,28,wood)+r(12,15,40,12,stone)+p('M33 29v24M14 35h12m14 0h10M20 19v-8h10v8')+p('M35 14h14l-1 8H36Z',orange)+p('m38 10 1-5m6 5 1-5'),
- greenhouse:p('m8 26 24-18 25 18v29H8Z',blue)+p('M8 26h49M32 8v47M19 19v36m26-36v36M8 41h49')+p('M23 54v-8m0 4-5-4m18 8v-8m0 4 5-5',green),
+ greenhouse:p('M7 32h50l-5 20H12Z',wood)+p('m7 32 8-14h34l8 14M11 42h44M25 18l-4 14m18-14 4 14',blue)+p('M23 29v-7m0 5-5-3m23 5v-7m0 5 5-3',green),
+ apple:p('M32 24q22-13 23 11 0 22-17 22l-6-2-8 2Q8 53 8 35q0-23 24-11Z',red)+p('M32 23q-4-12 0-16m1 14q0-12 15-12-1 10-15 12Z',leaf)+p('M16 38q0-7 6-9'),
+ pear:p('M31 15q10-1 12 14 13 11 8 22-6 13-19 10-15 2-20-10-6-13 8-24 2-12 11-12Z',leaf)+p('M31 16q-1-7 4-11m0 10q2-9 11-7-4 7-11 7Z',green)+p('M19 47q0-6 6-10'),
+ tulip:p('M32 52V25m0 19L19 31q0 12 13 14m0 3 13-14q0 10-13 14',leaf)+p('M19 10l7 5 6-7 7 7 6-5q5 22-13 22T19 10Z',pink),
+ daisy:p('M32 53V25m0 18-11-8q1 9 11 10m0 1 10-8q-1 8-10 10',leaf)+p('M32 11c4-8 12-1 8 6 8-5 14 5 5 8 6 5 1 13-7 7-1 10-12 10-13 0-8 6-13-2-7-7-9-3-3-13 5-8-4-7 5-14 9-6Z',cream)+c(32,23,5,orange),
+ bouquet:p('M14 26h37L35 57h-6Z',wood)+p('M17 18q0-7 6-7t6 7q1 9-6 10-7-1-6-10Z',pink)+p('M33 16q-5-11 4-10 3-3 7 0 8-1 5 9 6 9-7 9-12 0-9-8Z',cream)+c(41,14,4,orange)+p('m21 38 23 3-11 2-4 7-3-7-9 4Z',pink),
+ fruitplate:p('M8 33h48q-4 22-24 22T8 33Z',cream)+p('M10 34l9-17 11 9 8-14 15 20Z',leaf)+c(24,29,9,red)+p('M37 32l8-10 8 7-5 6Z',orange),
+ orchardjam:r(16,21,33,34,orange,6)+r(14,13,37,11,wood)+r(21,31,23,15,cream)+p('M26 38q0-5 6-3 6-2 6 3-1 5-6 5t-6-5Zm6-3 2-4',red),
 };
 const marks={all:'M5 5h6v6H5Zm8 0h6v6h-6ZM5 13h6v6H5Zm8 0h6v6h-6Z',materials:'m4 7 8-4 8 4v10l-8 4-8-4V7Zm0 0 8 4 8-4m-8 4v10',seeds:'M12 21V10m0 5C4 15 3 9 3 6c6-1 9 2 9 9Zm0-5c0-6 4-8 9-8 1 5-2 8-9 8Z',harvest:'m7 8 9 3-9 11V8Zm6-2-1-4m3 5 5-4',meals:'M3 10h18c-1 12-17 12-18 0ZM8 7V3m4 4V2m4 5V3',furniture:'M7 3h10v11H7ZM5 14h14v4H5Zm2 4v4m10-4v4',projects:'m3 21 9-9m-3-7 4-3 7 7-3 4-8-8Z',recipes:'m3 20 9-9M10 6l4-4 8 8-4 4-8-8Zm-3 7 4 4',journal:'M12 6C9 3 5 3 2 4v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-4-1-7-1-10 2Zm0 0v15',orders:'M6 3h12v18H6Zm3 5h6m-6 4h6m-6 4h4',sell:'m3 13 10-10h8v8L11 21 3 13Zm14-6v1',xp:'m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-5v6l4 2',check:'m5 12 4 4L19 6',lock:'M5 10h14v11H5ZM8 10V6a4 4 0 0 1 8 0v4m-4 5v2',plus:'M5 12h14m-7-7v14',minus:'M5 12h14',repeat:'M4 9a8 8 0 0 1 14-3l2 2m0-5v5h-5M20 15A8 8 0 0 1 6 18l-2-2m0 5v-5h5',bag:'M7 8V6a5 5 0 0 1 10 0v2M5 8h14l1 13H4ZM8 13h8',home:'m3 11 9-8 9 8M5 10v11h14V10m-9 11v-7h4v7',shop:'M3 10 5 3h14l2 7M4 10v11h16V10M3 10c0 4 6 4 6 0 0 4 6 4 6 0 0 4 6 4 6 0',arrow:'M4 12h16m-6-6 6 6-6 6',people:'M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-6 9v-3c0-5 12-5 12 0v3m2-17a4 4 0 0 1 0 8m1 3c3 0 5 1 5 3v3'};
 const coinUrl = new URL('./rabbit-coin.svg', import.meta.url).href;
@@ -71,7 +79,8 @@ export function itemArt(key){
   drawFish(canvas.getContext('2d'),id,kind==='rare',144,144,280);
   return canvas;
  }
- const svg=flatItemArt(key),region=PAINTED_ITEMS[key]||PAINTED_ITEMS.fallback,sheet=PAINTED_SHEETS[region.sheet],ns='http://www.w3.org/2000/svg';
+ const svg=flatItemArt(key),spaceRegion=SPACE_ITEM_REGIONS[key],region=spaceRegion||PAINTED_ITEMS[key]||PAINTED_ITEMS.fallback;
+ const sheet=spaceRegion?SPACE_ITEM_SHEET:PAINTED_SHEETS[region.sheet],ns='http://www.w3.org/2000/svg';
  const fallback=document.createElementNS(ns,'g');while(svg.firstChild)fallback.append(svg.firstChild);svg.append(fallback);
  const raster=document.createElementNS(ns,'image'),scale=64/region.size;
  raster.setAttribute('href',new URL('./inventory-painted-v1/'+sheet.file,import.meta.url).href);

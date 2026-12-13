@@ -1,3 +1,4 @@
+import { SPACES } from '../assets/rabbit-village/village-spaces.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newWorld,applyCommand,migrateWorld,SHOP,houseDoor,FISH} from '../assets/rabbit-village/model.mjs';
@@ -74,7 +75,7 @@ test('both cottage sizes allow only meal recipes at the built indoor kitchen',()
 });
 
 test('the crafting graph has no circular ingredient requirements and all inputs have a source',()=>{
-  const available=new Set(['wood','stone',...Object.keys(CROPS).map(id=>'crop:'+id),...Object.keys(FISH).map(id=>'fish:'+id)]),remaining=new Set(Object.keys(RECIPES));
+  const available=new Set(['wood','stone',...Object.keys(CROPS).map(id=>'crop:'+id),...Object.keys(FISH).map(id=>'fish:'+id),...Object.values(SPACES).flatMap(space=>space.plants.map(plant=>plant.item))]),remaining=new Set(Object.keys(RECIPES));
   for(let pass=0;pass<20&&remaining.size;pass++)for(const id of [...remaining]){const r=RECIPES[id];assert.ok(!Object.hasOwn(r.cost,r.output));if(Object.keys(r.cost).every(key=>available.has(key))){available.add(r.output);remaining.delete(id);}}
   assert.equal(remaining.size,0);
 });

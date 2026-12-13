@@ -1,7 +1,7 @@
 import { icon } from './ui-icons.mjs?v=fishbook-20261212';
-import { CROPS, RECIPES, PROJECTS, WORKBENCH, farmRank, rankThreshold, upgrade, itemName, salePrice, affordable, projectQuote, projectProgress, projectTarget, mealBonusName, mealBonusUses, canEatMeal, mealDescription } from './homestead.mjs?v=soup-20261213';
-import { el, control, uiState, collection, overview, costs, hero, metric, harvestBonus, fishingBonus, quantity, notice } from './pocket-ui.mjs?v=soup-20261213';
-import { itemArt, menuIcon } from './item-icons.mjs?v=soup-20261213';
+import { CROPS, RECIPES, PROJECTS, WORKBENCH, farmRank, rankThreshold, upgrade, itemName, salePrice, affordable, projectQuote, projectProgress, projectTarget, mealBonusName, mealBonusUses, canEatMeal, mealDescription } from './homestead.mjs?v=village-spaces-1';
+import { el, control, uiState, collection, overview, costs, hero, metric, harvestBonus, fishingBonus, quantity, notice } from './pocket-ui.mjs?v=village-spaces-1';
+import { itemArt, menuIcon } from './item-icons.mjs?v=village-spaces-1';
 
 export const growText=crop=>(crop.minutes<1?Math.round(crop.minutes*60)+' 秒':crop.minutes+' 分钟')+(crop.repeat?'，连采 '+(crop.repeat+1)+' 轮':'');
 const actions=(...nodes)=>{const n=el('div',null,'pocket-actions');n.append(...nodes);return n;};
@@ -11,7 +11,7 @@ const multiple=(cost,n)=>Object.fromEntries(Object.entries(cost).map(([key,value
 const root=()=>el('div',null,'pocket-content');
 const available=(world,key)=>key==='coins'?world.coins:world.inventory[key]||0;
 const recipeHint=(id,recipe)=>recipe.servings?mealDescription(recipe):id==='compost'?'用于生长中的作物：时间减少 25%，收获多 1 份。':recipe.output.startsWith('furniture:')?'制作后收进背包，可在小屋摆放。':'建造家园的基础材料。';
-const classify=key=>key.startsWith('seed:')?'seeds':key.startsWith('furniture:')?'furniture':key.startsWith('meal:')?'meals':/^(crop|fish|rare):/.test(key)?'harvest':'materials';
+const classify=key=>key.startsWith('seed:')?'seeds':key.startsWith('furniture:')?'furniture':key.startsWith('meal:')?'meals':/^(crop|fish|rare|fruit|flower):/.test(key)?'harvest':'materials';
 export { uiState };
 
 export function growthPanel(world){
@@ -116,7 +116,7 @@ export function bagPanel({world,canPlay,state,refresh,section,change,furniture,p
  }
  return collection({id:'bag',title:'我们的背包',world,categories:[['all','全部'],['seeds','种子'],['harvest','收获'],['materials','材料'],['meals','料理'],['furniture','家具']],section,change,items,state,refresh,footer,detail:item=>{
   const n=root(),[kind,id]=item.key.split(':'),recipe=RECIPES[id];
-  let description=kind==='rare'?'稀有款 · 只供收藏，可以放入小屋水族箱。':kind==='seed'?'浇水后开始生长，成熟后一直等你来收。':kind==='furniture'?'两个人的小屋，慢慢摆成喜欢的样子。':kind==='meal'?recipeHint(id,recipe):kind==='crop'||kind==='fish'?'可以出售或交付订单，部分食材还能用来烹饪。':item.key==='supply:compost'?recipeHint('compost',RECIPES.compost):'合建和制作时，会从共享背包中取用。';
+  let description=kind==='rare'?'稀有款 · 只供收藏，可以放入小屋水族箱。':kind==='seed'?'浇水后开始生长，成熟后一直等你来收。':kind==='furniture'?'两个人的小屋，慢慢摆成喜欢的样子。':kind==='meal'?recipeHint(id,recipe):kind==='fruit'?'果园采下的水果，可以用来制作拼盘和果酱。':kind==='flower'?(id==='bouquet'?'两种鲜花扎成的花束，可以在种子铺出售。':'可以带到花艺工作台扎花束。'):kind==='crop'||kind==='fish'?'可以出售或交付订单，部分食材还能用来烹饪。':item.key==='supply:compost'?recipeHint('compost',RECIPES.compost):'合建和制作时，会从共享背包中取用。';
   n.append(hero(item.key,item.title+(kind==='seed'?'种子':''),description),stats(metric('bag','拥有',item.count)));
   if(kind==='seed'){
    n.append(stats(metric('clock','生长',growText(CROPS[id]))),control(preferredSeed===id?'已设为常用':'设为常用种子',()=>chooseSeed(id),{enabled:canPlay&&preferredSeed!==id,key:'bag:seed:'+id,icon:preferredSeed===id?'check':'seeds',primary:true}));

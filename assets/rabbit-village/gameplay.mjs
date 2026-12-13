@@ -1,7 +1,8 @@
 // Player-facing decisions share the authoritative farming and construction rules.
-import { CROPS, NODES, SHOP, BENCH, SITES, BUILD_COST, roomSize, houseDoor, distance } from './model.mjs?v=fishbook-20261212';
-import { WORKBENCH, cropDuration, cropReady, upgrade, itemName, farmRank, projectTarget, RECIPES } from './homestead.mjs?v=soup-20261213';
+import { CROPS, NODES, SHOP, BENCH, SITES, BUILD_COST, roomSize, houseDoor, distance } from './model.mjs?v=village-spaces-1';
+import { WORKBENCH, cropDuration, cropReady, upgrade, itemName, farmRank, projectTarget, RECIPES } from './homestead.mjs?v=village-spaces-1';
 import { atKitchen, KITCHEN_RANGE } from './cottage-layout.mjs';
+import { BOUQUET_COST, SPACE_ACTIVITY_RANGE, SPACE_ENTRY_RANGE, villageSpace, spaceEntrance, spacePickingTime } from './village-spaces.mjs';
 export function cropStatus(plot, time) {
   if (!plot.crop) return 'empty';
   if (plot.wateredAt==null) return 'dry';
@@ -21,6 +22,9 @@ export function missingCost(world, cost) {
 export function destination(world, actor, intent, time = Date.now()) {
   const player = world.players[actor] || { x: 16, y: 11 };
   const closest = list => list.sort((a, b) => distance(player, a) - distance(player, b))[0];
+  if (world.house.level && world.villageSpaces && villageSpace(intent)) {
+    return { ...spaceEntrance(world, intent), space: intent, kind: 'space-entry', title: villageSpace(intent).name };
+  }
   if (intent === 'garden') {
     const order = { ripe: 0, dry: 1, empty: 2, growing: 3 };
     return world.plots.map((p, i) => ({ ...p, kind: 'plot', plot: i, title: '菜地 ' + (i + 1) }))
@@ -41,7 +45,7 @@ export function destination(world, actor, intent, time = Date.now()) {
 }
 const seconds = ms => Math.max(0, Math.ceil(ms / 1000));
 const duration = ms => { const n = seconds(ms); return n >= 60 ? Math.floor(n / 60) + ' 分 ' + n % 60 + ' 秒' : n + ' 秒'; };
-export const interactionRange = kind => ({ kitchen: KITCHEN_RANGE, aquarium: 2.5, fish: 1.6, site: 4, house: 2.1, bench: 3.3, node: 2.6, shop: 2.6, workbench:2.8 })[kind] || 2.2;
+export const interactionRange = kind => ({ kitchen: KITCHEN_RANGE, aquarium: 2.5, fish: 1.6, site: 4, house: 2.1, bench: 3.3, node: 2.6, shop: 2.6, workbench:2.8, 'space-entry': SPACE_ENTRY_RANGE, 'space-plant': SPACE_ACTIVITY_RANGE, 'flower-bench': SPACE_ACTIVITY_RANGE })[kind] || 2.2;
 export function primaryInteraction(world, actor, target, time = Date.now(), preferredCrop=null) {
   const player = world?.players[actor];
   const result = { label: '互动', hint: '轻点地图上的物品，或选一个想去的地方。', enabled: false, phase: 'idle' };
@@ -80,7 +84,19 @@ export function primaryInteraction(world, actor, target, time = Date.now(), pref
     return seat == null ? { ...result, label: '长椅坐满啦', hint: '等一只小兔站起来，就能坐下。' } : command('坐在' + (seat ? '右' : '左') + '边', 'sit', { seat }, '两个位置，六片风景。');
   }
   if (target.kind === 'house') return command('进小屋', 'enter', {}, '回家布置一下，也可以切到 3D 第一视角。');
-  if (target.kind === 'exit') return command('出门走走', 'exit');
+  if (target.kind === 'space-entry') return command('进入' + target.title, 'enter-space', { space: target.space });
+  if (target.kind === 'exit') return command(villageSpace(player.zone) ? '返回村庄' : '出门走走', 'exit');
+  if (target.kind === 'space-plant') {
+    const remaining = spacePickingTime(world, target.id) - time;
+    return remaining > 0 ? { ...result, label: '生长中', hint: '再过 ' + duration(remaining) + ' 可以采摘。' }
+      : command('采摘' + target.title, 'space-pick', { plant: target.id }, '采下后会继续生长。');
+  }
+  if (target.kind === 'flower-bench') {
+    const missing = missingCost(world, BOUQUET_COST);
+    const hint = '郁金香和小雏菊各一朵，可以扎成一束。';
+    return missing ? { ...result, label: '扎花束', hint }
+      : command('扎花束', 'make-bouquet', {}, hint);
+  }
   if (target.kind === 'aquarium') return { ...result,label:'水族箱',hint:'看看一起钓到的稀有鱼。',enabled:true,menu:'aquarium' };
   if (target.kind === 'kitchen') return { ...result,label:'做便当',hint:'快速制作，或玩一轮备料。',enabled:atKitchen(world,actor),menu:'kitchen' };
   if(target.kind==='workbench')return{...result,label:'打开工具台',hint:'合建蓝图、制作和家园成长，都在这里。',enabled:true,menu:'workbench'};
@@ -99,6 +115,8 @@ export function actionFeedback(input) {
   if (!input) return '';
   if(input.action==='stock-fish')return '已放入水族箱。';
   if(input.action==='retrieve-fish')return '已收回共享背包。';
+  if(input.action==='space-pick')return '采摘已放进共享背包。';
+  if(input.action==='make-bouquet')return '四季花束扎好啦，已放进共享背包。';
   if(input.action==='gather')return '材料已放进共享背包';
   return ({ 'start-project':'合建蓝图已展开，材料可以慢慢投入',contribute:'材料已经投入蓝图','cancel-project':'蓝图已收起，材料都退回共享背包',craft:'制作完成，已经放进共享背包',fertilize:'施好肥啦，这一轮会多收 1 份',deliver:'订单交付啦，报酬和经验已存好',eat:'收获加成已生效，每次收菜多得 1 份，两人共享次数',plant: '种好啦', water: '浇好水啦，等它慢慢长大', harvest: '收获已放进共享背包', cast: '抛好竿啦，留意鱼漂', buy: '买好啦，已放进背包', sell: '卖出成功，兔兔币已存好', build: '我们的小屋建好啦', upgrade: '小屋扩建好啦', enter: '欢迎回家', exit: '出门走走吧', place: '摆好啦，家又暖了一点', pack: '家具已收回背包', sit: '坐下来，和你看一会儿', stand: '走吧，再去村里转转' })[input.action] || '';
 }

@@ -1,4 +1,5 @@
 // Shared catalogue and progression rules. The server owns all costs, rewards and timers.
+import { SPACE_ITEMS } from './village-spaces.mjs';
 import { atKitchen } from './cottage-layout.mjs';
 export const CROPS={
   carrot:{name:'胡萝卜',minutes:2,buy:2,sell:5,rank:1,xp:4},
@@ -14,13 +15,13 @@ import { FISH, migrateFishing, RARE_BONUS_USES, RARE_BONUS_LIMIT, RARE_CHANCE, R
 export { FISH };
 export const WORKBENCH={x:11.5,y:14.6};
 export const PROJECTS={
-  house:{name:'搭起我们的小屋',cost:{coins:30,wood:20,stone:10},max:1,rank:1,description:'可以进屋、布置家具和切换 3D。'},
+  house:{name:'搭起我们的小屋',cost:{coins:30,wood:20,stone:10},max:1,rank:1,description:'可以进屋、布置家具和切换 3D，并开放花艺小屋和四季果园。'},
   cottage:{name:'扩建小屋',cost:{coins:100,wood:40,stone:25},max:1,rank:1,house:1,description:'更宽敞的房间，原来的家具保留。'},
   beds:{name:'拓展菜园',cost:{coins:25,'material:plank':4,stone:6},max:2,rank:2,description:'每次增加 4 块菜地，最多 20 块。'},
   tools:{name:'升级工具架',cost:{coins:25,'material:plank':3,stone:5},max:2,rank:1,description:'每级让每次采集多 1 份材料；满级后材料补充更快。'},
   irrigation:{name:'铺设灌溉',cost:{coins:65,'material:plank':6,'material:glass':3},max:1,rank:2,description:'新播种的作物自动浇水，也浇好当前干燥的菜地。'},
   kitchen:{name:'布置小厨房',cost:{coins:60,'material:plank':6,stone:10},max:1,rank:2,house:1,description:'解锁烹饪，食用料理获得收获加成，每次收菜多得 1 份，两人共享次数。'},
-  greenhouse:{name:'建造玻璃暖房',cost:{coins:150,'material:plank':12,'material:glass':10},max:1,rank:4,house:1,description:'所有新一轮作物生长加快 20%，菜园旁出现玻璃暖房。'},
+  greenhouse:{name:'建造育苗温床',cost:{coins:150,'material:plank':12,'material:glass':10},max:1,rank:4,house:1,description:'在菜地旁建造育苗温床，新一轮作物的生长时间缩短 20%。'},
 };
 export const RECIPES={
   plank:{name:'木板',cost:{wood:3},output:'material:plank',count:1,rank:1},
@@ -32,6 +33,8 @@ export const RECIPES={
   stew:{name:'田园炖菜',cost:{'crop:carrot':2,'crop:potato':1},output:'meal:stew',count:1,rank:2,kitchen:true,sell:26,servings:4},
   salad:{name:'双人沙拉',cost:{'crop:lettuce':2,'crop:tomato':1},output:'meal:salad',count:1,rank:2,kitchen:true,sell:55,servings:6},
   berryjam:{name:'草莓果酱',cost:{'crop:strawberry':3},output:'meal:berryjam',count:1,rank:3,kitchen:true,sell:48,servings:6},
+  fruitplate:{name:'四季水果拼盘',cost:{'fruit:apple':1,'fruit:pear':1},output:'meal:fruitplate',count:1,rank:2,kitchen:true,sell:16,servings:3},
+  orchardjam:{name:'苹果梨果酱',cost:{'fruit:apple':2,'fruit:pear':1},output:'meal:orchardjam',count:1,rank:2,kitchen:true,sell:23,servings:4},
   starsoup:{name:'星鳞玉米浓汤',cost:{'crop:corn':2,'crop:potato':1,'fish:minnow':1},output:'meal:starsoup',count:1,rank:3,kitchen:true,sell:52,servings:RARE_BONUS_USES,effect:'rare-fish'},
 };
 export const mealBonusName = recipe => recipe.effect==='rare-fish'?'稀有鱼加成':'收获加成';
@@ -41,8 +44,8 @@ export const mealDescription = recipe => recipe.effect==='rare-fish'
   ? '食用后，接下来 '+recipe.servings+' 次成功钓获，稀有款概率从 '+RARE_CHANCE*100+'% 提高到 '+RARE_BONUS_CHANCE*100+'%。两人共享，空竿不消耗。'
   : '收获加成 '+recipe.servings+' 次，两人共享。每次收菜多得 1 份。';
 const labels={wood:'木头',stone:'石头',coins:'兔兔币','material:plank':'木板','material:glass':'玻璃','supply:compost':'堆肥'};
-export function itemName(key){const [kind,id]=key.split(':');return labels[key]||(kind==='seed'?CROPS[id]?.name+'种子':kind==='crop'?CROPS[id]?.name:kind==='fish'?FISH[id]?.name:kind==='rare'?FISH[id]?.rareName:kind==='meal'?RECIPES[id]?.name:null)||key;}
-export function salePrice(key){const[kind,id]=key.split(':');return(kind==='crop'?CROPS[id]:kind==='fish'?FISH[id]:kind==='meal'?RECIPES[id]:null)?.sell||0;}
+export function itemName(key){const [kind,id]=key.split(':');return labels[key]||SPACE_ITEMS[key]?.name||(kind==='seed'?CROPS[id]?.name+'种子':kind==='crop'?CROPS[id]?.name:kind==='fish'?FISH[id]?.name:kind==='rare'?FISH[id]?.rareName:kind==='meal'?RECIPES[id]?.name:null)||key;}
+export function salePrice(key){const[kind,id]=key.split(':');return SPACE_ITEMS[key]?.sell||(kind==='crop'?CROPS[id]:kind==='fish'?FISH[id]:kind==='meal'?RECIPES[id]:null)?.sell||0;}
 export const rankThreshold=level=>(level-1)*level*12;
 export function farmRank(world){return Math.floor((Math.sqrt(1+(world.progress?.xp||0)/3)-1)/2)+1;}
 export const upgrade=(world,id)=>world.progress?.upgrades?.[id]||0;
