@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import { footprint } from '../model.mjs';
+import { footprint } from '../model.mjs?v=arrange-20261213';
 
 // An inexpensive HDR reflection probe. The two arched lights are on the
 // garden side (-Z). Three prefilters it once, so glossy highlights move
@@ -112,7 +112,7 @@ export function contactMap(w,h,furniture) {
     const {w:width,h:depth}=footprint(piece);
     ctx.save();
     ctx.translate(piece.x+width/2,piece.y+depth/2);
-    if(piece.rotation===1)ctx.rotate(-Math.PI/2);
+    ctx.rotate(-(piece.rotation||0)*Math.PI/2);
     const legs=([x,z])=>{
       for(const u of [-x,x])for(const v of [-z,z]){
         shade(u,v,.15,.15,.54);shade(u,v,.061,.061,.74);

@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import { footprint } from '../model.mjs';
+import { footprint } from '../model.mjs?v=arrange-20261213';
 import { COTTAGE as C } from '../scene-depth.mjs';
 import { leafGeometry } from './geometry.mjs';
 
@@ -70,7 +70,7 @@ function bookends(view,g,y) {
 export function bookcase(view,parent,item) {
   const g=new THREE.Group(),f=footprint(item);
   g.position.set(item.x+f.w/2,0,item.y+f.h/2);
-  g.rotation.y=item.rotation===1?Math.PI/2:0;
+  g.rotation.y=(item.rotation||0)*Math.PI/2;
   parent.add(g);
   const board=(x,y,z,w,h,d,color=C.oak)=>view.box(g,x,y,z,w,h,d,color,'wood');
 

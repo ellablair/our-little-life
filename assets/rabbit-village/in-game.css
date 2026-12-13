@@ -167,3 +167,61 @@
   .village-page:is([data-fishing=waiting],[data-fishing=bite]) .village-view-controls button{width:44px;padding:8px}
   .village-page:is([data-fishing=waiting],[data-fishing=bite]) .village-view-controls button>span{display:none}
 }
+
+/* Placement tools sit inside the playfield and give the room the remaining space. */
+.village-placement{
+  bottom:max(14px,env(safe-area-inset-bottom));width:min(720px,calc(100% - 28px));max-width:none;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 20px;padding:14px 18px;
+  border:0;border-radius:14px;background:var(--color-sheet);
+  box-shadow:0 6px 24px #3d35272b;
+}
+.village-placement-caption{display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0}
+.village-placement strong{font-size:15px;font-weight:600}
+.village-placement #village-placement-hint{font-size:12px;line-height:1.5;color:var(--color-muted)}
+.village-placement[data-valid=false] #village-placement-hint{color:#944935}
+.village-placement-nudge{grid-column:2;grid-row:1 / 3;display:grid;grid-template:repeat(3,36px) / repeat(3,40px);gap:3px;align-self:center}
+.village-placement-nudge button{display:grid;place-items:center;min-height:36px;padding:6px;border:1px solid var(--color-rule)}
+.village-placement-nudge button:nth-child(1){grid-area:1 / 2}
+.village-placement-nudge button:nth-child(2){grid-area:2 / 1}
+.village-placement-nudge button:nth-child(3){grid-area:2 / 3}
+.village-placement-nudge button:nth-child(4){grid-area:3 / 2}
+.village-placement svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.village-placement-actions{display:flex;align-items:center;gap:8px}
+.village-placement-actions button{display:flex;align-items:center;justify-content:center;gap:5px;padding:9px 12px;min-height:44px}
+.village-placement #village-confirm-place{margin-left:auto;background:var(--color-accent);color:var(--color-sheet);border-color:transparent}
+.village-page[data-arranging=true] .village-chat-toggle,
+.village-page[data-arranging=true] .village-touch,
+.village-page[data-arranging=true] .village-balance{visibility:hidden}
+@media(max-width:600px){
+  .village-placement{grid-template-columns:minmax(0,1fr);gap:10px;bottom:max(10px,env(safe-area-inset-bottom));padding:12px;width:calc(100% - 20px)}
+  .village-placement-caption{gap:4px}
+  .village-placement strong{font-size:14px}
+  .village-placement-nudge{grid-column:1;grid-row:2;display:flex;gap:6px;justify-content:center}
+  .village-placement-nudge button{width:48px;min-height:44px}
+  .village-placement-actions button{flex:1;font-size:12px;padding:8px}
+}
+@media(max-height:500px) and (min-width:601px){
+  .village-placement{padding:8px 12px;grid-template-columns:1fr auto;gap:6px 12px}
+  .village-placement-caption{gap:2px}.village-placement strong{font-size:13px}
+  .village-placement-nudge{display:flex;grid-row:1;gap:4px}
+  .village-placement-nudge button{width:44px;min-height:44px}
+  .village-placement-actions{grid-column:1 / 3}
+}
+@media(min-width:601px){
+  .village-placement{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px 16px}
+  .village-placement-nudge{display:flex;grid-row:1;gap:5px}
+  .village-placement-nudge button{width:44px;min-height:44px}
+  .village-placement-actions{grid-column:1 / 3}
+}
+.village-sheet[data-layout=collection] .pocket-menu[data-collection=arrangement]{grid-template-rows:auto minmax(0,1fr) auto}
+.village-sheet .pocket-menu[data-collection=arrangement] .village-actions{padding:10px 16px;border-top:1px solid var(--color-rule)}
+.pocket-menu[data-collection=arrangement] .pocket-detail button{min-height:44px;padding:10px 12px}
+@media(max-height:500px) and (min-width:601px){
+  .village-placement{width:min(760px,calc(100% - 24px));grid-template-columns:minmax(140px,1fr) auto auto;align-items:center;gap:10px;padding:10px 12px}
+  .village-placement-caption{grid-column:1}
+  .village-placement-nudge{grid-column:2;grid-row:1}
+  .village-placement-actions{grid-column:3;grid-row:1}
+  .village-placement-actions button{padding:8px}
+  .village-placement-actions button span{font-size:11px}
+  .village-placement-caption strong{font-size:12px}
+}

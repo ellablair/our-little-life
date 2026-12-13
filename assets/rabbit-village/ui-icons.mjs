@@ -1,4 +1,10 @@
 const paths={
+ rotate:'M20 10a8 8 0 1 0-1 8M20 3v7h-7',
+ check:'m5 12 4 4 10-10',
+ up:'m6 14 6-6 6 6',
+ down:'m6 10 6 6 6-6',
+ left:'m14 6-6 6 6 6',
+ right:'m10 6 6 6-6 6',
  aquarium:'M2 4h20v15H2zM2 8q2-2 5 0t5 0 5 0 5 0M7 11l3 2q4-4 8 0-4 4-8 0l-3 2zM5 19v2m14-2v2',
  fishbook:'M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14M4 10l2 1q2-3 4 0-2 3-4 0l-2 1zM15 10h4m-4 4h3',
  move:'M8 5h1m6 0h1M8 12h1m6 0h1M8 19h1m6 0h1',

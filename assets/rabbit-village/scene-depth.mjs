@@ -1,4 +1,5 @@
-import { footprint } from './model.mjs';
+import { footprint } from './model.mjs?v=arrange-20261213';
+import { FURNITURE_CELLS } from './cottage-v4/cells.mjs';
 
 export const COTTAGE = Object.freeze({
   oak:'#ad804b', darkOak:'#765735', floor:'#c8a574', cream:'#f3e9cf',
@@ -8,6 +9,9 @@ export const COTTAGE = Object.freeze({
 export { KITCHEN_BAY } from './cottage-layout.mjs';
 
 export function furnitureBounds(item, cell) {
+  // Opposite faces share the same projected volume and floor anchor.
+  // Generated rear-view padding must not make a shelf grow when turned.
+  if(item.rotation>=2)cell=FURNITURE_CELLS[item.item][item.rotation%2];
   const f=footprint(item),fixedHeight={chair:1.7,lamp:2.2,plant:1.15}[item.item];
   const width=fixedHeight?fixedHeight*cell.w/cell.h:f.w+.16;
   const height=fixedHeight||(item.item==='rug'?f.h*.8:width*cell.h/cell.w);

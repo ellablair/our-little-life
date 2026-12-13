@@ -3,11 +3,11 @@ import { WalkMotion } from './walk-motion.mjs';
 import { drawFish } from './fish-art.mjs';
 import { GatherEffects } from './gather-effects.mjs?v=homestead-20261212';
 import { FishingMotion } from './fishing-motion.mjs?v=fishbook-20261212';
-import { CROPS, FISH, PEOPLE, SITES, NODES, SHOP, BENCH, FURNITURE, roomSize, footprint } from './model.mjs?v=fishbook-20261212';
+import { CROPS, FISH, PEOPLE, SITES, NODES, SHOP, BENCH, FURNITURE, roomSize, footprint } from './model.mjs?v=arrange-20261213';
 import {WORKBENCH,PROJECTS,upgrade,projectProgress} from './homestead.mjs?v=fishbook-20261212';
 import {FarmEffects} from './farm-effects.mjs';
-import { COTTAGE, KITCHEN_BAY, furnitureBounds, compareDepth, occluders, playerBounds } from './scene-depth.mjs?v=projects-20261212';
-import { FURNITURE_CELLS } from './cottage-v4/cells.mjs';
+import { COTTAGE, KITCHEN_BAY, furnitureBounds, compareDepth, occluders, playerBounds } from './scene-depth.mjs?v=arrange-20261213';
+import { furnitureView } from './furniture-views.mjs';
 import { aquariumSurface } from './aquarium.mjs?v=swim-20261213';
 import { CROP_COLUMNS, CROP_CELL, CROP_BASELINE, cropStage } from './crops-v1/frames.mjs';
 export function gamePalette() {
@@ -83,10 +83,57 @@ export class WorldRenderer {
     g.restore();
   }
   furniture(item) {
-    const cell=FURNITURE_CELLS[item.item]?.[item.rotation===1?1:0],img=this.furnitureArt;
+    const {cell,reverse}=furnitureView(item),img=reverse?this.furnitureReverse:this.furnitureArt;
     if(!cell||!img?.complete||!img.naturalWidth){this.legacyFurniture(item);return;}
     const b=furnitureBounds(item,cell);
     this.g.drawImage(img,cell.x,cell.y,cell.w,cell.h,b.x,b.y,b.width,b.height);
+  }
+  furnitureAt(world, point) {
+    const pieces = [...world.house.furniture].sort((a,b) => {
+      if ((a.item==='rug') !== (b.item==='rug')) return a.item==='rug' ? 1 : -1;
+      return b.y+footprint(b).h-a.y-footprint(a).h || b.id.localeCompare(a.id);
+    });
+    for (const item of pieces) {
+      const {cell,reverse}=furnitureView(item),b=furnitureBounds(item,cell);
+      if(point.x<b.x||point.y<b.y||point.x>b.x+b.width||point.y>b.y+b.height)continue;
+      const art=reverse?this.furnitureReverse:this.furnitureArt;
+      if(!art?.complete||!art.naturalWidth)return item;
+      this.hitCanvas ||= document.createElement('canvas');
+      this.hitCanvas.width=this.hitCanvas.height=1;
+      const ctx=this.hitCanvas.getContext('2d',{willReadFrequently:true});
+      ctx.drawImage(art,cell.x+(point.x-b.x)/b.width*cell.w,cell.y+(point.y-b.y)/b.height*cell.h,1,1,0,0,1,1);
+      if(ctx.getImageData(0,0,1,1).data[3]>32)return item;
+    }
+    return null;
+  }
+  placementMark(room, draft) {
+    const g=this.g,f=footprint(draft),colour=draft.valid?'#527b64':'#a25141';
+    g.save();
+    g.strokeStyle='#fff7e850';g.lineWidth=.018;
+    for(let x=0;x<=room.w;x++){g.beginPath();g.moveTo(x,0);g.lineTo(x,room.h);g.stroke();}
+    for(let y=0;y<=room.h;y++){g.beginPath();g.moveTo(0,y);g.lineTo(room.w,y);g.stroke();}
+    g.fillStyle=draft.valid?'#9dceaa52':'#d9846c70';
+    g.fillRect(draft.x,draft.y,f.w,f.h);
+    g.strokeStyle=colour;g.lineWidth=.065;g.setLineDash(draft.valid?[]:[.15,.08]);
+    g.strokeRect(draft.x+.03,draft.y+.03,f.w-.06,f.h-.06);g.setLineDash([]);
+    g.translate(draft.x+f.w/2,draft.y+f.h/2);
+    g.rotate(-(draft.rotation||0)*Math.PI/2);
+    g.fillStyle=colour;g.beginPath();g.moveTo(0,.29);g.lineTo(-.14,.06);g.lineTo(.14,.06);g.closePath();g.fill();
+    g.restore();
+  }
+  placementOutline(draft){
+    const g=this.g,f=footprint(draft),x=draft.x,y=draft.y,w=f.w,h=f.h;
+    g.save();g.strokeStyle=draft.valid?'#315f47':'#9d3c2c';g.lineWidth=.075;g.lineCap='round';
+    for(const [sx,sy] of [[0,0],[1,0],[1,1],[0,1]]){
+      const px=x+sx*w,py=y+sy*h,dx=sx?-.25:.25,dy=sy?-.25:.25;
+      g.beginPath();g.moveTo(px,py+dy);g.lineTo(px,py);g.lineTo(px+dx,py);g.stroke();
+    }
+    const tx=x+w+.16,ty=y+h-.2;
+    this.ellipse(tx,ty,.15,.15,draft.valid?'#315f47':'#9d3c2c');
+    g.strokeStyle='#fffaf0';g.lineWidth=.035;g.beginPath();
+    if(draft.valid){g.moveTo(tx-.07,ty);g.lineTo(tx-.012,ty+.055);g.lineTo(tx+.08,ty-.055);}
+    else{g.moveTo(tx-.055,ty-.055);g.lineTo(tx+.055,ty+.055);g.moveTo(tx+.055,ty-.055);g.lineTo(tx-.055,ty+.055);}
+    g.stroke();g.restore();
   }
   legacyFurniture(item) {
     const p=this.p,g=this.g,f=footprint(item),{x,y}=item, kind=item.item;
@@ -109,6 +156,7 @@ export class WorldRenderer {
   room2D(room,fish,time,kitchen) {
     const g=this.g,c=COTTAGE,w=room.w,h=room.h;
     this.furnitureArt ||= image('./cottage-v4/furniture-atlas.webp');
+    this.furnitureReverse ||= image('./cottage-v4/furniture-reverse.webp');
     this.windowView ||= image('./forest-v1/lakeside.jpg');
     g.fillStyle=c.trim;g.fillRect(-20,-20,60,60);
     this.rect(-.35,-2.15,w+.7,h+2.7,.28,'#344d3b');
@@ -380,24 +428,29 @@ export class WorldRenderer {
       g.restore();
     }
   }
-  draw(world,actor,selected,time=0,destination,serverTime=Date.now()) {
+  draw(world,actor,selected,time=0,destination,serverTime=Date.now(),placement=null) {
     const {w,h}=this.size(),g=this.g,p=this.p,me=world.players[actor];g.clearRect(0,0,w,h);
     if(me?.zone==='lakeside'){this.scenic(world,w,h,time);return;}
     const inside=me?.zone==='inside', room=roomSize(world), centerY=(room.h-1.8)/2;
     const kitchen=inside&&upgrade(world,'kitchen')>0, roomWidth=room.w+(kitchen?KITCHEN_BAY.width:0);
-    const smallRoom=inside&&w<700,scale=inside?(smallRoom?Math.max(30,Math.min(w/9.5,h/10.5)):Math.min(w/(roomWidth+1.8),h/(room.h+3))):(w>=700?Math.max(w/32,h/22):Math.max(40,Math.min(w/20,h/14)));
+    const arranging=inside&&placement;
+    const smallRoom=inside&&w<700,scale=arranging?
+      Math.max(10,Math.min(w/(roomWidth+1.2),(h-placement.insets.top-placement.insets.bottom)/(room.h+2.3))):inside?(smallRoom?Math.max(30,Math.min(w/9.5,h/10.5)):Math.min(w/(roomWidth+1.8),h/(room.h+3))):(w>=700?Math.max(w/32,h/22):Math.max(40,Math.min(w/20,h/14)));
     if(inside)this.camera={x:roomWidth/2,y:centerY};else if(me)this.camera={x:me.x,y:me.y};
     // Approaching the right wall in a narrow view also brings the alcove into frame.
     const roomFocusX=smallRoom&&kitchen?me.x+Math.max(0,me.x-room.w+4)*.8:me?.x;
     const cx=inside?(smallRoom&&w/scale<roomWidth?Math.max(w/(2*scale),Math.min(roomWidth-w/(2*scale),roomFocusX)):roomWidth/2):w/scale>=32?16:Math.max(w/(2*scale),Math.min(32-w/(2*scale),this.camera.x)),cy=inside?(smallRoom&&h/scale<room.h+2?Math.max(h/(2*scale)-1.8,Math.min(room.h+.2-h/(2*scale),me.y)):centerY):h/scale>=22?11:Math.max(h/(2*scale),Math.min(22-h/(2*scale),this.camera.y));
-    const tx=w/2-cx*scale,ty=h/2-cy*scale;this.transform={scale,x:tx,y:ty};g.save();g.translate(tx,ty);g.scale(scale,scale);
+    const tx=w/2-(arranging?roomWidth/2:cx)*scale,ty=arranging?placement.insets.top+1.9*scale:h/2-cy*scale;this.transform={scale,x:tx,y:ty};g.save();g.translate(tx,ty);g.scale(scale,scale);
     const scene=[];
     if(inside){
       this.room2D(room,world.aquarium,time,kitchen);
-      for(const item of world.house.furniture.filter(f=>f.item==='rug'))this.furniture(item);
-      for(const item of world.house.furniture.filter(f=>f.item!=='rug')){
-        const f=footprint(item),cell=FURNITURE_CELLS[item.item][item.rotation===1?1:0];
-        scene.push({key:'furniture:'+item.id,depth:item.y+f.h,bounds:furnitureBounds(item,cell),cutaway:true,draw:()=>this.furniture(item)});
+      const pieces=world.house.furniture.filter(item=>item.id!==placement?.id);
+      if(arranging)this.placementMark(room,placement);
+      if(arranging)pieces.push(placement);
+      for(const item of pieces.filter(f=>f.item==='rug'))this.furniture(item);
+      for(const item of pieces.filter(f=>f.item!=='rug')){
+        const f=footprint(item),{cell}=furnitureView(item);
+        scene.push({key:'furniture:'+item.id,depth:item.y+f.h,bounds:furnitureBounds(item,cell),cutaway:true,draw:()=>{g.save();if(item===placement)g.globalAlpha=.8;this.furniture(item);g.restore();}});
       }
     } else {
       if(this.terrain.complete&&this.terrain.naturalWidth)g.drawImage(this.terrain,0,0,32,22);else{
@@ -462,6 +515,7 @@ export class WorldRenderer {
     if(destination)this.destinationMark(destination);
     else if(!me&&selected?.x!=null)this.destinationMark({x:selected.x,y:selected.y+.44});
     this.names(players,actor);
+    if(arranging)this.placementOutline(placement);
     if(!inside){this.collectionFeedback(time);this.farmFeedback(time);this.fishing(fishing);}
     g.restore();
   }

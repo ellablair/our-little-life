@@ -27,7 +27,25 @@ export function newWorld() {
 export { roomSize };
 export function footprint(item) {
   const def = FURNITURE[item.item];
-  return item.rotation === 1 ? { w: def.h, h: def.w } : { w: def.w, h: def.h };
+  return item.rotation % 2 === 1 ? { w: def.h, h: def.w } : { w: def.w, h: def.h };
+}
+export function sameFurniturePose(a, b) {
+  return Boolean(a && b && a.x === b.x && a.y === b.y && (a.rotation || 0) === (b.rotation || 0));
+}
+export function placementProblem(world, item, excludeId = null) {
+  if (!Object.hasOwn(FURNITURE, item.item)) return '请选择一件家具。';
+  if (!Number.isInteger(item.rotation) || item.rotation < 0 || item.rotation > 3) return '请选择有效的家具朝向。';
+  const { w, h } = roomSize(world), f = footprint(item);
+  if (!Number.isInteger(item.x) || !Number.isInteger(item.y) || item.x < 0 || item.y < 0 || item.x + f.w > w || item.y + f.h > h) return '家具超出房间了，往里挪一点。';
+  if (item.x < w / 2 + 1 && item.x + f.w > w / 2 - 1 && item.y + f.h > h - 2) return '请给门口留一条路。';
+  const solid = !FURNITURE[item.item].walkable;
+  if (solid && world.house.furniture.some(other => {
+    if (other.id === excludeId || FURNITURE[other.item].walkable) return false;
+    const b = footprint(other);
+    return item.x < other.x + b.w && item.x + f.w > other.x && item.y < other.y + b.h && item.y + f.h > other.y;
+  })) return '这里已有家具，换一个位置吧。';
+  if (solid && Object.values(world.players).some(player => player.zone === 'inside' && player.x > item.x - .3 && player.x < item.x + f.w + .3 && player.y > item.y - .3 && player.y < item.y + f.h + .3)) return '小兔站在这里，先留出位置吧。';
+  return '';
 }
 export function houseDoor(world) { const s = SITES[world.house.site ?? 0]; return { x: s.x + 2.5, y: s.y + 4.7 }; }
 export function blocked(world, zone, x, y) {
@@ -97,13 +115,21 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
     case 'exit': { requireThat(p.zone === 'inside', '已经在屋外啦。'); Object.assign(p, houseDoor(world), { zone: 'outside' }); break; }
     case 'place': {
       requireThat(p.zone === 'inside' && FURNITURE[command.item] && (world.inventory['furniture:' + command.item] || 0) > 0, '背包里没有这件家具。');
-      const item = { id: command.id, item: command.item, x: command.x, y: command.y, rotation: command.rotation === 1 ? 1 : 0 };
-      const { w, h } = roomSize(world), f = footprint(item);
-      requireThat(Number.isInteger(item.x) && Number.isInteger(item.y) && item.x >= 0 && item.y >= 0 && item.x + f.w <= w && item.y + f.h <= h, '家具放不进这里。');
-      requireThat(!(item.x < w / 2 + 1 && item.x + f.w > w / 2 - 1 && item.y + f.h > h - 2), '请给门口留一条路。');
-      requireThat(!world.house.furniture.some(other => { const b = footprint(other); return !FURNITURE[other.item].walkable && !FURNITURE[item.item].walkable && item.x < other.x + b.w && item.x + f.w > other.x && item.y < other.y + b.h && item.y + f.h > other.y; }), '这里已经摆了家具。');
-      requireThat(FURNITURE[item.item].walkable || !Object.values(world.players).some(player => player.zone === 'inside' && player.x > item.x - .3 && player.x < item.x + f.w + .3 && player.y > item.y - .3 && player.y < item.y + f.h + .3), '小兔还站在这里，先让一让。');
+      const item = { id: command.id, item: command.item, x: command.x, y: command.y, rotation: command.rotation ?? 0 };
+      const problem = placementProblem(world, item);
+      requireThat(!problem, problem);
       world.house.furniture.push(item); add('furniture:' + command.item, -1); break;
+    }
+    case 'rearrange': {
+      requireThat(p.zone === 'inside', '请先进入小屋。');
+      const item = world.house.furniture.find(f => f.id === command.furniture);
+      requireThat(item, '这件家具已经收好了，请重新选择。');
+      requireThat(sameFurniturePose(item, command.expected), '搭档刚调整过这件家具，请重新选择。');
+      const next = { ...item, x: command.x, y: command.y, rotation: command.rotation };
+      const problem = placementProblem(world, next, item.id);
+      requireThat(!problem, problem);
+      Object.assign(item, next);
+      break;
     }
     case 'pack': { requireThat(p.zone === 'inside', '请先进入小屋。'); const index = world.house.furniture.findIndex(f => f.id === command.furniture); requireThat(index >= 0, '这件家具已经收好了。'); add('furniture:' + world.house.furniture[index].item, 1); world.house.furniture.splice(index, 1); break; }
     case 'cast': {
