@@ -2,6 +2,7 @@
 export function bindInteriorLook(canvas, view) {
   const doc = canvas.ownerDocument, win = doc.defaultView;
   let drag = null;
+  let enabled = true;
   const turn = (x, y, sensitivity) => {
     view.yaw -= x * sensitivity;
     view.pitch = Math.max(-1.1, Math.min(1.1, view.pitch - y * sensitivity));
@@ -14,26 +15,26 @@ export function bindInteriorLook(canvas, view) {
   const down = event => {
     // A locked pointer already feeds relativeMove. Chrome rejects capture
     // during the lock, including the short hand-off when returning to 3D.
-    if (event.button !== 0 || drag || doc.pointerLockElement) return;
+    if (!enabled || event.button !== 0 || drag || doc.pointerLockElement) return;
     drag = { x: event.clientX, y: event.clientY, id: event.pointerId };
     try { canvas.setPointerCapture?.(event.pointerId); }
     catch (error) {
       if (error.name !== 'InvalidStateError' && error.name !== 'NotFoundError') throw error;
       // Keep press-drag on the canvas when capture is unavailable.
     }
-    if (event.pointerType === 'mouse' && !doc.pointerLockElement) {
+    if (view.pointerLockAllowed !== false && event.pointerType === 'mouse' && !doc.pointerLockElement) {
       // Safari/older implementations may return void or throw instead of a Promise.
       try { canvas.requestPointerLock?.()?.catch?.(() => {}); } catch { /* Press-drag still works. */ }
     }
   };
   const move = event => {
-    if (doc.pointerLockElement === canvas || drag?.id !== event.pointerId) return;
+    if (!enabled || doc.pointerLockElement === canvas || drag?.id !== event.pointerId) return;
     if (event.pointerType === 'mouse' && !(event.buttons & 1)) { reset(); return; }
     turn(event.clientX - drag.x, event.clientY - drag.y, .006);
     drag.x = event.clientX; drag.y = event.clientY;
   };
   const relativeMove = event => {
-    if (doc.pointerLockElement === canvas) turn(event.movementX, event.movementY, .0025);
+    if (enabled && doc.pointerLockElement === canvas) turn(event.movementX, event.movementY, .0025);
   };
   const up = event => { if (drag?.id === event.pointerId) reset(); };
   const bindings = [
@@ -46,6 +47,12 @@ export function bindInteriorLook(canvas, view) {
   for (const [target, type, listener] of bindings) target.addEventListener(type, listener);
   return {
     reset,
+    setEnabled(value) {
+      if (enabled === value) return;
+      enabled = value;
+      reset();
+      if (!value && doc.pointerLockElement === canvas) doc.exitPointerLock();
+    },
     dispose() {
       for (const [target, type, listener] of bindings) target.removeEventListener(type, listener);
       reset();

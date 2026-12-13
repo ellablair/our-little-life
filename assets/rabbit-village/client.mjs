@@ -36,6 +36,7 @@ const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.
 const me=()=>world?.players[userId],canPlay=()=>Boolean(controller&&connected&&userId),now=()=>Date.now()+clockOffset;
 const hammerButton=$('village-hammer');
 let lastHammer=-Infinity;
+const arranging3D=()=>Boolean(view3d?.arrangement?.active);
 const canUseHammer=()=>canPlay()&&!view3d&&sheet.hidden&&!placement&&canSwingHammer(world,userId,now());
 const hammerReady=()=>performance.now()-lastHammer>=HAMMER_COOLDOWN
   &&!renderer.hammerMotion.hitRecently(userId,me()?.zone,performance.now());
@@ -197,7 +198,7 @@ function openSheet(view,target=currentTarget()){
   sheet.hidden=false;$('village-sheet-backdrop').hidden=false;backgroundInert(true);renderPanel(true);$('village-sheet-close').focus({preventScroll:true});
 }
 function closeSheet(restore=true){
-  $('village-controls').hidden=Boolean(currentTarget())||Boolean(placement)||!sheet.hidden||Boolean(canPlay()&&((world.messages?.length||0)+(world.memes?.length||0)));
+  $('village-controls').hidden=Boolean(currentTarget())||Boolean(placement)||arranging3D()||!sheet.hidden||Boolean(canPlay()&&((world.messages?.length||0)+(world.memes?.length||0)));
   if(sheet.hidden)return;sheet.hidden=true;$('village-sheet-backdrop').hidden=true;sheetTarget=null;panelSignature='';backgroundInert(false);
   if(tab==='shift'&&canPlay()&&world?.kitchenShift?.cooks[userId])command('shift-leave');
   if(tab==='kitchen'||tab==='shift')kitchenState.notice='';
@@ -243,7 +244,7 @@ function renderPanel(force=false){
   $('village-view').hidden=player?.zone!=='inside'||!controller;$('village-home-tool').hidden=player?.zone!=='inside'||!controller;
   $('village-scene-caption').hidden=player?.zone!=='lakeside';$('village-scene-caption').textContent=(MOODS[world.mood]||'')+'，和你坐一会儿。';
   if(!view3d)$('village-controls').textContent=!canPlay()?'拖动地图观看 · Ella 和 Blair 登录后可以一起玩':placement?'点击地板摆放 · R 旋转 · Esc 取消':'WASD / 方向键移动 · 走近图标，按 E 互动 · Enter 聊天';
-  $('village-controls').hidden=Boolean(currentTarget())||Boolean(placement)||!sheet.hidden||Boolean(canPlay()&&((world.messages?.length||0)+(world.memes?.length||0)));
+  $('village-controls').hidden=Boolean(currentTarget())||Boolean(placement)||arranging3D()||!sheet.hidden||Boolean(canPlay()&&((world.messages?.length||0)+(world.memes?.length||0)));
   if(sheet.hidden)return;
   const fishView=tab==='fishbook'||tab==='aquarium';
   sheet.dataset.layout=fishView?'fish':tab==='shift'?'shift':['bag','workbench','shop','kitchen'].includes(tab)||tab==='home'&&player?.zone==='inside'?'collection':'standard';
@@ -311,8 +312,8 @@ function renderPanel(force=false){
   if(focused?.key){const control=[...panel.querySelectorAll('[data-focus-key]')].find(n=>n.dataset.focusKey===focused.key&&!n.disabled)||panel.querySelector('.pocket-tile[aria-pressed=true]');(control||$('village-sheet-close')).focus({preventScroll:true});if(control?.dataset.itemKey){const area=control.closest('.pocket-grid-scroll'),box=control.getBoundingClientRect(),bounds=area?.getBoundingClientRect();if(bounds){if(box.top<bounds.top+4)area.scrollTop-=bounds.top+4-box.top;else if(box.bottom>bounds.bottom-4)area.scrollTop+=box.bottom-bounds.bottom+4;}}}
   else if(focused){const group=focused.type==='entry'?[...panel.querySelectorAll('.homestead-entry')].find(n=>n.querySelector('h3')?.textContent===focused.group):focused.type==='row'?[...panel.querySelectorAll('.village-item')].find(n=>n.querySelector('span')?.textContent===focused.group):panel;const control=[...(group?.querySelectorAll('button')||[])].find(b=>b.textContent===focused.text&&!b.disabled);(control||$('village-sheet-close')).focus({preventScroll:true});}
 }
-function stop3D(message){view3d?.dispose();view3d=null;$('village-three').hidden=true;canvas.hidden=false;labelButton($('village-view'),'3D 第一视角','house');$('village-controls').textContent='方向键 / WASD 移动，E 互动；点击地图选择物品。访客可以拖动地图观看。';if(message)tell(message,true);}
-$('village-view').addEventListener('click',async()=>{if(view3d){stop3D();return;}if(modeLoading||placement||me()?.zone!=='inside')return;modeLoading=true;$('village-view').disabled=true;$('village-view').setAttribute('aria-busy','true');try{const {InteriorView}=await import('./interior-forest-v5.mjs?v=turn-20261213');if(me()?.zone!=='inside')return;view3d=new InteriorView($('village-three'),stop3D);view3d.yaw=me().heading;canvas.hidden=true;$('village-three').hidden=false;labelButton($('village-view'),'返回 2D','house');$('village-controls').textContent='WASD 移动；触控板按住拖动或点击后移动指针看四周；Esc 释放指针。手机拖动画面看四周。';view3d.renderer.domElement.focus({preventScroll:true});}catch{stop3D('这台设备暂时不能打开 3D，仍可继续玩 2D。');}finally{modeLoading=false;$('village-view').disabled=false;$('village-view').removeAttribute('aria-busy');}});
+function stop3D(message){view3d?.dispose();view3d=null;renderPlacement();$('village-three').hidden=true;canvas.hidden=false;labelButton($('village-view'),'3D 第一视角','house');$('village-controls').textContent='方向键 / WASD 移动，E 互动；点击地图选择物品。访客可以拖动地图观看。';if(message)tell(message,true);}
+$('village-view').addEventListener('click',async()=>{if(view3d){stop3D();return;}if(modeLoading||placement||me()?.zone!=='inside')return;modeLoading=true;$('village-view').disabled=true;$('village-view').setAttribute('aria-busy','true');try{const [{InteriorView},{InteriorArrangement}]=await Promise.all([import('./interior-forest-v5.mjs?v=3d-arrange-20261213'),import('./interior-arrangement.mjs')]);if(me()?.zone!=='inside')return;view3d=new InteriorView($('village-three'),stop3D);view3d.yaw=me().heading;view3d.arrangement=new InteriorArrangement(view3d,{world:()=>world,draft:()=>placement,canEdit:()=>canPlay()&&sheet.hidden,select:saved=>startPlacement(saved.item,saved,false),changed:renderPlacement});canvas.hidden=true;$('village-three').hidden=false;labelButton($('village-view'),'返回 2D','house');$('village-controls').textContent='WASD 移动；触控板按住拖动或点击后移动指针看四周；Esc 释放指针。手机拖动画面看四周。';view3d.renderer.domElement.focus({preventScroll:true});}catch{stop3D('这台设备暂时不能打开 3D，仍可继续玩 2D。');}finally{modeLoading=false;$('village-view').disabled=false;$('village-view').removeAttribute('aria-busy');renderContext();}});
 const stage=page.querySelector('.village-stage');
 let focusReturn;
 function focusMode(active){
@@ -370,8 +371,8 @@ function renderContext(){
   hammerButton.disabled=!hammerButton.hidden&&!hammerReady();
   const target=currentTarget(),intent=localInteraction(target),busy=[...pending.values()].some(c=>!['chat','meme'].includes(c.action)),walking=walkPath.length>0;
   promptTarget=target;const opens=target?.kind==='site'||intent.action==='plant'&&(!selectedSeed||!(world.inventory['seed:'+selectedSeed]>0));
-  const signature=JSON.stringify([intent,target?.kind,target?.plot,target?.node,target?.site,busy,walking,placement,canPlay(),view3d!==null,sheet.hidden]);if(signature===contextSignature)return;contextSignature=signature;
-  $('village-stick').hidden=!canPlay()||Boolean(placement);$('village-prompt').hidden=!target||!canPlay()||Boolean(placement)||!sheet.hidden;
+  const signature=JSON.stringify([intent,target?.kind,target?.plot,target?.node,target?.site,busy,walking,placement,canPlay(),view3d!==null,arranging3D(),sheet.hidden]);if(signature===contextSignature)return;contextSignature=signature;
+  $('village-stick').hidden=!canPlay()||Boolean(placement)||arranging3D();$('village-prompt').hidden=!target||!canPlay()||Boolean(placement)||arranging3D()||!sheet.hidden;
   $('village-target').textContent=target?.title||'';
   const gatherKey=target?.kind==='node'&&intent.action==='gather';
   useButton.classList.toggle('village-gather-key',gatherKey);
@@ -433,29 +434,46 @@ function chooseGoal(intent){
   if(canPlay())routeTo(target);else{selected=target;renderer.camera.x=target.x;renderer.camera.y=target.y;}
 }
 $('village-stop').addEventListener('click',stopWalking);
-function startPlacement(item, source=null){
+function startPlacement(item, source=null,focus=true){
   if(!canPlay()||me()?.zone!=='inside')return;
-  stopMotion();stop3D();chat.close();closeSheet(false);
+  stopMotion();chat.close();closeSheet(false);
   placement=createPlacement(world,item,source);
+  if(view3d){if(!arranging3D())view3d.arrangement.setActive(true);view3d.arrangement.setLooking(false);if(focus)view3d.arrangement.focus(placement);}
   selected=null;
   renderContext();focusGame();
 }
 function renderPlacement(){
   const toolbar=$('village-placement');
+  const editing=arranging3D(),looking=Boolean(view3d?.arrangement?.looking);
   toolbar.hidden=!placement;
-  page.dataset.arranging=String(Boolean(placement));
+  page.dataset.arranging=String(Boolean(placement)||editing);
+  page.dataset.arranging3d=String(editing);
+  $('village-arrange').hidden=!view3d||!canPlay();
+  $('village-arrange').disabled=Boolean(placement);
+  $('village-arrange').setAttribute('aria-pressed',String(editing));
+  labelButton($('village-arrange'),editing?'完成布置':'调整家具',editing?'check':'chair');
+  $('village-arrange-look').hidden=!editing||Boolean(placement);
+  $('village-placement-look').hidden=!view3d;
+  for(const id of ['village-arrange-look','village-placement-look']){
+    $(id).setAttribute('aria-pressed',String(looking));
+    labelButton($(id),looking?'继续摆放':'调整视角',looking?'chair':'look');
+  }
+  $('village-arrange-hint').hidden=!editing||Boolean(placement)||!sheet.hidden;
+  $('village-arrange-hint').textContent=looking?'拖动画面看四周，再点「继续摆放」':'点选家具后拖动 · 点「调整视角」看四周';
+  view3d?.arrangement?.sync();
   if(!placement)return;
   const problem=placementProblem(world,placement,placement.id);
   toolbar.dataset.valid=String(!problem);
   $('village-placement-name').textContent=FURNITURE[placement.item].name+' · '+(['朝下','朝右','朝上','朝左'][placement.rotation]);
-  const hint=stage.clientWidth<601?'拖动或点地板选位置，用箭头微调':'拖动或点地板选位置 · 方向键微调 · R 旋转';
+  const hint=view3d?(looking?'拖动画面看四周，再点「继续摆放」':'拖动家具或点地板 · 箭头微调 · R 旋转'):stage.clientWidth<601?'拖动或点地板选位置，用箭头微调':'拖动或点地板选位置 · 方向键微调 · R 旋转';
   $('village-placement-hint').textContent=placement.pending?'正在保存…':problem||hint;
   $('village-confirm-place').disabled=!canPlay()||Boolean(problem)||Boolean(placement.pending)||Boolean(placement.id&&sameFurniturePose(placement,placement.expected));
   for(const b of toolbar.querySelectorAll('button:not(#village-confirm-place)'))b.disabled=Boolean(placement.pending);
 }
 function movePlacement(dx,dy){
   if(!placement||placement.pending)return;
-  placement.x+=dx;placement.y+=dy;
+  const delta=view3d?view3d.arrangement.nudge(dx,dy):{x:dx,y:dy};
+  placement.x+=delta.x;placement.y+=delta.y;
   renderPlacement();
 }
 function turnFurniture(){
@@ -475,12 +493,22 @@ for(const b of $('village-placement').querySelectorAll('[data-nudge]')){
   b.append(icon(dx<0?'left':dx>0?'right':dy<0?'up':'down'));
   b.addEventListener('click',()=>movePlacement(dx,dy));
 }
+$('village-arrange').addEventListener('click',()=>{
+  if(!view3d||!canPlay()||placement?.pending)return;
+  stopMotion();chat.close();placement=null;
+  view3d.arrangement.setActive(!arranging3D());
+  renderContext();focusGame();
+});
+for(const id of ['village-arrange-look','village-placement-look'])$(id).addEventListener('click',()=>{
+  if(!arranging3D()||placement?.pending)return;
+  stopMotion();view3d.arrangement.setLooking(!view3d.arrangement.looking);renderContext();focusGame();
+});
 $('village-rotate').addEventListener('click',turnFurniture);
 $('village-confirm-place').addEventListener('click',confirmPlacement);
 $('village-cancel-place').addEventListener('click',stopWalking);
 $('village-details').addEventListener('click',()=>openSheet(currentTarget()?.kind==='fish'?'fishbook':me()?.zone==='lakeside'||currentTarget()?.kind==='plot'?'nearby':'home',currentTarget()));
 function use(){
-  if(!canPlay()||placement||!sheet.hidden||[...pending.values()].some(c=>!['chat','meme'].includes(c.action)))return;
+  if(!canPlay()||placement||arranging3D()||!sheet.hidden||[...pending.values()].some(c=>!['chat','meme'].includes(c.action)))return;
   const target=currentTarget();if(!target)return;const intent=localInteraction(target);
   if(fishingPhase==='bite'||intent.action==='catch'){
     // Use the frame the player saw, never turn a late press into a new cast.
@@ -515,9 +543,10 @@ window.addEventListener('keydown',e=>{
     const delta={ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0],ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1]}[key];
     if(delta){e.preventDefault();movePlacement(...delta);return;}
     if(key==='r'){e.preventDefault();if(!e.repeat)turnFurniture();return;}
-    if(key==='Enter'){if(document.activeElement===canvas){e.preventDefault();if(!e.repeat)confirmPlacement();}return;}
+    if(key==='Enter'){if(document.activeElement===canvas||document.activeElement===view3d?.renderer.domElement){e.preventDefault();if(!e.repeat)confirmPlacement();}return;}
     if(key==='Escape'){e.preventDefault();stopWalking();return;}
   }
+  if(arranging3D()){if(key==='Escape'){e.preventDefault();stopMotion();view3d.arrangement.setActive(false);renderContext();}else if(key==='b'&&!e.repeat){e.preventDefault();openSheet('bag');}return;}
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d'].includes(key)){e.preventDefault();keys[key]=true;walkPath=[];selected=null;goalAfterExit=null;}
   if(key==='Enter'&&(document.activeElement===canvas||document.activeElement===view3d?.renderer.domElement)&&canPlay()){e.preventDefault();chat.open();}
   if(key==='b'&&!e.repeat){e.preventDefault();openSheet('bag');}
@@ -584,7 +613,7 @@ canvas.addEventListener('pointerup',e=>{
 });
 function frame(time){
   const dt=Math.min(.05,(time-lastFrame)/1000||0);lastFrame=time;
-  if(world){const p=me();if(p&&canPlay()&&!placement&&p.zone!=='lakeside'){
+  if(world){const p=me();if(p&&canPlay()&&!placement&&!arranging3D()&&p.zone!=='lakeside'){
     let dx=0,dy=0;if(view3d){const vector=view3d.vector(keys);dx=vector.x;dy=vector.y;p.heading=view3d.yaw;}
     else{dx=(keys.touchX||0)+(keys.right||keys.d||keys.ArrowRight?1:0)-(keys.left||keys.a||keys.ArrowLeft?1:0);dy=(keys.touchY||0)+(keys.down||keys.s||keys.ArrowDown?1:0)-(keys.up||keys.w||keys.ArrowUp?1:0);if(!dx&&!dy&&walkPath.length){const target=walkPath[0],dist=distance(p,target);if(dist<.15)walkPath.shift();else{dx=(target.x-p.x)/dist;dy=(target.y-p.y)/dist;}}if(dx||dy)p.heading=Math.atan2(dx,dy);}
     if(dx||dy)p.movedAt=now();

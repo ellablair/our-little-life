@@ -116,3 +116,20 @@ test('a capture failure during view switching keeps dragging usable until releas
     assert.equal(view.yaw,-.3);
   }
 });
+
+test('furniture editing disables locked and dragged look, and view mode restores press-drag without pointer lock',()=>{
+  let requests=0;
+  const {canvas,doc,view,controls,send}=fixture(()=>{requests++;});
+  doc.pointerLockElement=canvas;controls.setEnabled(false);
+  assert.equal(doc.pointerLockElement,null);
+  send(canvas,'pointerdown');send(canvas,'pointermove',{clientX:170});
+  send(doc,'mousemove',{movementX:100,movementY:100});
+  assert.equal(view.yaw,0);assert.equal(canvas.captured.size,0);assert.equal(requests,0);
+  view.pointerLockAllowed=false;controls.setEnabled(true);
+  send(canvas,'pointerdown');send(canvas,'pointermove',{clientX:150});
+  assert.equal(view.yaw,-.3);assert.equal(requests,0);
+  controls.setEnabled(false);assert.equal(canvas.captured.size,0);
+  controls.setEnabled(true);view.pointerLockAllowed=true;
+  send(canvas,'pointerdown');assert.equal(requests,1);
+  controls.dispose();
+});
