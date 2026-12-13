@@ -8,7 +8,7 @@ import {WORKBENCH,PROJECTS,upgrade,cropDuration,projectProgress} from './homeste
 import {FarmEffects} from './farm-effects.mjs';
 import { COTTAGE, KITCHEN_BAY, furnitureBounds, compareDepth, occluders, playerBounds } from './scene-depth.mjs?v=projects-20261212';
 import { FURNITURE_CELLS } from './cottage-v4/cells.mjs';
-import { aquariumSurface } from './aquarium.mjs';
+import { aquariumSurface } from './aquarium.mjs?v=swim-20261213';
 export function gamePalette() {
   const style = getComputedStyle(document.documentElement), colors = {};
   for (const key of ['grass','grass-deep','grass-light','path','soil','soil-dark','water','water-light','water-deep','wood','wood-dark','leaf','leaf-light','flower','petal','roof','wall','blue','stone','shadow','orange','tomato','night','aurora','sky','curtain','window-frame','wood-light','clay','sunlight','clear','glasses','ella-white']) colors[key] = style.getPropertyValue('--rv-' + key).trim();

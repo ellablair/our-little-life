@@ -102,7 +102,7 @@ const plates = {
 export const FISH_ART_IDS = Object.freeze(Object.keys(plates));
 
 const ink = '#463635';
-function illustrate(ctx, id, rare) {
+function illustrate(ctx, id, rare, part='all') {
   const plate = plates[id];
   const [back, flank, belly, root, edge] = plate.colors[rare ? 1 : 0].split(' ');
   ctx.lineJoin = ctx.lineCap = 'round';
@@ -138,6 +138,7 @@ function illustrate(ctx, id, rare) {
     }
     dot(x,y,r*.27,'#db694c');
   }
+  if(part==='all'||part==='tail'){
   const tail = paint(plate.tail,gradient(4,28,27,35,edge,root),ink);
   ctx.save();
   ctx.clip(tail);
@@ -145,6 +146,8 @@ function illustrate(ctx, id, rare) {
   ctx.translate(0,.9);
   paint(plate.rays,null,'#fff4be8a',.7);
   ctx.restore();
+  }
+  if(part==='all'||part==='fins'){
   const fins = paint(plate.fins,gradient(0,7,0,60,edge,root,root,edge),ink);
   ctx.save();
   ctx.clip(fins);
@@ -154,6 +157,8 @@ function illustrate(ctx, id, rare) {
   }
   ctx.restore();
 
+  }
+  if(part==='all'||part==='body'){
   const body = paint(plate.body,gradient(60,17,65,53,back,flank,belly,root));
   ctx.save();
   ctx.clip(body);
@@ -209,21 +214,42 @@ function illustrate(ctx, id, rare) {
   paint(body,null,ink,1.42);
   paint(plate.gill,null,ink,1.08);
 
+  }
+  if(part==='all'||part==='wing'){
   const wing=paint(plate.wing,gradient(60,39,64,53,root,edge),ink,1.02);
   ctx.save();
   ctx.clip(wing);
   for(let y=35;y<66;y+=5)paint(`M74 40 Q62 43 44 ${y}`,null,'#fff8c18c',.74);
   ctx.restore();
+  }
+  if(part==='all'||part==='body'){
   const [x,y,r]=plate.eye;
   dot(x,y,r+.64,ink);
   dot(x,y,r,rare?'#fff4ae':'#ebbc69');
   dot(x+.4,y-.24,r*.76,'#261e26');
   dot(x-r*.18,y-r*.39,r*.28,'#fffdf1');
   dot(x+r*.48,y+r*.22,r*.12,'#d4f5f2');
-  if(rare){
+  if(rare&&part==='all'){
     glint(17,id==='goldfish'?6:12,5);
     glint(24,id==='goldfish'?4:8,2.4);
     glint(id==='catfish'?76:83,56,3.8);
+  }
+  }
+  if(part==='front'){
+    const [rx,ry]=({goldfish:[13,20],angelfish:[9,24],carp:[12,18],crucian:[11,17],perch:[11,18],catfish:[11,12]})[id]||[8,13];
+    for(const side of [-1,1]){
+      paint(`M${50+side*rx*.7} 35 Q${50+side*(rx+14)} 32 ${50+side*(rx+9)} 45 Q${50+side*rx} 44 ${50+side*rx*.7} 35Z`,gradient(40,31,60,46,root,edge),ink,.8);
+    }
+    const face=new Path2D();face.ellipse(50,35,rx,ry,0,0,2*Math.PI);
+    paint(face,gradient(50,35-ry,50,35+ry,back,flank,belly),ink,1.25);
+    for(const side of [-1,1]){
+      const x=50+side*rx*.8,y=32,r=Math.min(2.8,plate.eye[2]*.65);
+      dot(x,y,r+.5,ink);dot(x,y,r,rare?'#fff4ae':'#ebbc69');dot(x,y,r*.7,'#261e26');dot(x-side*.5,y-.6,.65,'#fffdf1');
+      paint(`M${50+side*rx*.66} 37 q${side*2} 4 ${-side*2} 7`,null,ink,.7);
+    }
+    paint('M48 39 Q50 41 52 39',null,ink,1);
+    if(id==='catfish')paint('M48 39 Q35 33 31 39 M52 39 Q65 33 69 39 M48 40 Q37 43 39 52 M52 40 Q63 43 61 52',null,ink,.8);
+    if(rare&&(id==='crucian'||id==='goldfish'))flower(50,26,2.8);
   }
 }
 
@@ -245,5 +271,37 @@ export function drawFish(ctx,id,rare,x,y,width) {
     }
     ctx.drawImage(sprites.get(key),0,0,100,70);
   }else illustrate(ctx,id,rare);
+  ctx.restore();
+}
+
+// Cache articulated layers once. The album keeps the complete, still illustration.
+export function drawSwimmingFish(ctx,id,rare,x,y,width,pose){
+  if(!Object.hasOwn(plates,id)||!(width>0))return;
+  const facing=Math.max(-1,Math.min(1,pose.facing));
+  const side=Math.min(1,Math.abs(facing)/.4),profile=side*side*(3-2*side);
+  const projection=Math.sqrt(.0484+.9516*facing*facing);
+  function layer(part,px,py,angle){
+    const key=id+(rare?'-rare':'')+'-'+part;
+    if(!sprites.has(key)){
+      const art=typeof OffscreenCanvas!=='undefined'?new OffscreenCanvas(300,210):document.createElement('canvas');
+      art.width=300;art.height=210;
+      const g=art.getContext('2d');g.scale(3,3);illustrate(g,id,rare,part);sprites.set(key,art);
+    }
+    ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.translate(-px,-py);
+    ctx.drawImage(sprites.get(key),0,0,100,70);ctx.restore();
+  }
+  ctx.save();ctx.translate(x,y);ctx.scale(width/100,width/100);
+  if(profile>0){
+    ctx.save();ctx.globalAlpha*=profile;ctx.scale((facing<0?-1:1)*projection,1);ctx.translate(-50,-35);
+    layer('tail',id==='goldfish'?43:id==='angelfish'?31:24,36,pose.tail);
+    layer('fins',51,35,pose.fin*.28);
+    layer('body',67,35,pose.body);
+    layer('wing',71,40,pose.fin);
+    ctx.restore();
+  }
+  if(profile<1){
+    ctx.save();ctx.globalAlpha*=1-profile;ctx.translate(-50,-35);
+    layer('front',50,35,pose.body);ctx.restore();
+  }
   ctx.restore();
 }

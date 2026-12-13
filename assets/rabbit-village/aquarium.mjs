@@ -1,4 +1,5 @@
-import { drawFish } from './fish-art.mjs';
+import { drawSwimmingFish } from './fish-art.mjs?v=swim-20261213';
+import { aquariumPoses } from './aquarium-motion.mjs';
 
 // One illustrated 540 × 200 composition for the wall, first-person glass and the album.
 const W=540, H=200;
@@ -79,19 +80,12 @@ function pool(g,t){
   for(const x of [25,73,121,318,429,494,515])plants(g,x,184,.32+.13*Math.sin(x),t);
 }
 
-// Give each fish a swimming lane with room to turn, even with all nine species.
-function swimmers(g,ids,t){
-  const count=ids.length,rows=count<2?1:count<=6?2:3;
-  for(let i=0;i<count;i++){
-    const row=i%rows,columns=Math.ceil((count-row)/rows),cell=450/columns;
-    const phase=t*(.43+(i*3%5)*.046)+i*2.39+.4;
-    const width=(rows===1?136:rows===2?91:63)*(1-.044*(i%3));
-    const x=45+(Math.floor(i/rows)+.5)*cell+(cell-width-10)*.5*Math.sin(phase);
-    const y=rows===1?91+Math.sin(t*1.2)*17:28+(row+.5)*131/rows+Math.sin(i*1.6+t*1.2)*5;
-    const turn=Math.cos(phase);
-    g.save();g.translate(x,y);g.scale(Math.sign(turn)*(.67+.33*Math.min(1,Math.abs(turn)*5)),1);
-    g.rotate(Math.sin(t*2+i*3)*.065);
-    drawFish(g,ids[i],true,0,0,width);g.restore();
+function swimmers(g,ids,time,reduced){
+  for(const p of aquariumPoses(ids,time,reduced)){
+    g.save();g.translate(p.x,p.drawY);g.rotate(p.tilt);
+    g.globalAlpha=.84+.16*p.depth;
+    drawSwimmingFish(g,p.id,true,0,0,p.width,p);
+    g.restore();
   }
 }
 
@@ -117,7 +111,7 @@ export function drawAquarium(g,ids,time,reduced,x,y,width,height){
   pill(g,3,3,W-6,H-9,12,wash(g,3,H,[[0,'#e1b97f'],[.16,'#ad7348'],[.81,'#845638'],[.94,'#d4a064'],[1,'#b98352']]));
   pill(g,9,9,W-18,H-20,10,'#4c4435');
   g.save();g.beginPath();g.roundRect(12,12,W-24,H-26,8);g.clip();
-  pool(g,t);swimmers(g,ids,t);glass(g,t);g.restore();
+  pool(g,t);swimmers(g,ids,time,reduced);glass(g,t);g.restore();
   for(const cx of [8,W-8])for(const cy of [8,H-11]){
     oval(g,cx,cy,3.3,3.3,'#835f3b');oval(g,cx-.6,cy-.8,2.5,2.3,'#ecd58c');
   }
