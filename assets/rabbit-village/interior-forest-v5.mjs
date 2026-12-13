@@ -6,7 +6,7 @@ import { COTTAGE as C } from './scene-depth.mjs';
 import { batchFurniture, leafGeometry } from './cottage-v5/geometry.mjs';
 import { cottageGarden } from './cottage-v5/garden.mjs';
 
-import { aquariumSurface } from './aquarium.mjs?v=swim-20261213';
+import { aquariumSurface } from './aquarium.mjs?v=turn-20261213';
 import { upgrade } from './homestead.mjs';
 import { mountKitchen } from './cottage-v5/kitchen.mjs';
 import { curtains } from './cottage-v5/curtains.mjs';

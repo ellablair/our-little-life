@@ -8,7 +8,7 @@ import {WORKBENCH,PROJECTS,upgrade,projectProgress} from './homestead.mjs?v=fish
 import {FarmEffects} from './farm-effects.mjs';
 import { COTTAGE, KITCHEN_BAY, furnitureBounds, compareDepth, occluders, playerBounds } from './scene-depth.mjs?v=projects-20261212';
 import { FURNITURE_CELLS } from './cottage-v4/cells.mjs';
-import { aquariumSurface } from './aquarium.mjs?v=swim-20261213';
+import { aquariumSurface } from './aquarium.mjs?v=turn-20261213';
 import { CROP_COLUMNS, CROP_CELL, CROP_BASELINE, cropStage } from './crops-v1/frames.mjs';
 export function gamePalette() {
   const style = getComputedStyle(document.documentElement), colors = {};
