@@ -8,11 +8,11 @@ import { icon } from './ui-icons.mjs?v=arrange-20261213';
 import { fishingAim, onShore } from './fishing-qte.mjs?v=fishbook-20261212';
 import { readSession, rememberSession, clearSession } from './session.mjs';
 import { MEMES, MEME_CATEGORIES } from './memes.mjs';
-import { primaryInteraction, destination, missingCost, actionFeedback, interactionRange } from './gameplay.mjs?v=arrange-20261213';
-import {WORKBENCH,PROJECTS,RECIPES,cropDuration,farmRank,upgrade,itemName,affordable,projectQuote} from './homestead.mjs?v=fishbook-20261212';
-import {growthPanel,workbenchPanel,shopPanel,bagPanel,constructionPanel,growText,uiState} from './homestead-ui.mjs?v=kitchen-cook-20261212';
+import { primaryInteraction, destination, missingCost, actionFeedback, interactionRange } from './gameplay.mjs?v=harvest-bonus-20261213';
+import {WORKBENCH,PROJECTS,RECIPES,cropDuration,farmRank,upgrade,itemName,affordable,projectQuote} from './homestead.mjs?v=harvest-bonus-20261213';
+import {growthPanel,workbenchPanel,shopPanel,bagPanel,constructionPanel,growText,uiState} from './homestead-ui.mjs?v=harvest-bonus-20261213';
 import { atKitchen, KITCHEN_BAY, kitchenStation } from './cottage-layout.mjs';
-import { kitchenPanel } from './kitchen-ui.mjs?v=kitchen-shift-20261212';
+import { kitchenPanel } from './kitchen-ui.mjs?v=harvest-bonus-20261213';
 import { shiftPanel } from './kitchen-shift-ui.mjs?v=kitchen-shift-20261212';
 import { KITCHEN_GRID, shiftAction, shiftRunning } from './kitchen-shift.mjs?v=kitchen-shift-20261212';
 import { canSwingHammer, HAMMER_COOLDOWN, hammerTarget } from './hammer.mjs';
@@ -21,7 +21,7 @@ const service=new URL(page.dataset.service);
 const preview=page.dataset.preview==='true'&&['localhost','127.0.0.1'].includes(location.hostname);
 if(preview&&new URLSearchParams(location.search).get('motion')==='reduce')renderer.reduced=true;
 import { createPlacement, turnPlacement } from './arrangement.mjs';
-import { arrangementList } from './arrangement-list.mjs';
+import { arrangementList } from './arrangement-list.mjs?v=harvest-bonus-20261213';
 const homeState=uiState();
 let homeSection='placed';
 let world,userId=null,controller=false,connected=false,restoring=false,socket,credential,previewAdapter,online=[],clockOffset=0,reconnectTimer,retry=0,tab='nearby',selected=null,walkPath=[],placement=null,view3d=null,modeLoading=false,lastSend=0,lastPanel=0,panelSignature='',pending=new Map(),keys=Object.create(null),lastFrame=0,disposed=false,contextSignature='',lastContext=0,feedbackTimer,goalAfterExit=null,fishingPhase='',sheetTarget=null,sheetReturnFocus,promptTarget=null,promptPosition='';
@@ -83,8 +83,8 @@ function accept(data){
     }
     showFeedback(actionFeedback(input),false,input?.action==='cast');renderIdentity();tell(preview?'已保存在本机预览中，线上存档未改动。':'已经保存到我们的共享家园。');return;}
   if(data.type==='error'){
-    // Older workers use the previous currency name for this payment error.
-    const message=data.message==='还需要一些金币或材料。'?'还需要一些兔兔币或材料。':data.message;
+    // Keep the current labels when an older Worker returns its previous wording.
+    const message=({'还需要一些金币或材料。':'还需要一些兔兔币或材料。','加餐还没吃完，先去收获吧。':'收获加成次数还未用完，先去收菜吧。'})[data.message]||data.message;
     if(tab==='kitchen'&&pending.get(data.id)?.action==='craft')kitchenState.notice=message;
     if(tab==='shift'&&pending.get(data.id)?.action.startsWith('shift-'))shiftNotice=message;
     if(placement?.pending===data.id)placement.pending=null;
@@ -273,7 +273,7 @@ function renderPanel(force=false){
         changeView('kitchen');
       }}));
   }else if(tab==='help'){
-    append(node('h2','家园小手册'),growthPanel(world),node('p','菜园旁的工具台可以合建、制作和查看作物图鉴；种子铺会不断收到新订单。小萝卜半分钟长成，草莓可以连采三轮。堆肥让一轮作物长得更快、多收一份；走近屋里的炉灶就能做便当，也可以和搭档一起接单出餐。便当会为两个人接下来的收获加餐。'),node('p','轻点地图走过去，或用方向键 / WASD 移动。靠近木头、石头，或需要浇水、可以收获的菜地时，会显示「E」。按 E 或轻点「E」即可执行对应操作。木头和石头采集后提示会收起，材料补充完成后会再次出现。走近湖岸和小屋，会出现对应的互动图标。'),node('p','湖边抛竿后，等红白鱼漂进入亮框，按 E 或点「收竿」。鱼漂会往返一次，每竿只能按一次。背包里的鱼类图鉴会分别记录两个人的渔获。每种鱼都有稀有款，进小屋后可以放入水族箱，每种展示一条。'),node('p','播种后浇一次水，离开也会继续长大。鱼和蔬菜可以在种子铺换兔兔币。背包随时可以打开。小屋里轻点家具就能调整位置和朝向，用箭头微调、旋转后确认摆放，也可以切到 3D 第一视角看看。'),node('p','按 E 互动、B 打开背包、Enter 开始聊天。输入消息时，小兔会停下；Escape 回到游戏。'),node('p','在 2D 画面里走近对方，按 F 或点「挥木锤」。被锤成兔饼后，小兔会自己弹回原样。'),node('p','只有 Ella 和 Blair 可以操作家园、发送消息。文字消息只对你们两人可见，最近 40 条会保留。进度保存在共享家园，重新打开会自动恢复登录。'));
+    append(node('h2','家园小手册'),growthPanel(world),node('p','菜园旁的工具台可以合建、制作和查看作物图鉴；种子铺会不断收到新订单。小萝卜半分钟长成，草莓可以连采三轮。堆肥让一轮作物长得更快、多收一份；走近屋里的炉灶就能做便当，也可以和搭档一起接单出餐。食用料理可获得收获加成，每次收菜多得 1 份，剩余次数由两个人共享，收菜时消耗，不按时间减少。'),node('p','轻点地图走过去，或用方向键 / WASD 移动。靠近木头、石头，或需要浇水、可以收获的菜地时，会显示「E」。按 E 或轻点「E」即可执行对应操作。木头和石头采集后提示会收起，材料补充完成后会再次出现。走近湖岸和小屋，会出现对应的互动图标。'),node('p','湖边抛竿后，等红白鱼漂进入亮框，按 E 或点「收竿」。鱼漂会往返一次，每竿只能按一次。背包里的鱼类图鉴会分别记录两个人的渔获。每种鱼都有稀有款，进小屋后可以放入水族箱，每种展示一条。'),node('p','播种后浇一次水，离开也会继续长大。鱼和蔬菜可以在种子铺换兔兔币。背包随时可以打开。小屋里轻点家具就能调整位置和朝向，用箭头微调、旋转后确认摆放，也可以切到 3D 第一视角看看。'),node('p','按 E 互动、B 打开背包、Enter 开始聊天。输入消息时，小兔会停下；Escape 回到游戏。'),node('p','在 2D 画面里走近对方，按 F 或点「挥木锤」。被锤成兔饼后，小兔会自己弹回原样。'),node('p','只有 Ella 和 Blair 可以操作家园、发送消息。文字消息只对你们两人可见，最近 40 条会保留。进度保存在共享家园，重新打开会自动恢复登录。'));
   }else if(tab==='bag'){
     append(bagPanel({...homesteadOptions,fishGuide:world.fishBook?(id,rare,tank)=>{if(id)fishBook.select(id,rare);changeView(tank?'aquarium':'fishbook');}:null,state:bagState,refresh:()=>renderPanel(true),section:bagSection,change:value=>{bagSection=value;renderPanel(true);},furniture:FURNITURE,preferredSeed:selectedSeed,
       chooseSeed:id=>{selectedSeed=id;try{localStorage.setItem('ours-village-preferred-seed',id);}catch{}renderPanel(true);},inside:player?.zone==='inside',
