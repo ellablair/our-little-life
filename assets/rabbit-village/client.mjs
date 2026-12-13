@@ -508,7 +508,7 @@ function renderContext(){
   hammerButton.disabled=!hammerButton.hidden&&!hammerReady();
   const target=currentTarget(),intent=localInteraction(target),busy=[...pending.values()].some(c=>!['chat','meme'].includes(c.action)),walking=walkPath.length>0;
   promptTarget=target;const opens=target?.kind==='site'||intent.action==='plant'&&(!selectedSeed||!(world.inventory['seed:'+selectedSeed]>0));
-  const signature=JSON.stringify([tour.active,intent,target?.kind,target?.plot,target?.node,target?.site,target?.space,target?.id,target?.bed,busy,walking,placement,canPlay(),view3d!==null,arranging3D(),sheet.hidden]);if(signature===contextSignature)return;contextSignature=signature;
+  const signature=JSON.stringify([tour.active,intent,target?.kind,target?.item?.id,target?.title,target?.plot,target?.node,target?.site,target?.space,target?.id,target?.bed,busy,walking,placement,canPlay(),view3d!==null,arranging3D(),sheet.hidden]);if(signature===contextSignature)return;contextSignature=signature;
   $('village-stick').hidden=(!canPlay()&&!tour.active)||Boolean(placement)||arranging3D();$('village-prompt').hidden=!target||!canPlay()||Boolean(placement)||arranging3D()||!sheet.hidden;
   $('village-target').textContent=target?.title||'';
   const outline=!['waiting','bite'].includes(intent.phase)&&me()?.zone!=='lakeside';
