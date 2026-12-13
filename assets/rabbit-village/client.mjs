@@ -260,7 +260,7 @@ function interactWith(target){
   interactionQueue.request(target,me().zone,world);routeTo(target);
 }
 function backgroundInert(active){
-  for(const element of stage.querySelectorAll('.village-hud,.village-chat,.village-chat-toggle,.village-touch,.village-prompt,.village-placement,.village-rotation-handle,canvas,#village-three'))element.inert=active;
+  for(const element of stage.querySelectorAll('.woodland,.firefly,.village-hud,.village-chat,.village-chat-toggle,.village-touch,.village-prompt,.village-placement,.village-rotation-handle,canvas,#village-three'))element.inert=active;
   const outside=active||stage.classList.contains('village-focus');
   for(const element of document.body.children)if(!element.contains(stage))element.inert=outside;
   for(const element of page.children)if(!element.contains(stage))element.inert=outside;
@@ -835,6 +835,13 @@ canvas.addEventListener('pointerup',e=>{
   if(canPlay()){if(target)interactWith(target);else{interactionQueue.cancel();bouquetToPlace=null;routeTo(point);}}
   else if(target)selected=target;
 });
+let hideWoodland;
+import('./woodland.mjs?v=1').then(({install})=>{
+  hideWoodland=install(renderer,point=>{
+    if(!canPlay())return;
+    interactionQueue.cancel();bouquetToPlace=null;routeTo(point);
+  },showFeedback);
+}).catch(error=>console.warn('Using 2D village',error));
 function frame(time){
   const dt=Math.min(.05,(time-lastFrame)/1000||0);lastFrame=time;
   if(world){const p=me();if(p&&canPlay()&&!placement&&!arranging3D()&&p.zone!=='lakeside'){
@@ -883,7 +890,7 @@ function frame(time){
   renderer.interactionTarget=highlight;
   if(view3d)view3d.interactionTarget=highlight;
   const scene=tour.view(world),actor=viewActor();
-  if(view3d&&viewPlayer()?.zone==='inside')view3d.draw(scene,actor);else renderer.draw(scene,actor,selected,time,walkPath.at(-1),now(),placement?{
+  if(view3d&&viewPlayer()?.zone==='inside'){hideWoodland?.();view3d.draw(scene,actor);}else renderer.draw(scene,actor,selected,time,walkPath.at(-1),now(),placement?{
     ...placement,valid:!placementProblem(world,placement,placement.id),
     insets:{top:stage.clientWidth>600?28:Math.min(130,stage.clientHeight*.22),bottom:$('village-placement').offsetHeight+24}
   }:null);
