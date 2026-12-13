@@ -1,7 +1,7 @@
 import { PEOPLE, migrateWorld, newWorld, publicWorld, applyCommand, movePlayers, repairPlayerPositions, leaveBench } from '../assets/rabbit-village/model.mjs';
 import { swingHammer } from '../assets/rabbit-village/hammer.mjs';
 
-const clientVersion = url => ['2','3','4'].includes(url.searchParams.get('app')) ? Number(url.searchParams.get('app')) : 1;
+const clientVersion = url => ['2','3','4','5'].includes(url.searchParams.get('app')) ? Number(url.searchParams.get('app')) : 1;
 const refreshMessage = '家园有新玩法啦，请刷新页面。登录和共享进度都会保留。';
 
 export class RabbitHome {
@@ -31,7 +31,7 @@ export class RabbitHome {
   snapshot(actor = null) { return { type: 'world', world: publicWorld(this.world, actor), online: this.presence(), serverTime: Date.now() }; }
   needsUpdate(version) {
     // Legacy clients only know three timing profiles and cannot render a new species.
-    return (version < 2 && this.world.progress.started) || (version < 3 && this.world.progress.fishingStarted) || (version < 4 && this.world.progress.fishingCuisineStarted);
+    return (version < 2 && this.world.progress.started) || (version < 3 && this.world.progress.fishingStarted) || (version < 4 && this.world.progress.fishingCuisineStarted) || (version < 5 && this.world.progress.spacesStarted);
   }
   broadcastWorld() {
     for (const ws of this.ctx.getWebSockets()) {
@@ -107,7 +107,9 @@ export class RabbitHome {
         if (event) this.broadcast(event);
         return;
       }
-      if (command.action==='cast' && (identity.appVersion||1)<3) throw new Error(refreshMessage);
+      const version = identity.appVersion || 1;
+      if (this.needsUpdate(version) || (version < 5 && ['enter-space','space-pick','make-bouquet'].includes(command.action))
+        || (version < 3 && command.action==='cast')) throw new Error(refreshMessage);
       if (command.action === 'move') {
         const now=Date.now();
         if(now-identity.lastMessage<70)return;
@@ -124,7 +126,7 @@ export class RabbitHome {
         await this.ctx.storage.put({ previous: this.world, world: next });
         this.world = next;
         identity.position = next.players[identity.actor]; ws.serializeAttachment(identity);
-        if(['enter','exit','sit','stand'].includes(command.action))this.pushPressure.delete(identity.actor);
+        if(['enter','enter-space','exit','sit','stand'].includes(command.action))this.pushPressure.delete(identity.actor);
       }
       this.send(ws, { type: 'ack', id: command.id }); this.broadcastWorld();
     } catch (error) {
