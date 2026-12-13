@@ -7,7 +7,7 @@ function load(path){
   return img;
 }
 const roomArt=load('./spaces-v1/flower-house.webp');
-const gardenArt=load('./spaces-v1/forest-garden-v3.webp');
+const gardenArt=load('./spaces-v1/forest-garden-hd.png');
 const forest=load('./forest-v1/lakeside.jpg');
 const ground=load('./forest-v1/terrain.jpg');
 const wood=load('./cottage-v5/boards.webp');
@@ -147,18 +147,21 @@ function surround(){
 }
 // Align the cabinets with the original back-wall collision line; the four
 // interactive flower beds are still rendered independently by WorldRenderer.
+// One continuous image: the bench feet at 55% of the painting align
+// with the existing back-wall collision line (2.72). No sectional scaling.
+function gardenGeometry(w,h){
+  const bottom=7.25, foot=.552, top=(2.72-bottom*foot)/(1-foot);
+  return {x:0,y:top,w,h:bottom-top};
+}
 function drawGardenPainting(g,w,h){
-  const iw=gardenArt.naturalWidth,ih=gardenArt.naturalHeight;
-  const back=Math.round(ih*.48), top=-1.55, threshold=2.72;
-  g.drawImage(gardenArt,0,0,iw,back,0,top,w,threshold-top);
-  g.drawImage(gardenArt,0,back,iw,ih-back,0,threshold,w,h-threshold);
+  const b=gardenGeometry(w,h);
+  g.drawImage(gardenArt,b.x,b.y,b.w,b.h);
 }
 function gardenBenchOutline(g,x,y){
   g.save();g.translate(x-5.25,y-2.75);
-  // The real flower-arranging counter, including its legs, is highlighted.
-  const tx=n=>n*10.5,ty=n=>-1.55+n/.48*(2.72+1.55);
-  const points=[[.355,.292],[.613,.292],[.622,.336],[.617,.448],[.603,.448],[.603,.439],[.394,.439],[.394,.448],[.379,.448],[.374,.343],[.351,.334]];
-  poly(g,points.map(([a,b])=>[tx(a),ty(b)]));g.clip();
+  const b=gardenGeometry(10.5,7);
+  const points=[[.392,.400],[.646,.400],[.653,.430],[.640,.438],[.640,.552],[.628,.552],[.626,.532],[.414,.532],[.414,.552],[.401,.552],[.401,.433],[.390,.430]];
+  poly(g,points.map(([u,v])=>[b.x+u*b.w,b.y+v*b.h]));g.clip();
   drawGardenPainting(g,10.5,7);g.restore();
 }
 export function drawFlowerRoom(g,w,h){
@@ -166,11 +169,23 @@ export function drawFlowerRoom(g,w,h){
   if(ready(gardenArt)){
     // The scene is a single new painted composition, not old windows
     // composited over furniture. Extend the forest past the playable deck.
-    if(ready(forest)){
-      backdrop ||= surround();
-      g.drawImage(backdrop,-3.7,-2.4,w+7.4,h+4.8);
-    }
+    // Fill the whole viewport with an edge-extended version of the same
+    // painting, never a differently colored second forest texture.
+    const b=gardenGeometry(w,h);
+    const iw=gardenArt.naturalWidth,ih=gardenArt.naturalHeight;
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    // Mirror the adjacent pixels at each edge; the main image stays crisp.
+    // The reflection is darkened progressively away from the deck.
+    for(const sx of [-1,0,1])for(const sy of [-1,0,1]){
+      if(!sx&&!sy)continue;
+      g.save();
+      g.translate(sx<0?0:sx>0?2*w:0,sy<0?2*b.y:sy>0?2*(b.y+b.h):0);
+      g.scale(sx?-1:1,sy?-1:1);
+      g.drawImage(gardenArt,0,b.y,w,b.h);g.restore();
+    }
+    const shade=g.createRadialGradient(w/2,3,3,w/2,3,11);
+    shade.addColorStop(0,'rgba(10,36,25,0)');shade.addColorStop(1,'rgba(10,36,25,.85)');
+    g.fillStyle=shade;g.fillRect(-w,b.y-b.h,w*3,b.h*3);
     drawGardenPainting(g,w,h);
   }else if(complete()){
     backdrop ||= surround();interior ||= makeRoom();
