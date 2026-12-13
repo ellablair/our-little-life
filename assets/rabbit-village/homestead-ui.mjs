@@ -1,7 +1,7 @@
 import { icon } from './ui-icons.mjs?v=fishbook-20261212';
-import { CROPS, RECIPES, PROJECTS, WORKBENCH, farmRank, rankThreshold, upgrade, itemName, salePrice, affordable, projectQuote, projectProgress, projectTarget, mealBonusName, mealBonusUses, canEatMeal, mealDescription } from './homestead.mjs?v=village-spaces-1';
-import { el, control, uiState, collection, overview, costs, hero, metric, harvestBonus, fishingBonus, quantity, notice } from './pocket-ui.mjs?v=village-spaces-1';
-import { itemArt, menuIcon } from './item-icons.mjs?v=village-spaces-1';
+import { CROPS, SEEDS, RECIPES, PROJECTS, WORKBENCH, farmRank, rankThreshold, upgrade, itemName, salePrice, affordable, projectQuote, projectProgress, projectTarget, mealBonusName, mealBonusUses, canEatMeal, mealDescription } from './homestead.mjs?v=flower-beds-1';
+import { el, control, uiState, collection, overview, costs, hero, metric, harvestBonus, fishingBonus, quantity, notice } from './pocket-ui.mjs?v=flower-beds-1';
+import { itemArt, menuIcon } from './item-icons.mjs?v=flower-beds-1';
 
 export const growText=crop=>(crop.minutes<1?Math.round(crop.minutes*60)+' 秒':crop.minutes+' 分钟')+(crop.repeat?'，连采 '+(crop.repeat+1)+' 轮':'');
 const actions=(...nodes)=>{const n=el('div',null,'pocket-actions');n.append(...nodes);return n;};
@@ -83,7 +83,7 @@ export function shopPanel(options){
  const {world,canPlay,reach,send,travel,section,change,furniture,state,refresh}=options,close=reach({x:14,y:16},2.6),rank=farmRank(world);
  let items=[];
  if(section==='orders')items=(world.progress?.orders||[]).map(order=>({key:'order:'+order.slot,art:Object.keys(order.items)[0],title:order.name,count:Object.values(order.items)[0],meta:order.coins,metaIcon:'coin',state:affordable(world,order.items)?'ready':''}));
- else if(section==='seeds')items=Object.entries(CROPS).map(([id,c])=>({key:'seed:'+id,title:c.name,accessibleName:c.name+'种子',count:world.inventory['seed:'+id]||0,state:rank<c.rank?'locked':'',meta:c.buy,metaIcon:'coin'}));
+ else if(section==='seeds')items=Object.entries(SEEDS).map(([id,c])=>({key:'seed:'+id,title:c.name,accessibleName:c.name+'种子',count:world.inventory['seed:'+id]||0,state:rank<c.rank?'locked':'',meta:c.buy,metaIcon:'coin'}));
  else if(section==='furniture')items=Object.entries(furniture).map(([id,f])=>({key:'furniture:'+id,title:f.name,count:world.inventory['furniture:'+id]||0,meta:f.price,metaIcon:'coin'}));
  else items=Object.entries(world.inventory).filter(([key,count])=>count>0&&salePrice(key)>0).map(([key,count])=>({key,title:itemName(key),count,meta:salePrice(key),metaIcon:'coin'}));
  return collection({id:'shop',title:'种子铺',world,categories:[['orders','订单'],['seeds','种子'],['furniture','家具'],['sell','卖出']],section,change,items,state,refresh,detail:item=>{
@@ -94,8 +94,8 @@ export function shopPanel(options){
    if(!ready)n.append(notice('背包里还缺一些物品。'));
    n.append(close?control('交付订单',()=>send('deliver',{order:order.id}),{enabled:canPlay&&ready,key:'shop:deliver:'+order.slot,icon:'check',primary:true}):control('走到种子铺',()=>travel('shop'),{enabled:canPlay,key:'shop:travel',icon:'arrow',primary:true}));return n;
   }
-  const crop=CROPS[id],def=kind==='furniture'?furniture[id]:crop,price=section==='sell'?salePrice(item.key):kind==='seed'?crop.buy:def.price,locked=kind==='seed'&&rank<crop.rank;
-  n.append(hero(item.key,item.title,kind==='seed'?growText(crop)+'，成熟后不会枯萎。':kind==='furniture'?'买好后收进共享背包，回小屋摆放。':'把这次收获，换成下一次期待。'));
+  const crop=SEEDS[id],def=kind==='furniture'?furniture[id]:crop,price=section==='sell'?salePrice(item.key):kind==='seed'?crop.buy:def.price,locked=kind==='seed'&&rank<crop.rank;
+  n.append(hero(item.key,item.title,kind==='seed'?growText(crop)+(Object.hasOwn(CROPS,id)?'，成熟后不会枯萎。':'，种在花艺小屋的花圃里。'):kind==='furniture'?'买好后收进共享背包，回小屋摆放。':'把这次收获，换成下一次期待。'));
   const q=quantity(state,'shop:'+section+':'+item.key,section==='sell'?item.count:20,refresh);n.append(q.node,stats(metric('bag','拥有',world.inventory[item.key]||0),metric('coin',section==='sell'?'获得':'合计',price*q.value)));
   if(locked)n.append(notice('家园 Lv'+crop.rank+' 解锁。'));else if(section!=='sell'&&world.coins<price*q.value)n.append(notice('兔兔币不足。'));
   if(!close)n.append(control('走到种子铺',()=>travel('shop'),{enabled:canPlay,key:'shop:travel',icon:'arrow',primary:true}));
@@ -107,7 +107,7 @@ export function shopPanel(options){
 
 export function bagPanel({world,canPlay,state,refresh,section,change,furniture,preferredSeed,chooseSeed,send,travel,inside,place,help,fishGuide}){
  const items=Object.entries(world.inventory).filter(([key,n])=>n>0&&(section==='all'||classify(key)===section)).map(([key,count])=>{
-  const [kind,id]=key.split(':');return {key,count,accessibleName:kind==='seed'?CROPS[id]?.name+'种子':null,title:kind==='furniture'?furniture[id]?.name||id:kind==='seed'?CROPS[id]?.name:itemName(key),state:kind==='seed'&&preferredSeed===id?'preferred':''};
+  const [kind,id]=key.split(':');return {key,count,accessibleName:kind==='seed'?itemName(key):null,title:kind==='furniture'?furniture[id]?.name||id:kind==='seed'?SEEDS[id]?.name:itemName(key),state:kind==='seed'&&preferredSeed===id?'preferred':''};
  });
  const footer=actions(control('工具台',()=>travel('workbench'),{enabled:canPlay,icon:'projects',key:'bag:workbench'}),control('种子铺',()=>travel('shop'),{enabled:canPlay,icon:'shop',key:'bag:shop'}),control('小手册',help,{icon:'journal',key:'bag:help'}));footer.classList.add('pocket-footer');
  if(fishGuide){
@@ -116,10 +116,11 @@ export function bagPanel({world,canPlay,state,refresh,section,change,furniture,p
  }
  return collection({id:'bag',title:'我们的背包',world,categories:[['all','全部'],['seeds','种子'],['harvest','收获'],['materials','材料'],['meals','料理'],['furniture','家具']],section,change,items,state,refresh,footer,detail:item=>{
   const n=root(),[kind,id]=item.key.split(':'),recipe=RECIPES[id];
-  let description=kind==='rare'?'稀有款 · 只供收藏，可以放入小屋水族箱。':kind==='seed'?'浇水后开始生长，成熟后一直等你来收。':kind==='furniture'?'两个人的小屋，慢慢摆成喜欢的样子。':kind==='meal'?recipeHint(id,recipe):kind==='fruit'?'果园采下的水果，可以用来制作拼盘和果酱。':kind==='flower'?(id==='bouquet'?'两种鲜花扎成的花束，可以在种子铺出售。':'可以带到花艺工作台扎花束。'):kind==='crop'||kind==='fish'?'可以出售或交付订单，部分食材还能用来烹饪。':item.key==='supply:compost'?recipeHint('compost',RECIPES.compost):'合建和制作时，会从共享背包中取用。';
+  let description=kind==='rare'?'稀有款 · 只供收藏，可以放入小屋水族箱。':kind==='seed'?(Object.hasOwn(CROPS,id)?'浇水后开始生长，成熟后一直等你来收。':'带去花艺小屋，在空花圃播种。'):kind==='furniture'?'两个人的小屋，慢慢摆成喜欢的样子。':kind==='meal'?recipeHint(id,recipe):kind==='fruit'?'果园采下的水果，可以用来制作拼盘和果酱。':kind==='flower'?(id==='bouquet'?'两种鲜花扎成的花束，可以在种子铺出售。':'可以带到花艺工作台扎花束。'):kind==='crop'||kind==='fish'?'可以出售或交付订单，部分食材还能用来烹饪。':item.key==='supply:compost'?recipeHint('compost',RECIPES.compost):'合建和制作时，会从共享背包中取用。';
   n.append(hero(item.key,item.title+(kind==='seed'?'种子':''),description),stats(metric('bag','拥有',item.count)));
   if(kind==='seed'){
-   n.append(stats(metric('clock','生长',growText(CROPS[id]))),control(preferredSeed===id?'已设为常用':'设为常用种子',()=>chooseSeed(id),{enabled:canPlay&&preferredSeed!==id,key:'bag:seed:'+id,icon:preferredSeed===id?'check':'seeds',primary:true}));
+   n.append(stats(metric('clock','生长',growText(SEEDS[id]))));
+   if(Object.hasOwn(CROPS,id))n.append(control(preferredSeed===id?'已设为常用':'设为常用种子',()=>chooseSeed(id),{enabled:canPlay&&preferredSeed!==id,key:'bag:seed:'+id,icon:preferredSeed===id?'check':'seeds',primary:true}));
   }else if(kind==='rare'){
    if(fishGuide)n.append(control('查看水族箱',()=>fishGuide(id,true,true),{key:'bag:tank:'+id,primary:true}));
   }else if(kind==='meal'){
