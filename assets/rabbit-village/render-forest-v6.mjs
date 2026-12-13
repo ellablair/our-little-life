@@ -9,6 +9,7 @@ import {FarmEffects} from './farm-effects.mjs';
 import { COTTAGE, KITCHEN_BAY, furnitureBounds, compareDepth, occluders, playerBounds } from './scene-depth.mjs?v=arrange-20261213';
 import { furnitureView } from './furniture-views.mjs';
 import { aquariumSurface } from './aquarium.mjs?v=turn-20261213';
+import { HammerMotion, drawHammer, drawHammerImpact, squashPose } from './hammer-motion.mjs';
 import { CROP_COLUMNS, CROP_CELL, CROP_BASELINE, cropStage } from './crops-v1/frames.mjs';
 export function gamePalette() {
   const style = getComputedStyle(document.documentElement), colors = {};
@@ -19,6 +20,7 @@ export function gamePalette() {
 const image = path => { const img = new Image(); img.src = new URL(path, import.meta.url); return img; };
 export class WorldRenderer {
   constructor(canvas) {
+    this.hammerMotion = new HammerMotion();
     this.farmEffects=new FarmEffects();this.furnitureArt=null;this.windowView=null;this.outlineMask=null;this.outlineCanvas=null;
     this.fishingMotion = new FishingMotion(); this.bench = image('./forest-v1/bench-v1.webp');
     this.workbenchArt = image('./forest-v1/workbench-v1.webp');
@@ -234,7 +236,10 @@ export class WorldRenderer {
     for(const [id,player] of players){
       let x=player.x;
       const other=players.find(([otherId,q])=>otherId!==id&&Math.abs(q.x-player.x)<1.35&&Math.abs(q.y-player.y)<.8);
-      if(other)x=(player.x+other[1].x)/2+(id<other[0]?-.62:.62);
+      if(other){
+        const [otherId,partner]=other,left=player.x===partner.x?id<otherId:player.x<partner.x;
+        x=(player.x+partner.x)/2+(left?-.62:.62);
+      }
       const size=Math.max(.25,11/scale);g.font=size+'px '+p.font;
       const width=g.measureText(PEOPLE[id]).width+.28;
       this.rect(x-width/2,player.y+.3,width,size+.15,.09,p.paper);
@@ -506,9 +511,22 @@ export class WorldRenderer {
     // Reserve the final float and its bite cue even during the casting animation.
     const landing=fishing.casts.find(c=>c.id===actor)?.target;
     this.floatRect=landing&&{x:tx+(landing.x-1.55)*scale,y:ty+(landing.y-1)*scale,width:3.1*scale,height:1.45*scale};
-    const players=Object.entries(world.players).filter(([,player])=>player.zone===(inside?'inside':'outside')),poses=new Map();
+    const zone=inside?'inside':'outside';
+    const players=Object.entries(world.players).filter(([,player])=>player.zone===zone),poses=new Map();
+    const swings=this.hammerMotion.frame(time,zone);
     this.playerRects=players.map(([,player])=>({x:tx+(player.x-.6)*scale,y:ty+(player.y-1.5)*scale,width:1.2*scale,height:2.15*scale}));
-    for(const [id,player] of players){const cast=fishing.casts.find(c=>c.id===id),body=cast?{...player,heading:cast.heading}:player,pose=this.walkMotion.sample(id,player,time,this.reduced);poses.set(id,{body,pose});scene.push({key:'player:'+id,depth:player.y+.13,bounds:playerBounds(player),draw:()=>this.bunny(body,id,1,false,time,pose)});}
+    for(const [id,player] of players){
+      const cast=fishing.casts.find(c=>c.id===id),swing=swings.find(event=>event.actor===id),hit=swings.find(event=>event.target===id);
+      const body=cast||swing?{...player,heading:cast?.heading??swing.heading}:player;
+      const walk=this.walkMotion.sample(id,player,time,this.reduced);
+      const pose=hit?squashPose(walk,time-hit.started,this.reduced):walk;
+      poses.set(id,{body,pose});
+      scene.push({key:'player:'+id,depth:player.y+.13,bounds:playerBounds(player),draw:()=>{
+        this.bunny(body,id,1,false,time,pose);
+        if(swing)drawHammer(g,body,swing.heading,time-swing.started,this.reduced);
+        if(hit)drawHammerImpact(g,body,time-hit.started,this.reduced);
+      }});
+    }
     const faded=new Set(me?occluders(me,scene,actor).filter(item=>item.cutaway):[]);
     for(const item of scene.sort(compareDepth)){g.save();if(faded.has(item))g.globalAlpha=.42;item.draw();g.restore();}
     for(const [id,player] of players){const {body,pose}=poses.get(id);this.contour(body,id,pose,occluders(player,scene,id),time);}

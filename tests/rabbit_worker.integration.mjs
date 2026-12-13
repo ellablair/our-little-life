@@ -4,6 +4,7 @@ import { Miniflare } from 'miniflare';
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { newWorld } from '../assets/rabbit-village/model.mjs';
+import { HAMMER_RECOVERY } from '../assets/rabbit-village/hammer.mjs';
 const E='362587048',B='125933835';
 function runtime({fixture=false}={}){
  const modules={'worker.mjs':{type:'esm',contents:readFileSync(resolve('editor-auth/data/rabbit-worker/worker.js'),'utf8')}};
@@ -13,6 +14,39 @@ function runtime({fixture=false}={}){
 }
 function messages(ws){const seen=[],waiters=[];ws.addEventListener('message',event=>{const data=JSON.parse(event.data);seen.push(data);for(const waiter of [...waiters])if(waiter.predicate(data)){clearTimeout(waiter.timer);waiters.splice(waiters.indexOf(waiter),1);waiter.resolve(data);}});return{seen,wait(predicate){const previous=seen.find(predicate);if(previous)return Promise.resolve(previous);return new Promise((resolve,reject)=>{const waiter={predicate,resolve,timer:setTimeout(()=>reject(new Error('WebSocket response timed out: '+predicate.toString()+'; received '+JSON.stringify(seen.slice(-8).map(d=>({type:d.type,id:d.id,message:d.message,revision:d.world?.revision}))))),4000)};waiters.push(waiter);});}};}
 async function join(stub,actor){let ticket;if(actor){const r=await stub.fetch('https://home/ticket',{method:'POST',headers:{'X-Home-Actor':actor,'X-Home-Expires':String(Date.now()+3600000)}});ticket=(await r.json()).ticket;}const headers={Upgrade:'websocket','Sec-WebSocket-Protocol':'rabbit-home.v1'+(ticket?', ticket.'+ticket:'')};const r=await stub.fetch('https://home/socket?app=3',{headers});assert.equal(r.status,101);const ws=r.webSocket,m=messages(ws);ws.accept();await m.wait(d=>d.type==='world');return {ws,m,ticket};}
+
+test('wooden hammer swings sync in both directions and leave the shared save untouched', async t => {
+ const mf=runtime();t.after(()=>mf.dispose());
+ const ns=await mf.getDurableObjectNamespace('RABBIT_HOME'),stub=ns.get(ns.idFromName('hammer-world'));
+ const ella=await join(stub,E),blair=await join(stub,B),visitor=await join(stub);
+ const send=(client,input)=>client.ws.send(JSON.stringify(input));
+ const read=async()=>(await (await stub.fetch('https://home/world?app=3')).json()).world;
+ const before=await read();
+ send(visitor,{action:'hammer'});
+ assert.match((await visitor.m.wait(d=>d.type==='error')).message,/登录/);
+ send(ella,{action:'hammer'});
+ const hit=await ella.m.wait(d=>d.type==='hammer');
+ assert.equal(hit.actor,E);
+ assert.equal(hit.target,B);
+ assert.deepEqual(await blair.m.wait(d=>d.type==='hammer'),hit);
+
+ send(ella,{action:'hammer'});
+ send(blair,{action:'hammer'});
+ send(ella,{action:'move',x:before.players[E].x,y:before.players[E].y,heading:0});
+ send(blair,{action:'move',x:before.players[B].x,y:before.players[B].y,heading:0});
+ await ella.m.wait(d=>d.type==='positions'&&d.players[E].movedAt>0&&d.players[B].movedAt>0);
+ assert.equal(ella.m.seen.filter(d=>d.type==='hammer').length,1);
+ await new Promise(resolve=>setTimeout(resolve,HAMMER_RECOVERY+60));
+ send(blair,{action:'hammer'});
+ const returnHit=await ella.m.wait(d=>d.type==='hammer'&&d.actor===B);
+ assert.equal(returnHit.target,E);
+ const after=await read();
+ assert.equal(after.revision,before.revision);
+ assert.deepEqual(after.inventory,before.inventory);
+ assert.equal(after.coins,before.coins);
+ assert.deepEqual(Object.keys(after).sort(),Object.keys(before).sort());
+ for(const player of [ella,blair,visitor])player.ws.close();
+});
 
 test('real Durable Object sockets enforce read-only viewers, controller takeover, idempotency and shared persistence',async t=>{
  const mf=runtime();t.after(()=>mf.dispose());const ns=await mf.getDurableObjectNamespace('RABBIT_HOME'),stub=ns.get(ns.idFromName('integration-world'));

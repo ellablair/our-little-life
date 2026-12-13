@@ -1,4 +1,5 @@
 import { PEOPLE, migrateWorld, newWorld, publicWorld, applyCommand, movePlayer } from '../assets/rabbit-village/model.mjs';
+import { swingHammer } from '../assets/rabbit-village/hammer.mjs';
 
 const clientVersion = url => url.searchParams.get('app')==='3' ? 3 : url.searchParams.get('app')==='2' ? 2 : 1;
 const refreshMessage = '家园有新玩法啦，请刷新页面。登录和共享进度都会保留。';
@@ -6,6 +7,7 @@ const refreshMessage = '家园有新玩法啦，请刷新页面。登录和共�
 export class RabbitHome {
   constructor(ctx, env) {
     this.ctx = ctx; this.env = env;
+    this.hammerSwings = new Map();
     ctx.blockConcurrencyWhile(async () => {
       const saved=await ctx.storage.get('world');this.world=saved?migrateWorld(saved):newWorld();
       if(saved&&saved.version!==this.world.version)await ctx.storage.put({'before-homestead-v2':saved,previous:saved,world:this.world});
@@ -82,6 +84,11 @@ export class RabbitHome {
         return;
       }
       if (!identity.controller) throw new Error('另一个窗口正在操作。可以选择接管。');
+      if (command.action === 'hammer') {
+        const event = swingHammer(this.world, identity.actor, this.presence(), Date.now(), this.hammerSwings);
+        if (event) this.broadcast(event);
+        return;
+      }
       if (command.action==='cast' && (identity.appVersion||1)<3) throw new Error(refreshMessage);
       if (command.action === 'move') {
         if (Date.now() - identity.lastMessage < 70) return;
