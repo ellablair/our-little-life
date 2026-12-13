@@ -1,21 +1,22 @@
 import { VILLAGE_APP } from './connection-version.mjs';
-import { FLOWER_CROPS, FLOWER_BEDS, FLOWER_BED_SIZE, villageSpace } from './village-spaces.mjs?v=flower-beds-1';
+import { FLOWER_CROPS, FLOWER_BEDS, FLOWER_BED_SIZE, FLOWER_BENCH, villageSpace } from './village-spaces.mjs?v=flower-beds-1';
 import { HouseTour, TOUR_ACTOR } from './house-tour.mjs?v=east-road-20261213';
 import { createFishBook } from './fish-book.mjs?v=east-road-20261213';
-import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, SEED_BED, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, villageCollision, distance, footprint, placementProblem, sameFurniturePose, pushContact } from './model.mjs?v=east-road-20261213';
+import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, SEED_BED, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, villageCollision, distance, footprint, placementProblem, sameFurniturePose, pushContact } from './model.mjs?v=bouquets-1';
 import { WorldRenderer } from './render-forest-v6.mjs?v=east-road-20261213';
 import { clearMovement, slideMovement } from './collision.mjs';
 import { walkingPath } from './pathfinding.mjs';
-import { nearbyTarget, worldTargets, promptIcon } from './proximity.mjs?v=east-road-20261213';
-import { createChat } from './chat-ui.mjs?v=east-road-20261213';
+import { nearbyTarget, worldTargets, promptIcon } from './proximity.mjs?v=bouquets-1';
+import { bouquetInbox, createBouquetWorkshop } from './bouquet-ui.mjs?v=bouquets-1';
+import { createChat } from './chat-ui.mjs?v=bouquets-1';
 import { placeControl } from './control-position.mjs';
 import { icon } from './ui-icons.mjs?v=3d-arrange-20261213';
 import { fishingAim, onShore } from './fishing-qte.mjs?v=fishbook-20261212';
 import { readSession, rememberSession, clearSession } from './session.mjs?v=east-road-20261213';
 import { MEMES, MEME_CATEGORIES } from './memes.mjs';
-import { primaryInteraction, destination, missingCost, actionFeedback, interactionRange } from './gameplay.mjs?v=east-road-20261213';
+import { primaryInteraction, destination, missingCost, actionFeedback, interactionRange } from './gameplay.mjs?v=bouquets-1';
 import {WORKBENCH,PROJECTS,RECIPES,cropDuration,farmRank,upgrade,itemName,affordable,projectQuote} from './homestead.mjs?v=east-road-20261213';
-import {growthPanel,workbenchPanel,shopPanel,bagPanel,constructionPanel,growText,uiState} from './homestead-ui.mjs?v=east-road-20261213';
+import {growthPanel,workbenchPanel,shopPanel,bagPanel,constructionPanel,growText,uiState} from './homestead-ui.mjs?v=bouquets-1';
 import { atKitchen, KITCHEN_BAY, kitchenStation } from './cottage-layout.mjs';
 import { kitchenPanel } from './kitchen-ui.mjs?v=east-road-20261213';
 import { shiftPanel } from './kitchen-shift-ui.mjs?v=east-road-20261213';
@@ -33,6 +34,14 @@ const homeState=uiState();
 let homeSection='placed';
 let world,userId=null,controller=false,connected=false,restoring=false,socket,credential,previewAdapter,online=[],clockOffset=0,reconnectTimer,retry=0,tab='nearby',selected=null,walkPath=[],placement=null,view3d=null,modeLoading=false,lastSend=0,lastPanel=0,panelSignature='',pending=new Map(),keys=Object.create(null),lastFrame=0,disposed=false,contextSignature='',lastContext=0,feedbackTimer,goalAfterExit=null,fishingPhase='',sheetTarget=null,sheetReturnFocus,promptTarget=null,promptPosition='';
 const fishBook=createFishBook();
+const florist=createBouquetWorkshop(bouquetCommand);
+const announcedBouquets=new Set();
+let bouquetViewer=null;
+function bouquetCommand(kind,detail={}) {
+  const id=command(kind,detail);
+  if(id)renderPanel(true);
+  return id;
+}
 const workbenchState=uiState(),shopState=uiState(),bagState=uiState();
 const kitchenState=uiState();
 let shiftNotice='';
@@ -65,6 +74,8 @@ function showFeedback(text,error=false,quiet=false){
 }
 function clearCredential(){clearSession();credential=null;}
 function renderIdentity(){
+  florist.setActor(userId);
+  if(bouquetViewer!==userId){bouquetViewer=userId;announcedBouquets.clear();}
   page.dataset.guest=String(!userId);
   $('village-bag').hidden=!userId;
   $('village-bag').disabled=!world;$('village-help-tool').disabled=!world;
@@ -85,7 +96,7 @@ function accept(data){
     if(message)$('village-hammer-status').textContent=message;
     return;
   }
-  if(data.type==='ack'){const input=pending.get(data.id);pending.delete(data.id);chat.ack(input);if(input?.id===placement?.pending)placement=null;if(['plant','build','enter','exit'].includes(input?.action)&&!sheet.hidden)closeSheet();
+  if(data.type==='ack'){const input=pending.get(data.id);pending.delete(data.id);chat.ack(input);florist.finish(input);if(input?.id===placement?.pending)placement=null;if(['plant','build','enter','exit'].includes(input?.action)&&!sheet.hidden)closeSheet();
     if(tab==='kitchen'&&input?.action==='craft'&&RECIPES[input.recipe]?.kitchen){
       kitchenState.notice=RECIPES[input.recipe].name+'做好了，已放进共享背包。';
     }
@@ -93,7 +104,7 @@ function accept(data){
       shiftNotice=input.action==='shift-use'&&input.kind==='serve'?'订单完成，便当已放进共享背包。':'';
       return;
     }
-    showFeedback(actionFeedback(input),false,input?.action==='cast');renderIdentity();tell(preview?'已保存在本机预览中，线上存档未改动。':'已经保存到我们的共享家园。');return;}
+    if(tab!=='bouquet-workshop'||sheet.hidden||input?.action!=='send-bouquet')showFeedback(actionFeedback(input),false,input?.action==='cast');renderIdentity();tell(preview?'已保存在本机预览中，线上存档未改动。':'已经保存到我们的共享家园。');return;}
   if(data.type==='error'){
     if(data.code==='movement'&&data.player&&me()){
       Object.assign(me(),data.player);
@@ -105,6 +116,7 @@ function accept(data){
     if(tab==='kitchen'&&pending.get(data.id)?.action==='craft')kitchenState.notice=message;
     if(tab==='shift'&&pending.get(data.id)?.action.startsWith('shift-'))shiftNotice=message;
     if(placement?.pending===data.id)placement.pending=null;
+    florist.finish(pending.get(data.id),message);
     chat.reject(pending.get(data.id),message);pending.delete(data.id);renderIdentity();if(data.code==='expired'){placement=null;clearCredential();pending.clear();userId=null;controller=false;socket?.close();}if(data.player&&me()){Object.assign(me(),data.player);walkPath=[];}tell(message,true);renderPanel(true);return;}
   if(data.type==='world'){
     if(data.world?.version!==2){tell('这份存档需要更新后的游戏版本。请刷新页面。',true);return;}
@@ -125,6 +137,13 @@ function accept(data){
     if(old&&next&&old.zone!==next.zone){selected=null;walkPath=[];placement=null;sentPosition=null;}
     const finished=world?.progress?.project&&!data.world.progress?.project&&(world.house.level<data.world.house.level||Object.keys(data.world.progress?.upgrades||{}).some(id=>upgrade(data.world,id)>upgrade(world,id))),rankBefore=world?farmRank(world):0,projectName=world?.progress?.project?PROJECTS[world.progress.project.id]?.name:'';
     world=data.world;
+    if(userId&&world.bouquetInbox){
+      const arriving=world.bouquetInbox.filter(gift=>gift.openedAt==null&&!announcedBouquets.has(gift.id));
+      for(const gift of arriving)announcedBouquets.add(gift.id);
+      if(arriving.length)showFeedback(arriving.length===1
+        ?'收到 '+PEOPLE[arriving[0].actor]+' 送的花束。打开「消息」查看。'
+        :'收到 '+arriving.length+' 束花。打开「消息」查看。');
+    }
     if(placement?.id&&!placement.pending){
       const saved=world.house.furniture.find(item=>item.id===placement.id);
       if(!sameFurniturePose(saved,placement.expected)){
@@ -237,8 +256,13 @@ function closeSheet(restore=true){
   if(tab==='kitchen'||tab==='shift')kitchenState.notice='';
   if(restore){if(sheetReturnFocus?.isConnected&&!sheetReturnFocus.disabled&&sheetReturnFocus.getClientRects().length)sheetReturnFocus.focus({preventScroll:true});else focusGame();}
 }
+$('village-bouquet-inbox').addEventListener('click',()=>{
+  if(!userId||!world?.bouquetInbox)return;
+  openSheet('bouquet-inbox',null);
+  if(!sheet.hidden)sheetReturnFocus=$('village-chat-toggle');
+});
 $('village-sheet-close').addEventListener('click',()=>closeSheet());$('village-sheet-backdrop').addEventListener('click',()=>closeSheet());
-sheet.addEventListener('keydown',event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();closeSheet();}if(event.key==='Tab'){const controls=[...sheet.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),a[href]')].filter(e=>e.tabIndex>=0&&e.getClientRects().length);const first=controls[0],last=controls.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}});
+sheet.addEventListener('keydown',event=>{event.stopPropagation();if(event.key==='Escape'&&!event.isComposing){event.preventDefault();closeSheet();}if(event.key==='Tab'){const controls=[...sheet.querySelectorAll('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled),a[href]')].filter(e=>e.tabIndex>=0&&e.getClientRects().length);const first=controls[0],last=controls.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}});
 for(const [id,text,kind] of [['village-bag','背包','bag'],['village-home-tool','布置小屋','chair'],['village-help-tool','家园小手册','help'],['village-fullscreen','全屏','full'],['village-view','3D 第一视角','house']])labelButton($(id),text,kind);
 labelButton(hammerButton,'挥木锤','hammer');
 hammerButton.title='挥木锤（F）';
@@ -281,6 +305,19 @@ function renderPanel(force=false){
   if(!view3d)$('village-controls').textContent=tour.active?(tour.player.zone==='inside'?'只读参观 · WASD / 方向键或摇杆移动视角 · 可切换 3D':'只读参观 · WASD / 方向键或摇杆移动视角'):!canPlay()?'拖动地图观看 · Ella 和 Blair 登录后可以一起玩':placement?'点击地板摆放 · R 旋转 · Esc 取消':'WASD / 方向键移动 · 走近图标，按 E 互动 · Enter 聊天';
   $('village-controls').hidden=Boolean(currentTarget())||Boolean(placement)||arranging3D()||!sheet.hidden||Boolean(canPlay()&&((world.messages?.length||0)+(world.memes?.length||0)));
   if(sheet.hidden)return;
+  if(!userId&&['bouquet-workshop','bouquet-inbox'].includes(tab)){
+    closeSheet(false);panel.replaceChildren();return;
+  }
+  if(tab==='bouquet-workshop'){
+    sheet.dataset.layout='standard';
+    $('village-sheet-title').textContent='花艺工作台';
+    if(florist.element.parentElement!==panel)panel.replaceChildren(florist.element);
+    const partner=Object.keys(PEOPLE).find(id=>id!==userId);
+    const ready=canPlay()&&player?.zone==='flower-house'&&reach(FLOWER_BENCH,interactionRange('flower-bench'));
+    const busy=[...pending.values()].some(input=>input.action==='make-bouquet'||input.action==='send-bouquet');
+    florist.render(world,PEOPLE[partner],ready,busy);
+    return;
+  }
   const fishView=tab==='fishbook'||tab==='aquarium';
   sheet.dataset.layout=fishView?'fish':tab==='shift'?'shift':['bag','workbench','shop','kitchen'].includes(tab)||tab==='home'&&player?.zone==='inside'?'collection':'standard';
   const plot=target?.kind==='plot'?world.plots[target.plot]:null,remaining=plot?.wateredAt?Math.max(0,Math.ceil((plot.wateredAt+cropDuration(plot)-now())/1000)):null;
@@ -293,7 +330,11 @@ function renderPanel(force=false){
   const travel=(label,intent)=>button(label,()=>{closeSheet(false);chooseGoal(intent);},!canPlay());
   const homesteadOptions={world,canPlay:canPlay(),reach:(target,radius)=>player?.zone==='outside'&&reach(target,radius),send:command,travel:intent=>{closeSheet(false);chooseGoal(intent);}};
   const changeView=view=>{tab=view;renderPanel(true);};
-  if(fishView){
+  if(tab==='bouquet-inbox'){
+    const waiting=new Set([...pending.values()].filter(input=>input.action==='receive-bouquet').map(input=>input.gift));
+    append(node('h2','花束信箱'),bouquetInbox(world.bouquetInbox||[],PEOPLE,
+      gift=>bouquetCommand('receive-bouquet',{gift}),waiting,canPlay()));
+  }else if(fishView){
     if(!world.fishBook)append(node('h2','鱼类图鉴'),node('p','Ella 和 Blair 登录后可以查看双人图鉴。'));
     else append(fishBook.panel({...homesteadOptions,tank:tab==='aquarium',inside:player?.zone==='inside',reduced:renderer.reduced,
       busy:[...pending.values()].some(c=>['stock-fish','retrieve-fish'].includes(c.action)),refresh:()=>renderPanel(true),change:changeView}));
@@ -312,6 +353,7 @@ function renderPanel(force=false){
     append(node('h2','家园小手册'),growthPanel(world),node('p','菜园旁的工具台可以合建、制作和查看作物图鉴；种子铺会不断收到新订单。小萝卜半分钟长成，草莓可以连采三轮。堆肥让一轮作物长得更快、多收一份；走近屋里的炉灶就能做便当，也可以和搭档一起接单出餐。食用料理可获得收获加成，每次收菜多得 1 份，剩余次数由两个人共享，收菜时消耗，不按时间减少。'),node('p','轻点地图走过去，或用方向键 / WASD 移动。靠近木头、石头，或需要浇水、可以收获的菜地时，会显示「E」。按 E 或轻点「E」即可执行对应操作。木头和石头采集后提示会收起，材料补充完成后会再次出现。走近湖岸和小屋，会出现对应的互动图标。'),node('p','湖边抛竿后，等红白鱼漂进入亮框，按 E 或点「收竿」。鱼漂会往返一次，每竿只能按一次。背包里的鱼类图鉴会分别记录两个人的渔获。每种鱼都有稀有款，进小屋后可以放入水族箱，每种展示一条。食用星鳞玉米浓汤可提高接下来 6 次成功钓获的稀有款概率，两人共享次数，空竿不消耗。'),node('p','播种后浇一次水，离开也会继续长大。鱼和蔬菜可以在种子铺换兔兔币。背包随时可以打开。小屋里轻点家具就能调整位置和朝向，用箭头微调、旋转后确认摆放，切到 3D 后点「调整家具」也能直接拖动家具，左右拖动家具旁的圆柄即可旋转；点「调整视角」可拖动查看四周。'),node('p','按 E 互动、B 打开背包、Enter 开始聊天。输入消息时，小兔会停下；Escape 回到游戏。'),node('p','相碰时按住方向键可以推对方。在 2D 画面里走近对方，按 F 或点「挥木锤」。被锤成兔饼后，小兔会自己弹回原样。'),node('p','只有 Ella 和 Blair 可以操作家园、发送消息。文字消息只对你们两人可见，最近 40 条会保留。进度保存在共享家园，重新打开会自动恢复登录。'));
     if(world.house.level&&world.villageSpaces){
       append(node('p','花艺小屋在原来的小屋空地 1，四季果园在菜地南侧。进花艺小屋后，走近花圃选花种，按 E 浇水和采摘。花种用完后可以去种子铺补充。'));
+      if(world.bouquetInbox)append(node('p','扎好花束后，可以在花艺工作台写一句留言送给对方。收到的花束会留在「消息」里的花束信箱。'));
       if(canPlay())append(actions(travel('去花艺小屋','flower-house'),travel('去四季果园','orchard')));
       else if(!userId)append(actions(
         button('参观花艺小屋',()=>{closeSheet(false);startTour('flower-house');}),

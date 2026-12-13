@@ -128,8 +128,11 @@ export function leaveBench(world, actor) {
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const requireThat = (value, message) => { if (!value) throw new Error(message); };
 export function publicWorld(world, actor = null) {
-  const { recent, messages, fishBook, kitchenShift, ...visible } = world;
-  if (Object.hasOwn(PEOPLE, actor)) Object.assign(visible, {messages:messages || [], fishBook, kitchenShift});
+  const { recent, messages, fishBook, kitchenShift, bouquetGifts, ...visible } = world;
+  if (Object.hasOwn(PEOPLE, actor)) {
+    const bouquetInbox = (bouquetGifts || []).filter(gift => gift.recipient === actor);
+    Object.assign(visible, { messages: messages || [], fishBook, kitchenShift, bouquetInbox });
+  }
   return structuredClone({ ...visible, villageSpaces: true });
 }
 export function movePlayer(world, actor, command, now) {
@@ -206,6 +209,13 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
   requireThat(command && typeof command.id === 'string' && /^[a-zA-Z0-9_-]{8,80}$/.test(command.id), '操作编号无效。');
   const previous = current.recent.find(entry => entry.id === command.id && entry.actor === actor);
   if (previous) { requireThat(previous.input === JSON.stringify(command), '这个操作编号已经用过了。'); return current; }
+  if (command.action === 'send-bouquet') {
+    const sent = current.bouquetGifts?.find(gift => gift.actor === actor && gift.id === command.id);
+    if (sent) {
+      requireThat(sent.text === messageText(command.text), '这个操作编号已经用过了。');
+      return current;
+    }
+  }
   const world = migrateWorld(current), p = world.players[actor];
   const near = (target, radius = 2.6) => requireThat(p.zone === 'outside' && distance(p, target) <= radius, '先走近一点，再试试。');
   const add = (key, n) => { world.inventory[key] = (world.inventory[key] || 0) + n; };
@@ -296,6 +306,23 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
       requireThat(Object.entries(BOUQUET_COST).every(([item, count]) => world.inventory[item] >= count), '需要郁金香和小雏菊各一朵。');
       pay(BOUQUET_COST);
       add('flower:bouquet', 1);
+      break;
+    }
+    case 'send-bouquet': {
+      requireThat(p.zone === 'flower-house' && distance(p, FLOWER_BENCH) <= SPACE_ACTIVITY_RANGE, '走近花艺工作台再送花吧。');
+      const text = messageText(command.text);
+      requireThat(world.inventory['flower:bouquet'] > 0, '先扎一束花，再写上留言送出。');
+      const recipient = Object.keys(PEOPLE).find(id => id !== actor);
+      add('flower:bouquet', -1);
+      world.bouquetGifts ??= [];
+      world.bouquetGifts.push({ id: command.id, actor, recipient, text, createdAt: now, openedAt: null });
+      break;
+    }
+    case 'receive-bouquet': {
+      const gift = world.bouquetGifts?.find(gift => gift.recipient === actor && gift.id === command.gift);
+      requireThat(gift, '信箱里找不到这束花。');
+      if (gift.openedAt != null) return current;
+      gift.openedAt = now;
       break;
     }
     case 'place': {
