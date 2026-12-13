@@ -1,5 +1,5 @@
 // Detailed cottage pass. Earlier art modules, approved rabbits, controls and save data stay intact.
-import { InteriorView as PreviousInterior } from './interior-forest-v4.mjs?v=arrange-20261213';
+import { InteriorView as PreviousInterior } from './interior-forest-v4.mjs?v=3d-arrange-20261213';
 import * as THREE from './vendor/three.module.js';
 import { FURNITURE, footprint, roomSize } from './model.mjs?v=arrange-20261213';
 import { COTTAGE as C } from './scene-depth.mjs';
@@ -141,7 +141,7 @@ export class InteriorView extends PreviousInterior {
     else if(item.item==='bed'||item.item==='sofa')upholsteredFurniture(this,parent,item);
     else if(item.item==='shelf')bookcase(this,parent,item);
     else super.furnishing(parent,item);
-    const g=parent.children.at(-1),{w,h:d}=FURNITURE[item.item];g.name='furniture:'+item.item;
+    const g=parent.children.at(-1),{w,h:d}=FURNITURE[item.item];g.name='furniture:'+item.item;g.userData.furnitureId=item.id;
     if(item.item==='table'){
       for(const z of [-d/2+.17,d/2-.17])this.rounded(g,0,.62,z,w-.34,.14,.055,C.oak,'wood',.015);
       for(const x of [-w/2+.17,w/2-.17])this.rounded(g,x,.62,0,.055,.14,d-.3,C.oak,'wood',.015);
@@ -215,6 +215,7 @@ export class InteriorView extends PreviousInterior {
     batchFurniture(tank,this.roomResources);
   }
   rebuild(world){
+    this.arrangement?.clearPreview();
     super.rebuild(world);
     const {w,h}=roomSize(world);
     // The existing exit interaction is a timber door, rather than an opening onto a blank sky.
@@ -263,8 +264,10 @@ export class InteriorView extends PreviousInterior {
         mesh.material.aoMap=ao;
       }
     });
+    this.arrangement?.sync();
   }
   dispose(){
+    this.arrangement?.dispose();
     this.artDisposed=true;
     for(const light of this.scene.children)light.shadow?.dispose();
     super.dispose();
@@ -279,6 +282,7 @@ export class InteriorView extends PreviousInterior {
     const together=Object.entries(world.players).some(([id,p])=>id!==actor&&p.zone==='inside');
     if(this.sunShadow&&(together||this.partnerInside))this.sunShadow.needsUpdate=true;
     this.partnerInside=together;
+    this.arrangement?.sync();
     super.draw(world,actor,time);
   }
 }

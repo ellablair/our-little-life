@@ -1,6 +1,6 @@
 // Separate forest spirit models; the earlier rabbit models are retained.
 import { WalkMotion } from './walk-motion.mjs';
-import { bindInteriorLook } from './interior-look.mjs?v=daylight-20261212';
+import { bindInteriorLook } from './interior-look.mjs?v=3d-arrange-20261213';
 import * as THREE from './vendor/three.module.js';
 import { FURNITURE, roomSize, footprint, PEOPLE } from './model.mjs';
 import { gamePalette } from './render-forest-v3.mjs';
