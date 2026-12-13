@@ -1,0 +1,8 @@
+/* Keep the public entrance readable alongside the compact phone toolbar. */
+.village-view-controls #village-tour { width: auto; }
+.village-view-controls #village-tour > span { display: inline; }
+
+@media (max-width: 540px) {
+  .village-page[data-guest=true] .village-hud { grid-template-columns: minmax(110px, 1fr) auto; }
+  .village-page[data-guest=true] .village-view-controls { max-width: 144px; }
+}

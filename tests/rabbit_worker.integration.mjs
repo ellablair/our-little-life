@@ -241,3 +241,29 @@ test('private chat reaches both members, is redacted from public sockets and per
  for(const c of [e,b,viewer,second])c.ws.close();await mf.unsafeEvictDurableObject('rabbit-test','RabbitHome',{name:'private-chat-world',webSockets:'hibernate'});
  const reopened=await join(stub,B);assert.deepEqual((await reopened.m.wait(d=>d.type==='world')).world.messages.map(m=>m.text),['一起去湖边 🐟','我在这里等你。']);reopened.ws.close();
 });
+
+
+test('a public house visitor can read furnishings but cannot move players, edit furniture or use facilities',async t=>{
+ const mf=runtime({fixture:true});t.after(()=>mf.dispose());
+ const ns=await mf.getDurableObjectNamespace('RABBIT_HOME'),name='read-only-house-tour',stub=ns.get(ns.idFromName(name));
+ const world=newWorld();world.house={level:1,site:0,furniture:[{id:'tour-chair',item:'chair',x:2,y:2,rotation:0}]};
+ await stub.fetch('https://home/__fixture_seed',{method:'POST',body:JSON.stringify(world)});
+ await mf.unsafeEvictDurableObject('rabbit-test','RabbitHome',{name,webSockets:'hibernate'});
+ const viewer=await join(stub);
+ const snapshot=(await viewer.m.wait(d=>d.type==='world')).world;
+ assert.deepEqual(snapshot.house,world.house);
+ const operations=[{action:'enter'},{action:'exit'},{action:'move',x:4,y:4,heading:0},
+  {action:'place',item:'chair',x:4,y:4,rotation:0},{action:'rearrange',furniture:'tour-chair',x:4,y:4,rotation:0},
+  {action:'pack',furniture:'tour-chair'},{action:'craft',recipe:'starsoup'},
+  {action:'shift-start'},{action:'stock-fish',fish:'carp'},{action:'retrieve-fish',fish:'carp'},
+  {action:'eat',item:'meal:starsoup'},{action:'push',x:1,y:0}];
+ for(const [i,op]of operations.entries()){
+  const id='readonly-tour-'+i;viewer.ws.send(JSON.stringify({...op,id}));
+  const reply=await viewer.m.wait(d=>d.id===id&&d.type==='error');
+  assert.match(reply.message,/登录/);
+ }
+ const after=(await(await stub.fetch('https://home/world?app=4')).json()).world;
+ assert.deepEqual(after,snapshot);
+ assert.equal(after.messages,undefined);assert.equal(after.fishBook,undefined);
+ viewer.ws.close();
+});

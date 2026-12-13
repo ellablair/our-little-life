@@ -530,7 +530,7 @@ export class WorldRenderer {
     const landing=fishing.casts.find(c=>c.id===actor)?.target;
     this.floatRect=landing&&{x:tx+(landing.x-1.55)*scale,y:ty+(landing.y-1)*scale,width:3.1*scale,height:1.45*scale};
     const zone=inside?'inside':'outside';
-    const players=Object.entries(world.players).filter(([,player])=>player.zone===zone),poses=new Map();
+    const players=Object.entries(world.players).filter(([,player])=>player.zone===zone&&!player.spectator),poses=new Map();
     const swings=this.hammerMotion.frame(time,zone);
     this.playerRects=players.map(([,player])=>({x:tx+(player.x-.6)*scale,y:ty+(player.y-1.5)*scale,width:1.2*scale,height:2.15*scale}));
     for(const [id,player] of players){
