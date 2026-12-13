@@ -1,5 +1,5 @@
 import { MESSAGE_LIMIT, messageText } from './messages.mjs';
-import { control, costs, el, resourceIcon } from './pocket-ui.mjs?v=east-road-20261213';
+import { control, costs, el, resourceIcon } from './pocket-ui.mjs?v=glasshouse-1';
 import { BOUQUET_COST } from './village-spaces.mjs?v=flower-beds-1';
 
 const bouquet = 'flower:bouquet';
@@ -7,11 +7,13 @@ const dateFormat = new Intl.DateTimeFormat('zh-CN', {
   month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
 });
 
-export function createBouquetWorkshop(send) {
+export function createBouquetWorkshop(send, openSeedShop) {
   const element = el('div', null, 'pocket-content bouquet-workshop');
   const count = el('p', null, 'bouquet-count');
   const materials = el('div');
   const craft = control('扎一束花', () => send('make-bouquet'));
+  const seeds = control('购买花种', openSeedShop, { key: 'flower-shop:open', icon: 'seeds' });
+  seeds.hidden = true;
   const form = el('form', null, 'bouquet-letter');
   const label = el('label');
   const note = el('textarea');
@@ -36,7 +38,9 @@ export function createBouquetWorkshop(send) {
   const titleText = el('div');
   titleText.append(el('h3', '四季花束'), count);
   title.append(resourceIcon(bouquet), titleText);
-  element.append(title, materials, craft, form);
+  const actions = el('div', null, 'pocket-actions');
+  actions.append(craft, seeds);
+  element.append(title, materials, actions, form);
 
   function report(text) {
     status.textContent = text;
@@ -79,7 +83,7 @@ export function createBouquetWorkshop(send) {
     render(world, recipientName, enabled, busy) {
       const total = world.inventory[bouquet] || 0;
       const quantities = Object.keys(BOUQUET_COST).map(item => world.inventory[item] || 0).join(',');
-      const next = JSON.stringify([recipientName, total, quantities, enabled, busy]);
+      const next = JSON.stringify([recipientName, total, quantities, enabled, busy, world.flowerSeedShop]);
       if (next === rendered) return;
       rendered = next;
       if (materialCounts !== quantities) {
@@ -87,6 +91,8 @@ export function createBouquetWorkshop(send) {
         materials.replaceChildren(costs(world, BOUQUET_COST));
       }
       count.textContent = '共享背包里有 ' + total + ' 束';
+      seeds.hidden = !world.flowerSeedShop;
+      seeds.disabled = !enabled || busy;
       craft.disabled = !enabled || busy || !Object.entries(BOUQUET_COST).every(([item, amount]) => world.inventory[item] >= amount);
       label.textContent = '给 ' + recipientName + ' 的留言';
       submit.textContent = '送花束给 ' + recipientName;
