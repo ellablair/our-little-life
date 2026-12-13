@@ -4,11 +4,12 @@ import { drawFish } from './fish-art.mjs';
 import { GatherEffects } from './gather-effects.mjs?v=homestead-20261212';
 import { FishingMotion } from './fishing-motion.mjs?v=fishbook-20261212';
 import { CROPS, FISH, PEOPLE, SITES, NODES, SHOP, BENCH, FURNITURE, roomSize, footprint } from './model.mjs?v=fishbook-20261212';
-import {WORKBENCH,PROJECTS,upgrade,cropDuration,projectProgress} from './homestead.mjs?v=fishbook-20261212';
+import {WORKBENCH,PROJECTS,upgrade,projectProgress} from './homestead.mjs?v=fishbook-20261212';
 import {FarmEffects} from './farm-effects.mjs';
 import { COTTAGE, KITCHEN_BAY, furnitureBounds, compareDepth, occluders, playerBounds } from './scene-depth.mjs?v=projects-20261212';
 import { FURNITURE_CELLS } from './cottage-v4/cells.mjs';
 import { aquariumSurface } from './aquarium.mjs?v=swim-20261213';
+import { CROP_COLUMNS, CROP_CELL, CROP_BASELINE, cropStage } from './crops-v1/frames.mjs';
 export function gamePalette() {
   const style = getComputedStyle(document.documentElement), colors = {};
   for (const key of ['grass','grass-deep','grass-light','path','soil','soil-dark','water','water-light','water-deep','wood','wood-dark','leaf','leaf-light','flower','petal','roof','wall','blue','stone','shadow','orange','tomato','night','aurora','sky','curtain','window-frame','wood-light','clay','sunlight','clear','glasses','ella-white']) colors[key] = style.getPropertyValue('--rv-' + key).trim();
@@ -22,6 +23,7 @@ export class WorldRenderer {
     this.fishingMotion = new FishingMotion(); this.bench = image('./forest-v1/bench-v1.webp');
     this.workbenchArt = image('./forest-v1/workbench-v1.webp');
     this.projectArt = {};
+    this.cropArt = image('./crops-v1/plants.webp');
     this.walkMotion = new WalkMotion(); this.gatherEffects = new GatherEffects(); this.resources = image('./forest-v1/resources-v1.png'); this.canvas = canvas; this.g = canvas.getContext('2d'); this.p = gamePalette(); this.sprite = image('./forest-v1/spirits.png'); this.ellaSprite = image('./forest-v2/ella-white.png'); this.ellaRows = [[34,396],[408,765],[770,1130],[1149,1518]]; this.heads = {'362587048':image('../ella-bunny-bow.webp'),'125933835':image('../blair-bunny-glasses-v2.webp')}; this.scenery = null; this.terrain = image('./forest-v1/terrain.jpg'); this.cottage = image('./forest-v1/cottage.png'); this.garden = image('./forest-v1/garden.png'); this.camera = { x: 16, y: 11 }; this.transform = { scale: 30, x: 0, y: 0 }; this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
   size() {
@@ -231,11 +233,30 @@ export class WorldRenderer {
     }
   }
 
-  newCrop(plot,size){
+  crop(plot,serverTime){
+    const stage=cropStage(plot,serverTime),column=CROP_COLUMNS.indexOf(plot.crop),g=this.g;
+    if(column>=0&&this.cropArt.complete&&this.cropArt.naturalWidth){
+      const size=1.16;
+      g.drawImage(this.cropArt,column*CROP_CELL,stage*CROP_CELL,CROP_CELL,CROP_CELL,
+        plot.x-size/2,plot.y+.08-CROP_BASELINE/CROP_CELL*size,size,size);
+    }else if(stage===2&&['carrot','lettuce','tomato'].includes(plot.crop)&&this.garden.complete&&this.garden.naturalWidth){
+      const w=this.garden.naturalWidth/2,h=this.garden.naturalHeight/2;
+      g.drawImage(this.garden,plot.crop==='lettuce'?w:0,plot.crop==='tomato'?h:0,w,h,plot.x-.53,plot.y-.83,1.06,1.06);
+    }else this.newCrop(plot,stage===0?.5:1,stage===2);
+    if(stage===2){
+      // A check-mark harvest marker remains readable beside the fruit.
+      const x=plot.x+.35,y=plot.y-.7;
+      this.ellipse(x,y,.12,.12,'#f7e5a6');
+      g.strokeStyle='#45613d';g.lineWidth=.032;g.lineCap='round';
+      g.beginPath();g.moveTo(x-.055,y);g.lineTo(x-.012,y+.043);g.lineTo(x+.06,y-.047);g.stroke();
+    }
+  }
+  newCrop(plot,size,ripe=true){
     const g=this.g,p=this.p,x=plot.x,y=plot.y,kind=plot.crop;
     g.save();g.translate(x,y);g.scale(size,size);g.lineWidth=.025;g.strokeStyle=p['wood-dark'];
     const leaf=(x,y,rx,ry,angle=0)=>{g.save();g.translate(x,y);g.rotate(angle);this.ellipse(0,0,rx,ry,p.leaf);g.beginPath();g.moveTo(0,-ry*.8);g.lineTo(0,ry*.7);g.strokeStyle=p['leaf-light'];g.stroke();g.restore();};
     if(size<.63){leaf(-.09,-.12,.08,.18,-.7);leaf(.09,-.12,.08,.18,.7);g.restore();return;}
+    if(!ripe){for(const side of [-1,0,1])leaf(side*.15,-.28,.12,.22,-side*.6);g.restore();return;}
     if(kind==='corn'){
       g.strokeStyle=p['leaf-light'];g.lineWidth=.045;g.beginPath();g.moveTo(0,.1);g.lineTo(0,-.9);g.stroke();
       for(const side of [-1,1]){leaf(side*.16,-.4,.08,.3,-side*.8);this.ellipse(side*.1,-.58,.08,.22,p.butter);for(let i=0;i<5;i++)this.rect(side*.1-.05,-.74+i*.07,.1,.012,0,p.orange);}
@@ -247,7 +268,10 @@ export class WorldRenderer {
       for(const[dx,dy]of [[-.16,-.06],[.12,-.14],[.02,-.32]]){this.ellipse(dx,dy,.11,.14,'#c96b6a');for(let i=0;i<4;i++)this.ellipse(dx+Math.sin(i*2)*.05,dy+Math.cos(i*2)*.07,.012,.018,p.butter);}
     }else{
       for(const side of [-1,1])leaf(side*.12,-.42,.1,.22,-side*.55);
-      if(kind==='radish'){this.ellipse(0,-.14,.18,.22,p.paper);this.ellipse(0,-.29,.17,.09,p.flower);g.strokeStyle=p.paper;g.beginPath();g.moveTo(0,.03);g.lineTo(-.03,.17);g.stroke();}
+      if(kind==='lettuce'){for(const side of [-1,0,1])leaf(side*.15,-.18,.19,.22,side*.5);}
+      else if(kind==='carrot'){g.fillStyle=p.orange;g.beginPath();g.moveTo(-.14,-.28);g.quadraticCurveTo(0,-.4,.14,-.28);g.lineTo(0,.12);g.closePath();g.fill();}
+      else if(kind==='tomato'){for(const[dx,dy]of [[-.16,-.08],[.14,-.15],[0,-.35]])this.ellipse(dx,dy,.13,.13,p.tomato);}
+      else if(kind==='radish'){this.ellipse(0,-.14,.18,.22,p.paper);this.ellipse(0,-.29,.17,.09,p.flower);g.strokeStyle=p.paper;g.beginPath();g.moveTo(0,.03);g.lineTo(-.03,.17);g.stroke();}
       else for(const[dx,dy]of [[-.18,-.04],[.14,-.13],[.04,-.28]]){this.ellipse(dx,dy,.16,.12,'#bea16a');this.ellipse(dx+.04,dy-.02,.016,.013,p['soil-dark']);}
     }g.restore();
   }
@@ -407,11 +431,7 @@ export class WorldRenderer {
         for(const dy of [-.19,0,.19]){
           g.beginPath();g.moveTo(x-.29,y+dy+.024);g.quadraticCurveTo(x,y+dy-.043,x+.29,y+dy);g.stroke();
         }
-        if(plot.crop)scene.push({key:'crop:'+i,depth:plot.y+.12,bounds:{x:plot.x-.45,y:plot.y-.8,width:.9,height:1},draw:()=>{const grown=plot.wateredAt?Math.min(1,(serverTime-plot.wateredAt)/cropDuration(plot)):.15,s=.45+grown*.55;
-          if(grown>=.3&&['carrot','lettuce','tomato'].includes(plot.crop)&&this.garden.complete&&this.garden.naturalWidth){const sw=this.garden.naturalWidth/2,sh=this.garden.naturalHeight/2,col=plot.crop==='lettuce'?1:0,row=plot.crop==='tomato'?1:0;g.drawImage(this.garden,col*sw,row*sh,sw,sh,plot.x-.53*s,plot.y-.83*s,1.06*s,1.06*s);}
-          else this.newCrop(plot,s);
-          if(grown>=1)this.ellipse(plot.x+.32,plot.y-.55,.065,.065,p.butter);
-        }});
+        if(plot.crop)scene.push({key:'crop:'+i,depth:plot.y+.12,bounds:{x:plot.x-.52,y:plot.y-.97,width:1.04,height:1.16},draw:()=>this.crop(plot,serverTime)});
       }
       scene.push({key:'workbench',depth:WORKBENCH.y+.3,bounds:{x:WORKBENCH.x-1.3,y:WORKBENCH.y-1.66,width:upgrade(world,'tools')?3.24:2.6,height:2},cutaway:true,draw:()=>this.workbench(world)});
       if(upgrade(world,'greenhouse'))scene.push({key:'greenhouse',depth:12.2,bounds:{x:9.75,y:8.92,width:3.3,height:3.3},cutaway:true,draw:()=>this.greenhouse()});

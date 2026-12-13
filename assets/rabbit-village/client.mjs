@@ -1,6 +1,6 @@
 import { createFishBook } from './fish-book.mjs?v=swim-20261213';
 import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, blocked, distance } from './model.mjs?v=fishbook-20261212';
-import { WorldRenderer } from './render-forest-v6.mjs?v=swim-20261213';
+import { WorldRenderer } from './render-forest-v6.mjs?v=crops-20261213';
 import { nearbyTarget, worldTargets, promptIcon } from './proximity.mjs?v=kitchen-cook-20261212';
 import { createChat } from './chat-ui.mjs?v=chat-20261211';
 import { placeControl } from './control-position.mjs';

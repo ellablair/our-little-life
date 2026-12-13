@@ -1,0 +1,31 @@
+{
+  "source": "editor-auth/crops-v1/source.png",
+  "source_sha256": "e4bc3f08ba0aecc2a292e1307b79af664eb2eda8bc5905493c17eddd4e90bf83",
+  "tool": "OpenAI built-in imagegen",
+  "processing": "Reviewed source bounds, aspect-preserving resize, shared root baseline, WebP atlas.",
+  "crops": [
+    "carrot",
+    "lettuce",
+    "tomato",
+    "radish",
+    "potato",
+    "corn",
+    "strawberry",
+    "pumpkin"
+  ],
+  "stages": [
+    "seedling",
+    "growing",
+    "ripe"
+  ],
+  "cell": 224,
+  "baseline": 202,
+  "columns": 8,
+  "rows": 3,
+  "width": 1792,
+  "height": 672,
+  "file": "plants.webp",
+  "bytes": 290612,
+  "sha256": "039075302fc0cf85b4b30a7d6c3c8d0e7d654d42a1d33dcf2d2e4594bbecdae7",
+  "technical_checks_passed": true
+}
