@@ -272,18 +272,3 @@
  .bouquet-workshop-heading .pocket-art,.bouquet-card>.pocket-art{width:48px;height:48px}
  .bouquet-card{gap:8px;padding:10px}
 }
-
-/* Outdoor camera and field journal */
-.woodland{position:absolute;right:14px;top:76px;z-index:4;display:flex;gap:4px;padding:4px;border:1px solid #fff5d8aa;border-radius:22px;background:#294c40df;box-shadow:0 4px 16px #192e2330}
-.woodland [hidden],.woodland[hidden]{display:none!important}
-.woodland button{background:transparent;border:0;color:#fff7dc;font:600 12px/1.5 system-ui;padding:7px 10px;border-radius:18px;cursor:pointer;min-height:34px}
-.woodland>button:first-child,.woodland button:hover{background:#ffe4a3;color:#59412d}
-.woodland section{position:absolute;top:calc(100% + 6px);right:0;box-sizing:border-box;width:min(306px,85vw);max-height:min(48dvh,370px);overflow:auto;background:#fff9e9;color:#415c48;padding:16px;border-radius:16px;box-shadow:0 8px 24px #23301d36}
-.woodland section p{font:12px/1.6 system-ui;margin:6px 0}
-.woodland section button{display:block;width:100%;text-align:left;color:#4c5942;border-radius:8px;border-bottom:1px dashed #c6c9aa;min-height:39px}
-@media(max-width:720px){.woodland{right:8px;top:116px;gap:0}.woodland button{padding:6px 8px}.woodland section{max-height:36dvh}}
-.woodland section button.catch{background:#365845;color:#ffe499;text-align:center}
-.firefly{position:absolute;z-index:3;transform:translate(-50%,-50%);width:48px;height:48px;padding:0;border:none;border-radius:50%;cursor:pointer;background:radial-gradient(circle,#fffdea 12%,#ffe262 19%,#ffe77077 38%,transparent 70%);box-shadow:0 0 26px #fcf29180;touch-action:manipulation}
-.firefly:before,.firefly:after{content:"";position:absolute;width:12px;height:8px;top:10px;left:10px;border-radius:80% 30%;background:#fffde0;transform:rotate(40deg)}
-.firefly:after{left:26px;transform:scaleX(-1) rotate(40deg)}
-.firefly[hidden]{display:none}
