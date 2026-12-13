@@ -1,9 +1,10 @@
 // Isolated design-review world. Never imported by a production build.
 import { createPreview as seedPreview } from './preview.mjs';
-import { applyCommand, movePlayer, newWorld, publicWorld, migrateWorld } from './model.mjs';
+import { applyCommand, movePlayer, newWorld, publicWorld, migrateWorld, roomSize } from './model.mjs';
 export function createPreview(receive){
   if(!['127.0.0.1','localhost'].includes(location.hostname))throw new Error('Local preview only');
   const query=new URLSearchParams(location.search),actor=query.get('user')==='visitor'?null:query.get('user')==='blair'?'125933835':'362587048';
+  const projectReview=query.get('review')==='village-projects';
   const farmReview=query.get('review')==='homestead',craftReview=query.get('review')==='cottage-craft',cottageReview=craftReview||query.get('review')==='cottage-depth',chatReview=query.get('review')==='chat-bubbles',lakesideReview=cottageReview||chatReview||query.get('review')==='lake-details',inGameReview=lakesideReview||query.get('review')==='in-game',gameReview=farmReview||inGameReview||query.get('review')==='game-design',scenario=['new','garden','fishing','inside','lake','gathering','inside-overlap','outside-overlap','window','furniture','lounge','workbench','orders','construction','aquarium'].includes(query.get('scenario'))?query.get('scenario'):'garden';
   const KEY=farmReview?'ours-village-homestead-review-v1-'+scenario:cottageReview?'ours-village-cottage-review-'+(craftReview?'v5c':'v4')+'-'+scenario:chatReview?'ours-village-chat-review-v1-'+scenario:lakesideReview?'ours-village-lake-details-v1-'+scenario+'-'+(query.get('motion')==='reduce'?'reduce':'normal'):inGameReview?'ours-village-in-game-v1-'+scenario:gameReview?'ours-village-game-design-v1-'+scenario:'ours-refinement-village-v1';
   let seeded;
@@ -67,15 +68,25 @@ export function createPreview(receive){
     }
     seeded.inventory['rare:trout']=1;
   }
+  if(projectReview){
+    Object.assign(seeded.progress.upgrades,{greenhouse:1,irrigation:1,tools:2,kitchen:1});
+    seeded.progress.xp=180;
+    const actorId=actor||'362587048';
+    const {w}=roomSize(seeded);
+    Object.assign(seeded.players[actorId],scenario==='inside'
+      ?{zone:'inside',x:w-2.94,y:2.56,heading:Math.PI/2+.18}
+      :{zone:'outside',x:10.1,y:15.55,heading:0});
+  }
+  const storageKey=projectReview?'ours-village-project-art-v1-'+scenario:KEY;
   let storageAvailable=true;
-  const read=()=>{try{const saved=JSON.parse(localStorage.getItem(KEY));return saved&&[1,2].includes(saved.version)?migrateWorld(saved):null;}catch{return null;}};
+  const read=()=>{try{const saved=JSON.parse(localStorage.getItem(storageKey));return saved&&[1,2].includes(saved.version)?migrateWorld(saved):null;}catch{return null;}};
   let world=read()||seeded;
   if(!gameReview&&query.get('view'))for(const id of Object.keys(world.players))Object.assign(world.players[id],seeded.players[id]);
-  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(world));}catch{storageAvailable=false;receive({type:'error',message:'本机存储不可用。预览可以继续，关闭页面后不会保留。'});}};
+  const save=()=>{try{localStorage.setItem(storageKey,JSON.stringify(world));}catch{storageAvailable=false;receive({type:'error',message:'本机存储不可用。预览可以继续，关闭页面后不会保留。'});}};
   const snapshot=()=>receive({type:'world',world:publicWorld(world,actor),online:Object.keys(world.players),serverTime:Date.now()});
   let queue=Promise.resolve();
-  const update=fn=>{queue=queue.then(()=>navigator.locks?navigator.locks.request(KEY,fn):fn()).catch(error=>receive({type:'error',message:error.message}));return queue;};
-  addEventListener('storage',event=>{if(event.key===KEY){world=read()||world;snapshot();}});
+  const update=fn=>{queue=queue.then(()=>navigator.locks?navigator.locks.request(storageKey,fn):fn()).catch(error=>receive({type:'error',message:error.message}));return queue;};
+  addEventListener('storage',event=>{if(event.key===storageKey){world=read()||world;snapshot();}});
   return {
     start(){save();receive({type:'identity',user_id:actor,controller:Boolean(actor)});snapshot();if(!storageAvailable)receive({type:'error',message:'本机存储不可用。此预览的进度不会保留。'});},
     send(input){return update(()=>{if(!actor)return;try{world=applyCommand(read()||world,actor,input);save();receive({type:'ack',id:input.id});snapshot();}catch(error){receive({type:'error',id:input.id,message:error.message,player:world.players[actor]});}});},

@@ -6,7 +6,7 @@ import { FishingMotion } from './fishing-motion.mjs?v=fishbook-20261212';
 import { CROPS, FISH, PEOPLE, SITES, NODES, SHOP, BENCH, FURNITURE, roomSize, footprint } from './model.mjs?v=fishbook-20261212';
 import {WORKBENCH,PROJECTS,upgrade,cropDuration,projectProgress} from './homestead.mjs?v=fishbook-20261212';
 import {FarmEffects} from './farm-effects.mjs';
-import { COTTAGE, furnitureBounds, compareDepth, occluders, playerBounds } from './scene-depth.mjs';
+import { COTTAGE, KITCHEN_BAY, furnitureBounds, compareDepth, occluders, playerBounds } from './scene-depth.mjs?v=projects-20261212';
 import { FURNITURE_CELLS } from './cottage-v4/cells.mjs';
 import { aquariumSurface } from './aquarium.mjs';
 export function gamePalette() {
@@ -21,6 +21,7 @@ export class WorldRenderer {
     this.farmEffects=new FarmEffects();this.furnitureArt=null;this.windowView=null;this.outlineMask=null;this.outlineCanvas=null;
     this.fishingMotion = new FishingMotion(); this.bench = image('./forest-v1/bench-v1.webp');
     this.workbenchArt = image('./forest-v1/workbench-v1.webp');
+    this.projectArt = {};
     this.walkMotion = new WalkMotion(); this.gatherEffects = new GatherEffects(); this.resources = image('./forest-v1/resources-v1.png'); this.canvas = canvas; this.g = canvas.getContext('2d'); this.p = gamePalette(); this.sprite = image('./forest-v1/spirits.png'); this.ellaSprite = image('./forest-v2/ella-white.png'); this.ellaRows = [[34,396],[408,765],[770,1130],[1149,1518]]; this.heads = {'362587048':image('../ella-bunny-bow.webp'),'125933835':image('../blair-bunny-glasses-v2.webp')}; this.scenery = null; this.terrain = image('./forest-v1/terrain.jpg'); this.cottage = image('./forest-v1/cottage.png'); this.garden = image('./forest-v1/garden.png'); this.camera = { x: 16, y: 11 }; this.transform = { scale: 30, x: 0, y: 0 }; this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
   size() {
@@ -103,7 +104,7 @@ export class WorldRenderer {
     for(let i=0;i<2;i++){this.rect(s.x+.65+i*2.9,s.y+1.55,.8,.9,.1,p.blue,p.wood);g.beginPath();g.moveTo(s.x+1.05+i*2.9,s.y+1.6);g.lineTo(s.x+1.05+i*2.9,s.y+2.4);g.strokeStyle=p.wall;g.stroke();}
     this.rect(s.x+2.05,s.y+2.5,.9,1.5,.35,p.wood,p['wood-dark']);this.ellipse(s.x+2.7,s.y+3.3,.06,.06,p.butter);this.label(world.house.level>1?'长大一点的家':'我们的小屋',s.x+2.5,s.y+.75,.32,p.paper);
   }
-  room2D(room,fish,time) {
+  room2D(room,fish,time,kitchen) {
     const g=this.g,c=COTTAGE,w=room.w,h=room.h;
     this.furnitureArt ||= image('./cottage-v4/furniture-atlas.webp');
     this.windowView ||= image('./forest-v1/lakeside.jpg');
@@ -140,11 +141,28 @@ export class WorldRenderer {
     this.aquarium.update(fish,time,this.reduced);
     this.rect(w/2-1.59,-1.25,3.18,1.18,.08,'#4c351a59');
     g.drawImage(this.aquarium.canvas,w/2-1.58,-1.29,3.16,1.17);
-    this.rect(-.16,0,.18,h+.16,.04,c.oak);this.rect(w-.02,0,.18,h+.16,.04,c.oak);
+    this.rect(-.16,0,.18,h+.16,.04,c.oak);
+    if(kitchen){
+      this.rect(w-.02,0,.18,KITCHEN_BAY.start,.04,c.oak);
+      this.rect(w-.02,KITCHEN_BAY.end,.18,h+.16-KITCHEN_BAY.end,.04,c.oak);
+    }else this.rect(w-.02,0,.18,h+.16,.04,c.oak);
     this.rect(0,h,w/2-.82,.12,.025,c.darkOak);this.rect(w/2+.82,h,w/2-.82,.12,.025,c.darkOak);
     this.rect(w/2-.8,h-.1,1.6,.23,.035,c.oak);
     this.rect(w/2-.7,h-.73,1.4,.52,.08,c.cream);
     for(let i=0;i<5;i++)this.rect(w/2-.55+i*.26,h-.67,.025,.4,0,c.sage);
+    if(kitchen)this.kitchen(w);
+  }
+  kitchen(x){
+    const {start,end,width}=KITCHEN_BAY,c=COTTAGE,depth=end-start,center=x+width/2;
+    this.rect(x-.06,start,width+.18,depth,.11,c.darkOak);
+    this.rect(x-.12,start+.12,width+.11,depth-.24,.045,c.floor);
+    this.rect(x+.17,start+.15,width-.31,depth-.69,.08,'#b9a580');
+    if(!this.projectSprite('kitchen',center,end-.56,1.83)){
+      this.rect(center-.81,end-1.39,1.62,.83,.06,c.oak,c.darkOak);
+      this.rect(center-.81,end-1.49,1.62,.16,.035,c.cream,c.darkOak);
+      this.rect(center-.71,end-1.39,.66,.73,.05,c.sage,c.darkOak);
+    }
+    this.mapPlaque('小厨房',center,end-.25,1.23);
   }
   contour(player,id,pose,front,time) {
     if(!front.length)return;
@@ -236,6 +254,14 @@ export class WorldRenderer {
   workbench(world){
     const {x,y}=WORKBENCH,p=this.p,g=this.g,art=this.workbenchArt;
     this.ellipse(x,y+.2,1.12,.23,p.shadow);
+    if(upgrade(world,'tools')){
+      this.ellipse(x+1.43,y+.25,.39,.12,p.shadow);
+      if(!this.projectSprite('tool-rack',x+1.44,y+.25,.92)){
+        this.rect(x+1.1,y-.59,.49,.83,.04,p['wood-dark']);
+        this.rect(x+1.29,y-.79,.08,.8,.03,p['wood-light']);
+        this.rect(x+1.13,y-.83,.39,.14,.035,p.stone,p['wood-dark']);
+      }
+    }
     if(art.complete&&art.naturalWidth){
       const width=2.26,height=width*art.naturalHeight/art.naturalWidth;
       g.drawImage(art,x-width/2,y+.31-height,width,height);
@@ -245,15 +271,6 @@ export class WorldRenderer {
       this.rect(x-.77,y-1.24,1.54,.7,.08,p['wood-dark']);
       this.rect(x-.48,y-.64,.96,.27,.05,p.paper);
     }
-    if(upgrade(world,'tools')){
-      this.rect(x+.96,y-.53,.27,.73,.04,p['wood-dark']);
-      this.rect(x+1.04,y-.78,.09,.66,.03,p['wood-light']);
-      this.rect(x+.92,y-.82,.33,.12,.03,p.stone,p['wood-dark']);
-    }
-    if(upgrade(world,'kitchen')){
-      this.rect(x-1.29,y-.16,.36,.41,.09,p.stone,p['wood-dark']);
-      this.ellipse(x-1.11,y-.16,.24,.088,p.wood);
-    }
     const project=world.progress?.project;
     if(project){
       this.rect(x-.65,y+.36,1.3,.13,.06,p.paper);
@@ -261,6 +278,17 @@ export class WorldRenderer {
     }
     this.rect(x-.6,y+.55,1.2,.43,.1,p.paper,p.wood);
     this.label('工具台',x,y+.85,.28,p['wood-dark']);
+  }
+  projectSprite(name,x,y,width){
+    const art=this.projectArt[name] ||= image('./forest-v1/'+name+'-v1.webp');
+    if(!art.complete||!art.naturalWidth)return false;
+    const height=width*art.naturalHeight/art.naturalWidth;
+    this.g.drawImage(art,x-width/2,y-height,width,height);
+    return true;
+  }
+  mapPlaque(text,x,y,width){
+    this.rect(x-width/2,y-.33,width,.44,.10,this.p.paper,this.p.wood);
+    this.label(text,x,y-.015,.27,this.p['wood-dark']);
   }
   destinationMark(point){
     const g=this.g,p=this.p,scale=this.transform.scale;
@@ -295,11 +323,22 @@ export class WorldRenderer {
   }
   greenhouse(){
     const p=this.p,g=this.g,x=11.4,y=11.8;
-    this.ellipse(x,y,.95,.2,p.shadow);this.rect(x-1.25,y-1.65,2.5,1.7,.08,p['water-light'],p.wood);
+    this.ellipse(x,y+.21,1.52,.27,p.shadow);
+    this.mapPlaque('玻璃暖房',x,y+.75,1.63);
+    if(this.projectSprite('greenhouse',x,y+.24,3.28))return;
+    this.rect(x-1.25,y-1.65,2.5,1.7,.08,p['water-light'],p.wood);
     g.save();g.globalAlpha=.48;this.rect(x-1.14,y-1.55,2.28,1.48,.03,p.paper);g.restore();
     g.strokeStyle=p.wood;g.lineWidth=.055;for(const dx of [-1.2,-.6,0,.6,1.2]){g.beginPath();g.moveTo(x+dx,y);g.lineTo(x+dx,y-1.65);g.lineTo(x,y-2.4);g.stroke();}
     g.beginPath();g.moveTo(x-1.25,y-1.65);g.lineTo(x,y-2.4);g.lineTo(x+1.25,y-1.65);g.moveTo(x-1.25,y-.85);g.lineTo(x+1.25,y-.85);g.stroke();
-    this.rect(x-.3,y-.65,.6,.72,.03,p['water-light'],p.wood);this.label('玻璃暖房',x,y+.55,.29,p['wood-dark']);
+    this.rect(x-.3,y-.65,.6,.72,.03,p['water-light'],p.wood);
+  }
+  sprinkler(x,y){
+    const p=this.p;
+    this.ellipse(x,y+.12,.43,.12,p.shadow);
+    if(this.projectSprite('sprinkler',x,y+.14,1.04))return;
+    this.rect(x-.34,y-.12,.68,.24,.09,p.stone,p['wood-dark']);
+    this.rect(x-.055,y-.55,.11,.48,.04,p.wood,p['wood-dark']);
+    this.rect(x-.27,y-.58,.54,.13,.05,p['wood-light'],p['wood-dark']);
   }
   foundation(project){
     const site=SITES[project.site],x=site.x,y=site.y,p=this.p,progress=projectProgress(project),g=this.g;
@@ -320,13 +359,17 @@ export class WorldRenderer {
   draw(world,actor,selected,time=0,destination,serverTime=Date.now()) {
     const {w,h}=this.size(),g=this.g,p=this.p,me=world.players[actor];g.clearRect(0,0,w,h);
     if(me?.zone==='lakeside'){this.scenic(world,w,h,time);return;}
-    const inside=me?.zone==='inside', room=roomSize(world), centerY=(room.h-1.8)/2,smallRoom=inside&&w<700,scale=inside?(smallRoom?Math.max(30,Math.min(w/9.5,h/10.5)):Math.min(w/(room.w+1.8),h/(room.h+3))):(w>=700?Math.max(w/32,h/22):Math.max(40,Math.min(w/20,h/14)));
-    if(inside)this.camera={x:room.w/2,y:centerY};else if(me)this.camera={x:me.x,y:me.y};
-    const cx=inside?(smallRoom&&w/scale<room.w?Math.max(w/(2*scale),Math.min(room.w-w/(2*scale),me.x)):room.w/2):w/scale>=32?16:Math.max(w/(2*scale),Math.min(32-w/(2*scale),this.camera.x)),cy=inside?(smallRoom&&h/scale<room.h+2?Math.max(h/(2*scale)-1.8,Math.min(room.h+.2-h/(2*scale),me.y)):centerY):h/scale>=22?11:Math.max(h/(2*scale),Math.min(22-h/(2*scale),this.camera.y));
+    const inside=me?.zone==='inside', room=roomSize(world), centerY=(room.h-1.8)/2;
+    const kitchen=inside&&upgrade(world,'kitchen')>0, roomWidth=room.w+(kitchen?KITCHEN_BAY.width:0);
+    const smallRoom=inside&&w<700,scale=inside?(smallRoom?Math.max(30,Math.min(w/9.5,h/10.5)):Math.min(w/(roomWidth+1.8),h/(room.h+3))):(w>=700?Math.max(w/32,h/22):Math.max(40,Math.min(w/20,h/14)));
+    if(inside)this.camera={x:roomWidth/2,y:centerY};else if(me)this.camera={x:me.x,y:me.y};
+    // Approaching the right wall in a narrow view also brings the alcove into frame.
+    const roomFocusX=smallRoom&&kitchen?me.x+Math.max(0,me.x-room.w+4)*.8:me?.x;
+    const cx=inside?(smallRoom&&w/scale<roomWidth?Math.max(w/(2*scale),Math.min(roomWidth-w/(2*scale),roomFocusX)):roomWidth/2):w/scale>=32?16:Math.max(w/(2*scale),Math.min(32-w/(2*scale),this.camera.x)),cy=inside?(smallRoom&&h/scale<room.h+2?Math.max(h/(2*scale)-1.8,Math.min(room.h+.2-h/(2*scale),me.y)):centerY):h/scale>=22?11:Math.max(h/(2*scale),Math.min(22-h/(2*scale),this.camera.y));
     const tx=w/2-cx*scale,ty=h/2-cy*scale;this.transform={scale,x:tx,y:ty};g.save();g.translate(tx,ty);g.scale(scale,scale);
     const scene=[];
     if(inside){
-      this.room2D(room,world.aquarium,time);
+      this.room2D(room,world.aquarium,time,kitchen);
       for(const item of world.house.furniture.filter(f=>f.item==='rug'))this.furniture(item);
       for(const item of world.house.furniture.filter(f=>f.item!=='rug')){
         const f=footprint(item),cell=FURNITURE_CELLS[item.item][item.rotation===1?1:0];
@@ -370,9 +413,9 @@ export class WorldRenderer {
           if(grown>=1)this.ellipse(plot.x+.32,plot.y-.55,.065,.065,p.butter);
         }});
       }
-      scene.push({key:'workbench',depth:WORKBENCH.y+.3,bounds:{x:WORKBENCH.x-1.3,y:WORKBENCH.y-1.66,width:2.6,height:2},cutaway:true,draw:()=>this.workbench(world)});
-      if(upgrade(world,'greenhouse'))scene.push({key:'greenhouse',depth:12.2,bounds:{x:10,y:8.9,width:3,height:3.3},cutaway:true,draw:()=>this.greenhouse()});
-      if(upgrade(world,'irrigation'))for(const [x,y]of [[4.1,11.6],[9,13.6]])scene.push({key:'sprinkler:'+x,depth:y+.1,draw:()=>{this.ellipse(x,y,.24,.09,p.shadow);this.rect(x-.06,y-.48,.12,.5,.04,p.blue,p['wood-dark']);this.rect(x-.25,y-.55,.5,.12,.04,p.stone,p['wood-dark']);}});
+      scene.push({key:'workbench',depth:WORKBENCH.y+.3,bounds:{x:WORKBENCH.x-1.3,y:WORKBENCH.y-1.66,width:upgrade(world,'tools')?3.24:2.6,height:2},cutaway:true,draw:()=>this.workbench(world)});
+      if(upgrade(world,'greenhouse'))scene.push({key:'greenhouse',depth:12.2,bounds:{x:9.75,y:8.92,width:3.3,height:3.3},cutaway:true,draw:()=>this.greenhouse()});
+      if(upgrade(world,'irrigation'))for(const [x,y]of [[4.1,11.6],[9,13.6]])scene.push({key:'sprinkler:'+x,depth:y+.14,draw:()=>this.sprinkler(x,y)});
       const project=world.progress?.project;if(project?.id==='house')scene.push({key:'foundation',depth:SITES[project.site].y+4.2,draw:()=>this.foundation(project)});
       for(const node of NODES)scene.push({key:'resource:'+node.id,depth:node.y+.2,bounds:{x:node.x-.8,y:node.y-1.25,width:1.6,height:1.6},draw:()=>this.resource(node,(world.nodes[node.id]||0)>serverTime)});
       scene.push({key:'shop',depth:SHOP.y+.65,bounds:{x:SHOP.x-1.3,y:SHOP.y-1.9,width:2.6,height:2.6},cutaway:true,draw:()=>{
