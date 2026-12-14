@@ -153,9 +153,52 @@ function gardenGeometry(w,h){
   const bottom=7.25, foot=.552, top=(2.72-bottom*foot)/(1-foot);
   return {x:0,y:top,w,h:bottom-top};
 }
+
+// High-DPI painted flagstone layer. Cache once, never generate stones per frame.
+// The hand-traced boundary follows the original cabinet feet and foreground leaves.
+let stoneGarden=null;
+function paintedStoneGarden(){
+  if(stoneGarden)return stoneGarden;
+  const a=canvas(3072,2048),g=a.getContext('2d');
+  g.scale(2,2);g.imageSmoothingQuality='high';g.drawImage(gardenArt,0,0,1536,1024);
+  const mask=[[0,656],[37,649],[76,636],[107,619],[139,599],[170,585],[201,586],[219,584],[247,587],[278,587],[310,576],[430,554],[463,551],[500,554],[543,551],[584,547],[616,563],[983,563],[1020,562],[1060,548],[1090,548],[1115,553],[1190,563],[1350,573],[1392,592],[1430,617],[1480,644],[1536,661],[1536,748],[1490,755],[1452,777],[1423,809],[1388,823],[1370,848],[1330,856],[1308,886],[1277,906],[1240,928],[1221,966],[1192,1000],[1164,1024],[503,1024],[477,991],[439,970],[399,959],[356,958],[322,937],[289,938],[257,908],[235,880],[207,854],[180,826],[150,817],[116,802],[85,770],[48,735],[0,723]];
+  g.save();poly(g,mask);g.clip();
+  g.fillStyle=gradient(g,0,545,0,1024,[[0,'#58633a'],[.4,'#637347'],[1,'#374c35']]);g.fillRect(0,540,1536,490);
+  const rows=[535,561,593,630,676,731,797,875,968,1080];
+  const points=[];
+  for(let j=0;j<rows.length;j++){
+    const width=95+j*16, line=[];
+    for(let i=-12;i<=12;i++)line.push([768+(i+(j%2?.48:0))*width+(seed(j*91+i+303)-.5)*width*.28,rows[j]+(seed(j*83+i+502)-.5)*(12+j*1.5)]);
+    points.push(line);
+  }
+  const shades=['#697456','#7e8260','#81866a','#626e54','#8c8967','#737e62','#909171','#67785d'];
+  for(let j=0;j<rows.length-1;j++)for(let i=0;i<24;i++){
+    const n=j*41+i+600, q=[points[j][i],points[j][i+1],points[j+1][i+1],points[j+1][i]];
+    const cx=q.reduce((s,p)=>s+p[0],0)/4,cy=q.reduce((s,p)=>s+p[1],0)/4;
+    if(cx<-200||cx>1736)continue;
+    const inset=q.map(([x,y])=>[x+(cx-x)*.045,y+(cy-y)*.09]);
+    const p=[];
+    for(let k=0;k<4;k++){const A=inset[k],B=inset[(k+1)%4];p.push([A[0]+(B[0]-A[0])*.08,A[1]+(B[1]-A[1])*.08],[A[0]+(B[0]-A[0])*.55+(seed(n+k)-.5)*7,A[1]+(B[1]-A[1])*.55+(seed(n+k+81)-.5)*5],[A[0]+(B[0]-A[0])*.94,A[1]+(B[1]-A[1])*.94]);}
+    poly(g,p);g.fillStyle='#344632';g.fill();
+    g.save();g.translate(0,-2);poly(g,p);g.fillStyle=gradient(g,cx,cy-35,cx,cy+45,[[0,'#9b9c78'],[.32,shades[Math.floor(seed(n+20)*shades.length)]],[1,'#58664f']]);g.fill();g.strokeStyle='rgba(46,62,40,.7)';g.lineWidth=1.3;g.stroke();g.clip();
+    for(let k=0;k<95;k++){const x=cx+(seed(n*113+k)-.5)*250,y=cy+(seed(n*127+k)-.5)*125;g.fillStyle=k%3?'rgba(218,216,164,.09)':'rgba(31,54,39,.13)';g.fillRect(x,y,1+seed(k+n)*5,.7+seed(k+n+8)*2);}
+    for(let k=0;k<3;k++){const x=cx+(seed(n+k+900)-.5)*100,y=cy+(seed(n+k+400)-.5)*40;g.strokeStyle='rgba(54,65,47,.22)';g.lineWidth=.8;g.beginPath();g.moveTo(x,y);g.lineTo(x+9,y-3);g.lineTo(x+17,y+1);g.stroke();}
+    g.restore();
+    // Tiny moss clumps along irregular joints, not a repeated tile image.
+    for(let k=0;k<10;k++){const t=seed(n*31+k),A=q[0],B=q[1],x=A[0]+(B[0]-A[0])*t,y=A[1]+(B[1]-A[1])*t;ellipse(g,x,y,2+seed(n+k+17)*5,1+seed(n+k+33)*2.8,k%3?'#697e3e':'#88964c');}
+  }
+  // Reuse the original painting's lighting as a soft, coherent color grade.
+  g.fillStyle=radial(g,770,645,720,[[0,'rgba(239,220,135,.25)'],[.48,'rgba(180,176,95,.06)'],[1,'rgba(12,44,35,.40)']]);g.fillRect(0,535,1536,490);
+  for(const [x,y,rx,ry] of [[105,810,65,15],[1110,763,71,17],[720,973,76,19]]){
+    ellipse(g,x,y,rx,ry,'rgba(73,128,119,.31)','rgba(172,203,172,.38)',1.1);
+    shape(g,p=>{p.moveTo(x-rx*.75,y);p.quadraticCurveTo(x,y-ry*.8,x+rx*.65,y-ry*.2);},null,'rgba(204,229,194,.40)',1.2);
+  }
+  g.restore();stoneGarden=a;return a;
+}
+
 function drawGardenPainting(g,w,h){
   const b=gardenGeometry(w,h);
-  g.drawImage(gardenArt,b.x,b.y,b.w,b.h);
+  g.drawImage(paintedStoneGarden(),b.x,b.y,b.w,b.h);
 }
 function gardenBenchOutline(g,x,y){
   g.save();g.translate(x-5.25,y-2.75);
@@ -181,7 +224,7 @@ export function drawFlowerRoom(g,w,h){
       g.save();
       g.translate(sx<0?0:sx>0?2*w:0,sy<0?2*b.y:sy>0?2*(b.y+b.h):0);
       g.scale(sx?-1:1,sy?-1:1);
-      g.drawImage(gardenArt,0,b.y,w,b.h);g.restore();
+      g.drawImage(paintedStoneGarden(),0,b.y,w,b.h);g.restore();
     }
     const shade=g.createRadialGradient(w/2,3,3,w/2,3,11);
     shade.addColorStop(0,'rgba(10,36,25,0)');shade.addColorStop(1,'rgba(10,36,25,.85)');
