@@ -8,6 +8,10 @@ function load(path){
 }
 const roomArt=load('./spaces-v1/flower-house.webp');
 const gardenArt=load('./spaces-v1/forest-garden-hd.png');
+const rainforestArt=load('./spaces-v1/rainforest-garden-v3.svg');
+// One continuous, high-resolution vector panorama: 40.5 by 14.5 world units.
+const rainforestBounds={x:-15,y:-3.5,w:40.5,h:14.5};
+function drawRainforest(g){const b=rainforestBounds;g.drawImage(rainforestArt,b.x,b.y,b.w,b.h);}
 const forest=load('./forest-v1/lakeside.jpg');
 const ground=load('./forest-v1/terrain.jpg');
 const wood=load('./cottage-v5/boards.webp');
@@ -159,6 +163,10 @@ function drawGardenPainting(g,w,h){
 }
 function gardenBenchOutline(g,x,y){
   g.save();g.translate(x-5.25,y-2.75);
+  if(ready(rainforestArt)){
+    // Trace the new wooden workbench, excluding the foliage and stone floor.
+    poly(g,[[4.07,1.80],[6.43,1.80],[6.43,1.93],[6.35,1.93],[6.35,2.71],[6.23,2.71],[6.23,2.60],[4.27,2.60],[4.27,2.71],[4.15,2.71],[4.15,1.93],[4.07,1.93]]);g.clip();drawRainforest(g);g.restore();return;
+  }
   const b=gardenGeometry(10.5,7);
   const points=[[.392,.400],[.646,.400],[.653,.430],[.640,.438],[.640,.552],[.628,.552],[.626,.532],[.414,.532],[.414,.552],[.401,.552],[.401,.433],[.390,.430]];
   poly(g,points.map(([u,v])=>[b.x+u*b.w,b.y+v*b.h]));g.clip();
@@ -166,7 +174,10 @@ function gardenBenchOutline(g,x,y){
 }
 export function drawFlowerRoom(g,w,h){
   g.save();g.fillStyle='#10352d';g.fillRect(-30,-30,70,70);
-  if(ready(gardenArt)){
+  if(ready(rainforestArt)){
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    drawRainforest(g);
+  }else if(ready(gardenArt)){
     // The scene is a single new painted composition, not old windows
     // composited over furniture. Extend the forest past the playable deck.
     // Fill the whole viewport with an edge-extended version of the same
@@ -201,7 +212,7 @@ export function flowerArt(g,mode,x=0,y=0){
     if(complete()){exterior ||= makeExterior();g.drawImage(exterior,x-1.64,y-2.47,3.28,2.77);}
     else {ellipse(g,x,y-.9,1.45,1.12,'#4c8b63','#265542',.05);}
   }else if(mode==='bench'){
-    if(ready(gardenArt)){gardenBenchOutline(g,x,y);return;}
+    if(ready(rainforestArt)||ready(gardenArt)){gardenBenchOutline(g,x,y);return;}
     g.save();g.translate(x-5.25,y-2.75);g.scale(10.5/1440,7/960);
     g.save();benchClip(g);g.clip();
     if(ready(roomArt))g.drawImage(roomArt,0,0,1440,960);

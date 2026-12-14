@@ -17,7 +17,7 @@ import { drawActionArms, posePoint, hammerPatches } from './action-arms.mjs?v=ha
 import { CROP_COLUMNS, CROP_CELL, CROP_BASELINE, cropStage } from './crops-v1/frames.mjs?v=east-road-20261213';
 import { SPACE_IDS, FLOWER_BENCH, FLOWER_BEDS, FLOWER_BED_SIZE, villageSpace, spaceEntrance, spacePickingTime } from './village-spaces.mjs?v=flower-beds-1';
 import { SPACE_ITEM_REGIONS } from './spaces-v1/items.mjs?v=glasshouse-1';
-import { flowerArt, drawFlowerRoom } from './flower-terrarium.mjs?v=forest-garden-hd-20261213';
+import { flowerArt, drawFlowerRoom } from './flower-terrarium.mjs?v=rainforest-garden-v3';
 export function gamePalette() {
   const style = getComputedStyle(document.documentElement), colors = {};
   for (const key of ['grass','grass-deep','grass-light','path','soil','soil-dark','water','water-light','water-deep','wood','wood-dark','leaf','leaf-light','flower','petal','roof','wall','blue','stone','shadow','orange','tomato','night','aurora','sky','curtain','window-frame','wood-light','clay','sunlight','clear','glasses','ella-white']) colors[key] = style.getPropertyValue('--rv-' + key).trim();
@@ -511,8 +511,8 @@ export class WorldRenderer {
     const {width,height}=FLOWER_BED_SIZE,g=this.g;
     const left=x-width/2,top=y-height/2,watered=bed?.wateredAt!=null;
     const growth=watered?Math.max(0,Math.min(1,(time-bed.wateredAt)/cropDuration(bed))):0;
-    this.ellipse(x+.05,y+.27,width*.55,.16,'rgba(66,39,24,.24)');
-    const planter=this.spaceArt('flower-planter');
+    this.ellipse(x+.05,y+.27,width*.55,.16,'rgba(24,49,32,.34)');
+    const planter=this.projectArt.rainforestPlanter ||= image('./spaces-v1/rainforest-planter-v3.svg');
     if(planter.naturalWidth){
       g.drawImage(planter,left-.04,top+.035,width+.075,height-.025);
       if(watered){
@@ -522,7 +522,7 @@ export class WorldRenderer {
         g.closePath();g.fill();
       }
     }else{
-      this.rect(left,top,width,height,.08,'#a97651','#66462f');
+      this.rect(left,top,width,height,.08,'#93804f','#4f5839');
       this.rect(left+.075,top+.057,width-.15,height-.19,.045,watered?'#664634':'#855b42','#553b2c');
     }
     if(bed?.crop){
