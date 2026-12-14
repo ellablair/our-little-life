@@ -7,7 +7,7 @@ import { CLASSIC_CROPS, GARDEN_CROPS, BOUQUETS, SPACE_ITEMS, bouquetType, bouque
 import { HouseTour, TOUR_ACTOR } from './house-tour.mjs?v=rain-garden-1';
 import { createFishBook } from './fish-book.mjs?v=east-road-20261213';
 import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, SEED_BED, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, villageCollision, distance, footprint, placementProblem, sameFurniturePose, pushContact } from './model.mjs?v=rain-garden-1';
-import { WorldRenderer } from './render-forest-v6.mjs?v=rain-garden-1';
+import { WorldRenderer } from './render-forest-v6.mjs?v=stone-path-1';
 import { clearMovement, slideMovement } from './collision.mjs';
 import { walkingPath } from './pathfinding.mjs';
 import { nearbyTarget, worldTargets, promptIcon } from './proximity.mjs?v=rain-garden-1';
@@ -432,9 +432,9 @@ function renderPanel(force=false){
   }else if(tab==='help'){
     append(node('h2','家园小手册'),growthPanel(world),node('p','菜园旁的工具台可以合建、制作和查看作物图鉴；种子铺会不断收到新订单。小萝卜半分钟长成，草莓可以连采三轮。堆肥让一轮作物长得更快、多收一份；走近屋里的炉灶就能做便当，也可以和搭档一起接单出餐。食用料理可获得收获加成，每次收菜多得 1 份，剩余次数由两个人共享，收菜时消耗，不按时间减少。'),node('p','靠近可互动的物品或建筑时，轮廓会亮起，直接点物品即可操作。点较远的建筑会走近后打开。长按或右键点物品可查看详情。木头和石头补充期间不会高亮。'),node('p','湖边抛竿后，等红白鱼漂进入亮框，点「收竿」。鱼漂会往返一次，每竿只能按一次。背包里的鱼类图鉴会分别记录两个人的渔获。每种鱼都有稀有款，进小屋后可以放入水族箱，每种展示一条。食用星鳞玉米浓汤可提高接下来 6 次成功钓获的稀有款概率，两人共享次数，空竿不消耗。'),node('p','播种后浇一次水，离开也会继续长大。鱼和蔬菜可以在种子铺换兔兔币。背包随时可以打开。小屋里轻点家具就能调整位置和朝向，用箭头微调、旋转后确认摆放，切到 3D 后点「调整家具」也能直接拖动家具，左右拖动家具旁的圆柄即可旋转；点「调整视角」可拖动查看四周。'),node('p','点带轮廓的物品互动，B 打开背包、Enter 开始聊天。输入消息时，小兔会停下；Escape 回到游戏。'),node('p','相碰时按住方向键可以推对方。在 2D 画面里走近对方，按 F 或点「挥木锤」。被锤成兔饼后，小兔会自己弹回原样。'),node('p','只有 Ella 和 Blair 可以操作家园、发送消息。文字消息只对你们两人可见，最近 40 条会保留。进度保存在共享家园，重新打开会自动恢复登录。'));
     if(world.house.level&&world.villageSpaces){
-      append(node('p','花艺小屋在原来的小屋空地 1，四季果园在菜地南侧。进花艺小屋后，走近花圃选花种，点花圃浇水和采摘。花种可以在花艺工作台或种子铺购买。'));
+      append(node('p','院子里那间玻璃尖顶的小屋就是花艺小屋。点石子路两边的泥地播种、浇水和采花，路尽头的木桌可以扎花束。花种可以在花艺工作台或种子铺购买。四季果园在菜地南侧。'));
       append(node('p',world.localGarden
-        ? '外侧 4 块花圃由两人共享。靠近过道的 4 块可免费种玫瑰、向日葵、蓝绣球和薰衣草。内侧花圃和花篮只保存在当前浏览器，清除网站数据后会重置。'
+        ? '外侧 4 块花圃由两人共享。靠近石子路的 4 块可免费种玫瑰、向日葵、蓝绣球和薰衣草。内侧花圃和花篮只保存在当前浏览器，清除网站数据后会重置。'
         : '8 块花圃可以种 6 种花。打开工作台，点花束图案查看 5 款配方。'));
       if(world.bouquetInbox)append(node('p','扎好花束后，可以在花艺工作台写一句留言送给对方。收到的花束会留在「消息」里的花束信箱。收下后可以摆在主屋。'));
       append(actions(button('查看花房图鉴',()=>{changeView('flower-guide');sheet.scrollTop=0;})));
@@ -454,7 +454,7 @@ function renderPanel(force=false){
       const choices=local?GARDEN_CROPS:world.localGarden?CLASSIC_CROPS:FLOWER_CROPS;
       const seedCount=id=>world.inventory['seed:'+id]||0;
       append(node('p',local?'内侧花圃免费留种，进度只保存在当前浏览器。播种后再点一次花圃浇水。'
-        :world.localGarden?'这是共享花圃。想种玫瑰、向日葵、蓝绣球或薰衣草，请点过道边的花圃。'
+        :world.localGarden?'这是共享花圃。想种玫瑰、向日葵、蓝绣球或薰衣草，请点石子路边的花圃。'
         :'选一颗花种。播种后再点一次花圃浇水，开花后就能采摘。'));
       const seedGrid=node('div',null,'garden-seeds');
       for(const [id,flower] of Object.entries(choices)){

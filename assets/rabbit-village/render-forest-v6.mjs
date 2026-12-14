@@ -7,7 +7,7 @@ import { drawFish } from './fish-art.mjs';
 import { GatherEffects } from './gather-effects.mjs?v=east-road-20261213';
 import { FishingMotion } from './fishing-motion.mjs?v=arms-20261213';
 import { CROPS, FISH, SITES, NODES, SHOP, BENCH, SEED_BED, SPRINKLERS, FURNITURE, roomSize, footprint } from './model.mjs?v=rain-garden-1';
-import {WORKBENCH,upgrade,projectProgress,cropDuration} from './homestead.mjs?v=rain-garden-1';
+import {WORKBENCH,upgrade,projectProgress} from './homestead.mjs?v=rain-garden-1';
 import {FarmEffects} from './farm-effects.mjs';
 import { COTTAGE, KITCHEN_BAY, furnitureBounds, compareDepth, occluders, playerBounds } from './scene-depth.mjs?v=bouquet-display-1';
 import { furnitureView } from './furniture-views.mjs?v=rain-garden-1';
@@ -15,17 +15,9 @@ import { aquariumSurface } from './aquarium.mjs?v=turn-20261213';
 import { HammerMotion, drawHammer, drawHammerImpact, squashPose, hammerPose } from './hammer-motion.mjs?v=east-road-20261213';
 import { drawActionArms, posePoint, hammerPatches } from './action-arms.mjs?v=hammer-transition-20261213';
 import { CROP_COLUMNS, CROP_CELL, CROP_BASELINE, cropStage } from './crops-v1/frames.mjs?v=east-road-20261213';
-import { SPACE_IDS, FLOWER_CROPS, FLOWER_BEDS, FLOWER_BED_SIZE, villageSpace, spaceEntrance, spacePickingTime } from './village-spaces.mjs?v=rain-garden-1';
-import { SPACE_ITEM_REGIONS } from './spaces-v1/items.mjs?v=rain-garden-1';
-import { flowerRoomView, drawFlowerRoom, drawDeskMask } from './flower-terrarium.mjs?v=rain-garden-1';
-// Each box keeps a stable planting pattern while its flowers grow.
-// Offsets and mature height are local to the planter, never to the hit area.
-const plantingPatterns = [
-  [[-.39, .01, .73], [ .01,-.11, .84], [.39, .02, .67]],
-  [[-.39,-.06, .80], [-.01, .02, .70], [.37,-.05, .76]],
-  [[-.37,-.02, .67], [-.02, .01, .76], [.39,-.09, .83]],
-  [[-.40, .01, .70], [ .03,-.08, .83], [.38, .01, .78]],
-];
+import { SPACE_IDS, FLOWER_BEDS, villageSpace, spaceEntrance, spacePickingTime } from './village-spaces.mjs?v=rain-garden-1';
+import { flowerRoomView, drawFlowerRoom, drawDeskMask, drawExitStone } from './flower-terrarium.mjs?v=stone-path-1';
+import { flowerBedBounds, drawFlowerBed, flowerPatchArt } from './flower-patch.mjs?v=stone-path-1';
 
 export function gamePalette() {
   const style = getComputedStyle(document.documentElement), colors = {};
@@ -443,7 +435,7 @@ export class WorldRenderer {
   flowerHouse(x,y){
     const p=this.p,g=this.g;
     this.ellipse(x,y+.18,1.55,.32,p.shadow);
-    if(this.spaceSprite('rain-orb',x+.025,y+.38,3.56))return;
+    if(this.spaceSprite('village-glasshouse',x+.02,y+.41,3.54))return;
     this.rect(x-1.25,y-1.65,2.5,1.7,.08,p['water-light'],p.wood);
     g.save();g.globalAlpha=.48;this.rect(x-1.14,y-1.55,2.28,1.48,.03,p.paper);g.restore();
     g.strokeStyle=p.wood;g.lineWidth=.055;for(const dx of [-1.2,-.6,0,.6,1.2]){g.beginPath();g.moveTo(x+dx,y);g.lineTo(x+dx,y-1.65);g.lineTo(x,y-2.4);g.stroke();}
@@ -483,11 +475,7 @@ export class WorldRenderer {
     const {x,y}=spaceEntrance(world,id),p=this.p;
     const flower=id==='flower-house';
     if(flower){
-      // Mossy stepping stones join the curved threshold to either village path.
-      for(const [dx,dy,width,tone] of [[-.39,-.2,.62,'#abb37b'],[.34,-.18,.74,'#c3b983'],[-.1,.09,.83,'#ada975'],[.47,.14,.22,'#979961']]){
-        this.rect(x+dx-width/2,y+dy-.11,width,.25,.09,'#746643');
-        this.rect(x+dx-width/2,y+dy-.15,width,.24,.09,tone);
-      }
+      // The stone threshold is painted into the doorway sprite.
       this.flowerHouse(x,y-.65);
       return;
     }
@@ -509,23 +497,14 @@ export class WorldRenderer {
       else this.rect(0,0,room.w,room.h,.05,'#a0a969');
     }
 
-    if(zone==='flower-house'){
-      // The mat marks the actual return point, even before the outline lights up.
-      g.save();g.translate(room.w/2,room.h-.48);
-      this.rect(-.71,-.225,1.42,.52,.08,'#74401e69');
-      this.rect(-.70,-.25,1.4,.5,.08,'#315e53','#64472e');
-      this.rect(-.63,-.188,1.26,.376,.055,'#42786a','#e9c584');
-      g.beginPath();g.moveTo(-.19,-.065);g.lineTo(0,.065);g.lineTo(.19,-.065);
-      g.lineCap='round';g.lineJoin='round';g.lineWidth=.055;g.strokeStyle='#ffedbd';g.stroke();
-      for(const side of [-1,1])this.ellipse(side*.44,0,.045,.04,'#e9c584');
-      g.restore();
+    if(flower){
+      drawExitStone(g);
+      this.patchArt ||= flowerPatchArt(this.spaceArt('garden-earth'), this.spaceArt('garden-blooms'));
       for(const [index,plot] of FLOWER_BEDS.entries()){
-        const width = (plot.width ?? FLOWER_BED_SIZE.width) + .08;
         scene.push({key:'flower-bed:'+index,depth:plot.y+.35,
-          bounds:{x:plot.x-width/2,y:plot.y-1,width,height:1.42},
-          draw:()=>this.flowerBed(plot,world.flowerBeds?.[index],time,index)});
+          bounds:flowerBedBounds(plot),
+          draw:()=>drawFlowerBed(this.g,plot,world.flowerBeds?.[index],time,index,this.patchArt)});
       }
-
     } else for(const plant of room.plants){
       const width=2.68;
       scene.push({key:plant.id,depth:plant.y+.07,bounds:{x:plant.x-width/2,y:plant.y-width,width,height:width+.1},cutaway:true,draw:()=>{
@@ -535,52 +514,6 @@ export class WorldRenderer {
       const labelY=plant.y+.49;
 
       this.ellipse(plant.x-.46,labelY-.1,.038,.038,spacePickingTime(world,plant.id)<=time?'#738d48':'#bc8860');
-    }
-  }
-  flowerBed({x,y,width=FLOWER_BED_SIZE.width},bed,time,index){
-    const {height}=FLOWER_BED_SIZE,g=this.g;
-    const left=x-width/2,top=y-height/2,watered=bed?.wateredAt!=null;
-    const growth=watered?Math.max(0,Math.min(1,(time-bed.wateredAt)/cropDuration(bed))):0;
-    this.ellipse(x+.05,y+.27,width*.55,.16,'rgba(66,39,24,.24)');
-    const planter=this.spaceArt('flower-planter');
-    if(planter.naturalWidth){
-      g.drawImage(planter,left-.04,top+.035,width+.075,height-.025);
-      if(watered){
-        g.fillStyle='rgba(49,36,28,.37)';g.beginPath();
-        g.moveTo(left+.12,top+.11);g.lineTo(left+width-.12,top+.11);
-        g.lineTo(left+width-.04,y+.058);g.lineTo(left+.035,y+.058);
-        g.closePath();g.fill();
-      }
-    }else{
-      this.rect(left,top,width,height,.08,'#a97651','#66462f');
-      this.rect(left+.075,top+.057,width-.15,height-.19,.045,watered?'#664634':'#855b42','#553b2c');
-    }
-    if(bed?.crop){
-      const cell=SPACE_ITEM_REGIONS['flower:'+bed.crop],ready=growth===1;
-      const art=ready?this.spaceArt(cell?.sheet==='garden-flowers'?'garden-flowers':'items'):null;
-      const pattern=plantingPatterns[index % plantingPatterns.length];
-      for(const [offset,dy,height] of pattern){
-        const dx=offset*width/FLOWER_BED_SIZE.width,base=y+dy;
-        const size=height*(width < FLOWER_BED_SIZE.width ? .91 : 1);
-        if(!watered){this.ellipse(x+dx,base-.07,.056,.03,'#e0b676');continue;}
-        if(ready&&art?.naturalWidth&&cell){
-          g.drawImage(art,cell.x,cell.y,cell.size,cell.size,x+dx-size/2,base-size+.045,size,size);
-          continue;
-        }
-        const stem=base-(ready?.46:.10+growth*.30)*size/.76;
-        g.strokeStyle='#546738';g.lineWidth=.033;
-        g.beginPath();g.moveTo(x+dx,base);g.lineTo(x+dx,stem);g.stroke();
-        this.ellipse(x+dx-.048,base-(base-stem)*.36,.065,.039,'#8a9d57');
-        this.ellipse(x+dx+.043,stem+.041,.052,.032,'#9eae61');
-        if(growth>.62)this.ellipse(x+dx,stem,.055+growth*.029,.064+growth*.035,FLOWER_CROPS[bed.crop]?.color || (bed.crop==='tulip'?'#d88681':'#f3e6b1'));
-      }
-      if(watered&&growth<1&&growth>0)this.rect(left+.09,y+.29,(width-.18)*growth,.029,.012,'#adbb7b');
-    }
-
-    if(bed?.crop){
-      const pin=x-width*.35;
-      this.ellipse(pin,y+.214,.062,.059,'#754520');
-      this.ellipse(pin,y+.208,.049,.045,growth===1?'#b7db79':watered?'#96cdd5':'#f6cf96');
     }
   }
   sprinkler(x,y){
@@ -615,7 +548,7 @@ export class WorldRenderer {
     if(target.kind==='site'){const site=SITES[target.site];return{target,bounds:{x:site.x-.12,y:site.y-.35,width:5.24,height:4.5},draw:()=>this.rect(site.x,site.y,5,4,.12,this.p.wood)};}
     if(target.kind==='aquarium')return{target,bounds:{x:room.w/2-1.6,y:-1.31,width:3.2,height:1.2},draw:()=>{if(this.aquarium)this.g.drawImage(this.aquarium.canvas,room.w/2-1.58,-1.29,3.16,1.17);}};
     if(target.kind==='kitchen')return{target,bounds:{x:room.w-.15,y:KITCHEN_BAY.start-.05,width:KITCHEN_BAY.width+.35,height:KITCHEN_BAY.end-KITCHEN_BAY.start+.1},draw:()=>this.kitchen(room.w)};
-    if(target.kind==='exit')return{target,bounds:{x:room.w/2-.83,y:room.h-.8,width:1.66,height:.85},draw:()=>this.rect(room.w/2-.7,room.h-.73,1.4,.52,.08,this.p.paper)};
+    if(target.kind==='exit')return{target,bounds:{x:room.w/2-.83,y:room.h-.8,width:1.66,height:.85},draw:()=>room===villageSpace('flower-house')?drawExitStone(this.g):this.rect(room.w/2-.7,room.h-.73,1.4,.52,.08,this.p.paper)};
     if(target.kind==='flower-bench'){
       const view=this.flowerView;
       return {target,bounds:view.bounds,draw:()=>drawDeskMask(this.g,view)};
@@ -706,7 +639,7 @@ export class WorldRenderer {
       if(upgrade(world,'greenhouse'))scene.push({key:'seed-bed',depth:SEED_BED.y+.16,bounds:{x:SEED_BED.x-1.1,y:SEED_BED.y-1.05,width:2.2,height:1.22},cutaway:true,draw:()=>world.villageSpaces?this.seedBed():this.flowerHouse(SEED_BED.x,SEED_BED.y)});
       if(world.house.level&&world.villageSpaces)for(const id of SPACE_IDS){
         const {x,y}=spaceEntrance(world,id);
-        scene.push({key:id,depth:y-.31,bounds:id==='flower-house'?{x:x-1.76,y:y-3.78,width:3.57,height:4.08}:{x:x-1.64,y:y-3.1,width:3.28,height:2.82},cutaway:true,draw:()=>this.spaceFront(world,id)});
+        scene.push({key:id,depth:y-.31,bounds:id==='flower-house'?{x:x-1.76,y:y-3.21,width:3.57,height:3.41}:{x:x-1.64,y:y-3.1,width:3.28,height:2.82},cutaway:true,draw:()=>this.spaceFront(world,id)});
       }
       if(upgrade(world,'irrigation'))for(const {x,y} of SPRINKLERS)scene.push({key:'sprinkler:'+x,depth:y+.14,draw:()=>this.sprinkler(x,y)});
       const project=world.progress?.project;if(project?.id==='house')scene.push({key:'foundation',depth:SITES[project.site].y+4.2,draw:()=>this.foundation(project)});
