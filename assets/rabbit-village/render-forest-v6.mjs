@@ -15,9 +15,18 @@ import { aquariumSurface } from './aquarium.mjs?v=turn-20261213';
 import { HammerMotion, drawHammer, drawHammerImpact, squashPose, hammerPose } from './hammer-motion.mjs?v=east-road-20261213';
 import { drawActionArms, posePoint, hammerPatches } from './action-arms.mjs?v=hammer-transition-20261213';
 import { CROP_COLUMNS, CROP_CELL, CROP_BASELINE, cropStage } from './crops-v1/frames.mjs?v=east-road-20261213';
-import { SPACE_IDS, FLOWER_BENCH, FLOWER_BEDS, FLOWER_BED_SIZE, villageSpace, spaceEntrance, spacePickingTime } from './village-spaces.mjs?v=flower-beds-1';
+import { SPACE_IDS, FLOWER_BEDS, FLOWER_BED_SIZE, villageSpace, spaceEntrance, spacePickingTime } from './village-spaces.mjs?v=flower-beds-1';
 import { SPACE_ITEM_REGIONS } from './spaces-v1/items.mjs?v=glasshouse-1';
-import { flowerArt, drawFlowerRoom } from './flower-terrarium.mjs?v=forest-garden-hd-20261213';
+import { flowerRoomView, drawFlowerRoom, drawDeskMask } from './flower-terrarium.mjs?v=conservatory-20261214';
+// Each box keeps a stable planting pattern while its flowers grow.
+// Offsets and mature height are local to the planter, never to the hit area.
+const plantingPatterns = [
+  [[-.39, .01, .73], [ .01,-.11, .84], [.39, .02, .67]],
+  [[-.39,-.06, .80], [-.01, .02, .70], [.37,-.05, .76]],
+  [[-.37,-.02, .67], [-.02, .01, .76], [.39,-.09, .83]],
+  [[-.40, .01, .70], [ .03,-.08, .83], [.38, .01, .78]],
+];
+
 export function gamePalette() {
   const style = getComputedStyle(document.documentElement), colors = {};
   for (const key of ['grass','grass-deep','grass-light','path','soil','soil-dark','water','water-light','water-deep','wood','wood-dark','leaf','leaf-light','flower','petal','roof','wall','blue','stone','shadow','orange','tomato','night','aurora','sky','curtain','window-frame','wood-light','clay','sunlight','clear','glasses','ella-white']) colors[key] = style.getPropertyValue('--rv-' + key).trim();
@@ -473,16 +482,9 @@ export class WorldRenderer {
     }
 
   }
-  flowerInteriorArt(){
-    const painted=this.spaceArt('flower-glasshouse');
-    return painted.naturalWidth?painted:this.spaceArt('flower-house');
-  }
-  flowerBench(x,y){
-    flowerArt(this.g,'bench',x,y);
-  }
   spaceRoom(zone,room,world,time,scene){
     const p=this.p,g=this.g,flower=zone==='flower-house';
-    if(flower)drawFlowerRoom(g,room.w,room.h);
+    if(flower)drawFlowerRoom(g,this.flowerView,this.spaceArt(this.flowerView.asset));
     else {
       const art=this.spaceArt(zone);
       g.fillStyle='#425237';g.fillRect(-30,-30,70,70);
@@ -493,7 +495,7 @@ export class WorldRenderer {
 
     if(zone==='flower-house'){
       for(const [index,plot] of FLOWER_BEDS.entries()){
-        scene.push({key:'flower-bed:'+index,depth:plot.y+.35,bounds:{x:plot.x-.85,y:plot.y-1,width:1.7,height:1.5},draw:()=>this.flowerBed(plot,world.flowerBeds?.[index],time)});
+        scene.push({key:'flower-bed:'+index,depth:plot.y+.35,bounds:{x:plot.x-.85,y:plot.y-1,width:1.7,height:1.5},draw:()=>this.flowerBed(plot,world.flowerBeds?.[index],time,index)});
       }
 
     } else for(const plant of room.plants){
@@ -507,7 +509,7 @@ export class WorldRenderer {
       this.ellipse(plant.x-.46,labelY-.1,.038,.038,spacePickingTime(world,plant.id)<=time?'#738d48':'#bc8860');
     }
   }
-  flowerBed({x,y},bed,time){
+  flowerBed({x,y},bed,time,index){
     const {width,height}=FLOWER_BED_SIZE,g=this.g;
     const left=x-width/2,top=y-height/2,watered=bed?.wateredAt!=null;
     const growth=watered?Math.max(0,Math.min(1,(time-bed.wateredAt)/cropDuration(bed))):0;
@@ -528,15 +530,14 @@ export class WorldRenderer {
     if(bed?.crop){
       const ready=growth===1,art=ready?this.spaceArt('items'):null;
       const cell=SPACE_ITEM_REGIONS['flower:'+bed.crop];
-      for(const [i,dx] of [-.39,0,.39].entries()){
-        const base=y+(i%2?-.10:.015);
+      for(const [dx,dy,size] of plantingPatterns[index]){
+        const base=y+dy;
         if(!watered){this.ellipse(x+dx,base-.07,.056,.03,'#e0b676');continue;}
         if(ready&&art?.naturalWidth&&cell){
-          const size=i%2?.84:.73;
           g.drawImage(art,cell.x,cell.y,cell.size,cell.size,x+dx-size/2,base-size+.045,size,size);
           continue;
         }
-        const stem=base-(ready?.46:.10+growth*.30);
+        const stem=base-(ready?.46:.10+growth*.30)*size/.76;
         g.strokeStyle='#546738';g.lineWidth=.033;
         g.beginPath();g.moveTo(x+dx,base);g.lineTo(x+dx,stem);g.stroke();
         this.ellipse(x+dx-.048,base-(base-stem)*.36,.065,.039,'#8a9d57');
@@ -581,7 +582,10 @@ export class WorldRenderer {
     if(target.kind==='aquarium')return{target,bounds:{x:room.w/2-1.6,y:-1.31,width:3.2,height:1.2},draw:()=>{if(this.aquarium)this.g.drawImage(this.aquarium.canvas,room.w/2-1.58,-1.29,3.16,1.17);}};
     if(target.kind==='kitchen')return{target,bounds:{x:room.w-.15,y:KITCHEN_BAY.start-.05,width:KITCHEN_BAY.width+.35,height:KITCHEN_BAY.end-KITCHEN_BAY.start+.1},draw:()=>this.kitchen(room.w)};
     if(target.kind==='exit')return{target,bounds:{x:room.w/2-.83,y:room.h-.8,width:1.66,height:.85},draw:()=>this.rect(room.w/2-.7,room.h-.73,1.4,.52,.08,this.p.paper)};
-    if(target.kind==='flower-bench')return{target,bounds:{x:x-1.18,y:y-1.67,width:2.85,height:1.68},draw:()=>this.flowerBench(x,y)};
+    if(target.kind==='flower-bench'){
+      const view=this.flowerView;
+      return {target,bounds:view.bounds,draw:()=>drawDeskMask(this.g,view)};
+    }
     if(target.kind==='fish')return{target,bounds:{x:20,y:4.5,width:12,height:14},clip:{x:target.x,y:target.y,radius:2.4},hitBounds:{x:target.x-.6,y:target.y-1.2,width:2.4,height:2.4},draw:()=>{this.lakeMask ||= lakeSilhouette(this.terrain);if(this.lakeMask)this.g.drawImage(this.lakeMask,20,4.5,12,14);}};
     return null;
   }
@@ -595,12 +599,23 @@ export class WorldRenderer {
   }
   draw(world,actor,selected,time=0,destination,serverTime=Date.now(),placement=null) {
     const {w,h}=this.size(),g=this.g,p=this.p,me=world.players[actor];g.clearRect(0,0,w,h);
+    if(!w||!h)return;
     if(me?.zone==='lakeside'){this.scenic(world,w,h,time);return;}
-    const inside=me?.zone==='inside', space=villageSpace(me?.zone), room=space||roomSize(world), centerY=space?room.h/2:(room.h-1.8)/2;
+    const inside=me?.zone==='inside', space=villageSpace(me?.zone), room=space||roomSize(world);
+    const flower=me?.zone==='flower-house';
+    // Warm just the matching painting while the flower house is visible outside.
+    if((flower||(!space&&!inside&&world.villageSpaces&&world.house.level))&&
+       (this.flowerView?.width!==w||this.flowerView?.height!==h)){
+      this.flowerView=flowerRoomView(w,h);
+      this.spaceArt(this.flowerView.asset);
+      // A width-only resize can change the desk mask even at the same zoom.
+      if(this.interactionOutline)this.interactionOutline.signature='';
+    }
+    const centerY=flower?this.flowerView.centerY:space?room.h/2:(room.h-1.8)/2;
     const kitchen=inside&&upgrade(world,'kitchen')>0, roomWidth=room.w+(kitchen?KITCHEN_BAY.width:0);
     const arranging=inside&&placement;
     const smallRoom=inside&&w<700,scale=arranging?
-      Math.max(10,Math.min(w/(roomWidth+1.2),(h-placement.insets.top-placement.insets.bottom)/(room.h+2.3))):space?Math.min(w/(room.w+.65),h/(room.h+3.3)):inside?(smallRoom?Math.max(30,Math.min(w/9.5,h/10.5)):Math.min(w/(roomWidth+1.8),h/(room.h+3))):(w>=700?Math.max(w/32,h/22):Math.max(40,Math.min(w/20,h/14)));
+      Math.max(10,Math.min(w/(roomWidth+1.2),(h-placement.insets.top-placement.insets.bottom)/(room.h+2.3))):flower?this.flowerView.scale:space?Math.min(w/(room.w+.65),h/(room.h+3.3)):inside?(smallRoom?Math.max(30,Math.min(w/9.5,h/10.5)):Math.min(w/(roomWidth+1.8),h/(room.h+3))):(w>=700?Math.max(w/32,h/22):Math.max(40,Math.min(w/20,h/14)));
     if(inside||space)this.camera={x:roomWidth/2,y:centerY};else if(me)this.camera={x:me.x,y:me.y};
     // Approaching the right wall in a narrow view also brings the alcove into frame.
     const roomFocusX=smallRoom&&kitchen?me.x+Math.max(0,me.x-room.w+4)*.8:me?.x;
