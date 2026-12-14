@@ -33,7 +33,6 @@ layout: default
         </span>
         <span class="letter-cta-label">Open our story</span>
       </a>
-      <a class="text-link play-together-link" href="{{ "/rabbit-village/" | relative_url }}">Play together {% include icon.html name="heart" %}</a>
       <div class="letter-signoff"><span class="signoff-intro">with love,</span> <span class="signoff-names">{{ profile.names | escape }}</span><span class="signoff-heart" aria-hidden="true">♡</span></div>
     </div>
     {% assign keepsake_photos = site.posts | where_exp: 'entry', 'entry.photo != nil' | where_exp: 'entry', 'entry.photo != ""' | slice: 0, 2 %}
@@ -95,6 +94,9 @@ layout: default
     {% include workshop-gallery.html %}
     <a class="text-link archive-link" href="{{ "/workshop/" | relative_url }}">All projects →</a>
   </section>
-  <section class="village-home-entry" aria-labelledby="village-entry-title"><img src="{{ '/assets/rabbit-village/forest-v1/lakeside.jpg' | relative_url }}" width="1536" height="1024" alt="一张面朝山间湖泊的双人长椅" loading="lazy"><div><h2 id="village-entry-title">谈情说菜</h2><p>种一点菜，搭一间屋，和你坐着看湖。</p></div><a class="button secondary" href="{{ '/rabbit-village/' | relative_url }}">去小村看看</a></section>
+  <section id="rabbit-village" class="section village-section" aria-labelledby="village-section-title">
+    <div class="section-heading"><div class="section-title"><h2 id="village-section-title"><a href="{{ '/rabbit-village/' | relative_url }}">谈情说菜</a></h2></div></div>
+    <article class="village-home-entry" aria-labelledby="village-entry-title"><img src="{{ '/assets/rabbit-village/forest-v1/lakeside.jpg' | relative_url }}" width="1536" height="1024" alt="一张面朝山间湖泊的双人长椅" loading="lazy"><div><h3 id="village-entry-title">我们的森林小村</h3><p>种一点菜，搭一间屋，和你坐着看湖。</p></div><a class="button secondary" href="{{ '/rabbit-village/' | relative_url }}">去小村看看</a></article>
+  </section>
 </main>
 <script defer src="{{ '/assets/ours.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
