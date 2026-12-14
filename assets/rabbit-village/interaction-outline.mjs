@@ -22,7 +22,7 @@ export class InteractionOutline {
         out.globalCompositeOperation='source-in';out.fillStyle=color;out.fillRect(0,0,width,height);out.globalCompositeOperation='source-over';
       };
       ring(4*density/scale,'#35513b');
-      const inner=document.createElement('canvas');inner.width=width;inner.height=height;
+      const inner=this.inner ||= document.createElement('canvas');inner.width=width;inner.height=height;
       const ink=inner.getContext('2d');
       for(let i=0;i<12;i++){const angle=i*Math.PI/6;ink.drawImage(this.mask,Math.cos(angle)*2.5*density/scale,Math.sin(angle)*2.5*density/scale);}
       ink.globalCompositeOperation='source-in';ink.fillStyle='#fff3bf';ink.fillRect(0,0,width,height);

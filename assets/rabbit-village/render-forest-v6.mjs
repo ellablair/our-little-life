@@ -17,7 +17,7 @@ import { drawActionArms, posePoint, hammerPatches } from './action-arms.mjs?v=ha
 import { CROP_COLUMNS, CROP_CELL, CROP_BASELINE, cropStage } from './crops-v1/frames.mjs?v=east-road-20261213';
 import { SPACE_IDS, FLOWER_BENCH, FLOWER_BEDS, FLOWER_BED_SIZE, villageSpace, spaceEntrance, spacePickingTime } from './village-spaces.mjs?v=flower-beds-1';
 import { SPACE_ITEM_REGIONS } from './spaces-v1/items.mjs?v=glasshouse-1';
-import { flowerArt, drawFlowerRoom } from './flower-terrarium.mjs?v=rainforest-garden-v3';
+import { flowerArt, drawFlowerRoom } from './flower-terrarium.mjs?v=painted-rainforest-v4';
 export function gamePalette() {
   const style = getComputedStyle(document.documentElement), colors = {};
   for (const key of ['grass','grass-deep','grass-light','path','soil','soil-dark','water','water-light','water-deep','wood','wood-dark','leaf','leaf-light','flower','petal','roof','wall','blue','stone','shadow','orange','tomato','night','aurora','sky','curtain','window-frame','wood-light','clay','sunlight','clear','glasses','ella-white']) colors[key] = style.getPropertyValue('--rv-' + key).trim();
@@ -36,7 +36,7 @@ export class WorldRenderer {
     this.workbenchArt = image('./forest-v1/workbench-v1.webp');
     this.projectArt = {};
     this.cropArt = image('./crops-v1/plants.webp');
-    this.walkMotion = new WalkMotion(); this.gatherEffects = new GatherEffects(); this.resources = image('./forest-v1/resources-v1.png'); this.canvas = canvas; this.g = canvas.getContext('2d'); this.p = gamePalette(); this.sprite = image('./forest-v1/spirits.png'); this.ellaSprite = image('./forest-v2/ella-white.png'); this.ellaRows = [[34,396],[408,765],[770,1130],[1149,1518]]; this.heads = {'362587048':image('../ella-bunny-bow.webp'),'125933835':image('../blair-bunny-glasses-v2.webp')}; this.scenery = null; this.terrain = image('./forest-v1/terrain.jpg'); this.cottage = image('./forest-v1/cottage.png'); this.garden = image('./forest-v1/garden.png'); this.camera = { x: 16, y: 11 }; this.transform = { scale: 30, x: 0, y: 0 }; this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.visualPlayers=new Map(); this.walkMotion = new WalkMotion(); this.gatherEffects = new GatherEffects(); this.resources = image('./forest-v1/resources-v1.png'); this.canvas = canvas; this.g = canvas.getContext('2d'); this.p = gamePalette(); this.sprite = image('./forest-v1/spirits.png'); this.ellaSprite = image('./forest-v2/ella-white.png'); this.ellaRows = [[34,396],[408,765],[770,1130],[1149,1518]]; this.heads = {'362587048':image('../ella-bunny-bow.webp'),'125933835':image('../blair-bunny-glasses-v2.webp')}; this.scenery = null; this.terrain = image('./forest-v1/terrain.jpg'); this.cottage = image('./forest-v1/cottage.png'); this.garden = image('./forest-v1/garden.png'); this.camera = { x: 16, y: 11 }; this.transform = { scale: 30, x: 0, y: 0 }; this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
   size() {
     const { width, height } = this.canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
@@ -47,7 +47,7 @@ export class WorldRenderer {
   anchor(world,id,actor){
     const player=world.players[id],zone=world.players[actor]?.zone||'outside';if(!player||player.zone!==zone)return null;
     if(zone==='lakeside'){const t=this.seatTransform;if(!t)return null;return{x:t.x+(player.seat===0?350:525)/1536*t.width*t.scale,y:t.y+(735/1024*t.height-1.5*175/1536*t.width)*t.scale};}
-    const t=this.transform;return{x:t.x+player.x*t.scale,y:t.y+(player.y-1.5)*t.scale};
+    const t=this.transform,shown=this.visualPlayers.get(id)||player;return{x:t.x+shown.x*t.scale,y:t.y+(shown.y-1.5)*t.scale};
   }
   ellipse(x,y,rx,ry,color) { const g=this.g; g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill(); }
   rect(x,y,w,h,r,color,stroke) { const g=this.g;g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=color;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=.045;g.stroke();} }
@@ -512,9 +512,11 @@ export class WorldRenderer {
     const left=x-width/2,top=y-height/2,watered=bed?.wateredAt!=null;
     const growth=watered?Math.max(0,Math.min(1,(time-bed.wateredAt)/cropDuration(bed))):0;
     this.ellipse(x+.05,y+.27,width*.55,.16,'rgba(24,49,32,.34)');
-    const planter=this.projectArt.rainforestPlanter ||= image('./spaces-v1/rainforest-planter-v3.svg');
+    const planter=this.spaceArt('flower-planter');
     if(planter.naturalWidth){
       g.drawImage(planter,left-.04,top+.035,width+.075,height-.025);
+      // Small moss details at the base, without covering the seed hit region.
+      for(let i=0;i<5;i++){const mx=left+.045+i*.046;this.ellipse(mx,y+.31+(i%2)*.025,.045,.018,i%2?'#81934f':'#526d40');this.ellipse(left+width-.045-i*.034,y+.30+(i%2)*.025,.037,.017,i%2?'#526d40':'#81934f');}
       if(watered){
         g.fillStyle='rgba(49,36,28,.37)';g.beginPath();
         g.moveTo(left+.12,top+.11);g.lineTo(left+width-.12,top+.11);
@@ -678,7 +680,16 @@ export class WorldRenderer {
     const landing=fishing.casts.find(c=>c.id===actor)?.target;
     this.floatRect=landing&&{x:tx+(landing.x-1.55)*scale,y:ty+(landing.y-1)*scale,width:3.1*scale,height:1.45*scale};
     const zone=me?.zone||'outside';
-    const players=Object.entries(world.players).filter(([,player])=>player.zone===zone&&!player.spectator),poses=new Map();
+    const players=Object.entries(world.players).filter(([,player])=>player.zone===zone&&!player.spectator).map(([id,player])=>{
+      const before=this.visualPlayers.get(id);
+      const elapsed=before?Math.max(0,Math.min(80,time-before.time)):0;
+      const snap=id===actor||!before||before.zone!==player.zone||Math.hypot(player.x-before.x,player.y-before.y)>1.2||time-before.time>300;
+      const alpha=snap?1:1-Math.exp(-elapsed/55);
+      const next={...player,x:snap?player.x:before.x+(player.x-before.x)*alpha,y:snap?player.y:before.y+(player.y-before.y)*alpha,time};
+      if(Math.hypot(player.x-next.x,player.y-next.y)<.004){next.x=player.x;next.y=player.y;}
+      this.visualPlayers.set(id,next);return [id,next];
+    }),poses=new Map();
+    for(const id of this.visualPlayers.keys())if(!players.some(([key])=>key===id))this.visualPlayers.delete(id);
     const swings=this.hammerMotion.frame(time,zone);
     this.playerRects=players.map(([,player])=>({x:tx+(player.x-.6)*scale,y:ty+(player.y-1.5)*scale,width:1.2*scale,height:2.15*scale}));
     for(const [id,player] of players){
@@ -706,7 +717,18 @@ export class WorldRenderer {
     this.interactionRect=null;
     if(this.interactionTarget&&!arranging){
       const shape=this.interactionShape(world,this.interactionTarget,scene,serverTime);
-      if(shape){this.interactionOutline ||= new InteractionOutline();this.interactionRect=this.interactionOutline.draw(this,shape,targetKey(this.interactionTarget)+':'+world.revision+':'+interactionArtRevision+':'+JSON.stringify(this.interactionTarget.item||null)+':'+(['plot','flower-bed'].includes(this.interactionTarget.kind)?Math.floor(serverTime/1000):0));}
+      if(shape){
+        const target=this.interactionTarget;
+        // Static silhouettes are not invalidated by position-only revisions.
+        let state=target.kind==='flower-bench'||target.kind==='exit'||target.kind==='fish'?'static':world.revision;
+        if(target.kind==='flower-bed'){
+          const index=FLOWER_BEDS.findIndex(b=>Math.hypot(b.x-target.x,b.y-target.y)<.1);
+          const bed=world.flowerBeds?.[index];
+          state=JSON.stringify(bed||null)+':'+(bed?.wateredAt?Math.min(16,Math.floor(16*Math.max(0,serverTime-bed.wateredAt)/cropDuration(bed))):0);
+        }
+        this.interactionOutline ||= new InteractionOutline();
+        this.interactionRect=this.interactionOutline.draw(this,shape,targetKey(target)+':'+state+':'+interactionArtRevision+':'+JSON.stringify(target.item||null));
+      }
     }
     this.overlapMarkers(players,actor);
     if(arranging)this.placementOutline(placement);

@@ -5,7 +5,7 @@ import { FLOWER_CROPS, FLOWER_BEDS, FLOWER_BED_SIZE, FLOWER_BENCH, villageSpace 
 import { HouseTour, TOUR_ACTOR } from './house-tour.mjs?v=bouquet-display-1';
 import { createFishBook } from './fish-book.mjs?v=east-road-20261213';
 import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, SEED_BED, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, villageCollision, distance, footprint, placementProblem, sameFurniturePose, pushContact } from './model.mjs?v=glasshouse-1';
-import { WorldRenderer } from './render-forest-v6.mjs?v=rainforest-garden-v3';
+import { WorldRenderer } from './render-forest-v6.mjs?v=painted-rainforest-v4';
 import { clearMovement, slideMovement } from './collision.mjs';
 import { walkingPath } from './pathfinding.mjs';
 import { nearbyTarget, worldTargets, promptIcon } from './proximity.mjs?v=bouquet-display-1';
@@ -64,7 +64,7 @@ const me=()=>world?.players[userId],canPlay=()=>Boolean(controller&&connected&&u
 const hammerButton=$('village-hammer');
 let lastHammer=-Infinity;
 const arranging3D=()=>Boolean(view3d?.arrangement?.active);
-let sentPosition=null, nextReplan=0;
+let sentPosition=null, nextReplan=0, lastPromptLayout=-Infinity;
 const canUseHammer=()=>canPlay()&&!view3d&&sheet.hidden&&!placement&&canSwingHammer(world,userId,now());
 const hammerReady=()=>performance.now()-lastHammer>=HAMMER_COOLDOWN
   &&!renderer.hammerMotion.hitRecently(userId,me()?.zone,performance.now());
@@ -852,7 +852,7 @@ canvas.addEventListener('pointerup',e=>{
   else if(target)selected=target;
 });
 function frame(time){
-  const dt=Math.min(.05,(time-lastFrame)/1000||0);lastFrame=time;
+  const dt=lastFrame?Math.max(0,Math.min(.10,(time-lastFrame)/1000)):0;lastFrame=time;
   if(world){const p=me();if(p&&canPlay()&&!placement&&!arranging3D()&&p.zone!=='lakeside'){
     let dx=0,dy=0,waypoint=null,push=null;
     if(view3d){const vector=view3d.vector(keys);dx=vector.x;dy=vector.y;p.heading=view3d.yaw;}
@@ -867,12 +867,13 @@ function frame(time){
       if(dx||dy)p.heading=Math.atan2(dx,dy);
     }
     if(dx||dy){
-      const length=Math.hypot(dx,dy),step=waypoint?Math.min(dt*2.6,length):dt*2.6;
+      const length=Math.hypot(dx,dy),step=waypoint?Math.min(dt*2.6,length):dt*2.6*Math.min(1,length);
       const x=dx/length,y=dy/length;
       if(!waypoint&&step>0&&pushContact(world,userId,p,x*step,y*step))push={x,y};
       const next=push?p:slideMovement(villageCollision(world,p.zone,userId),p,{x:p.x+x*step,y:p.y+y*step});
       if(next.x!==p.x||next.y!==p.y){p.x=next.x;p.y=next.y;p.movedAt=now();}
       else if(waypoint&&selected&&time>nextReplan){nextReplan=time+250;routeTo(selected);}
+      if(waypoint&&distance(p,waypoint)<.035)walkPath.shift();
     }
     if(view3d&&p.y>roomSize(world).h-.58&&Math.abs(p.x-roomSize(world).w/2)<.7&&![...pending.values()].some(c=>c.action==='exit')){command('exit');keys=Object.create(null);}
     if(time-lastSend>120&&(push||sentPosition?.pushing||p.x!==sentPosition?.x||p.y!==sentPosition?.y||p.heading!==sentPosition?.heading||p.zone!==sentPosition?.zone)){
@@ -908,7 +909,8 @@ function frame(time){
     lastContext=time;renderContext();
   }
   if(fishingPhase==='bite'&&cast&&!useButton.disabled)drawFishingMeter(cast,serverTime);
-  positionPrompt();
+  // Avoid forcing synchronous DOM layout on every animation frame.
+  if(time-lastPromptLayout>=40){lastPromptLayout=time;positionPrompt();}
   if(!sheet.hidden&&tab==='aquarium')fishBook.animate(world,time,renderer.reduced);
   chat.draw(scene,actor,view3d||renderer,now());
   if(time-lastPanel>(tab==='shift'&&!sheet.hidden?120:700)){lastPanel=time;renderPanel();}}

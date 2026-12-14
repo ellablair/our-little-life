@@ -8,10 +8,9 @@ function load(path){
 }
 const roomArt=load('./spaces-v1/flower-house.webp');
 const gardenArt=load('./spaces-v1/forest-garden-hd.png');
-const rainforestArt=load('./spaces-v1/rainforest-garden-v3.svg');
-// One continuous, high-resolution vector panorama: 40.5 by 14.5 world units.
-const rainforestBounds={x:-15,y:-3.5,w:40.5,h:14.5};
-function drawRainforest(g){const b=rainforestBounds;g.drawImage(rainforestArt,b.x,b.y,b.w,b.h);}
+const stoneArt=load('./spaces-v1/flower-glasshouse.webp');
+let paintedForeground,stoneTexture,readingDome,sideShelf,sceneCache;
+
 const forest=load('./forest-v1/lakeside.jpg');
 const ground=load('./forest-v1/terrain.jpg');
 const wood=load('./cottage-v5/boards.webp');
@@ -163,56 +162,184 @@ function drawGardenPainting(g,w,h){
 }
 function gardenBenchOutline(g,x,y){
   g.save();g.translate(x-5.25,y-2.75);
-  if(ready(rainforestArt)){
-    // Trace the new wooden workbench, excluding the foliage and stone floor.
-    poly(g,[[4.07,1.80],[6.43,1.80],[6.43,1.93],[6.35,1.93],[6.35,2.71],[6.23,2.71],[6.23,2.60],[4.27,2.60],[4.27,2.71],[4.15,2.71],[4.15,1.93],[4.07,1.93]]);g.clip();drawRainforest(g);g.restore();return;
-  }
   const b=gardenGeometry(10.5,7);
   const points=[[.392,.400],[.646,.400],[.653,.430],[.640,.438],[.640,.552],[.628,.552],[.626,.532],[.414,.532],[.414,.552],[.401,.552],[.401,.433],[.390,.430]];
   poly(g,points.map(([u,v])=>[b.x+u*b.w,b.y+v*b.h]));g.clip();
   drawGardenPainting(g,10.5,7);g.restore();
 }
-export function drawFlowerRoom(g,w,h){
-  g.save();g.fillStyle='#10352d';g.fillRect(-30,-30,70,70);
-  if(ready(rainforestArt)){
-    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    drawRainforest(g);
-  }else if(ready(gardenArt)){
-    // The scene is a single new painted composition, not old windows
-    // composited over furniture. Extend the forest past the playable deck.
-    // Fill the whole viewport with an edge-extended version of the same
-    // painting, never a differently colored second forest texture.
-    const b=gardenGeometry(w,h);
-    const iw=gardenArt.naturalWidth,ih=gardenArt.naturalHeight;
-    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    // Mirror the adjacent pixels at each edge; the main image stays crisp.
-    // The reflection is darkened progressively away from the deck.
-    for(const sx of [-1,0,1])for(const sy of [-1,0,1]){
-      if(!sx&&!sy)continue;
-      g.save();
-      g.translate(sx<0?0:sx>0?2*w:0,sy<0?2*b.y:sy>0?2*(b.y+b.h):0);
-      g.scale(sx?-1:1,sy?-1:1);
-      g.drawImage(gardenArt,0,b.y,w,b.h);g.restore();
+// Build the static scenery once, at the actual viewport resolution. The original
+// hand-painted forest stays at its native resolution; no mirror copies of furniture.
+function featherCrop(im,sx,sy,sw,sh,edge=.19){
+  const a=canvas(Math.round(sw),Math.round(sh)),c=a.getContext('2d');
+  c.drawImage(im,sx,sy,sw,sh,0,0,a.width,a.height);
+  c.globalCompositeOperation='destination-in';
+  c.fillStyle=gradient(c,0,0,a.width,0,[[0,'rgba(0,0,0,0)'],[edge,'#000'],[1-edge,'#000'],[1,'rgba(0,0,0,0)']]);
+  c.fillRect(0,0,a.width,a.height);return a;
+}
+function makeForeground(){
+  const a=canvas(1536,1024),c=a.getContext('2d',{willReadFrequently:true});
+  c.drawImage(gardenArt,0,0,1536,1024);
+  const data=c.getImageData(0,0,1536,1024),v=data.data;
+  // Keep the original leaves, flowers and mossy rocks. Remove orange floor
+  // only within the two foreground cutouts, with a soft colour-key edge.
+  for(let y=0;y<1024;y++)for(let x=0;x<1536;x++){
+    const i=(y*1536+x)*4,r=v[i],gg=v[i+1],b=v[i+2];
+    const lateral=Math.max(0,Math.min(1,(Math.max(520-x,x-1055))/35));
+    const vertical=Math.max(0,Math.min(1,(y-640)/40));
+    const warm=(r-gg)/Math.max(1,r);
+    const floor=Math.max(0,Math.min(1,(warm-.055)/.115))*Math.max(0,Math.min(1,(r-b-15)/38));
+    v[i+3]=Math.round(255*lateral*vertical*(1-floor));
+  }
+  c.putImageData(data,0,0);return a;
+}
+function makeStoneTexture(){
+  const a=canvas(520,310),c=a.getContext('2d');
+  c.filter='saturate(.23) hue-rotate(68deg) brightness(.85) contrast(.93)';
+  c.drawImage(stoneArt,385,400,650,388,0,0,520,310);
+  c.filter='none';return a;
+}
+function wetFlagstones(g,minX,maxX,minY,maxY){
+  const tones=['#65745c','#738069','#77836a','#69775e','#82906f','#566e5b','#889174','#748168','#63765f'];
+  g.fillStyle='#40563f';g.fillRect(minX,minY,maxX-minX,maxY-minY);
+  // Continuous staggered irregular stones; perspective grows towards the camera.
+  const rows=[2.57,2.89,3.27,3.72,4.25,4.88,5.61,6.45,7.4,8.48,9.69,11.03,12.5,14.1];
+  for(let j=0;j<rows.length-1;j++){
+    const y=rows[j],height=rows[j+1]-y,step=.93+j*.075;
+    if(y>maxY||y+height<minY)continue;
+    const left=Math.floor(minX/step)-2,right=Math.ceil(maxX/step)+2;
+    for(let k=left;k<=right;k++){
+      const index=(j+17)*719+k*29,x=k*step+(j%2)*step*.47;
+      const l=x+.025,r=x+step-.027,top=y+.022,bottom=y+height-.022;
+      const pts=[[l+.07+seed(index)*.10,top],[r-.09-seed(index+1)*.09,top+.015],[r,top+height*.30],[r-.035,bottom-.07],[r-.14,bottom],[l+.09,bottom-.012],[l,bottom-.10],[l+.01,top+height*.27]];
+      g.save();poly(g,pts);g.fillStyle=tones[Math.floor(seed(index+12)*tones.length)];g.fill();
+      g.clip();
+      if(stoneTexture){g.globalAlpha=.32;g.drawImage(stoneTexture,seed(index+19)*330,seed(index+20)*180,165,112,l,top,r-l,bottom-top);g.globalAlpha=1;}
+      g.fillStyle=gradient(g,l,top,r,bottom,[[0,'rgba(210,215,172,.20)'],[.46,'rgba(190,207,159,.02)'],[1,'rgba(20,43,32,.20)']]);g.fillRect(l,top,r-l,bottom-top);
+      for(let m=0;m<5;m++){
+        const q=index+m*127,px=l+.06+seed(q+49)*(step-.14),py=top+.025+seed(q+99)*(height-.06);
+        ellipse(g,px,py,.025+seed(q+50)*.075,.010+seed(q+60)*.027,seed(q+10)>.5?'rgba(176,188,143,.15)':'rgba(33,61,40,.12)');
+      }
+      g.restore();poly(g,pts);g.strokeStyle='rgba(37,59,38,.62)';g.lineWidth=.017;g.stroke();
+      shape(g,p=>{p.moveTo(...pts[0]);p.lineTo(...pts[1]);p.lineTo(...pts[2]);},null,'rgba(192,204,159,.37)',.012);
+      if(seed(index+54)>.42)for(let m=0;m<4;m++){
+        const q=index+m*97;ellipse(g,l+seed(q+11)*(step-.04),bottom+.008,.025+seed(q+17)*.055,.013+seed(q+22)*.026,seed(q+31)>.5?'#708348':'#516e40');
+      }
     }
-    const shade=g.createRadialGradient(w/2,3,3,w/2,3,11);
-    shade.addColorStop(0,'rgba(10,36,25,0)');shade.addColorStop(1,'rgba(10,36,25,.85)');
-    g.fillStyle=shade;g.fillRect(-w,b.y-b.h,w*3,b.h*3);
-    drawGardenPainting(g,w,h);
-  }else if(complete()){
-    backdrop ||= surround();interior ||= makeRoom();
-    g.drawImage(backdrop,-3.7,-2.4,w+7.4,h+4.8);
-    ellipse(g,w/2,h-.12,w*.53,.39,'rgba(4,24,20,.47)');
-    g.drawImage(interior,0,0,w,h);
-  }else if(ready(roomArt))g.drawImage(roomArt,0,0,w,h);
-  else {g.fillStyle='#aa7948';g.fillRect(0,0,w,h);}
+  }
+  for(let i=0;i<30;i++){
+    const x=-11+seed(i+1200)*33,y=3.6+seed(i+1800)*5.8;
+    if(x>1.1&&x<9.4&&y<6.8)continue;
+    const rx=.18+seed(i+1801)*.44,ry=.055+seed(i+1802)*.12;
+    ellipse(g,x,y,rx,ry,'rgba(79,130,117,.29)','rgba(143,182,156,.48)',.012);
+    shape(g,p=>{p.moveTo(x-rx*.65,y);p.quadraticCurveTo(x,y-ry*.9,x+rx*.65,y-ry*.1);},null,'rgba(214,235,204,.47)',.013);
+  }
+  g.fillStyle=radial(g,5.25,4.2,10,[[0,'rgba(232,218,145,.17)'],[.55,'rgba(149,186,130,.035)'],[1,'rgba(7,35,28,.34)']]);g.fillRect(minX,minY,maxX-minX,maxY-minY);
+}
+function makeReadingDome(){
+  const a=canvas(840,760),g=a.getContext('2d');
+  ellipse(g,420,700,355,37,'rgba(5,30,24,.37)');
+  const shell=p=>{p.moveTo(62,610);p.bezierCurveTo(-5,310,112,66,420,44);p.bezierCurveTo(728,66,845,310,778,610);p.quadraticCurveTo(420,770,62,610);p.closePath();};
+  g.save();g.beginPath();shell(g);g.clip();
+  g.fillStyle=gradient(g,0,40,840,710,[[0,'#285e49'],[.5,'#4b8050'],[1,'#1c5744']]);g.fillRect(0,0,840,760);
+  // Real hand-painted leaves and furniture, inside a small glass shell.
+  g.globalAlpha=.56;g.drawImage(gardenArt,390,0,700,355,0,0,840,430);g.globalAlpha=1;
+  g.save();g.beginPath();g.ellipse(420,600,352,98,0,0,Math.PI*2);g.clip();g.drawImage(gardenArt,290,645,950,270,0,485,840,230);g.restore();
+  g.save();poly(g,[[250,426],[510,426],[510,609],[250,609]]);g.clip();
+  g.drawImage(gardenArt,625,435,130,122,250,426,260,183);g.restore();
+  // Books, screen and warm reading light distinguish this nook from the workbench.
+  g.fillStyle='#273d31';g.strokeStyle='#775a38';g.lineWidth=7;g.beginPath();g.roundRect(277,315,202,122,7);g.fill();g.stroke();
+  g.fillStyle='#ece9bd';g.fillRect(292,329,172,90);
+  g.fillStyle='#2f4936';g.fillRect(366,437,24,20);g.fillRect(339,457,78,8);
+  g.save();poly(g,[[511,278],[685,278],[685,610],[511,610]]);g.clip();
+  g.drawImage(gardenArt,210,278,225,305,511,278,174,332);g.restore();
+  g.save();poly(g,[[110,365],[245,365],[245,619],[110,619]]);g.clip();g.drawImage(gardenArt,444,290,135,263,110,365,135,254);g.restore();
+  g.save();poly(g,[[662,421],[752,421],[752,607],[662,607]]);g.clip();g.drawImage(gardenArt,990,378,76,187,662,421,90,186);g.restore();
+  ellipse(g,709,527,64,76,radial(g,709,527,78,[[0,'rgba(255,230,144,.43)'],[1,'rgba(255,230,144,0)']]));
+  g.fillStyle='#be9855';g.fillRect(705,525,7,54);ellipse(g,709,579,17,5,'#735732');
+  shape(g,p=>{p.moveTo(687,525);p.quadraticCurveTo(686,483,709,477);p.quadraticCurveTo(732,483,731,525);p.closePath();},'#f5d88a','#a7793f',3);
+  g.fillStyle=gradient(g,0,0,840,700,[[0,'rgba(156,229,151,.33)'],[.35,'rgba(134,215,154,.05)'],[.65,'rgba(79,161,117,.04)'],[1,'rgba(13,90,71,.48)']]);g.fillRect(0,0,840,760);
   g.restore();
+  shape(g,p=>{p.moveTo(62,610);p.quadraticCurveTo(420,770,778,610);p.lineTo(764,662);p.quadraticCurveTo(420,817,76,662);p.closePath();},gradient(g,0,610,0,740,[[0,'#628d69'],[1,'#214b43']]),'#1b4739',6);
+  shape(g,shell,null,'#326c54',5);
+  shape(g,p=>{p.moveTo(78,419);p.bezierCurveTo(81,205,218,82,384,67);},null,'rgba(200,235,177,.79)',8);
+  shape(g,p=>{p.moveTo(92,410);p.bezierCurveTo(113,231,218,119,318,99);},null,'rgba(200,235,177,.33)',3);
+  ellipse(g,420,75,167,29,'rgba(122,204,133,.12)','rgba(159,213,150,.72)',3);
+  return a;
+}
+function composeScene(g,w,h,minX,maxX,minY,maxY){
+  const b=gardenGeometry(w,h),base=2.72;
+  g.fillStyle='#153d31';g.fillRect(minX,minY,maxX-minX,maxY-minY);
+  // Distinct overlapping forest crops, never reflected or repeated cabinetry.
+  const crops=[
+    [425,0,575,305,-13,6.5],
+    [910,0,530,310,-7.4,6.8],
+    [80,0,565,280,10.1,6.8],
+    [435,0,610,310,15.8,7.4]
+  ];
+  for(const [sx,sy,sw,sh,x,width] of crops){
+    const crop=featherCrop(gardenArt,sx,sy,sw,sh,.16);
+    g.drawImage(crop,x,b.y-.4,width,base-b.y+.65);
+  }
+  g.fillStyle=gradient(g,0,b.y,0,base+.4,[[0,'rgba(5,30,28,.26)'],[.65,'rgba(8,48,34,0)'],[1,'rgba(21,54,36,.34)']]);g.fillRect(minX,minY,maxX-minX,Math.max(0,base+.4-minY));
+  wetFlagstones(g,minX,maxX,2.57,maxY);
+  // Original forest and back row, clipped around the feet and the moss banks.
+  // The lower wood deck is not drawn, so no hard horizontal seam remains.
+  g.save();g.translate(b.x,b.y);g.scale(b.w/1536,b.h/1024);
+  poly(g,[[0,0],[1536,0],[1536,662],[1480,642],[1430,626],[1370,591],[1356,573],[1110,573],[1080,557],[1060,567],[1000,565],[985,567],[618,567],[592,558],[523,558],[434,565],[432,578],[278,590],[228,592],[142,601],[96,630],[0,666]]);
+  g.clip();g.drawImage(gardenArt,0,0,1536,1024);g.restore();
+  // Side objects are outside the existing collision boundary. They are visual
+  // scenery and cannot obstruct the center aisle or any flower-bed hit region.
+  readingDome ||= makeReadingDome();
+  g.drawImage(readingDome,-4.05,-.58,4.22,3.82);
+  if(ready(stoneArt)){
+    if(!sideShelf){
+      sideShelf=canvas(420,690);const q=sideShelf.getContext('2d');
+      q.save();poly(q,[[25,4],[370,4],[405,58],[401,662],[20,662],[14,75]]);q.clip();
+      q.filter='saturate(.82) brightness(.85)';q.drawImage(stoneArt,182,23,178,346,0,0,420,690);q.restore();
+    }
+    g.drawImage(sideShelf,10.75,.05,1.75,3.0);
+  }
+  // Real painted foreground leaf shapes; never duplicate the whole room.
+  paintedForeground ||= makeForeground();
+  g.drawImage(paintedForeground,b.x,b.y,b.w,b.h);
+  const greenCut=(sx,sy,sw,sh,x,y,dw,dh)=>{
+    g.drawImage(paintedForeground,sx,sy,sw,sh,x,y,dw,dh);
+  };
+  greenCut(0,650,530,374,-2.5,6.0,3.8,2.9);
+  greenCut(1120,650,416,374,9.6,6.25,3.55,2.75);
+  // Quiet darkening at the panoramic edges, rather than a rectangular vignette.
+  g.fillStyle=radial(g,w/2,3.7,Math.max(12,(maxX-minX)*.60),[[0,'rgba(8,27,22,0)'],[.60,'rgba(8,27,22,.04)'],[1,'rgba(8,27,22,.48)']]);g.fillRect(minX,minY,maxX-minX,maxY-minY);
+}
+export function drawFlowerRoom(g,w,h){
+  if(!ready(gardenArt)){
+    g.fillStyle='#36513e';g.fillRect(-30,-30,70,70);
+    if(ready(roomArt))g.drawImage(roomArt,0,0,w,h);
+    return;
+  }
+  const t=g.getTransform(),width=g.canvas.width,height=g.canvas.height;
+  if(!width||!height||!t.a||!t.d)return;
+  const key=[width,height,t.a,t.d,t.e,t.f,w,h,ready(stoneArt)].join(':');
+  if(sceneCache?.key!==key){
+    // Limit the backing buffer by the viewport, not by the huge panorama.
+    const ratio=Math.min(1,Math.sqrt(4500000/(width*height)));
+    const a=canvas(Math.max(1,Math.round(width*ratio)),Math.max(1,Math.round(height*ratio))),c=a.getContext('2d');
+    const minX=-t.e/t.a,maxX=(width-t.e)/t.a,minY=-t.f/t.d,maxY=(height-t.f)/t.d;
+    c.setTransform(t.a*ratio,0,0,t.d*ratio,t.e*ratio,t.f*ratio);
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+    if(ready(stoneArt)&&!stoneTexture)stoneTexture=makeStoneTexture();
+    composeScene(c,w,h,minX-1,maxX+1,minY-1,maxY+1);
+    sceneCache={key,canvas:a};
+  }
+  // One raster blit per animation frame; the players and flowers remain live.
+  g.save();g.setTransform(1,0,0,1,0,0);
+  g.drawImage(sceneCache.canvas,0,0,width,height);g.restore();
 }
 export function flowerArt(g,mode,x=0,y=0){
   if(mode==='front'){
     if(complete()){exterior ||= makeExterior();g.drawImage(exterior,x-1.64,y-2.47,3.28,2.77);}
     else {ellipse(g,x,y-.9,1.45,1.12,'#4c8b63','#265542',.05);}
   }else if(mode==='bench'){
-    if(ready(rainforestArt)||ready(gardenArt)){gardenBenchOutline(g,x,y);return;}
+    if(ready(gardenArt)){gardenBenchOutline(g,x,y);return;}
     g.save();g.translate(x-5.25,y-2.75);g.scale(10.5/1440,7/960);
     g.save();benchClip(g);g.clip();
     if(ready(roomArt))g.drawImage(roomArt,0,0,1440,960);
