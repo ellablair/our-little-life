@@ -3,8 +3,6 @@
 .letter-header .brand{flex-basis:300px}
 .site-header .letter-nav{gap:4px}
 .site-header .letter-nav a{font-size:17px;padding-inline:11px;min-height:46px}
-.play-together-link{display:inline-flex;gap:8px;align-items:center;margin:16px 0 0 16px;min-height:44px;font-size:15px}
-.play-together-link svg{width:18px;height:18px}
 .archive-link{display:inline-flex;align-items:center;min-height:44px;margin-top:20px}
 .section-heading{gap:16px;flex-wrap:wrap}
 .workshop-project-copy>p:first-of-type{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;line-height:1.7}
@@ -66,7 +64,7 @@
 @media(max-width:360px){.site-header .letter-nav a,.site-header .letter-nav a:nth-last-child(-n+2){font-size:13px}.letter-header .brand{width:190px}}
 
 /* Homepage only: a quiet, illustrated invitation to the rabbit village. */
-.scrapbook-home > .village-home-entry {
+.scrapbook-home .village-section > .village-home-entry {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
   grid-template-rows: 1fr 1fr;
@@ -82,7 +80,7 @@
   background: linear-gradient(115deg, #fcfaf4, #eff0e6);
   box-shadow: 0 5px 20px rgba(68, 78, 57, .055);
 }
-.scrapbook-home > .village-home-entry > img {
+.scrapbook-home .village-section > .village-home-entry > img {
   display: block;
   grid-column: 1;
   grid-row: 1 / 3;
@@ -96,13 +94,13 @@
   object-position: center 57%;
   border-radius: 15px;
 }
-.scrapbook-home > .village-home-entry > div {
+.scrapbook-home .village-section > .village-home-entry > div {
   grid-column: 2;
   grid-row: 1;
   align-self: end;
   min-width: 0;
 }
-.scrapbook-home > .village-home-entry h2 {
+.scrapbook-home .village-section > .village-home-entry h3 {
   margin: 0 0 10px;
   color: #45523e;
   font-family: var(--font-outlier);
@@ -111,14 +109,14 @@
   line-height: 1.3;
   letter-spacing: .055em;
 }
-.scrapbook-home > .village-home-entry p {
+.scrapbook-home .village-section > .village-home-entry p {
   margin: 0;
   font-size: clamp(14px, 1.45vw, 17px);
   line-height: 1.8;
   color: #646d5b;
   text-wrap: pretty;
 }
-.scrapbook-home > .village-home-entry > a.button {
+.scrapbook-home .village-section > .village-home-entry > a.button {
   grid-column: 2;
   grid-row: 2;
   justify-self: start;
@@ -137,26 +135,26 @@
   text-decoration: none;
   transition: background-color .18s ease, border-color .18s ease;
 }
-.scrapbook-home > .village-home-entry > a.button::after {
+.scrapbook-home .village-section > .village-home-entry > a.button::after {
   content: "\2192";
   font-family: system-ui, sans-serif;
   font-size: 18px;
   line-height: 1;
 }
 @media (hover: hover) {
-  .scrapbook-home > .village-home-entry > a.button:hover {
+  .scrapbook-home .village-section > .village-home-entry > a.button:hover {
     background: #4c6142;
     border-color: #4c6142;
     color: #fffdf6;
     text-decoration: none;
   }
 }
-.scrapbook-home > .village-home-entry > a.button:focus-visible {
+.scrapbook-home .village-section > .village-home-entry > a.button:focus-visible {
   outline: 2px solid #45523e;
   outline-offset: 4px;
 }
 @media (max-width: 620px) {
-  .scrapbook-home > .village-home-entry {
+  .scrapbook-home .village-section > .village-home-entry {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto auto;
     gap: 16px;
@@ -164,7 +162,7 @@
     max-width: 460px;
     border-radius: 20px;
   }
-  .scrapbook-home > .village-home-entry > img {
+  .scrapbook-home .village-section > .village-home-entry > img {
     grid-column: 1;
     grid-row: 1;
     height: auto;
@@ -173,16 +171,16 @@
     aspect-ratio: 16 / 10;
     border-radius: 12px;
   }
-  .scrapbook-home > .village-home-entry > div {
+  .scrapbook-home .village-section > .village-home-entry > div {
     grid-column: 1;
     grid-row: 2;
     padding-inline: 12px;
     align-self: auto;
   }
-  .scrapbook-home > .village-home-entry h2 {
+  .scrapbook-home .village-section > .village-home-entry h3 {
     margin-bottom: 5px;
   }
-  .scrapbook-home > .village-home-entry > a.button {
+  .scrapbook-home .village-section > .village-home-entry > a.button {
     grid-column: 1;
     grid-row: 3;
     margin-inline: 12px;
@@ -190,5 +188,43 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .scrapbook-home > .village-home-entry > a.button { transition: none; }
+  .scrapbook-home .village-section > .village-home-entry > a.button { transition: none; }
+}
+
+/* A standalone village chapter, separate from the workshop gallery. */
+.scrapbook-home .village-section > .village-home-entry {
+  margin-block: 0 12px;
+}
+.scrapbook-home .village-section .section-title {
+  background-color: #e9eee0;
+  background-image: linear-gradient(90deg, transparent 50%, #dce5d1 50%), linear-gradient(transparent 50%, #dce5d1 50%);
+  background-size: 24px 24px;
+}
+.scrapbook-home .village-section .section-title a { color: #45523e; }
+.site-header .letter-nav a.village-nav-tab {
+  margin-inline-start: 10px;
+  padding-inline: 14px;
+  border: 1px solid #d2ddc7;
+  background: #edf1e7;
+  color: #465a40;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.site-header .letter-nav a.village-nav-tab svg { stroke: #69805e; }
+.site-header .letter-nav a.village-nav-tab:hover,
+.site-header .letter-nav a.village-nav-tab[aria-current] {
+  background: #dce7d2;
+  border-color: #aebfa0;
+  color: #364b30;
+}
+.site-header .letter-nav a.village-nav-tab[aria-current]::after { color: #69805e; }
+@media(max-width:1000px) {
+  .site-header .letter-nav a.village-nav-tab { margin-inline-start: 6px; padding-inline: 9px; }
+}
+@media(max-width:760px) {
+  .site-header .letter-nav a.village-nav-tab {
+    grid-column: 4 / 7;
+    margin-inline-start: 4px;
+    padding-inline: 7px;
+  }
 }
