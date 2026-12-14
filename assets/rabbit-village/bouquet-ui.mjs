@@ -1,8 +1,8 @@
 import { MESSAGE_LIMIT, messageText } from './messages.mjs';
-import { control, costs, el, resourceIcon } from './pocket-ui.mjs?v=glasshouse-1';
-import { BOUQUET_COST } from './village-spaces.mjs?v=flower-beds-1';
+import { control, costs, el, resourceIcon } from './pocket-ui.mjs?v=rain-garden-1';
+import { BOUQUETS, SPACE_ITEMS, bouquetName, bouquetType } from './village-spaces.mjs?v=rain-garden-1';
 
-const bouquet = 'flower:bouquet';
+const designs = Object.keys(BOUQUETS);
 const dateFormat = new Intl.DateTimeFormat('zh-CN', {
   month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
 });
@@ -11,7 +11,26 @@ export function createBouquetWorkshop(send, openSeedShop) {
   const element = el('div', null, 'pocket-content bouquet-workshop');
   const count = el('p', null, 'bouquet-count');
   const materials = el('div');
-  const craft = control('扎一束花', () => send('make-bouquet'));
+  let chosen = 'bouquet', current = null;
+  const cards = el('div', null, 'garden-designs');
+  cards.setAttribute('role', 'group');
+  cards.setAttribute('aria-label', '选择花束');
+  const recipe = el('p', null, 'garden-recipe');
+  const craft = control('扎一束花', () => send('make-bouquet', selection()), {primary:true});
+  function selection() { return chosen === 'bouquet' ? {} : {bouquet:chosen}; }
+  const choices = designs.map(type => {
+    const choice = control(bouquetName(type), () => {
+      if (draft || chosen === type) return;
+      chosen = type;
+      report('');
+      render(...current);
+    }, {key:'design:' + type});
+    choice.prepend(resourceIcon('flower:' + type));
+    const badge = el('small');
+    choice.append(badge);
+    cards.append(choice);
+    return {type, choice, badge};
+  });
   const seeds = control('购买花种', openSeedShop, { key: 'flower-shop:open', icon: 'seeds' });
   seeds.hidden = true;
   const form = el('form', null, 'bouquet-letter');
@@ -36,11 +55,12 @@ export function createBouquetWorkshop(send, openSeedShop) {
   form.append(label, note, hint, submit, status);
   const title = el('div', null, 'bouquet-workshop-heading');
   const titleText = el('div');
-  titleText.append(el('h3', '四季花束'), count);
-  title.append(resourceIcon(bouquet), titleText);
+  const name = el('h3');
+  titleText.append(name, count);
+  title.append(titleText);
   const actions = el('div', null, 'pocket-actions');
   actions.append(craft, seeds);
-  element.append(title, materials, actions, form);
+  element.append(cards, title, recipe, materials, actions, form);
 
   function report(text) {
     status.textContent = text;
@@ -57,7 +77,7 @@ export function createBouquetWorkshop(send, openSeedShop) {
     if (submit.disabled) return;
     try {
       const value = note.value;
-      const id = send('send-bouquet', { text: messageText(value) });
+      const id = send('send-bouquet', { ...selection(), text: messageText(value) });
       if (!id) return;
       draft = { id, value };
       report('正在送出…');
@@ -69,39 +89,61 @@ export function createBouquetWorkshop(send, openSeedShop) {
   });
   report('');
 
+  function render(world, recipientName, enabled, busy) {
+    current = [world, recipientName, enabled, busy];
+    const local = type => world.localGarden && type !== 'bouquet';
+    const stock = type => local(type) ? world.localGarden.inventory : world.inventory;
+    const amount = type => stock(type)['flower:' + type] || 0;
+    const total = amount(chosen), base = amount('bouquet');
+    const inventory = stock(chosen), cost = BOUQUETS[chosen];
+    const quantities = [chosen, ...Object.keys(cost).map(item => inventory[item] || 0)].join(',');
+    const next = JSON.stringify([recipientName, designs.map(amount), quantities, enabled, busy,
+      Boolean(world.localGarden), world.flowerSeedShop]);
+    if (next === rendered) return;
+    rendered = next;
+    for (const {type,choice,badge} of choices) {
+      choice.setAttribute('aria-pressed', String(chosen === type));
+      choice.disabled = busy;
+      badge.hidden = amount(type) === 0;
+      badge.textContent = '×' + amount(type);
+    }
+    if (materialCounts !== quantities) {
+      materialCounts = quantities;
+      materials.replaceChildren(costs({inventory}, cost));
+      title.replaceChildren(resourceIcon('flower:' + chosen), titleText);
+      name.textContent = bouquetName(chosen);
+      recipe.textContent = Object.keys(cost).map(item => SPACE_ITEMS[item].name).join(' ＋ ') + '  ·  各 1 朵';
+    }
+    count.textContent = (local(chosen) ? '本机花篮' : '共享背包') + ' · 已扎好 ' + total + ' 束';
+    craft.disabled = !enabled || busy || !Object.entries(cost).every(([item,n]) => inventory[item] >= n);
+    craft.textContent = '扎一束' + bouquetName(chosen);
+    seeds.hidden = !world.flowerSeedShop;
+    seeds.disabled = !enabled || busy;
+    label.textContent = '给 ' + recipientName + ' 的留言';
+    submit.textContent = '把' + bouquetName(chosen) + '送给 ' + recipientName;
+    hint.textContent = local(chosen)
+      ? '内侧花圃和花篮保存在本机。送出时会用掉这束花和 1 束共享四季花束（现有 ' + base + ' 束），对方离线也能收到。'
+      : total ? '送出时会用掉 1 束花。对方离线也能收到。'
+        : '扎好一束花后，就可以连同留言一起送出。';
+    available = enabled && !busy && total > 0 && (!local(chosen) || base > 0);
+    updateSubmit();
+  }
+
   return {
     element,
     setActor(next) {
       if (actor === next) return;
       actor = next;
+      chosen = 'bouquet';
+      current = null;
+      rendered = '';
       note.value = '';
       draft = null;
       composing = false;
       report('');
       updateSubmit();
     },
-    render(world, recipientName, enabled, busy) {
-      const total = world.inventory[bouquet] || 0;
-      const quantities = Object.keys(BOUQUET_COST).map(item => world.inventory[item] || 0).join(',');
-      const next = JSON.stringify([recipientName, total, quantities, enabled, busy, world.flowerSeedShop]);
-      if (next === rendered) return;
-      rendered = next;
-      if (materialCounts !== quantities) {
-        materialCounts = quantities;
-        materials.replaceChildren(costs(world, BOUQUET_COST));
-      }
-      count.textContent = '共享背包里有 ' + total + ' 束';
-      seeds.hidden = !world.flowerSeedShop;
-      seeds.disabled = !enabled || busy;
-      craft.disabled = !enabled || busy || !Object.entries(BOUQUET_COST).every(([item, amount]) => world.inventory[item] >= amount);
-      label.textContent = '给 ' + recipientName + ' 的留言';
-      submit.textContent = '送花束给 ' + recipientName;
-      hint.textContent = total
-        ? '送出时会用掉 1 束花。对方离线也能收到。'
-        : '扎好一束花后，就可以连同留言一起送出。';
-      available = enabled && !busy && total > 0;
-      updateSubmit();
-    },
+    render,
     finish(command, error = '') {
       if (command?.id !== draft?.id || !draft) return;
       if (!error && note.value === draft.value) note.value = '';
@@ -117,6 +159,7 @@ export function bouquetInbox(gifts, people, receive, pending, canReceive, displa
   const list = el('ul', null, 'bouquet-inbox');
   list.setAttribute('aria-label', '收到的花束');
   for (const gift of [...gifts].sort((a, b) => b.createdAt - a.createdAt)) {
+    const type = bouquetType(gift);
     const card = el('li', null, 'bouquet-card');
     const details = el('div', null, 'bouquet-card-body');
     const date = new Date(gift.createdAt);
@@ -124,7 +167,7 @@ export function bouquetInbox(gifts, people, receive, pending, canReceive, displa
     sent.dateTime = date.toISOString();
     const message = el('blockquote', gift.text);
     message.dir = 'auto';
-    details.append(el('h3', people[gift.actor] + ' 送来的四季花束'), sent, message);
+    details.append(el('h3', people[gift.actor] + ' 送来的' + bouquetName(type)), sent, message);
     if (gift.openedAt == null) {
       const busy = pending.has(gift.id);
       details.append(control(busy ? '正在收下…' : '收下花束', () => receive(gift.id), {
@@ -138,7 +181,7 @@ export function bouquetInbox(gifts, people, receive, pending, canReceive, displa
         enabled: canReceive, key: 'display-bouquet:' + gift.id, primary: true, icon: 'furniture',
       }));
     }
-    card.append(resourceIcon(bouquet), details);
+    card.append(resourceIcon('flower:' + type), details);
     list.append(card);
   }
   return list;

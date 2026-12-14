@@ -1,16 +1,16 @@
 import { DISPLAY_BOUQUET } from './bouquet-display.mjs';
-import { bouquetDisplay } from './cottage-v5/bouquet.mjs';
+import { bouquetDisplay } from './cottage-v5/bouquet.mjs?v=rain-garden-1';
 import { InteriorInteraction } from './interior-interaction.mjs?v=outline-20261213';
 // Detailed cottage pass. Earlier art modules, approved rabbits, controls and save data stay intact.
 import { InteriorView as PreviousInterior } from './interior-forest-v4.mjs?v=east-road-20261213';
 import * as THREE from './vendor/three.module.js';
-import { FURNITURE, footprint, roomSize } from './model.mjs?v=bouquet-display-1';
+import { FURNITURE, footprint, roomSize } from './model.mjs?v=rain-garden-1';
 import { COTTAGE as C } from './scene-depth.mjs?v=bouquet-display-1';
 import { batchFurniture, leafGeometry } from './cottage-v5/geometry.mjs';
 import { cottageGarden } from './cottage-v5/garden.mjs';
 
 import { aquariumSurface } from './aquarium.mjs?v=turn-20261213';
-import { upgrade } from './homestead.mjs?v=east-road-20261213';
+import { upgrade } from './homestead.mjs?v=rain-garden-1';
 import { mountKitchen } from './cottage-v5/kitchen.mjs?v=east-road-20261213';
 import { curtains } from './cottage-v5/curtains.mjs?v=east-road-20261213';
 import { bookcase } from './cottage-v5/bookcase.mjs?v=east-road-20261213';

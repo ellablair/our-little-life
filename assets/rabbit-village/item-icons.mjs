@@ -1,9 +1,9 @@
 import { DISPLAY_BOUQUET } from './bouquet-display.mjs';
 // Keep the original vector art as a loading/error fallback for the painted inventory family.
 import { drawFish, FISH_ART_IDS } from './fish-art.mjs';
-import { SPACE_ITEM_REGIONS, SPACE_ITEM_SHEET, FLOWER_SEED_REGIONS, FLOWER_SEED_SHEET } from './spaces-v1/items.mjs?v=glasshouse-1';
+import { GARDEN_SHEETS, SPACE_ITEM_REGIONS, SPACE_ITEM_SHEET, FLOWER_SEED_REGIONS, FLOWER_SEED_SHEET } from './spaces-v1/items.mjs?v=rain-garden-1';
 import { PAINTED_ITEMS, PAINTED_SHEETS } from './inventory-painted-v1/regions.mjs?v=painted-20261212';
-const sheets = { ...PAINTED_SHEETS, spaces: SPACE_ITEM_SHEET, 'flower-seeds': FLOWER_SEED_SHEET };
+const sheets = { ...PAINTED_SHEETS, ...GARDEN_SHEETS, spaces: SPACE_ITEM_SHEET, 'flower-seeds': FLOWER_SEED_SHEET };
 const p=(d,fill='none')=>`<path d="${d}" fill="${fill}"/>`,c=(x,y,r,fill)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`,r=(x,y,w,h,fill,rx=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"/>`;
 const leaf='var(--rv-leaf-light)',green='var(--rv-leaf)',wood='var(--rv-wood-light)',cream='var(--color-sheet)',pink='var(--rv-flower)',orange='var(--rv-orange)',red='var(--rv-tomato)',blue='var(--rv-water-light)',stone='var(--rv-stone)';
 const art={
@@ -63,7 +63,8 @@ function flatItemArt(key){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),[kind,id]=key.split(':');let name=id||kind;
  if(kind==='fish')name='fish';if(kind==='project'&&id==='cottage')name='house';
  svg.setAttribute('viewBox','0 0 64 64');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.classList.add('pocket-art');
- let body=art[name]||art.compost;if(kind==='fish'&&id==='carp')body=body.replaceAll(blue,orange);if(kind==='fish'&&id==='perch')body=body.replaceAll(blue,leaf)+p('m28 22-1 18m7-18-1 18');
+ const isArrangement=kind==='flower' && SPACE_ITEM_REGIONS[key]?.y;
+ let body=art[name]||(isArrangement?art.bouquet:['seed','flower'].includes(kind)?art.daisy:art.compost);if(kind==='fish'&&id==='carp')body=body.replaceAll(blue,orange);if(kind==='fish'&&id==='perch')body=body.replaceAll(blue,leaf)+p('m28 22-1 18m7-18-1 18');
  svg.innerHTML=kind==='seed'?r(12,8,40,49,cream)+p('M12 17h40')+`<g transform="translate(14 21) scale(.56)">${body}</g>`:body;
  return svg;
 }

@@ -1,18 +1,18 @@
 // Both paintings use the same flower-house coordinates. The outline is traced
 // in source pixels so it follows the desk through cropping and screen rotation.
-import { FLOWER_BENCH, SPACES } from './village-spaces.mjs?v=flower-beds-1';
+import { FLOWER_BENCH, SPACES } from './village-spaces.mjs?v=rain-garden-1';
 
 const room = SPACES['flower-house'];
 const backWall = room.obstacles[0][3];
 const panorama = {
-  name: 'conservatory-panorama', width: 1914, height: 822, feet: 417,
-  desk: [[803,301],[823,281],[1099,281],[1118,301],[1118,310],[1109,310],
-    [1109,417],[1094,417],[1094,399],[829,399],[829,417],[814,417],[814,310],[803,310]],
+  name: 'rain-dome', width: 1817, height: 866, feet: 472,
+  desk: [[723,347],[744,324],[1067,324],[1087,347],[1087,355],[1077,355],
+    [1077,472],[1061,472],[1061,454],[751,454],[751,472],[734,472],[734,355],[723,355]],
 };
 const tall = {
-  name: 'conservatory-tall', width: 941, height: 1672, feet: 746,
-  desk: [[355,660],[370,644],[563,644],[578,660],[578,666],[571,666],
-    [571,746],[560,746],[560,734],[374,734],[374,746],[363,746],[363,666],[355,666]],
+  name: 'rain-dome-tall', width: 941, height: 1672, feet: 702,
+  desk: [[342,586],[359,570],[590,570],[607,586],[607,593],[599,593],
+    [599,702],[588,702],[588,685],[363,685],[363,702],[351,702],[351,593],[342,593]],
 };
 
 export function flowerRoomView(width, height) {
@@ -20,10 +20,10 @@ export function flowerRoomView(width, height) {
   // canopy and a garden path, instead of cutting off both sides of the room.
   const scale = Math.min(width / (room.w + .65), height / (room.h + 3.3));
   const vw = width / scale, vh = height / scale;
-  const art = width / height >= 1.52 ? panorama : tall;
+  const art = width / height >= 1.41 ? panorama : tall;
   // Keep the pool and chair in frame on laptops. On extra-wide screens
   // crop spare canopy and floor instead of tiling the edges of the image.
-  const span = art === panorama ? Math.max(20.5, Math.min(24, vw * 1.18)) : 15.7;
+  const span = art === panorama ? Math.max(20, Math.min(22, vw * 1.09)) : 11.65;
   const w = Math.max(vw, span);
   const h = Math.max(vh, w * art.height / art.width);
   const x = FLOWER_BENCH.x - w / 2;

@@ -34,6 +34,10 @@ export function bouquetDisplay(view, parent, item) {
     petal(side * .046, .816, .091, .055, .026, .021, '#cc8c8b');
   }
 
+  const pair = {
+    letter: ['#eb777b', '#a68ade'], sunrise: ['#ffbe38', '#ef8482'],
+    seaside: ['#91bfff', '#ffc643'], moonlight: ['#b694ec', '#a5c2f1'],
+  }[item.flowerDesign];
   const flowers = [
     [-.205, 1.15, -.035, true], [.115, 1.31, -.06, true], [.213, 1.13, .1, true],
     [-.095, 1.32, -.11, false], [-.125, 1.07, .145, false], [.075, 1.17, .166, false],
@@ -42,7 +46,19 @@ export function bouquetDisplay(view, parent, item) {
   for (const [x, y, z, tulip] of flowers) {
     segment([0, .85, 0], [x, y, z], .006, '#687d50');
     if(z>=0||tulip)view.leaf(group, x * .6, .97, z * .6, x * .65, .12, z * .78, '#82956b', .055);
-    if (tulip) {
+    if (pair) {
+      const color = pair[tulip ? 0 : 1];
+      if (color === '#a68ade' || color === '#b694ec') {
+        for (let i=0;i<6;i++) petal(x+(i%2?.016:-.016),y+i*.032,z,.026,.037,.031,color);
+      } else {
+        const sun = color === '#ffc643' || color === '#ffbe38';
+        for (let i=0;i<9;i++) {
+          const angle=i*Math.PI*2/9;
+          petal(x+Math.cos(angle)*.059,y+Math.sin(angle)*.059,z,.038,.04,.04,color);
+        }
+        petal(x,y,z+.014,.051,.052,.048,sun?'#95542c':color);
+      }
+    } else if (tulip) {
       for (let i = 0; i < 4; i++) {
         const angle = i * Math.PI * 2 / 4;
         const bloom = petal(x + .033 * Math.cos(angle), y + .038, z + .033 * Math.sin(angle),

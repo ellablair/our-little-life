@@ -1,9 +1,9 @@
-import { NODES, SITES, SHOP, BENCH, FURNITURE, houseDoor, roomSize, distance } from './model.mjs?v=bouquet-display-1';
+import { NODES, SITES, SHOP, BENCH, FURNITURE, houseDoor, roomSize, distance } from './model.mjs?v=rain-garden-1';
 import { onShore } from './fishing-qte.mjs?v=fishbook-20261212';
-import {WORKBENCH,cropReady} from './homestead.mjs?v=east-road-20261213';
-import { interactionRange } from './gameplay.mjs?v=bouquet-display-1';
+import {WORKBENCH,cropReady} from './homestead.mjs?v=rain-garden-1';
+import { interactionRange } from './gameplay.mjs?v=rain-garden-1';
 import { kitchenStation } from './cottage-layout.mjs';
-import { SPACE_IDS, FLOWER_BENCH, SPACE_ITEMS, FLOWER_BEDS, villageSpace, spaceExit, spaceEntrance, spacePickingTime } from './village-spaces.mjs?v=flower-beds-1';
+import { CLASSIC_BEDS, SPACE_IDS, FLOWER_BENCH, SPACE_ITEMS, FLOWER_BEDS, villageSpace, spaceExit, spaceEntrance, spacePickingTime } from './village-spaces.mjs?v=rain-garden-1';
 
 export function worldTargets(world, actor) {
   if (!world) return [];
@@ -19,7 +19,7 @@ export function worldTargets(world, actor) {
     { ...spaceExit(room), kind: 'exit', title: '返回村庄' },
     ...room.plants.map(plant => ({ ...plant, kind: 'space-plant', title: SPACE_ITEMS[plant.item].name })),
     ...(zone === 'flower-house' ? [
-      ...FLOWER_BEDS.map((plot, bed) => ({ ...plot, bed, kind: 'flower-bed', title: '花圃 ' + (bed + 1) })),
+      ...FLOWER_BEDS.map((plot, bed) => ({ ...plot, bed, kind: 'flower-bed', title: (world.localGarden && bed >= CLASSIC_BEDS ? '本机花圃 ' : '花圃 ') + (bed + 1) })),
       { ...FLOWER_BENCH, kind: 'flower-bench', title: '花艺工作台' },
     ] : []),
   ];

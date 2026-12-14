@@ -2,7 +2,7 @@ import { PEOPLE, migrateWorld, newWorld, publicWorld, applyCommand, movePlayers,
 import { swingHammer } from '../assets/rabbit-village/hammer.mjs';
 
 import { villageAppVersion } from '../assets/rabbit-village/connection-version.mjs';
-import { prepareFlowerBeds } from '../assets/rabbit-village/village-spaces.mjs';
+import { CLASSIC_BEDS, GARDEN_CROPS, prepareFlowerBeds } from '../assets/rabbit-village/village-spaces.mjs';
 
 const flowerActions = new Set(['plant-flower', 'water-flower', 'harvest-flower']);
 const refreshMessage = '家园有新玩法啦，请刷新页面。登录和共享进度都会保留。';
@@ -25,7 +25,8 @@ export class RabbitHome {
       const relocated=repairPlayerPositions(this.world);
       if(saved&&saved.version!==this.world.version)await ctx.storage.put({'before-homestead-v2':saved,previous:saved,world:this.world});
       else if(saved&&!saved.fishBook)await ctx.storage.put({previous:saved,world:this.world});
-      else if(relocated||saved&&!saved.flowerBeds&&this.world.flowerBeds)await ctx.storage.put('world',this.world);
+      else if(saved && saved.flowerBeds?.length !== this.world.flowerBeds?.length)await ctx.storage.put({previous:saved,world:this.world});
+      else if(relocated)await ctx.storage.put('world',this.world);
     });
     if (typeof WebSocketRequestResponsePair !== 'undefined') ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
@@ -35,7 +36,7 @@ export class RabbitHome {
   snapshot(actor = null) { return { type: 'world', world: publicWorld(this.world, actor), online: this.presence(), serverTime: Date.now() }; }
   needsUpdate(version) {
     // Refresh legacy clients after the world starts using rules they cannot represent.
-    return (version < 2 && this.world.progress.started) || (version < 3 && this.world.progress.fishingStarted) || (version < 4 && this.world.progress.fishingCuisineStarted) || (version < 5 && this.world.progress.spacesStarted) || (version < 6 && this.world.progress.flowerBedsStarted) || (version < 7 && this.world.progress.bouquetDisplayStarted);
+    return (version < 2 && this.world.progress.started) || (version < 3 && this.world.progress.fishingStarted) || (version < 4 && this.world.progress.fishingCuisineStarted) || (version < 5 && this.world.progress.spacesStarted) || (version < 6 && this.world.progress.flowerBedsStarted) || (version < 7 && this.world.progress.bouquetDisplayStarted) || (version < 8 && this.world.progress.gardenStarted);
   }
   broadcastWorld() {
     for (const ws of this.ctx.getWebSockets()) {
@@ -115,7 +116,10 @@ export class RabbitHome {
       const flowerInteraction = flowerActions.has(command.action)
         || command.action === 'enter-space' && command.space === 'flower-house'
         || command.action === 'space-pick' && this.world.players[identity.actor].zone === 'flower-house';
-      if (this.needsUpdate(version) || (version < 5 && ['enter-space','space-pick','make-bouquet'].includes(command.action))
+      const gardenAction = (flowerActions.has(command.action) && (command.bed >= CLASSIC_BEDS || Object.hasOwn(GARDEN_CROPS, command.crop)))
+        || (command.action === 'buy' && Object.hasOwn(GARDEN_CROPS, String(command.item).split(':')[1]))
+        || (['make-bouquet','send-bouquet'].includes(command.action) && command.bouquet && command.bouquet !== 'bouquet');
+      if (this.needsUpdate(version) || (version < 8 && gardenAction) || (version < 5 && ['enter-space','space-pick','make-bouquet'].includes(command.action))
         || (version < 6 && flowerInteraction) || (version < 7 && command.action==='place-bouquet') || (version < 3 && command.action==='cast')) {
         throw Object.assign(new Error(refreshMessage), { code: 'update' });
       }

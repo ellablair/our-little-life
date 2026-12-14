@@ -14,3 +14,17 @@ export const FLOWER_SEED_REGIONS = {
   'seed:tulip': { sheet: 'flower-seeds', x: 0, y: 0, size },
   'seed:daisy': { sheet: 'flower-seeds', x: size, y: 0, size },
 };
+
+// Loaded on demand in the greenhouse and in the florist's catalogue.
+export const GARDEN_SHEETS = {
+  'garden-flowers': { file: '../spaces-v1/garden-flowers.webp', width: 896, height: 448 },
+  'garden-seeds': { file: '../spaces-v1/garden-seeds.webp', width: 896, height: 224 },
+};
+const flowers = ['rose', 'sunflower', 'hydrangea', 'lavender'];
+const gifts = ['letter', 'sunrise', 'seaside', 'moonlight'];
+for (const [index, id] of flowers.entries()) {
+  const cell = { x: index * 224, y: 0, size: 224 };
+  SPACE_ITEM_REGIONS['flower:' + id] = { ...cell, sheet: 'garden-flowers' };
+  SPACE_ITEM_REGIONS['flower:' + gifts[index]] = { ...cell, sheet: 'garden-flowers', y: 224 };
+  FLOWER_SEED_REGIONS['seed:' + id] = { ...cell, sheet: 'garden-seeds' };
+}

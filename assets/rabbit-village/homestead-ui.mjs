@@ -1,9 +1,9 @@
-import { FLOWER_CROPS, FLOWER_BENCH } from './village-spaces.mjs?v=flower-beds-1';
+import { FLOWER_CROPS, GARDEN_CROPS, FLOWER_BENCH } from './village-spaces.mjs?v=rain-garden-1';
 import { SHOP } from './village-layout.mjs?v=east-road-20261213';
 import { icon } from './ui-icons.mjs?v=fishbook-20261212';
-import { CROPS, SEEDS, RECIPES, PROJECTS, WORKBENCH, farmRank, rankThreshold, upgrade, itemName, salePrice, affordable, projectQuote, projectProgress, projectTarget, mealBonusName, mealBonusUses, canEatMeal, mealDescription } from './homestead.mjs?v=east-road-20261213';
-import { el, control, uiState, collection, overview, costs, hero, metric, harvestBonus, fishingBonus, quantity, notice } from './pocket-ui.mjs?v=glasshouse-1';
-import { itemArt, menuIcon } from './item-icons.mjs?v=glasshouse-1';
+import { CROPS, SEEDS, RECIPES, PROJECTS, WORKBENCH, farmRank, rankThreshold, upgrade, itemName, salePrice, affordable, projectQuote, projectProgress, projectTarget, mealBonusName, mealBonusUses, canEatMeal, mealDescription } from './homestead.mjs?v=rain-garden-1';
+import { el, control, uiState, collection, overview, costs, hero, metric, harvestBonus, fishingBonus, quantity, notice } from './pocket-ui.mjs?v=rain-garden-1';
+import { itemArt, menuIcon } from './item-icons.mjs?v=rain-garden-1';
 
 export const growText=crop=>(crop.minutes<1?Math.round(crop.minutes*60)+' 秒':crop.minutes+' 分钟')+(crop.repeat?'，连采 '+(crop.repeat+1)+' 轮':'');
 const actions=(...nodes)=>{const n=el('div',null,'pocket-actions');n.append(...nodes);return n;};
@@ -86,7 +86,7 @@ export function shopPanel(options){
  const close=flowerShop?reach(FLOWER_BENCH):reach(SHOP,2.6),rank=farmRank(world);
  let items=[];
  if(section==='orders')items=(world.progress?.orders||[]).map(order=>({key:'order:'+order.slot,art:Object.keys(order.items)[0],title:order.name,count:Object.values(order.items)[0],meta:order.coins,metaIcon:'coin',state:affordable(world,order.items)?'ready':''}));
- else if(section==='seeds')items=Object.entries(flowerShop?FLOWER_CROPS:SEEDS).map(([id,c])=>({key:'seed:'+id,title:c.name,accessibleName:c.name+'种子',count:world.inventory['seed:'+id]||0,state:rank<c.rank?'locked':'',meta:c.buy,metaIcon:'coin'}));
+ else if(section==='seeds')items=Object.entries(flowerShop?FLOWER_CROPS:SEEDS).filter(([id])=>!world.localGarden||!Object.hasOwn(GARDEN_CROPS,id)).map(([id,c])=>({key:'seed:'+id,title:c.name,accessibleName:c.name+'种子',count:world.inventory['seed:'+id]||0,state:rank<c.rank?'locked':'',meta:c.buy,metaIcon:'coin'}));
  else if(section==='furniture')items=Object.entries(furniture).filter(([,def])=>def.price>0).map(([id,f])=>({key:'furniture:'+id,title:f.name,count:world.inventory['furniture:'+id]||0,meta:f.price,metaIcon:'coin'}));
  else items=Object.entries(world.inventory).filter(([key,count])=>count>0&&salePrice(key)>0).map(([key,count])=>({key,title:itemName(key),count,meta:salePrice(key),metaIcon:'coin'}));
  const footer=flowerShop?actions(control('返回花艺工作台',back,{key:'flower-shop:back',icon:'home'})):null;

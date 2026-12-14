@@ -8,11 +8,11 @@ import { messageText, MESSAGE_HISTORY } from './messages.mjs';
 import { roomSize } from './cottage-layout.mjs';
 import { applyKitchenShift, shiftRunning } from './kitchen-shift.mjs?v=east-road-20261213';
 import { box, clearMovement, collisionBounds, openPosition, oval, overlapsBody, RABBIT_BODY } from './collision.mjs';
-import { SPACE_IDS, SPACE_ACTIVITY_RANGE, SPACE_ENTRY_RANGE, FLOWER_BENCH, BOUQUET_COST, FLOWER_BEDS, FLOWER_BED_SIZE, FLOWER_CROPS, emptyFlowerBed, prepareFlowerBeds, villageSpace, spaceEntrance, spaceExit, spacePickingTime, spaceNextPick } from './village-spaces.mjs?v=flower-beds-1';
+import { SPACE_IDS, SPACE_ACTIVITY_RANGE, SPACE_ENTRY_RANGE, FLOWER_BENCH, BOUQUETS, bouquetType, CLASSIC_BEDS, GARDEN_CROPS, FLOWER_BEDS, FLOWER_BED_SIZE, FLOWER_CROPS, emptyFlowerBed, prepareFlowerBeds, villageSpace, spaceEntrance, spaceExit, spacePickingTime, spaceNextPick } from './village-spaces.mjs?v=rain-garden-1';
 export const PEOPLE = { '125933835': 'Blair', '362587048': 'Ella' };
 export { FISH };
-export { CROPS, migrateWorld } from './homestead.mjs?v=east-road-20261213';
-import { CROPS, migrateWorld, applyHomestead, grantXp, upgrade, cropReady, cropDuration, farmRank, salePrice, SEEDS, WORKBENCH } from './homestead.mjs?v=east-road-20261213';
+export { CROPS, migrateWorld } from './homestead.mjs?v=rain-garden-1';
+import { CROPS, migrateWorld, applyHomestead, grantXp, upgrade, cropReady, cropDuration, farmRank, salePrice, SEEDS, WORKBENCH } from './homestead.mjs?v=rain-garden-1';
 export const FURNITURE = {
   bed: { name: '软软的床', price: 25, w: 2, h: 2 }, table: { name: '小木桌', price: 12, w: 2, h: 1 },
   chair: { name: '靠背椅', price: 6, w: 1, h: 1 }, rug: { name: '花瓣地毯', price: 10, w: 2, h: 2, walkable: true },
@@ -76,7 +76,14 @@ export function villageCollision(world, zone, actor = null) {
     shapes.push(...space.obstacles.map(shape => box(...shape)));
     if (zone === 'flower-house') {
       const { width, height } = FLOWER_BED_SIZE;
-      shapes.push(...FLOWER_BEDS.map(({x,y}) => box(x-width/2, y-height/2, width, height)));
+      for (const {x,y,width:w=width} of FLOWER_BEDS) {
+        // A returning player may be standing on a newly added planter in
+        // a pre-expansion room. Allow them to step clear of that box.
+        const p = world.players[actor];
+        const shape = box(x-w/2, y-height/2, w, height);
+        if (world.localGarden && w !== width && p && overlapsBody(shape, p.x, p.y)) continue;
+        shapes.push(shape);
+      }
     }
     if (zone === 'orchard') for (const plant of space.plants) shapes.push(oval(plant.x, plant.y-.12, .47, .34));
     return collisionBounds({left:.35,right:space.w-.35,top:.35,bottom:space.h-.26},shapes);
@@ -135,7 +142,7 @@ export function publicWorld(world, actor = null) {
     const bouquetInbox = (bouquetGifts || []).filter(gift => gift.recipient === actor);
     Object.assign(visible, { messages: messages || [], fishBook, kitchenShift, bouquetInbox });
   }
-  return structuredClone({ ...visible, villageSpaces: true, bouquetDisplays: true, flowerSeedShop: true });
+  return structuredClone({ ...visible, villageSpaces: true, bouquetDisplays: true, flowerSeedShop: true, flowerGarden: true });
 }
 export function movePlayer(world, actor, command, now) {
   requireThat(Object.hasOwn(PEOPLE, actor), '只有 Ella 和 Blair 可以操作。');
@@ -214,7 +221,7 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
   if (command.action === 'send-bouquet') {
     const sent = current.bouquetGifts?.find(gift => gift.actor === actor && gift.id === command.id);
     if (sent) {
-      requireThat(sent.text === messageText(command.text), '这个操作编号已经用过了。');
+      requireThat(sent.text === messageText(command.text) && (sent.type ?? 'bouquet') === (command.bouquet ?? 'bouquet'), '这个操作编号已经用过了。');
       return current;
     }
   }
@@ -244,6 +251,7 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
     case 'gather': { const node = NODES.find(n => n.id === command.node); requireThat(node, '这里没有材料。'); near(node); requireThat((world.nodes[node.id] || 0) <= now, '材料还没有重新长出来。'); add(node.kind,3+upgrade(world,'tools'));grantXp(world,1);world.nodes[node.id]=now+(upgrade(world,'tools')>=2?120000:300000); break; }
     case 'buy': {
       const [kind, key] = String(command.item).split(':');
+      if (kind === 'seed' && Object.hasOwn(GARDEN_CROPS, key)) world.progress.gardenStarted = true;
       const flowerShop = p.zone === 'flower-house';
       if (flowerShop) {
         requireThat(distance(p, FLOWER_BENCH) <= SPACE_ACTIVITY_RANGE, '走近花艺工作台再买花种吧。');
@@ -303,6 +311,7 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
       requireThat(p.zone === 'flower-house' && planter && distance(p, planter) <= SPACE_ACTIVITY_RANGE, '走近花圃再试试。');
       prepareFlowerBeds(world);
       world.progress.flowerBedsStarted = true;
+      if (index >= CLASSIC_BEDS || Object.hasOwn(GARDEN_CROPS, command.crop)) world.progress.gardenStarted = true;
       const bed = world.flowerBeds[index];
       if (command.action === 'plant-flower') {
         requireThat(!bed.crop && Object.hasOwn(FLOWER_CROPS, command.crop), '请选择空花圃和有效的花种。');
@@ -322,19 +331,27 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
     }
     case 'make-bouquet': {
       requireThat(p.zone === 'flower-house' && distance(p, FLOWER_BENCH) <= SPACE_ACTIVITY_RANGE, '走近花艺工作台再扎花束吧。');
-      requireThat(Object.entries(BOUQUET_COST).every(([item, count]) => world.inventory[item] >= count), '需要郁金香和小雏菊各一朵。');
-      pay(BOUQUET_COST);
-      add('flower:bouquet', 1);
+      const type = command.bouquet ?? 'bouquet';
+      requireThat(typeof type === 'string' && Object.hasOwn(BOUQUETS, type), '花束配方不存在。');
+      const cost = BOUQUETS[type];
+      requireThat(Object.entries(cost).every(([item, count]) => world.inventory[item] >= count),
+        type === 'bouquet' ? '需要郁金香和小雏菊各一朵。' : '还缺一些鲜花。');
+      pay(cost);
+      if (type !== 'bouquet') world.progress.gardenStarted = true;
+      add('flower:' + type, 1);
       break;
     }
     case 'send-bouquet': {
       requireThat(p.zone === 'flower-house' && distance(p, FLOWER_BENCH) <= SPACE_ACTIVITY_RANGE, '走近花艺工作台再送花吧。');
       const text = messageText(command.text);
-      requireThat(world.inventory['flower:bouquet'] > 0, '先扎一束花，再写上留言送出。');
+      const type = command.bouquet ?? 'bouquet';
+      requireThat(typeof type === 'string' && Object.hasOwn(BOUQUETS, type), '花束配方不存在。');
+      requireThat(world.inventory['flower:' + type] > 0, '先扎一束花，再写上留言送出。');
       const recipient = Object.keys(PEOPLE).find(id => id !== actor);
-      add('flower:bouquet', -1);
+      add('flower:' + type, -1);
+      if (type !== 'bouquet') world.progress.gardenStarted = true;
       world.bouquetGifts ??= [];
-      world.bouquetGifts.push({ id: command.id, actor, recipient, text, createdAt: now, openedAt: null });
+      world.bouquetGifts.push({ id: command.id, ...(type === 'bouquet' ? {} : {type}), actor, recipient, text, createdAt: now, openedAt: null });
       break;
     }
     case 'receive-bouquet': {
@@ -350,6 +367,7 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
       requireThat(gift?.openedAt != null, '先在信箱收下这束花。');
       requireThat(!gift.furnitureId, '这束花已经摆在主屋了。');
       const item = { id: command.id, item: DISPLAY_BOUQUET, x: command.x, y: command.y, rotation: command.rotation ?? 0 };
+      if (bouquetType(gift) !== 'bouquet') item.flowerDesign = bouquetType(gift);
       const problem = placementProblem(world, item);
       requireThat(!problem, problem);
       world.house.furniture.push(item);

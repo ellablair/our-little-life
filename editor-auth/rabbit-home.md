@@ -8,6 +8,12 @@ Use Node 24, then `npm ci --ignore-scripts`, `npm run build:game`, `npm test`, a
 
 For a local visual preview: `python3 tests/rabbit-preview-server.py`, then open `http://127.0.0.1:8765/our-little-life/rabbit-village/?preview=1`. Add `&view=lake` or `&view=inside`. These fixtures are explicitly labeled and do not connect to the online world. The preview module is excluded from the published site.
 
+## Flower house rollout
+
+The updated client requests `app=7&garden=1`. This keeps the existing gateway usable during rollout. The new gateway recognizes version 8 and advertises `flowerGarden: true` in the world response. Deploy with the existing `npm run deploy:worker` command. Verify the flag with `/rabbit-home/world?app=7&garden=1` and check that an existing four-bed save has eight beds. The first four beds retain their indices, crops and watering times. The house and the Durable Object namespace stay the same.
+
+With an older gateway the four inner planters and their basket are private to the browser and account. Gifting a local arrangement consumes a shared four-season bouquet on the server and one local arrangement after acknowledgement. The design travels in the gift identifier. No message text or account data is saved in the basket. Local items never convert into server currency, inventory or experience when the shared upgrade arrives.
+
 ## Deploy
 
 Deploy the existing `ours-editor-auth` Worker with the checked-in Wrangler configuration using an authenticated Cloudflare session. Preserve its encrypted GitHub secrets. Migration `rabbit-home-v1` creates the new SQLite `RabbitHome` class and the `RABBIT_HOME` binding. Do not enable a paid plan. Do not delete or rename the namespace on subsequent releases.

@@ -90,7 +90,7 @@ test('shared flower beds require planting, watering and waiting, then clear for 
   assert.throws(()=>act(world,'plant-flower',{bed:0,crop:'tulip'}),/走近花圃/);
   place(world,E,spaceEntrance(world,'flower-house'));
   world=act(world,'enter-space',{space:'flower-house'});
-  assert.equal(world.flowerBeds.length,4);
+  assert.equal(world.flowerBeds.length,8);
   assert.equal(world.inventory['seed:tulip'],2);
   assert.equal(world.inventory['seed:daisy'],2);
   assert.equal(world.inventory['flower:tulip'],3);
@@ -98,8 +98,8 @@ test('shared flower beds require planting, watering and waiting, then clear for 
 
   for(const [index,crop] of ['tulip','daisy'].entries()){
     const {x,y}=FLOWER_BEDS[index];
-    place(world,E,{x:x+1.18,y},'flower-house');
-    place(world,B,{x:x-1.18,y},'flower-house');
+    place(world,E,{x:x+.55,y:y-.77},'flower-house');
+    place(world,B,{x:x-.55,y:y-.77},'flower-house');
     const target=worldTargets(world,E).find(t=>t.bed===index);
     assert.equal(primaryInteraction(world,E,target,time).menu,'flower-seeds');
     assert.throws(()=>act(world,'water-flower',{bed:index}),/不需要浇水/);
@@ -139,7 +139,7 @@ test('ready and thirsty flowers take priority between nearby planters',()=>{
   let world=owned();
   place(world,E,spaceEntrance(world,'flower-house'));
   world=act(world,'enter-space',{space:'flower-house'});
-  place(world,E,{x:3.06,y:4.83},'flower-house');
+  place(world,E,{x:2.76,y:4.80},'flower-house');
   assert.equal(nearbyTarget(world,E,null,time).bed,1);
   world=act(world,'plant-flower',{bed:0,crop:'daisy'});
   assert.equal(nearbyTarget(world,E,null,time).bed,0);
@@ -172,7 +172,7 @@ test('a legacy greenhouse upgrade becomes the temperature bed while read-only to
   }
 });
 
-test('the flower workbench sells the same two flower seeds as the village shop', () => {
+test('the flower workbench sells the same flower seeds as the village shop', () => {
   let world = owned();
   world.coins = 7;
   place(world, E, spaceEntrance(world, 'flower-house'));

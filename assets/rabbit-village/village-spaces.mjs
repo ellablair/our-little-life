@@ -22,32 +22,67 @@ export const SPACES = {
 export const SPACE_ITEMS = {
   'flower:tulip': { name: '郁金香', sell: 3 },
   'flower:daisy': { name: '小雏菊', sell: 3 },
+  'flower:rose': { name: '玫瑰', sell: 5 },
+  'flower:sunflower': { name: '向日葵', sell: 4 },
+  'flower:hydrangea': { name: '蓝绣球', sell: 6 },
+  'flower:lavender': { name: '薰衣草', sell: 4 },
+  'flower:letter': { name: '玫瑰情书', sell: 12 },
+  'flower:sunrise': { name: '朝阳初吻', sell: 12 },
+  'flower:seaside': { name: '晴日海岸', sell: 13 },
+  'flower:moonlight': { name: '月下蓝调', sell: 13 },
   'flower:bouquet': { name: '四季花束', sell: 9 },
   'fruit:apple': { name: '苹果', sell: 5 },
   'fruit:pear': { name: '梨', sell: 5 },
 };
 
-export const FLOWER_CROPS = {
+export const GARDEN_CROPS = {
+  rose: { name: SPACE_ITEMS['flower:rose'].name, minutes: 2, buy: 3, rank: 1, xp: 4, color: '#ed777b' },
+  sunflower: { name: SPACE_ITEMS['flower:sunflower'].name, minutes: 1.5, buy: 2, rank: 1, xp: 3, color: '#ffbf35' },
+  hydrangea: { name: SPACE_ITEMS['flower:hydrangea'].name, minutes: 2.5, buy: 4, rank: 1, xp: 5, color: '#8cb9ff' },
+  lavender: { name: SPACE_ITEMS['flower:lavender'].name, minutes: 1, buy: 2, rank: 1, xp: 2, color: '#af8ae7' },
+};
+export const CLASSIC_CROPS = {
   tulip: { name: SPACE_ITEMS['flower:tulip'].name, minutes: 1.5, buy: 2, rank: 1, xp: 3 },
   daisy: { name: SPACE_ITEMS['flower:daisy'].name, minutes: 1, buy: 1, rank: 1, xp: 2 },
 };
+export const FLOWER_CROPS = { ...CLASSIC_CROPS, ...GARDEN_CROPS };
+export const CLASSIC_BEDS = 4;
+// The original four indices are save keys. The two narrower inner rows
+// leave enough room in the aisle for the rabbits to pass one another.
 export const FLOWER_BEDS = [
   { x: 2.25, y: 4 }, { x: 2.25, y: 5.49 },
   { x: 8.25, y: 4 }, { x: 8.25, y: 5.49 },
+  { x: 3.66, y: 4, width: 1.16 }, { x: 3.66, y: 5.49, width: 1.16 },
+  { x: 6.84, y: 4, width: 1.16 }, { x: 6.84, y: 5.49, width: 1.16 },
 ];
 export const FLOWER_BED_SIZE = { width: 1.48, height: .78 };
 export const emptyFlowerBed = () => ({ crop: null, wateredAt: null });
 
 export function prepareFlowerBeds(world) {
-  if (world.flowerBeds) return;
-  world.flowerBeds = FLOWER_BEDS.map(emptyFlowerBed);
-  for (const flower of Object.keys(FLOWER_CROPS)) {
+  const existing = world.flowerBeds?.length ?? 0;
+  if (existing >= FLOWER_BEDS.length) return;
+  world.flowerBeds ??= [];
+  while (world.flowerBeds.length < FLOWER_BEDS.length) world.flowerBeds.push(emptyFlowerBed());
+  for (const flower of Object.keys(existing ? GARDEN_CROPS : FLOWER_CROPS)) {
     const seed = 'seed:' + flower;
     world.inventory[seed] = (world.inventory[seed] || 0) + 2;
   }
 }
 
 export const BOUQUET_COST = { 'flower:tulip': 1, 'flower:daisy': 1 };
+export const BOUQUETS = {
+  bouquet: BOUQUET_COST,
+  letter: { 'flower:rose': 1, 'flower:lavender': 1 },
+  sunrise: { 'flower:sunflower': 1, 'flower:rose': 1 },
+  seaside: { 'flower:hydrangea': 1, 'flower:sunflower': 1 },
+  moonlight: { 'flower:lavender': 1, 'flower:hydrangea': 1 },
+};
+export const bouquetName = type => SPACE_ITEMS['flower:' + type].name;
+export function bouquetType(gift) {
+  // Older servers keep the gift identifier but have no separate design field.
+  const type = gift.type ?? /^posy-([a-z]+)-/.exec(gift.id)?.[1];
+  return Object.hasOwn(BOUQUETS, type) ? type : 'bouquet';
+}
 export const SPACE_IDS = Object.keys(SPACES);
 export const villageSpace = id => Object.hasOwn(SPACES, id) ? SPACES[id] : null;
 

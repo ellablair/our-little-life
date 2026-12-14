@@ -1,8 +1,8 @@
 // Player-facing decisions share the authoritative farming and construction rules.
-import { CROPS, NODES, SHOP, BENCH, SITES, BUILD_COST, roomSize, houseDoor, distance } from './model.mjs?v=bouquet-display-1';
-import { WORKBENCH, cropDuration, cropReady, upgrade, itemName, farmRank, projectTarget, RECIPES } from './homestead.mjs?v=east-road-20261213';
+import { CROPS, NODES, SHOP, BENCH, SITES, BUILD_COST, roomSize, houseDoor, distance } from './model.mjs?v=rain-garden-1';
+import { WORKBENCH, cropDuration, cropReady, upgrade, itemName, farmRank, projectTarget, RECIPES } from './homestead.mjs?v=rain-garden-1';
 import { atKitchen, KITCHEN_RANGE } from './cottage-layout.mjs';
-import { BOUQUET_COST, FLOWER_CROPS, SPACE_ACTIVITY_RANGE, SPACE_ENTRY_RANGE, villageSpace, spaceEntrance, spacePickingTime } from './village-spaces.mjs?v=flower-beds-1';
+import { bouquetName, CLASSIC_BEDS, BOUQUET_COST, FLOWER_CROPS, SPACE_ACTIVITY_RANGE, SPACE_ENTRY_RANGE, villageSpace, spaceEntrance, spacePickingTime } from './village-spaces.mjs?v=rain-garden-1';
 export function cropStatus(plot, time) {
   if (!plot.crop) return 'empty';
   if (plot.wateredAt==null) return 'dry';
@@ -94,11 +94,12 @@ export function primaryInteraction(world, actor, target, time = Date.now(), pref
   }
   if (target.kind === 'flower-bed') {
     const bed = world.flowerBeds?.[target.bed];
-    if (!bed?.crop) return { ...result, label: '选花种', hint: '播种后浇一次水。', enabled: true, menu: 'flower-seeds' };
+    const personal=world.localGarden && target.bed >= CLASSIC_BEDS;
+    if (!bed?.crop) return { ...result, label: '选花种', hint: personal ? '本机花圃，免费播种后浇一次水。' : '播种后浇一次水。', enabled: true, menu: 'flower-seeds' };
     const { name } = FLOWER_CROPS[bed.crop];
     const state = cropStatus(bed, time), detail = { bed: target.bed };
     if (state === 'dry') return command('给' + name + '浇水', 'water-flower', detail, '刚播种，浇一次水就会开始生长。');
-    if (state === 'ripe') return command('采摘' + name, 'harvest-flower', detail, '开花啦，采进共享背包。');
+    if (state === 'ripe') return command('采摘' + name, 'harvest-flower', detail, personal ? '开花啦，采进本机花篮。' : '开花啦，采进共享背包。');
     return { ...result, label: '生长中', hint: name + '还需 ' + duration(bed.wateredAt + cropDuration(bed) - time) + ' 开花。' };
   }
   if (target.kind === 'flower-bench') {
@@ -130,7 +131,7 @@ export function actionFeedback(input) {
   if(input.action==='water-flower')return '浇好水啦，等花慢慢长大。';
   if(input.action==='harvest-flower')return '花已放进共享背包，花圃可以重新播种。';
   if(input.action==='space-pick')return '采摘已放进共享背包。';
-  if(input.action==='make-bouquet')return '四季花束扎好啦，已放进共享背包。';
+  if(input.action==='make-bouquet')return bouquetName(input.bouquet ?? 'bouquet')+'扎好啦，已放进共享背包。';
   if(input.action==='send-bouquet')return '花束和留言已送出。';
   if(input.action==='place-bouquet')return '四季花束已经摆在主屋了。';
   if(input.action==='receive-bouquet')return '花束已收下，可以在信箱里再看。';

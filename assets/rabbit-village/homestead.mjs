@@ -1,7 +1,7 @@
 import { SHOP, WORKBENCH } from './village-layout.mjs?v=east-road-20261213';
 export { WORKBENCH } from './village-layout.mjs?v=east-road-20261213';
 // Shared catalogue and progression rules. The server owns all costs, rewards and timers.
-import { FLOWER_CROPS, SPACE_ITEMS, prepareFlowerBeds } from './village-spaces.mjs?v=flower-beds-1';
+import { FLOWER_CROPS, SPACE_ITEMS, prepareFlowerBeds } from './village-spaces.mjs?v=rain-garden-1';
 import { atKitchen } from './cottage-layout.mjs';
 export const CROPS={
   carrot:{name:'胡萝卜',minutes:2,buy:2,sell:5,rank:1,xp:4},
@@ -74,7 +74,7 @@ export function migrateWorld(saved){
   if(!world.progress||!Number.isSafeInteger(world.progress.xp)||world.progress.xp<0||!Array.isArray(world.progress.orders))throw new Error('Invalid progression save');
   if(!world.progress.orders.length)world.progress.orders=[0,1,2].map(slot=>orderFor(world,slot));
   migrateFishing(world);
-  if (world.house.level && Object.values(world.players).some(player => player.zone === 'flower-house')) prepareFlowerBeds(world);
+  if (world.flowerBeds || (world.house.level && Object.values(world.players).some(player => player.zone === 'flower-house'))) prepareFlowerBeds(world);
   return world;
 }
 export function projectQuote(world,id,site){

@@ -1,6 +1,6 @@
-import { distance } from './model.mjs?v=bouquet-display-1';
-import { interactionRange } from './gameplay.mjs?v=bouquet-display-1';
-import { worldTargets } from './proximity.mjs?v=bouquet-display-1';
+import { distance } from './model.mjs?v=rain-garden-1';
+import { interactionRange } from './gameplay.mjs?v=rain-garden-1';
+import { worldTargets } from './proximity.mjs?v=rain-garden-1';
 
 export function targetKey(target) {
   if (!target) return '';
