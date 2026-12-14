@@ -42,9 +42,9 @@ test('desk, in-ground beds and exit stay aligned and reachable after resizing', 
   }
 });
 
-test('all eight beds have separate tap areas and leave the centre path clear', () => {
+test('all twelve beds have separate tap areas and leave the centre path clear', () => {
   const bounds = FLOWER_BEDS.map(flowerBedBounds);
-  assert.equal(bounds.length, 8);
+  assert.equal(bounds.length, 12);
   for (const [i, a] of bounds.entries()) {
     assert.ok(a.x + a.width < FLOWER_BENCH.x - .95 || a.x > FLOWER_BENCH.x + .95);
     assert.ok(a.y > room.obstacles[0][3]);
@@ -55,10 +55,11 @@ test('all eight beds have separate tap areas and leave the centre path clear', (
   }
 });
 
-test('dry earth, watered sprouts and all six clumps use the same plot through harvest', () => {
+test('dry earth, watered sprouts and all seven clumps use the same plot through harvest', () => {
   const soil = {naturalWidth: 1024, naturalHeight: 512}, damp = {};
   const blooms = {naturalWidth: 960, naturalHeight: 640};
-  const sprites = { soil, damp, blooms };
+  const nemophila = {naturalWidth: 576, naturalHeight: 192};
+  const sprites = { soil, damp, blooms, nemophila };
   const draws = [], cells = new Set();
   const g = {
     drawImage(...args) { draws.push(args); }, save(){}, restore(){}, translate(){},
@@ -74,14 +75,14 @@ test('dry earth, watered sprouts and all six clumps use the same plot through ha
     assert.deepEqual(at(bed, 0), [soil]);
     bed.wateredAt = 0;
     assert.deepEqual(at(bed, bed.durationMs - 1), [damp]);
-    assert.deepEqual(at(bed, bed.durationMs), [damp, blooms]);
-    const [,x,y,w,h] = draws[1];
-    assert.ok(x >= 0 && y >= 0 && x+w <= blooms.naturalWidth && y+h <= blooms.naturalHeight);
-    cells.add([x,y].join(','));
+    assert.deepEqual(at(bed, bed.durationMs), [damp, crop === "nemophila" ? nemophila : blooms]);
+    const [sheet,x,y,w,h] = draws[1];
+    assert.ok(x >= 0 && y >= 0 && x+w <= sheet.naturalWidth && y+h <= sheet.naturalHeight);
+    cells.add([sheet === blooms,x,y].join(','));
     assert.deepEqual(at({crop:null, wateredAt:null}, bed.durationMs + 1), [soil]);
   }
-  assert.equal(cells.size, 6);
-  for (const name of ['garden-blooms','garden-earth','village-glasshouse']) {
+  assert.equal(cells.size, 7);
+  for (const name of ['garden-blooms','nemophila','garden-earth','village-glasshouse']) {
     assert.ok(existsSync(new URL('../assets/rabbit-village/spaces-v1/' + name + '.webp', import.meta.url)));
   }
 });

@@ -1,26 +1,26 @@
 import { DISPLAY_BOUQUET } from './bouquet-display.mjs';
-import { InteractionQueue, targetKey } from './interaction-target.mjs?v=rain-garden-1';
-import { VILLAGE_QUERY } from './connection-version.mjs?v=rain-garden-1';
-import { gardenSnapshot, windowAction, finishWindowGift, personalBed } from './window-garden.mjs?v=rain-garden-1';
-import { resourceIcon } from './pocket-ui.mjs?v=rain-garden-1';
-import { CLASSIC_CROPS, GARDEN_CROPS, BOUQUETS, SPACE_ITEMS, bouquetType, bouquetName, FLOWER_CROPS, FLOWER_BEDS, FLOWER_BED_SIZE, FLOWER_BENCH, villageSpace } from './village-spaces.mjs?v=rain-garden-1';
-import { HouseTour, TOUR_ACTOR } from './house-tour.mjs?v=rain-garden-1';
+import { InteractionQueue, targetKey } from './interaction-target.mjs?v=nemophila-1';
+import { VILLAGE_QUERY } from './connection-version.mjs?v=nemophila-1';
+import { gardenSnapshot, windowAction, finishWindowGift, personalBed, bedCrops } from './window-garden.mjs?v=nemophila-1';
+import { resourceIcon } from './pocket-ui.mjs?v=nemophila-1';
+import { BOUQUETS, SPACE_ITEMS, bouquetType, bouquetName, FLOWER_CROPS, FLOWER_BEDS, FLOWER_BED_SIZE, FLOWER_BENCH, villageSpace } from './village-spaces.mjs?v=nemophila-1';
+import { HouseTour, TOUR_ACTOR } from './house-tour.mjs?v=nemophila-1';
 import { createFishBook } from './fish-book.mjs?v=east-road-20261213';
-import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, SEED_BED, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, villageCollision, distance, footprint, placementProblem, sameFurniturePose, pushContact } from './model.mjs?v=rain-garden-1';
-import { WorldRenderer } from './render-forest-v6.mjs?v=stone-path-1';
+import { PEOPLE, CROPS, FISH, FURNITURE, MOODS, SHOP, SEED_BED, BUILD_COST, UPGRADE_COST, roomSize, houseDoor, villageCollision, distance, footprint, placementProblem, sameFurniturePose, pushContact } from './model.mjs?v=nemophila-1';
+import { WorldRenderer } from './render-forest-v6.mjs?v=nemophila-1';
 import { clearMovement, slideMovement } from './collision.mjs';
 import { walkingPath } from './pathfinding.mjs';
-import { nearbyTarget, worldTargets, promptIcon } from './proximity.mjs?v=rain-garden-1';
-import { bouquetInbox, createBouquetWorkshop } from './bouquet-ui.mjs?v=rain-garden-1';
+import { nearbyTarget, worldTargets, promptIcon } from './proximity.mjs?v=nemophila-1';
+import { bouquetInbox, createBouquetWorkshop } from './bouquet-ui.mjs?v=nemophila-1';
 import { createChat } from './chat-ui.mjs?v=hide-nameplates-1';
 import { placeControl } from './control-position.mjs';
 import { icon } from './ui-icons.mjs?v=3d-arrange-20261213';
 import { fishingAim, onShore } from './fishing-qte.mjs?v=fishbook-20261212';
 import { readSession, rememberSession, clearSession } from './session.mjs?v=east-road-20261213';
 import { MEMES, MEME_CATEGORIES } from './memes.mjs';
-import { primaryInteraction, destination, missingCost, actionFeedback, interactionRange } from './gameplay.mjs?v=rain-garden-1';
-import {WORKBENCH,PROJECTS,RECIPES,cropDuration,farmRank,upgrade,itemName,affordable,projectQuote} from './homestead.mjs?v=rain-garden-1';
-import {growthPanel,workbenchPanel,shopPanel,bagPanel,constructionPanel,growText,uiState} from './homestead-ui.mjs?v=rain-garden-1';
+import { primaryInteraction, destination, missingCost, actionFeedback, interactionRange } from './gameplay.mjs?v=nemophila-1';
+import {WORKBENCH,PROJECTS,RECIPES,cropDuration,farmRank,upgrade,itemName,affordable,projectQuote} from './homestead.mjs?v=nemophila-1';
+import {growthPanel,workbenchPanel,shopPanel,bagPanel,constructionPanel,growText,uiState} from './homestead-ui.mjs?v=nemophila-1';
 import { atKitchen, KITCHEN_BAY, kitchenStation } from './cottage-layout.mjs';
 import { kitchenPanel } from './kitchen-ui.mjs?v=east-road-20261213';
 import { shiftPanel } from './kitchen-shift-ui.mjs?v=east-road-20261213';
@@ -235,7 +235,7 @@ function command(action,detail={}){
       tell(error.name==='Error'?error.message:'本机存储暂时不可用，花圃还没有改动。',true);
       return;
     }
-    if (action==='place-bouquet') {
+    if (!world.flowerGarden && action==='place-bouquet') {
       const gift=world.bouquetInbox?.find(g=>g.id===detail.gift);
       if (gift && bouquetType(gift)!=='bouquet') input.id='posy-'+bouquetType(gift)+'-'+input.id;
     }
@@ -402,7 +402,7 @@ function renderPanel(force=false){
       entry.append(resourceIcon('flower:'+id),node('strong',def.name),node('small',growText(def)));
       blooms.append(entry);
     }
-    append(blooms,node('h3','花束 · 每种花各 1 朵'));
+    append(blooms,node('p','种子铺的「种子」可以买到全部花种。「鲜花」能直接买花，「卖出」可出售采下的花。'),node('h3','花束 · 每种花各 1 朵'));
     for(const [id,cost] of Object.entries(BOUQUETS)){
       const line=node('div',null,'garden-guide-pair');
       const label=node('span',bouquetName(id));
@@ -430,12 +430,14 @@ function renderPanel(force=false){
         changeView('kitchen');
       }}));
   }else if(tab==='help'){
-    append(node('h2','家园小手册'),growthPanel(world),node('p','菜园旁的工具台可以合建、制作和查看作物图鉴；种子铺会不断收到新订单。小萝卜半分钟长成，草莓可以连采三轮。堆肥让一轮作物长得更快、多收一份；走近屋里的炉灶就能做便当，也可以和搭档一起接单出餐。食用料理可获得收获加成，每次收菜多得 1 份，剩余次数由两个人共享，收菜时消耗，不按时间减少。'),node('p','靠近可互动的物品或建筑时，轮廓会亮起，直接点物品即可操作。点较远的建筑会走近后打开。长按或右键点物品可查看详情。木头和石头补充期间不会高亮。'),node('p','湖边抛竿后，等红白鱼漂进入亮框，点「收竿」。鱼漂会往返一次，每竿只能按一次。背包里的鱼类图鉴会分别记录两个人的渔获。每种鱼都有稀有款，进小屋后可以放入水族箱，每种展示一条。食用星鳞玉米浓汤可提高接下来 6 次成功钓获的稀有款概率，两人共享次数，空竿不消耗。'),node('p','播种后浇一次水，离开也会继续长大。鱼和蔬菜可以在种子铺换兔兔币。背包随时可以打开。小屋里轻点家具就能调整位置和朝向，用箭头微调、旋转后确认摆放，切到 3D 后点「调整家具」也能直接拖动家具，左右拖动家具旁的圆柄即可旋转；点「调整视角」可拖动查看四周。'),node('p','点带轮廓的物品互动，B 打开背包、Enter 开始聊天。输入消息时，小兔会停下；Escape 回到游戏。'),node('p','相碰时按住方向键可以推对方。在 2D 画面里走近对方，按 F 或点「挥木锤」。被锤成兔饼后，小兔会自己弹回原样。'),node('p','只有 Ella 和 Blair 可以操作家园、发送消息。文字消息只对你们两人可见，最近 40 条会保留。进度保存在共享家园，重新打开会自动恢复登录。'));
+    append(node('h2','家园小手册'),growthPanel(world),node('p','菜园旁的工具台可以合建、制作和查看作物图鉴；种子铺会不断收到新订单。小萝卜半分钟长成，草莓可以连采三轮。堆肥让一轮作物长得更快、多收一份；走近屋里的炉灶就能做便当，也可以和搭档一起接单出餐。食用料理可获得收获加成，每次收菜多得 1 份，剩余次数由两个人共享，收菜时消耗，不按时间减少。'),node('p','靠近可互动的物品或建筑时，轮廓会亮起，直接点物品即可操作。点较远的建筑会走近后打开。长按或右键点物品可查看详情。木头和石头补充期间不会高亮。'),node('p','湖边抛竿后，等红白鱼漂进入亮框，点「收竿」。鱼漂会往返一次，每竿只能按一次。背包里的鱼类图鉴会分别记录两个人的渔获。每种鱼都有稀有款，进小屋后可以放入水族箱，每种展示一条。食用星鳞玉米浓汤可提高接下来 6 次成功钓获的稀有款概率，两人共享次数，空竿不消耗。'),node('p','播种后浇一次水，离开也会继续长大。鱼和蔬菜可以在种子铺换兔兔币。背包随时可以打开。小屋里轻点家具就能调整位置和朝向，用箭头微调、旋转后确认摆放，切到 3D 后点「调整家具」也能直接拖动家具，左右拖动家具旁的圆柄即可旋转；点「调整视角」可拖动查看四周。'),node('p','点带轮廓的物品互动，B 打开背包、Enter 开始聊天。输入消息时，小兔会停下；Escape 回到游戏。'),node('p','相碰时按住方向键可以推对方。在 2D 画面里走近对方，按 F 或点「挥木锤」。被锤成兔饼后，小兔会自己弹回原样。'),node('p','只有 Ella 和 Blair 可以操作家园、发送消息。文字消息只对你们两人可见，最近 40 条会保留。共享进度保存在家园，重新打开会自动恢复登录。'));
     if(world.house.level&&world.villageSpaces){
       append(node('p','院子里那间玻璃尖顶的小屋就是花艺小屋。点石子路两边的泥地播种、浇水和采花，路尽头的木桌可以扎花束。花种可以在花艺工作台或种子铺购买。四季果园在菜地南侧。'));
-      append(node('p',world.localGarden
-        ? '外侧 4 块花圃由两人共享。靠近石子路的 4 块可免费种玫瑰、向日葵、蓝绣球和薰衣草。内侧花圃和花篮只保存在当前浏览器，清除网站数据后会重置。'
-        : '8 块花圃可以种 6 种花。打开工作台，点花束图案查看 5 款配方。'));
+      append(node('p','花房有 12 块地，能种 7 种花。种子铺的「鲜花」可以直接买花，「卖出」能出售采下的花。工作台有 5 款花束配方。'));
+      if(world.localGarden)append(node('p',(world.flowerGarden
+        ? '原有 8 块地由两人共享。靠窗 4 块用于种粉蝶花。'
+        : '左右两边各自中间一列的 4 块地由两人共享。靠窗和石子路旁的 8 块可以种粉蝶花、玫瑰、向日葵、蓝绣球和薰衣草。')
+        +'本机花圃、花篮和花券只保存在当前浏览器，清除网站数据后会重置。首次获赠 20 张花券，卖出本机鲜花可以换花券。'));
       if(world.bouquetInbox)append(node('p','扎好花束后，可以在花艺工作台写一句留言送给对方。收到的花束会留在「消息」里的花束信箱。收下后可以摆在主屋。'));
       append(actions(button('查看花房图鉴',()=>{changeView('flower-guide');sheet.scrollTop=0;})));
       if(canPlay())append(actions(travel('去花艺小屋','flower-house'),travel('去四季果园','orchard')));
@@ -451,22 +453,23 @@ function renderPanel(force=false){
     if(!empty)append(node('p','这里已经种下花了，走近看看它长成什么样。'));
     else {
       const local=personalBed(world,target.bed);
-      const choices=local?GARDEN_CROPS:world.localGarden?CLASSIC_CROPS:FLOWER_CROPS;
-      const seedCount=id=>world.inventory['seed:'+id]||0;
-      append(node('p',local?'内侧花圃免费留种，进度只保存在当前浏览器。播种后再点一次花圃浇水。'
-        :world.localGarden?'这是共享花圃。想种玫瑰、向日葵、蓝绣球或薰衣草，请点石子路边的花圃。'
+      const choices=bedCrops(world,target.bed);
+      const stock=local?world.localGarden.inventory:world.inventory;
+      const seedCount=id=>stock['seed:'+id]||0;
+      append(node('p',local?'本机花圃只保存在当前浏览器。播种后再点一次花圃浇水。'
+        :world.localGarden?(world.flowerGarden?'这是共享花圃，粉蝶花请种在靠窗的本机花圃。':'这是共享花圃。粉蝶花等新花种可以种在靠窗或石子路旁的本机花圃。')
         :'选一颗花种。播种后再点一次花圃浇水，开花后就能采摘。'));
       const seedGrid=node('div',null,'garden-seeds');
       for(const [id,flower] of Object.entries(choices)){
         const plant=button('',()=>{
           if(command('plant-flower',{bed:target.bed,crop:id})){closeSheet(false);focusGame();}
-        },!canPlay()||!close||(!local&&!seedCount(id)));
+        },!canPlay()||!close||!seedCount(id)||(local&&world.localGarden.unavailable));
         plant.dataset.focusKey='flower-seed:'+id;
-        plant.append(resourceIcon('seed:'+id),node('strong',flower.name),node('small',growText(flower)+' · '+(local?'免费':'余 '+seedCount(id))));
+        plant.append(resourceIcon('seed:'+id),node('strong',flower.name),node('small',growText(flower)+' · 余 '+seedCount(id)));
         seedGrid.append(plant);
       }
       append(seedGrid);
-      if(!local&&Object.keys(choices).some(id=>!seedCount(id)))append(button(world.flowerSeedShop?'去花艺工作台':'去种子铺',()=>{
+      if(Object.keys(choices).some(id=>!seedCount(id)))append(button(world.flowerSeedShop?'去花艺工作台':'去种子铺',()=>{
         closeSheet(false);
         if(world.flowerSeedShop)interactWith(targets().find(t=>t.kind==='flower-bench'));
         else {shopSection='seeds';chooseGoal('shop');}
@@ -482,7 +485,7 @@ function renderPanel(force=false){
       busy:[...pending.values()].some(input=>input.action==='buy'),
       back:()=>{changeView('bouquet-workshop');florist.element.querySelector('[data-focus-key="flower-shop:open"]').focus({preventScroll:true});}}));
   }else if(tab==='shop'){
-    append(shopPanel({...homesteadOptions,state:shopState,refresh:()=>renderPanel(true),section:shopSection,change:value=>{shopSection=value;renderPanel(true);},furniture:FURNITURE}));
+    append(shopPanel({...homesteadOptions,state:shopState,busy:[...pending.values()].some(i=>['buy','sell','send-bouquet'].includes(i.action)),refresh:()=>renderPanel(true),section:shopSection,change:value=>{shopSection=value;renderPanel(true);},furniture:FURNITURE}));
   }else if(tab==='home'){
     if(player?.zone!=='inside')append(node('h2','我们的小屋'));
     if(player?.zone==='inside'){

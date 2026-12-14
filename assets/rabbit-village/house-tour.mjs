@@ -1,5 +1,5 @@
-import { roomSize, villageCollision } from './model.mjs?v=rain-garden-1';
-import { villageSpace } from './village-spaces.mjs?v=rain-garden-1';
+import { roomSize, villageCollision } from './model.mjs?v=nemophila-1';
+import { villageSpace } from './village-spaces.mjs?v=nemophila-1';
 import { openPosition, slideMovement } from './collision.mjs';
 
 // A local camera only. It never enters the shared players or sends commands.

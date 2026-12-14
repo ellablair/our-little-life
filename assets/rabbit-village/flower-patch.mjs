@@ -1,8 +1,9 @@
-import { FLOWER_BED_SIZE, FLOWER_CROPS } from './village-spaces.mjs?v=rain-garden-1';
+import { FLOWER_BED_SIZE, FLOWER_CROPS } from './village-spaces.mjs?v=nemophila-1';
 
 // Rooted clumps have their own artwork. The cut flowers in the bag and
 // bouquet recipes still use the individual stems from the items atlas.
 const flowers = {
+  nemophila:  { tile: 0, height: .89, ownSheet: true },
   tulip:      { tile: 0, height: .96, color: '#df8879' },
   daisy:      { tile: 1, height: .82, color: '#fff4d0' },
   rose:       { tile: 2, height: .94 },
@@ -10,12 +11,12 @@ const flowers = {
   hydrangea:  { tile: 4, height: .91 },
   lavender:   { tile: 5, height: .94 },
 };
-const dirtTiles = [0, 2, 1, 3, 3, 1, 2, 0];
+const dirtTiles = [0, 2, 1, 3, 3, 1, 2, 0, 1, 3, 0, 2];
 
 // Bake the damp colour only after decoding. Drawing or tinting an unfinished
 // sheet can leave a blank layer cached for the rest of the session.
-export function flowerPatchArt(soil, blooms) {
-  const art = { soil, blooms, damp: null };
+export function flowerPatchArt(soil, blooms, nemophila) {
+  const art = { soil, blooms, nemophila, damp: null };
   const tint = () => {
     const canvas = document.createElement('canvas');
     canvas.width = soil.naturalWidth;
@@ -64,7 +65,7 @@ function drawShoots(g, width, growth, color) {
   }
 }
 
-export function drawFlowerBed(g, {x,y,width = FLOWER_BED_SIZE.width}, bed, time, index, {soil, damp, blooms}) {
+export function drawFlowerBed(g, {x,y,width = FLOWER_BED_SIZE.width}, bed, time, index, {soil, damp, blooms, nemophila}) {
   const watered = bed?.wateredAt != null;
   g.save();
   g.translate(x, y);
@@ -79,6 +80,7 @@ export function drawFlowerBed(g, {x,y,width = FLOWER_BED_SIZE.width}, bed, time,
   }
   const crop = FLOWER_CROPS[bed?.crop], flower = flowers[bed?.crop];
   if (crop && flower) {
+    const sheet = flower.ownSheet ? nemophila : blooms;
     const duration = bed.durationMs || crop.minutes * 60000;
     const growth = watered ? Math.max(0, Math.min(1, (time - bed.wateredAt) / duration)) : 0;
     if (!watered) {
@@ -87,12 +89,12 @@ export function drawFlowerBed(g, {x,y,width = FLOWER_BED_SIZE.width}, bed, time,
         oval(g, dx*width, row, .094, .054, '#815335');
         oval(g, dx*width, row-.02, .066, .04, '#ffe1a0', -.46);
       }
-    } else if (growth === 1 && blooms?.naturalWidth) {
-      const sw = blooms.naturalWidth / 3, sh = blooms.naturalHeight / 2;
+    } else if (growth === 1 && sheet?.naturalWidth) {
+      const sw = sheet.naturalWidth / 3, sh = sw;
       const w = width * .98, h = flower.height;
       oval(g, 0, .112, width*.39, .135, '#3e301f59');
       // Each cell includes a small transparent gutter above and below.
-      g.drawImage(blooms, flower.tile % 3 * sw, Math.floor(flower.tile / 3) * sh,
+      g.drawImage(sheet, flower.tile % 3 * sw, Math.floor(flower.tile / 3) * sh,
         sw, sh, -w/2, .16 - h*1.09, w, h*1.25);
     } else {
       drawShoots(g, width, growth, flower.color ?? crop.color);

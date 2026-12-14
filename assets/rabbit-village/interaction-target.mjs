@@ -1,6 +1,6 @@
-import { distance } from './model.mjs?v=rain-garden-1';
-import { interactionRange } from './gameplay.mjs?v=rain-garden-1';
-import { worldTargets } from './proximity.mjs?v=rain-garden-1';
+import { distance } from './model.mjs?v=nemophila-1';
+import { interactionRange } from './gameplay.mjs?v=nemophila-1';
+import { worldTargets } from './proximity.mjs?v=nemophila-1';
 
 export function targetKey(target) {
   if (!target) return '';

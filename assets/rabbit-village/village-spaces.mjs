@@ -22,6 +22,7 @@ export const SPACES = {
 export const SPACE_ITEMS = {
   'flower:tulip': { name: '郁金香', sell: 3 },
   'flower:daisy': { name: '小雏菊', sell: 3 },
+  'flower:nemophila': { name: '粉蝶花', sell: 5 },
   'flower:rose': { name: '玫瑰', sell: 5 },
   'flower:sunflower': { name: '向日葵', sell: 4 },
   'flower:hydrangea': { name: '蓝绣球', sell: 6 },
@@ -36,6 +37,7 @@ export const SPACE_ITEMS = {
 };
 
 export const GARDEN_CROPS = {
+  nemophila: { name: SPACE_ITEMS['flower:nemophila'].name, minutes: 1.5, buy: 2, rank: 1, xp: 3, color: '#84b5ef' },
   rose: { name: SPACE_ITEMS['flower:rose'].name, minutes: 2, buy: 3, rank: 1, xp: 4, color: '#ed777b' },
   sunflower: { name: SPACE_ITEMS['flower:sunflower'].name, minutes: 1.5, buy: 2, rank: 1, xp: 3, color: '#ffbf35' },
   hydrangea: { name: SPACE_ITEMS['flower:hydrangea'].name, minutes: 2.5, buy: 4, rank: 1, xp: 5, color: '#8cb9ff' },
@@ -46,16 +48,29 @@ export const CLASSIC_CROPS = {
   daisy: { name: SPACE_ITEMS['flower:daisy'].name, minutes: 1, buy: 1, rank: 1, xp: 2 },
 };
 export const FLOWER_CROPS = { ...CLASSIC_CROPS, ...GARDEN_CROPS };
+// Single cut flowers cost more than their resale value. Seed and cut-flower
+// prices are shared by the shop, the device basket and the multiplayer world.
+export const FRESH_FLOWERS = Object.fromEntries(Object.keys(GARDEN_CROPS).map(id => {
+  const key = 'flower:' + id, {name, sell} = SPACE_ITEMS[key];
+  return [key, { name, buy: sell + 2, sell }];
+}));
 export const CLASSIC_BEDS = 4;
-// The original four indices are save keys. The two narrower inner rows
-// leave enough room in the aisle for the rabbits to pass one another.
+export const FIRST_EXPANSION = 8;
+export function personalBed(world, index) {
+  return Boolean(world.localGarden) && Number.isInteger(index) &&
+    index >= world.localGarden.start && index < FLOWER_BEDS.length;
+}
+// Keep the original eight save keys and centres. Slots 8–11 flank the
+// outside of the existing rows, leaving the stone path and cross aisle open.
 export const FLOWER_BEDS = [
   { x: 2.25, y: 4 }, { x: 2.25, y: 5.49 },
   { x: 8.25, y: 4 }, { x: 8.25, y: 5.49 },
   { x: 3.66, y: 4, width: 1.16 }, { x: 3.66, y: 5.49, width: 1.16 },
   { x: 6.84, y: 4, width: 1.16 }, { x: 6.84, y: 5.49, width: 1.16 },
+  { x: 1.04, y: 4, width: 1.06 }, { x: 1.04, y: 5.49, width: 1.06 },
+  { x: 9.46, y: 4, width: 1.06 }, { x: 9.46, y: 5.49, width: 1.06 },
 ];
-export const FLOWER_BED_SIZE = { width: 1.48, height: .78 };
+export const FLOWER_BED_SIZE = { width: 1.22, height: .78 };
 export const emptyFlowerBed = () => ({ crop: null, wateredAt: null });
 
 export function prepareFlowerBeds(world) {
@@ -63,7 +78,8 @@ export function prepareFlowerBeds(world) {
   if (existing >= FLOWER_BEDS.length) return;
   world.flowerBeds ??= [];
   while (world.flowerBeds.length < FLOWER_BEDS.length) world.flowerBeds.push(emptyFlowerBed());
-  for (const flower of Object.keys(existing ? GARDEN_CROPS : FLOWER_CROPS)) {
+  const newSeeds = existing >= FIRST_EXPANSION ? ['nemophila'] : Object.keys(existing ? GARDEN_CROPS : FLOWER_CROPS);
+  for (const flower of newSeeds) {
     const seed = 'seed:' + flower;
     world.inventory[seed] = (world.inventory[seed] || 0) + 2;
   }

@@ -228,7 +228,7 @@ test('both gardeners share flower beds and only one seed or flower changes hands
   assert.equal((await send(ella,'enter-space','flower-enter-ella',{space:'flower-house'})).type,'ack');
   const entry=await blair.m.wait(d=>d.world?.players[E].zone==='flower-house');
   assert.equal(entry.world.inventory['seed:tulip'],2);
-  assert.equal(entry.world.flowerBeds.length,8);
+  assert.equal(entry.world.flowerBeds.length,12);
   await legacy.m.wait(d=>d.code==='update');
   assert.equal((await stub.fetch('https://home/world?app=5')).status,409);
   assert.equal((await send(blair,'enter-space','flower-enter-blair',{space:'flower-house'})).type,'ack');
@@ -377,7 +377,7 @@ test('rain garden upgrades the shared room once and both players see its new flo
   const a=await join(stub,E,'7&garden=1'),b=await join(stub,B,8),legacy=await join(stub,null,7);
   const first=(await a.m.wait(d=>d.type==='world')).world;
   assert.equal(first.flowerGarden,true);
-  assert.equal(first.flowerBeds.length,8);
+  assert.equal(first.flowerBeds.length,12);
   assert.deepEqual(first.flowerBeds[1],world.flowerBeds[1]);
   const plant={bed:4,crop:'rose'};
   const results=await Promise.all([send(a,'plant-flower','ella-garden-rose',plant),send(b,'plant-flower','blair-garden-rose',plant)]);
@@ -393,4 +393,37 @@ test('rain garden upgrades the shared room once and both players see its new flo
   const saved=(await(await stub.fetch('https://home/world?app=7&garden=1')).json()).world;
   assert.deepEqual(saved.flowerBeds,watered.flowerBeds);
   assert.equal(saved.inventory['seed:rose'],1);
+});
+
+test('v9 seed and cut flower purchases are shared, persisted and idempotent',async t=>{
+  const mf=runtime();t.after(()=>mf.dispose());
+  const ns=await mf.getDurableObjectNamespace('RABBIT_HOME'),name='flower-market',stub=ns.get(ns.idFromName(name));
+  const world=migrateWorld(fixture());
+  world.house={level:1,site:1,furniture:[]};
+  world.flowerBeds=Array.from({length:8},()=>({crop:null,wateredAt:null}));
+  world.flowerBeds[7]={crop:'rose',wateredAt:123456,durationMs:120000};
+  world.coins=50;
+  for(const p of Object.values(world.players))Object.assign(p,{zone:'outside',x:SHOP.x,y:SHOP.y+1.2});
+  await seed(mf,stub,name,world);
+  const query='7&garden=1&market=1',a=await join(stub,E,query),b=await join(stub,B,9),legacy=await join(stub,null,8);
+  const initial=(await a.m.wait(d=>d.type==='world')).world;
+  assert.equal(initial.flowerMarket,true);
+  assert.equal(initial.flowerBeds.length,12);
+  assert.deepEqual(initial.flowerBeds[7],world.flowerBeds[7]);
+  assert.equal(initial.inventory['seed:nemophila'],2);
+  const packet={item:'seed:nemophila',quantity:2};
+  for(let i=0;i<2;i++)assert.equal((await send(a,'buy','buy-nemophila-packets',packet)).type,'ack');
+  await legacy.m.wait(d=>d.code==='update');
+  const shared=(await b.m.wait(d=>d.world?.inventory?.['seed:nemophila']===4)).world;
+  assert.equal(shared.coins,46);
+  const cut={item:'flower:nemophila',quantity:1};
+  assert.equal((await send(b,'buy','buy-cut-nemophila',cut)).type,'ack');
+  const flowers=(await a.m.wait(d=>d.world?.inventory?.['flower:nemophila']===1)).world;
+  assert.equal(flowers.coins,39);
+  assert.equal((await send(a,'sell','resell-cut-nemophila',cut)).type,'ack');
+  const saved=(await(await stub.fetch('https://home/world?app='+query)).json()).world;
+  assert.equal(saved.coins,44);
+  assert.equal(saved.inventory['seed:nemophila'],4);
+  assert.equal(saved.inventory['flower:nemophila'],0);
+  assert.deepEqual(saved.flowerBeds[7],world.flowerBeds[7]);
 });

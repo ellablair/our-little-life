@@ -8,11 +8,11 @@ import { messageText, MESSAGE_HISTORY } from './messages.mjs';
 import { roomSize } from './cottage-layout.mjs';
 import { applyKitchenShift, shiftRunning } from './kitchen-shift.mjs?v=east-road-20261213';
 import { box, clearMovement, collisionBounds, openPosition, oval, overlapsBody, RABBIT_BODY } from './collision.mjs';
-import { SPACE_IDS, SPACE_ACTIVITY_RANGE, SPACE_ENTRY_RANGE, FLOWER_BENCH, BOUQUETS, bouquetType, CLASSIC_BEDS, GARDEN_CROPS, FLOWER_BEDS, FLOWER_BED_SIZE, FLOWER_CROPS, emptyFlowerBed, prepareFlowerBeds, villageSpace, spaceEntrance, spaceExit, spacePickingTime, spaceNextPick } from './village-spaces.mjs?v=rain-garden-1';
+import { SPACE_IDS, SPACE_ACTIVITY_RANGE, SPACE_ENTRY_RANGE, FLOWER_BENCH, BOUQUETS, bouquetType, CLASSIC_BEDS, FIRST_EXPANSION, FRESH_FLOWERS, GARDEN_CROPS, personalBed, FLOWER_BEDS, FLOWER_BED_SIZE, FLOWER_CROPS, emptyFlowerBed, prepareFlowerBeds, villageSpace, spaceEntrance, spaceExit, spacePickingTime, spaceNextPick } from './village-spaces.mjs?v=nemophila-1';
 export const PEOPLE = { '125933835': 'Blair', '362587048': 'Ella' };
 export { FISH };
-export { CROPS, migrateWorld } from './homestead.mjs?v=rain-garden-1';
-import { CROPS, migrateWorld, applyHomestead, grantXp, upgrade, cropReady, cropDuration, farmRank, salePrice, SEEDS, WORKBENCH } from './homestead.mjs?v=rain-garden-1';
+export { CROPS, migrateWorld } from './homestead.mjs?v=nemophila-1';
+import { CROPS, migrateWorld, applyHomestead, grantXp, upgrade, cropReady, cropDuration, farmRank, salePrice, SEEDS, WORKBENCH } from './homestead.mjs?v=nemophila-1';
 export const FURNITURE = {
   bed: { name: '软软的床', price: 25, w: 2, h: 2 }, table: { name: '小木桌', price: 12, w: 2, h: 1 },
   chair: { name: '靠背椅', price: 6, w: 1, h: 1 }, rug: { name: '花瓣地毯', price: 10, w: 2, h: 2, walkable: true },
@@ -76,12 +76,12 @@ export function villageCollision(world, zone, actor = null) {
     shapes.push(...space.obstacles.map(shape => box(...shape)));
     if (zone === 'flower-house') {
       const { width, height } = FLOWER_BED_SIZE;
-      for (const {x,y,width:w=width} of FLOWER_BEDS) {
+      for (const [index, {x,y,width:w=width}] of FLOWER_BEDS.entries()) {
         // A returning player may be standing on a newly added planter in
         // a pre-expansion room. Allow them to step clear of that box.
         const p = world.players[actor];
         const shape = box(x-w/2, y-height/2, w, height);
-        if (world.localGarden && w !== width && p && overlapsBody(shape, p.x, p.y)) continue;
+        if (personalBed(world, index) && p && overlapsBody(shape, p.x, p.y)) continue;
         shapes.push(shape);
       }
     }
@@ -142,7 +142,7 @@ export function publicWorld(world, actor = null) {
     const bouquetInbox = (bouquetGifts || []).filter(gift => gift.recipient === actor);
     Object.assign(visible, { messages: messages || [], fishBook, kitchenShift, bouquetInbox });
   }
-  return structuredClone({ ...visible, villageSpaces: true, bouquetDisplays: true, flowerSeedShop: true, flowerGarden: true });
+  return structuredClone({ ...visible, villageSpaces: true, bouquetDisplays: true, flowerSeedShop: true, flowerGarden: true, flowerMarket: true });
 }
 export function movePlayer(world, actor, command, now) {
   requireThat(Object.hasOwn(PEOPLE, actor), '只有 Ella 和 Blair 可以操作。');
@@ -259,7 +259,10 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
       } else near(SHOP);
       const quantity = command.quantity ?? 1;
       requireThat(Number.isInteger(quantity) && quantity > 0 && quantity <= 20, '数量无效。');
-      const price = kind === 'seed' && Object.hasOwn(SEEDS, key) ? SEEDS[key].buy : kind === 'furniture' ? FURNITURE[key]?.price : null;
+      const fresh = Object.hasOwn(FRESH_FLOWERS, command.item);
+      const price = fresh ? FRESH_FLOWERS[command.item].buy :
+        kind === 'seed' && Object.hasOwn(SEEDS, key) ? SEEDS[key].buy : kind === 'furniture' ? FURNITURE[key]?.price : null;
+      if (fresh || key === 'nemophila') world.progress.flowerMarketStarted = true;
       requireThat(price, '这件商品不存在。');
       if (kind === 'seed') requireThat(farmRank(world) >= SEEDS[key].rank, '这种种子还没解锁。');
       const item = kind + ':' + key;
@@ -312,6 +315,7 @@ export function applyCommand(current, actor, command, now = Date.now(), random =
       prepareFlowerBeds(world);
       world.progress.flowerBedsStarted = true;
       if (index >= CLASSIC_BEDS || Object.hasOwn(GARDEN_CROPS, command.crop)) world.progress.gardenStarted = true;
+      if (index >= FIRST_EXPANSION || command.crop === 'nemophila') world.progress.flowerMarketStarted = true;
       const bed = world.flowerBeds[index];
       if (command.action === 'plant-flower') {
         requireThat(!bed.crop && Object.hasOwn(FLOWER_CROPS, command.crop), '请选择空花圃和有效的花种。');

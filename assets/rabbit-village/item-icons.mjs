@@ -1,7 +1,7 @@
 import { DISPLAY_BOUQUET } from './bouquet-display.mjs';
 // Keep the original vector art as a loading/error fallback for the painted inventory family.
 import { drawFish, FISH_ART_IDS } from './fish-art.mjs';
-import { GARDEN_SHEETS, SPACE_ITEM_REGIONS, SPACE_ITEM_SHEET, FLOWER_SEED_REGIONS, FLOWER_SEED_SHEET } from './spaces-v1/items.mjs?v=rain-garden-1';
+import { GARDEN_SHEETS, SPACE_ITEM_REGIONS, SPACE_ITEM_SHEET, FLOWER_SEED_REGIONS, FLOWER_SEED_SHEET } from './spaces-v1/items.mjs?v=nemophila-1';
 import { PAINTED_ITEMS, PAINTED_SHEETS } from './inventory-painted-v1/regions.mjs?v=painted-20261212';
 const sheets = { ...PAINTED_SHEETS, ...GARDEN_SHEETS, spaces: SPACE_ITEM_SHEET, 'flower-seeds': FLOWER_SEED_SHEET };
 const p=(d,fill='none')=>`<path d="${d}" fill="${fill}"/>`,c=(x,y,r,fill)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`,r=(x,y,w,h,fill,rx=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"/>`;

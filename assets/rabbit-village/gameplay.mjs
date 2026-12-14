@@ -1,8 +1,8 @@
 // Player-facing decisions share the authoritative farming and construction rules.
-import { CROPS, NODES, SHOP, BENCH, SITES, BUILD_COST, roomSize, houseDoor, distance } from './model.mjs?v=rain-garden-1';
-import { WORKBENCH, cropDuration, cropReady, upgrade, itemName, farmRank, projectTarget, RECIPES } from './homestead.mjs?v=rain-garden-1';
+import { CROPS, NODES, SHOP, BENCH, SITES, BUILD_COST, roomSize, houseDoor, distance } from './model.mjs?v=nemophila-1';
+import { WORKBENCH, cropDuration, cropReady, upgrade, itemName, farmRank, projectTarget, RECIPES } from './homestead.mjs?v=nemophila-1';
 import { atKitchen, KITCHEN_RANGE } from './cottage-layout.mjs';
-import { bouquetName, CLASSIC_BEDS, BOUQUET_COST, FLOWER_CROPS, SPACE_ACTIVITY_RANGE, SPACE_ENTRY_RANGE, villageSpace, spaceEntrance, spacePickingTime } from './village-spaces.mjs?v=rain-garden-1';
+import { bouquetName, personalBed, BOUQUET_COST, FLOWER_CROPS, SPACE_ACTIVITY_RANGE, SPACE_ENTRY_RANGE, villageSpace, spaceEntrance, spacePickingTime } from './village-spaces.mjs?v=nemophila-1';
 export function cropStatus(plot, time) {
   if (!plot.crop) return 'empty';
   if (plot.wateredAt==null) return 'dry';
@@ -94,8 +94,8 @@ export function primaryInteraction(world, actor, target, time = Date.now(), pref
   }
   if (target.kind === 'flower-bed') {
     const bed = world.flowerBeds?.[target.bed];
-    const personal=world.localGarden && target.bed >= CLASSIC_BEDS;
-    if (!bed?.crop) return { ...result, label: '选花种', hint: personal ? '本机花圃，免费播种后浇一次水。' : '播种后浇一次水。', enabled: true, menu: 'flower-seeds' };
+    const personal=personalBed(world,target.bed);
+    if (!bed?.crop) return { ...result, label: '选花种', hint: personal ? '本机花圃，播种后浇一次水。' : '播种后浇一次水。', enabled: true, menu: 'flower-seeds' };
     const { name } = FLOWER_CROPS[bed.crop];
     const state = cropStatus(bed, time), detail = { bed: target.bed };
     if (state === 'dry') return command('给' + name + '浇水', 'water-flower', detail, '刚播种，浇一次水就会开始生长。');
@@ -112,7 +112,7 @@ export function primaryInteraction(world, actor, target, time = Date.now(), pref
   if (target.kind === 'aquarium') return { ...result,label:'水族箱',hint:'看看一起钓到的稀有鱼。',enabled:true,menu:'aquarium' };
   if (target.kind === 'kitchen') return { ...result,label:'做便当',hint:'快速制作，或玩一轮备料。',enabled:atKitchen(world,actor),menu:'kitchen' };
   if(target.kind==='workbench')return{...result,label:'打开工具台',hint:'合建蓝图、制作和家园成长，都在这里。',enabled:true,menu:'workbench'};
-  if (target.kind === 'shop') return { ...result, label: '打开种子铺', hint: '种子、家具和收获，都在这里交换。', enabled: true, menu: 'shop' };
+  if (target.kind === 'shop') return { ...result, label: '打开种子铺', hint: '可以买种子、鲜花和家具，也能卖出收获。', enabled: true, menu: 'shop' };
   if (target.kind === 'furniture') return { ...result, label: '布置小屋', hint: '在小屋工具里选择摆放或收回家具。', enabled: true, menu: 'home' };
   if (target.kind === 'site') {
     const missing = missingCost(world, BUILD_COST);

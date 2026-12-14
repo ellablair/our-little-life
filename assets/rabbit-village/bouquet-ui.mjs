@@ -1,6 +1,6 @@
 import { MESSAGE_LIMIT, messageText } from './messages.mjs';
-import { control, costs, el, resourceIcon } from './pocket-ui.mjs?v=rain-garden-1';
-import { BOUQUETS, SPACE_ITEMS, bouquetName, bouquetType } from './village-spaces.mjs?v=rain-garden-1';
+import { control, costs, el, resourceIcon } from './pocket-ui.mjs?v=nemophila-1';
+import { BOUQUETS, SPACE_ITEMS, bouquetName, bouquetType } from './village-spaces.mjs?v=nemophila-1';
 
 const designs = Object.keys(BOUQUETS);
 const dateFormat = new Intl.DateTimeFormat('zh-CN', {
@@ -91,7 +91,7 @@ export function createBouquetWorkshop(send, openSeedShop) {
 
   function render(world, recipientName, enabled, busy) {
     current = [world, recipientName, enabled, busy];
-    const local = type => world.localGarden && type !== 'bouquet';
+    const local = type => world.localGarden && !world.flowerGarden && type !== 'bouquet';
     const stock = type => local(type) ? world.localGarden.inventory : world.inventory;
     const amount = type => stock(type)['flower:' + type] || 0;
     const total = amount(chosen), base = amount('bouquet');
@@ -122,7 +122,7 @@ export function createBouquetWorkshop(send, openSeedShop) {
     label.textContent = '给 ' + recipientName + ' 的留言';
     submit.textContent = '把' + bouquetName(chosen) + '送给 ' + recipientName;
     hint.textContent = local(chosen)
-      ? '内侧花圃和花篮保存在本机。送出时会用掉这束花和 1 束共享四季花束（现有 ' + base + ' 束），对方离线也能收到。'
+      ? '这些花和花券保存在本机。送出时会用掉这束花和 1 束共享四季花束（现有 ' + base + ' 束），对方离线也能收到。'
       : total ? '送出时会用掉 1 束花。对方离线也能收到。'
         : '扎好一束花后，就可以连同留言一起送出。';
     available = enabled && !busy && total > 0 && (!local(chosen) || base > 0);

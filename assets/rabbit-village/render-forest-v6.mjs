@@ -1,13 +1,13 @@
-import { targetKey } from './interaction-target.mjs?v=rain-garden-1';
-import { worldTargets } from './proximity.mjs?v=rain-garden-1';
+import { targetKey } from './interaction-target.mjs?v=nemophila-1';
+import { worldTargets } from './proximity.mjs?v=nemophila-1';
 import { InteractionOutline, lakeSilhouette } from './interaction-outline.mjs?v=outline-20261213';
 // Homestead progression presentation; earlier forest art versions stay intact.
 import { WalkMotion } from './walk-motion.mjs?v=village-spaces-1';
 import { drawFish } from './fish-art.mjs';
 import { GatherEffects } from './gather-effects.mjs?v=east-road-20261213';
 import { FishingMotion } from './fishing-motion.mjs?v=arms-20261213';
-import { CROPS, FISH, SITES, NODES, SHOP, BENCH, SEED_BED, SPRINKLERS, FURNITURE, roomSize, footprint } from './model.mjs?v=rain-garden-1';
-import {WORKBENCH,upgrade,projectProgress} from './homestead.mjs?v=rain-garden-1';
+import { CROPS, FISH, SITES, NODES, SHOP, BENCH, SEED_BED, SPRINKLERS, FURNITURE, roomSize, footprint } from './model.mjs?v=nemophila-1';
+import {WORKBENCH,upgrade,projectProgress} from './homestead.mjs?v=nemophila-1';
 import {FarmEffects} from './farm-effects.mjs';
 import { COTTAGE, KITCHEN_BAY, furnitureBounds, compareDepth, occluders, playerBounds } from './scene-depth.mjs?v=bouquet-display-1';
 import { furnitureView } from './furniture-views.mjs?v=rain-garden-1';
@@ -15,9 +15,9 @@ import { aquariumSurface } from './aquarium.mjs?v=turn-20261213';
 import { HammerMotion, drawHammer, drawHammerImpact, squashPose, hammerPose } from './hammer-motion.mjs?v=east-road-20261213';
 import { drawActionArms, posePoint, hammerPatches } from './action-arms.mjs?v=hammer-transition-20261213';
 import { CROP_COLUMNS, CROP_CELL, CROP_BASELINE, cropStage } from './crops-v1/frames.mjs?v=east-road-20261213';
-import { SPACE_IDS, FLOWER_BEDS, villageSpace, spaceEntrance, spacePickingTime } from './village-spaces.mjs?v=rain-garden-1';
+import { SPACE_IDS, FLOWER_BEDS, villageSpace, spaceEntrance, spacePickingTime } from './village-spaces.mjs?v=nemophila-1';
 import { flowerRoomView, drawFlowerRoom, drawDeskMask, drawExitStone } from './flower-terrarium.mjs?v=stone-path-1';
-import { flowerBedBounds, drawFlowerBed, flowerPatchArt } from './flower-patch.mjs?v=stone-path-1';
+import { flowerBedBounds, drawFlowerBed, flowerPatchArt } from './flower-patch.mjs?v=nemophila-1';
 
 export function gamePalette() {
   const style = getComputedStyle(document.documentElement), colors = {};
@@ -499,7 +499,7 @@ export class WorldRenderer {
 
     if(flower){
       drawExitStone(g);
-      this.patchArt ||= flowerPatchArt(this.spaceArt('garden-earth'), this.spaceArt('garden-blooms'));
+      this.patchArt ||= flowerPatchArt(this.spaceArt('garden-earth'), this.spaceArt('garden-blooms'), this.spaceArt('nemophila'));
       for(const [index,plot] of FLOWER_BEDS.entries()){
         scene.push({key:'flower-bed:'+index,depth:plot.y+.35,
           bounds:flowerBedBounds(plot),

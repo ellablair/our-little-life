@@ -38,7 +38,7 @@ test('existing bed timers and seed counts survive the expansion and reloads',()=
   old.inventory['seed:daisy']=0;
   Object.assign(old.players[B],{x:3.66,y:4});
   const w=migrateWorld(old);
-  assert.equal(w.flowerBeds.length,8);
+  assert.equal(w.flowerBeds.length,12);
   assert.deepEqual(w.flowerBeds.slice(0,4),old.flowerBeds);
   assert.equal(old.flowerBeds.length,4);
   assert.equal(w.inventory['seed:tulip'],11);
@@ -47,7 +47,8 @@ test('existing bed timers and seed counts survive the expansion and reloads',()=
   assert.deepEqual(migrateWorld(w),w);
   assert.equal(repairPlayerPositions(w),true);
   assert.ok(!villageCollision(w,'flower-house',B).blocked(w.players[B].x,w.players[B].y));
-  assert.equal(villageAppVersion(new URL('https://example.org/?'+VILLAGE_QUERY)),8);
+  assert.equal(villageAppVersion(new URL('https://example.org/?'+VILLAGE_QUERY)),9);
+  assert.equal(villageAppVersion(new URL('https://example.org/?app=7&garden=1')),8);
   assert.equal(villageAppVersion(new URL('https://example.org/?app=7')),7);
 });
 
@@ -57,7 +58,7 @@ test('both rabbits can reach every bed, desk and door at actual tap range',()=>{
   for (const actor of [E,B]) {
     const area=villageCollision(w,'flower-house',actor);
     const targets=worldTargets(w,actor);
-    assert.equal(targets.length,10);
+    assert.equal(targets.length,14);
     for(const t of targets) {
       assert.ok(walkingPath(area,w.players[actor],t,interactionRange(t.kind)),actor+': '+t.title);
       if(t.kind==='flower-bed')assert.equal(area.blocked(t.x,t.y),true);
@@ -65,7 +66,7 @@ test('both rabbits can reach every bed, desk and door at actual tap range',()=>{
   }
 });
 
-test('four shared varieties can be bought, grown on the new plots and harvested once',()=>{
+test('five shared varieties can be bought, grown on the new plots and harvested once',()=>{
   let w=room();
   w.coins=100;
   prepareFlowerBeds(w);

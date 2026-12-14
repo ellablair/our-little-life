@@ -90,7 +90,7 @@ test('shared flower beds require planting, watering and waiting, then clear for 
   assert.throws(()=>act(world,'plant-flower',{bed:0,crop:'tulip'}),/走近花圃/);
   place(world,E,spaceEntrance(world,'flower-house'));
   world=act(world,'enter-space',{space:'flower-house'});
-  assert.equal(world.flowerBeds.length,8);
+  assert.equal(world.flowerBeds.length,12);
   assert.equal(world.inventory['seed:tulip'],2);
   assert.equal(world.inventory['seed:daisy'],2);
   assert.equal(world.inventory['flower:tulip'],3);
