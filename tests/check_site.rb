@@ -241,6 +241,10 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   check(village.include?('id="village-meme-toggle"') && village.include?('id="village-memes"') && File.file?(File.join(output, 'assets', 'rabbit-village', 'memes.mjs')), 'The game must publish its in-game meme picker and allowed sticker catalog.')
   workshop = File.read(File.join(output, 'workshop', 'index.html'))
   moments_archive = File.read(File.join(output, 'moments', 'index.html'))
+  [index, journal_archive, post, moments_archive, moment, workshop].each do |page|
+    check(page.scan('id="opening-song"').length == 1 && page.scan('/assets/opening-song.js').length == 1, 'Each page must have a single music player.')
+    check(page.include?('data-site-root="/our-little-life/"') && page.include?('/assets/navigation.js'), 'Internal navigation must preserve the music player.')
+  end
   dividers = [journal_archive, moments_archive, workshop].map do |page|
     page[/<svg class="moments-heart-line"[^>]*>.*?<\/svg>/m]
   end

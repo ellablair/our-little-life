@@ -5,7 +5,13 @@ import vm from 'node:vm';
 
 const script = readFileSync(new URL('../assets/opening-song.js', import.meta.url), 'utf8');
 
-async function player(state) {
+async function player(state, saved = null) {
+  const listeners = {};
+  const sessionStorage = {
+    getItem() { return JSON.stringify(saved); },
+    removeItem() { saved = null; },
+    setItem(key, value) { saved = JSON.parse(value); },
+  };
   const sources = [];
   const classes = new Set();
   const button = {
@@ -25,9 +31,10 @@ async function player(state) {
   };
   class AudioContext {
     state = state;
+    currentTime = 0;
     sampleRate = 44100;
-    async resume() { this.state = 'running'; this.onstatechange(); }
-    async suspend() { this.state = 'suspended'; this.onstatechange(); }
+    async resume() { this.state = 'running'; this.onstatechange?.(); }
+    async suspend() { this.state = 'suspended'; this.onstatechange?.(); }
     async decodeAudioData(samples) {
       return { ...this.createBuffer(2, samples.length), getChannelData: () => samples };
     }
@@ -37,14 +44,15 @@ async function player(state) {
         copyToChannel: (samples, channel, offset) => data[channel].set(samples, offset) };
     }
     createBufferSource() {
-      return { connect() {}, start() { sources.push(this); } };
+      return { context: this, connect() {}, start(when, offset) { this.offset = offset; sources.push(this); } };
     }
   }
   const parts = { 'intro.wav': [1, 2], 'loop.wav': [3, 4, 5] };
   const fetch = async url => ({ ok: true, arrayBuffer: async () => parts[url] });
-  vm.runInNewContext(script, { document, fetch, AudioContext, window: { AudioContext } });
+  const window = { AudioContext, addEventListener(name, handler) { listeners[name] = handler; } };
+  vm.runInNewContext(script, { document, fetch, AudioContext, sessionStorage, window });
   await new Promise(resolve => setImmediate(resolve));
-  return { sources, button, document };
+  return { sources, button, document, leave() { listeners.pagehide(); return saved; } };
 }
 
 test('the homepage starts one stereo track and loops only the second recording', async () => {
@@ -69,4 +77,17 @@ test('a tap unlocks the music, but later taps respect a manual pause', async () 
   button.click();
   assert.equal(button['aria-label'], 'Pause music');
   assert.equal(sources.length, 1);
+});
+
+test('a hard navigation resumes inside the loop and preserves a deliberate pause', async () => {
+  const original = await player('running');
+  original.sources[0].context.currentTime = 9 / 44100; // two intro frames, two repeats and one extra frame
+  original.button.click();
+  const next = await player('running', original.leave());
+  assert.equal(next.button['aria-label'], 'Play music');
+  assert.equal(next.sources[0].context.state, 'suspended');
+  assert.equal(Math.round(next.sources[0].offset * 44100), 3);
+  next.button.click();
+  assert.equal(next.sources.length, 1);
+  assert.equal(next.sources[0].context.state, 'running');
 });

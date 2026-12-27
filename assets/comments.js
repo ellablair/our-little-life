@@ -1,4 +1,4 @@
-(() => {
+function mountComments() {
   const section = document.getElementById('comments');
   if (!section) return;
   const form = section.querySelector('form');
@@ -180,7 +180,9 @@
 
   cancel.addEventListener('click', () => { if (!busy) { finishEdit(); status.textContent = 'Edit cancelled.'; input.focus(); } });
   signOut?.addEventListener('click', () => { if (!busy) { forget(); status.textContent = 'Signed out.'; } });
-  window.addEventListener('storage', event => { if (event.key === key && !event.newValue && token?.startsWith('cs1.')) { forget(); status.textContent = 'Signed out.'; } });
+  const storageChanged = event => { if (event.key === key && !event.newValue && token?.startsWith('cs1.')) { forget(); status.textContent = 'Signed out.'; } };
+  window.addEventListener('storage', storageChanged);
+  window.addEventListener('ours:leave', () => window.removeEventListener('storage', storageChanged), { once: true });
   signIn.addEventListener('click', () => {
     const url = new URL('/auth', service);
     url.search = new URLSearchParams({ provider: 'github', site_id: window.location.hostname, purpose: 'comments', remember: sessionCapable && remember?.checked ? '1' : '0' });
@@ -189,7 +191,7 @@
     signIn.disabled = true;
     status.textContent = 'Complete GitHub sign-in in the popup.';
     let timer;
-    const finish = () => { clearInterval(timer); window.removeEventListener('message', receive); signIn.disabled = false; };
+    const finish = () => { window.removeEventListener('ours:leave', finish); clearInterval(timer); window.removeEventListener('message', receive); signIn.disabled = false; };
     const receive = event => {
       if (event.origin !== service.origin || event.source !== popup || typeof event.data !== 'string') return;
       if (event.data === 'authorizing:github') { popup.postMessage('authorizing:github', service.origin); return; }
@@ -207,6 +209,7 @@
       finish();
     };
     window.addEventListener('message', receive);
+    window.addEventListener('ours:leave', finish, { once: true });
     const started = Date.now();
     timer = setInterval(() => {
       if (popup.closed || Date.now() - started > 300000) {
@@ -237,4 +240,7 @@
     finally { setBusy(false); }
   });
   initialize();
-})();
+}
+
+window.addEventListener('ours:visit', mountComments);
+mountComments();

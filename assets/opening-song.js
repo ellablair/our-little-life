@@ -1,10 +1,33 @@
 (() => {
   const button = document.getElementById('opening-song');
-  if (!button || !window.AudioContext) return;
+  if (!button || !window.AudioContext || window.frameElement?.classList.contains('site-page-frame')) return;
 
   const context = new AudioContext({ sampleRate: 44100 });
   let paused = false;
   let failed = false;
+  let startedAt;
+  let offset = 0;
+  const key = 'ours:music:handoff';
+
+  // A hard reload or a direct visit to a standalone page can replace the document.
+  // Consume a short-lived, per-tab handoff in that case. Normal visits keep the source.
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(key));
+    sessionStorage.removeItem(key);
+    if (saved && Date.now() - saved.time < 60000 && Number.isFinite(saved.offset)) {
+      offset = saved.offset;
+      paused = saved.paused;
+      if (paused) context.suspend().catch(() => {});
+    }
+  } catch { /* Storage is optional. */ }
+  window.addEventListener('pagehide', () => {
+    if (startedAt === undefined) return;
+    try {
+      sessionStorage.setItem(key, JSON.stringify({
+        offset: offset + context.currentTime - startedAt, paused, time: Date.now(),
+      }));
+    } catch { /* The live player works without storage. */ }
+  });
 
   function updateButton() {
     const playing = !failed && !paused && context.state === 'running';
@@ -38,7 +61,9 @@
       source.loopStart = intro.duration;
       source.loopEnd = track.duration;
       source.connect(context.destination);
-      source.start();
+      if (offset >= track.duration) offset = intro.duration + (offset - intro.duration) % loop.duration;
+      startedAt = context.currentTime;
+      source.start(0, offset);
     } catch (error) {
       failed = true;
       console.warn('Could not load the homepage music', error);

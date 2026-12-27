@@ -21,4 +21,3 @@ layout: default
   {% assign project_thread = page.path | split: '/' | last | remove: '.md' | prepend: 'project-' %}
   {% include comments.html thread_id=project_thread %}
 </main>
-<script type="module" src="{{ '/assets/workshop-player.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

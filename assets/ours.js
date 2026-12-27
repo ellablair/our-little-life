@@ -9,7 +9,9 @@ function refreshPublishedEntries(doc) {
   }
 }
 
-(() => {
+function mountCalendar() {
+  if (!document.querySelector('.love-calendar')) return;
+  let active = true;
   const el = id => document.getElementById(id);
   const start = document.querySelector('.love-calendar').dataset.start;
   const home = document.querySelector('link[rel=canonical]').href;
@@ -201,12 +203,13 @@ function refreshPublishedEntries(doc) {
       const response = await fetch(home,{cache:'no-cache',credentials:'omit'});
       if (!response.ok) throw new Error();
       const doc = new DOMParser().parseFromString(await response.text(),'text/html');
+      if (!active) return;
       if (!doc.querySelector('#journal') || !doc.querySelector('#moments')) throw new Error();
       entries = collect(doc, home);
       refreshPublishedEntries(doc);
       status = '';
     } catch { status = 'Live updates unavailable. Showing saved entries.'; }
-    render();
+    if (active) render();
   }
   sync();
   function tick() {
@@ -215,7 +218,15 @@ function refreshPublishedEntries(doc) {
     if (key(month).slice(0,7) === today.slice(0,7)) month = firstOfMonth(now);
     today = nextDay; selected = ''; render();
   }
-  setInterval(tick, 15000);
-  window.addEventListener('focus', () => { tick(); sync(); });
-})();
+  const timer = setInterval(tick, 15000);
+  const focus = () => { tick(); sync(); };
+  window.addEventListener('focus', focus);
+  window.addEventListener('ours:leave', () => {
+    active = false;
+    clearInterval(timer);
+    window.removeEventListener('focus', focus);
+  }, { once: true });
+}
 
+window.addEventListener('ours:visit', mountCalendar);
+mountCalendar();

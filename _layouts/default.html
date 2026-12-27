@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="{{ '/assets/workshop.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   <link rel="stylesheet" href="{{ '/assets/letter.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   <link rel="stylesheet" href="{{ '/assets/bunny-emojis.css' | relative_url }}?v={{ site.time | date: '%s' }}">
-  {% if page.url == '/' %}<link rel="stylesheet" href="{{ '/assets/rabbit-village/game.css' | relative_url }}?v={{ site.time | date: '%s' }}">{% endif %}
+  <link id="home-styles" rel="stylesheet" href="{{ '/assets/rabbit-village/game.css' | relative_url }}?v={{ site.time | date: '%s' }}"{% unless page.url == '/' %} media="not all"{% endunless %}>
   <link rel="stylesheet" href="{{ "/assets/refinement.css" | relative_url }}?v={{ site.time | date: "%s" }}">
   <link rel="canonical" href="{{ page.url | absolute_url }}">
 </head>
@@ -46,8 +46,10 @@
         <span lang="zh-Hans">谈情说菜</span>
       </a>
     </nav>
+    {% unless page.url == '/' or page.rabbit_village %}{% include music-button.html %}{% endunless %}
   </header>
   {% if site.local_preview %}<div class="preview-bar"><a href="{{ '/preview/' | relative_url }}">Local preview · Review guide</a><span>Nothing here publishes to the website</span></div>{% endif %}
+  {% if page.rabbit_village %}{% include music-button.html %}{% endif %}
   {{ content }}
   {% if site.local_preview %}<script type="module" src="{{ '/assets/local-preview.mjs' | relative_url }}"></script>{% endif %}
   <footer class="love-footer" aria-label="With love">
@@ -57,5 +59,14 @@
       <div class="footer-handwritten">{{ site.data.profile.names | escape }}<svg viewBox="0 0 34 28" aria-hidden="true"><path d="M3 22Q11 16 19 17M23 21C4 7 16 1 23 10C30-1 41 7 23 21Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     </div>
   </footer>
+  <script defer src="{{ '/assets/opening-song.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+  {% unless page.rabbit_village or page.workshop_upload %}
+  <script defer src="{{ '/assets/ours.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+  <script type="module" src="{{ '/assets/workshop-player.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+  {% unless site.local_preview %}
+  <script defer src="{{ '/assets/comments.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+  <script defer data-site-root="{{ '/' | relative_url }}" src="{{ '/assets/navigation.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+  {% endunless %}
+  {% endunless %}
 </body>
 </html>
