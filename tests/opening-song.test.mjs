@@ -43,8 +43,16 @@ async function player(state, saved = null) {
       return { numberOfChannels, length, duration: length / this.sampleRate, data,
         copyToChannel: (samples, channel, offset) => data[channel].set(samples, offset) };
     }
+    destination = {};
+    createGain() {
+      return { gain: { value: 1 }, connect(output) { this.output = output; } };
+    }
     createBufferSource() {
-      return { context: this, connect() {}, start(when, offset) { this.offset = offset; sources.push(this); } };
+      return {
+        context: this,
+        connect(output) { this.output = output; },
+        start(when, offset) { this.offset = offset; sources.push(this); },
+      };
     }
   }
   const parts = { 'intro.wav': [1, 2], 'loop.wav': [3, 4, 5] };
@@ -60,6 +68,8 @@ test('the homepage starts one stereo track and loops only the second recording',
   assert.equal(sources.length, 1);
   const [source] = sources;
   for (const channel of source.buffer.data) assert.deepEqual([...channel], [1, 2, 3, 4, 5]);
+  assert.equal(source.output.gain.value, 0.5);
+  assert.equal(source.output.output, source.context.destination);
   assert.equal(source.loop, true);
   assert.equal(source.loopStart, 2 / 44100);
   assert.equal(source.loopEnd, 5 / 44100);

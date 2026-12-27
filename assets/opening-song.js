@@ -60,7 +60,10 @@
       source.loop = true;
       source.loopStart = intro.duration;
       source.loopEnd = track.duration;
-      source.connect(context.destination);
+      const volume = context.createGain();
+      volume.gain.value = 0.5; // About 6 dB quieter for both the intro and the loop.
+      source.connect(volume);
+      volume.connect(context.destination);
       if (offset >= track.duration) offset = intro.duration + (offset - intro.duration) % loop.duration;
       startedAt = context.currentTime;
       source.start(0, offset);
