@@ -5,12 +5,16 @@ import vm from 'node:vm';
 
 const script = readFileSync(new URL('../assets/opening-song.js', import.meta.url), 'utf8');
 
-async function player(state, saved = null) {
+async function player(state, saved = null, savedLevel = null) {
   const listeners = {};
   const sessionStorage = {
     getItem() { return JSON.stringify(saved); },
     removeItem() { saved = null; },
     setItem(key, value) { saved = JSON.parse(value); },
+  };
+  const localStorage = {
+    getItem() { return savedLevel; },
+    setItem(key, value) { savedLevel = value; },
   };
   const sources = [];
   const classes = new Set();
@@ -25,8 +29,16 @@ async function player(state, saved = null) {
     removeAttribute(key) { delete this[key]; },
     contains(target) { return target === this; },
   };
+  const controls = { classList: button.classList };
+  const slider = {
+    value: '50',
+    addEventListener: button.addEventListener,
+    setAttribute: button.setAttribute,
+    style: { setProperty(name, value) { this[name] = value; } },
+  };
+  const elements = { 'music-controls': controls, 'music-volume': slider, 'opening-song': button };
   const document = {
-    getElementById: () => button,
+    getElementById: id => elements[id],
     addEventListener(type, handler) { this[type] = handler; },
   };
   class AudioContext {
@@ -45,7 +57,13 @@ async function player(state, saved = null) {
     }
     destination = {};
     createGain() {
-      return { gain: { value: 1 }, connect(output) { this.output = output; } };
+      const gain = {
+        value: 1,
+        cancelScheduledValues() {},
+        setValueAtTime(value) { this.value = value; },
+        linearRampToValueAtTime(value) { this.value = value; },
+      };
+      return { gain, connect(output) { this.output = output; } };
     }
     createBufferSource() {
       return {
@@ -58,9 +76,9 @@ async function player(state, saved = null) {
   const parts = { 'intro.wav': [1, 2], 'loop.wav': [3, 4, 5] };
   const fetch = async url => ({ ok: true, arrayBuffer: async () => parts[url] });
   const window = { AudioContext, addEventListener(name, handler) { listeners[name] = handler; } };
-  vm.runInNewContext(script, { document, fetch, AudioContext, sessionStorage, window });
+  vm.runInNewContext(script, { document, fetch, AudioContext, sessionStorage, localStorage, window });
   await new Promise(resolve => setImmediate(resolve));
-  return { sources, button, document, leave() { listeners.pagehide(); return saved; } };
+  return { sources, button, document, slider, localStorage, leave() { listeners.pagehide(); return saved; } };
 }
 
 test('the homepage starts one stereo track and loops only the second recording', async () => {
@@ -100,4 +118,28 @@ test('a hard navigation resumes inside the loop and preserves a deliberate pause
   next.button.click();
   assert.equal(next.sources.length, 1);
   assert.equal(next.sources[0].context.state, 'running');
+});
+
+test('the music slider changes the live source and remembers zero without resuming a pause', async () => {
+  const { sources, button, slider, localStorage } = await player('running');
+  const [source] = sources;
+  slider.value = '27';
+  slider.input();
+  assert.equal(source.output.gain.value, 0.27);
+  assert.equal(slider['aria-valuetext'], '27%');
+  button.click();
+  slider.value = '0';
+  slider.input();
+  slider.change();
+  assert.equal(source.context.state, 'suspended');
+  assert.equal(source.output.gain.value, 0);
+  assert.equal(sources.length, 1);
+  const next = await player('running', null, localStorage.getItem());
+  assert.equal(next.slider.value, '0');
+  assert.equal(next.sources[0].output.gain.value, 0);
+});
+
+test('invalid stored volume falls back to the original quieter level', async () => {
+  const { sources } = await player('running', null, '123');
+  assert.equal(sources[0].output.gain.value, 0.5);
 });

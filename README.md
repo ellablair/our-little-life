@@ -6,7 +6,7 @@ Our shared journal, photographs, and story. The public website is hosted on GitH
 
 ## Music across pages
 
-The public site plays `assets/music/01-intro.wav` once, then repeats `assets/music/02-loop.wav`. The player joins both tracks in one Web Audio buffer so the loop can repeat without a gap. If the browser blocks autoplay, the first click or tap starts playback. The record button pauses and resumes the music. The song title links to Bilibili.
+The public site plays `assets/music/01-intro.wav` once, then repeats `assets/music/02-loop.wav`. The player joins both tracks in one Web Audio buffer so the loop can repeat without a gap. If the browser blocks autoplay, the first click or tap starts playback. The record button pauses and resumes the music. The volume slider defaults to 50% and remembers the visitor’s setting in this browser. The song title links to Bilibili.
 
 Internal links, Back and Forward keep the same player and pause state. The record moves from the home invitation to the page header. Rabbit Village and the uploader run in their own frames so their security policies and scripts stay separate. When a full reload is needed, the player can recover its position from the same tab for up to a minute. The editor is separate.
 

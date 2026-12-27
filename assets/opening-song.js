@@ -1,8 +1,47 @@
 (() => {
+  const controls = document.getElementById('music-controls');
   const button = document.getElementById('opening-song');
-  if (!button || !window.AudioContext || window.frameElement?.classList.contains('site-page-frame')) return;
+  const slider = document.getElementById('music-volume');
+  if (!controls || !button || !slider || !window.AudioContext || window.frameElement?.classList.contains('site-page-frame')) return;
 
   const context = new AudioContext({ sampleRate: 44100 });
+  const volume = context.createGain();
+  const volumeKey = 'ours:music:volume';
+  try {
+    const saved = localStorage.getItem(volumeKey);
+    if (saved !== null && /^(?:[0-9]{1,2}|100)$/.test(saved)) slider.value = saved;
+  } catch { /* The slider also works without storage. */ }
+
+  function updateVolume() {
+    const level = Number(slider.value);
+    const percent = level + '%';
+    slider.setAttribute('aria-valuetext', percent);
+    slider.title = 'Music volume ' + percent;
+    slider.style.setProperty('--level', percent);
+    controls.classList.toggle('muted', level === 0);
+    return level / 100;
+  }
+
+  volume.gain.value = updateVolume();
+  volume.connect(context.destination);
+  slider.addEventListener('input', () => {
+    const level = updateVolume();
+    const now = context.currentTime;
+    const gain = volume.gain;
+    // Ease live changes briefly so dragging the thumb doesn't introduce clicks.
+    const current = gain.value;
+    gain.cancelScheduledValues(now);
+    if (context.state === 'running') {
+      gain.setValueAtTime(current, now);
+      gain.linearRampToValueAtTime(level, now + 0.015);
+    } else {
+      gain.setValueAtTime(level, now);
+    }
+  });
+  slider.addEventListener('change', () => {
+    try { localStorage.setItem(volumeKey, slider.value); } catch { /* Optional. */ }
+  });
+
   let paused = false;
   let failed = false;
   let startedAt;
@@ -60,10 +99,7 @@
       source.loop = true;
       source.loopStart = intro.duration;
       source.loopEnd = track.duration;
-      const volume = context.createGain();
-      volume.gain.value = 0.5; // About 6 dB quieter for both the intro and the loop.
       source.connect(volume);
-      volume.connect(context.destination);
       if (offset >= track.duration) offset = intro.duration + (offset - intro.duration) % loop.duration;
       startedAt = context.currentTime;
       source.start(0, offset);
@@ -95,6 +131,6 @@
     updateButton();
   });
   context.onstatechange = updateButton;
-  button.hidden = false;
+  controls.hidden = false;
   loadSong();
 })();

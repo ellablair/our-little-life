@@ -1,7 +1,7 @@
-// Keep the audio context and its record button alive across public pages.
+// Keep the audio context and its controls alive across public pages.
 (() => {
   const root = document.currentScript.dataset.siteRoot;
-  const record = document.getElementById('opening-song');
+  const controls = document.getElementById('music-controls');
   const header = document.querySelector('.letter-header');
   const homeStyles = document.getElementById('home-styles');
   const path = url => url.pathname + url.search;
@@ -52,7 +52,7 @@
       }, { once: true });
       child.addEventListener('load', () => {
         const doc = child.contentDocument;
-        if (!doc?.querySelector('.village-page, .workshop-upload') || !doc.getElementById('opening-song')) {
+        if (!doc?.querySelector('.village-page, .workshop-upload') || !doc.getElementById('music-controls')) {
           child.remove();
           reject(new Error('Page unavailable'));
           return;
@@ -79,7 +79,7 @@
 
   function show(doc, main, child) {
     window.dispatchEvent(new Event('ours:leave'));
-    header.append(record);
+    header.append(controls);
     frame?.remove();
     frame = child;
     document.body.classList.toggle('in-page-frame', !!frame);
@@ -92,13 +92,13 @@
       const placeholder = document.createElement('main');
       placeholder.hidden = true;
       old.replaceWith(placeholder);
-      doc.getElementById('opening-song').replaceWith(record);
+      doc.getElementById('music-controls').replaceWith(controls);
       frame.hidden = false;
       frame.focus({ preventScroll: true });
       return;
     }
     homeStyles.media = main.classList.contains('scrapbook-home') ? 'all' : 'not all';
-    main.querySelector('#opening-song')?.replaceWith(record);
+    main.querySelector('#music-controls')?.replaceWith(controls);
     old.replaceWith(main);
     window.dispatchEvent(new Event('ours:visit'));
     main.tabIndex = -1;

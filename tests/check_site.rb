@@ -243,6 +243,7 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
   moments_archive = File.read(File.join(output, 'moments', 'index.html'))
   [index, journal_archive, post, moments_archive, moment, workshop].each do |page|
     check(page.scan('id="opening-song"').length == 1 && page.scan('/assets/opening-song.js').length == 1, 'Each page must have a single music player.')
+    check(page.scan('id="music-volume" type="range"').length == 1 && page.include?('aria-label="Music volume"'), 'Each page needs one labelled volume slider.')
     check(page.include?('data-site-root="/our-little-life/"') && page.include?('/assets/navigation.js'), 'Internal navigation must preserve the music player.')
   end
   dividers = [journal_archive, moments_archive, workshop].map do |page|
