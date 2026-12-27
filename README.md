@@ -6,7 +6,7 @@ Our shared journal, photographs, and story. The public website is hosted on GitH
 
 ## Homepage music
 
-Save 大友良英’s オープニング as `assets/music/opening.mp3` or `assets/music/opening.m4a` to enable the homepage player. The recording will be public. The homepage tries to play it once on load and retries on the first tap if needed. With the audio file absent, the record links to Bilibili.
+The homepage plays `assets/music/01-intro.wav` once, then repeats `assets/music/02-loop.wav`. The player joins both tracks in one Web Audio buffer so the loop can repeat without a gap. If the browser blocks autoplay, the first click or tap starts playback. The record button pauses and resumes the music. The song title links to Bilibili.
 
 ## Sign in
 

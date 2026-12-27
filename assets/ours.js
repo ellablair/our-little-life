@@ -11,17 +11,6 @@ function refreshPublishedEntries(doc) {
 
 (() => {
   const el = id => document.getElementById(id);
-  const opening = el('opening-song');
-  if (opening) {
-    // A first tap can start the song when the browser blocks audible autoplay.
-    document.addEventListener('click', event => {
-      if (event.target === opening || !opening.paused || opening.played.length) return;
-      opening.play().catch(error => {
-        if (error.name !== 'NotAllowedError') console.warn('Song playback failed', error);
-      });
-    }, { once: true });
-  }
-
   const start = document.querySelector('.love-calendar').dataset.start;
   const home = document.querySelector('link[rel=canonical]').href;
   const pad = n => String(n).padStart(2, '0');
