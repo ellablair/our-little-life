@@ -47,6 +47,12 @@ layout: default
             <span lang="ja">大友良英</span> · Bilibili <span aria-hidden="true">↗</span>
           </span>
         </a>
+        {% assign song_paths = '/assets/music/opening.mp3,/assets/music/opening.m4a' | split: ',' %}
+        {% assign song = site.static_files | where_exp: 'file', 'song_paths contains file.path' | first %}
+        {% if song %}
+        <audio id="opening-song" controls autoplay aria-label="オープニング · 大友良英"
+               src="{{ song.path | relative_url }}"></audio>
+        {% endif %}
       </div>
       <div class="letter-signoff"><span class="signoff-intro">with love,</span> <span class="signoff-names">{{ profile.names | escape }}</span><span class="signoff-heart" aria-hidden="true">♡</span></div>
     </div>

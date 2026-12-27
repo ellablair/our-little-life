@@ -274,11 +274,14 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
       check(File.file?(file) || File.file?(File.join(file, 'index.html')), "Broken local link: #{target}")
     end
   end
+  FileUtils.mkdir_p(File.join(source, 'assets', 'music'))
+  File.write(File.join(source, 'assets', 'music', 'opening.mp3'), 'audio-fixture')
   preview_output = File.join(temp, 'preview-output')
   config = Jekyll.configuration('source' => source, 'destination' => preview_output, 'quiet' => true,
     'config' => [File.join(source, '_config.yml'), File.join(source, 'tests', 'refinement-preview.yml')])
   Dir.chdir(source) { Jekyll::Site.new(config).process }
   preview_home = File.read(File.join(preview_output, 'index.html'))
+  check(preview_home.match?(%r{<audio id="opening-song" controls autoplay[^>]+src="/our-little-life/assets/music/opening\.(?:mp3|m4a)"}), 'The homepage must enable autoplay and offer playback controls when the song is present.')
   preview_editor = File.read(File.join(preview_output, 'admin', 'index.html'))
   preview_game = File.read(File.join(preview_output, 'rabbit-village', 'index.html'))
   check(preview_home.include?("connect-src 'self';") && !preview_home.include?('/assets/comments.js'), "The local shell must block remote connections. Preview=#{config['local_preview'].inspect}; CSP=#{preview_home[/connect-src[^;]+/]}; live comments=#{preview_home.include?('/assets/comments.js')}")

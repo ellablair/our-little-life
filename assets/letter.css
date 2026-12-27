@@ -110,6 +110,11 @@
   align-items: center;
   gap: .85rem 1.25rem;
 }
+.letter-actions audio {
+  width: min(100%, 24rem);
+  height: 40px;
+  accent-color: var(--letter-rose);
+}
 .letter-song {
   display: inline-flex;
   align-items: center;

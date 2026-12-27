@@ -4,6 +4,10 @@ Our shared journal, photographs, and story. The public website is hosted on GitH
 
 [Visit Ours](https://ellablair.github.io/our-little-life/) · [Open the editor](https://ellablair.github.io/our-little-life/admin/)
 
+## Homepage music
+
+Save 大友良英’s オープニング as `assets/music/opening.mp3` or `assets/music/opening.m4a` to enable the homepage player. The recording will be public. The homepage tries to play it once on load and retries on the first tap if needed. With the audio file absent, the record links to Bilibili.
+
 ## Sign in
 
 Open the editor and choose **Login with GitHub**. Use **JunBlairGeng** or **elladabai**. The sign-in service checks the permanent IDs of those two accounts and their writing permission for this repository. Other visitors cannot publish changes.
