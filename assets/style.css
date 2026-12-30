@@ -122,7 +122,7 @@ button.cal-day{min-height:44px}
 .moment{position:relative;display:block;min-width:0;padding:var(--space-md);background:var(--color-sheet);background-image:var(--paper-texture);box-shadow:var(--shadow-paper);transform:rotate(-1deg)}
 .moment:nth-child(even){transform:rotate(1deg)}
 .moment::before{content:"";position:absolute;left:35%;top:-10px;width:72px;height:22px;background:var(--tape-sage);transform:rotate(-5deg);pointer-events:none}
-.moment>img,.moment>.cover-image-cropped{width:100%;aspect-ratio:1;object-fit:cover;margin-bottom:var(--space-md)}
+.moment>img,.moment>.cover-image-cropped{width:100%;height:auto;aspect-ratio:1;object-fit:cover;margin-bottom:var(--space-md)}
 .moment strong{display:block;font:400 var(--text-title)/1.4 var(--font-outlier);overflow-wrap:break-word}
 .moment small{display:flex;flex-wrap:wrap;gap:var(--space-sm);margin-top:var(--space-xs);font:400 var(--text-sm)/1.5 var(--font-body);color:var(--color-muted)}
 .empty-moments{position:relative;display:flex;align-items:center;justify-content:space-between;gap:var(--space-lg);padding:var(--space-xl);background:var(--color-sheet);background-image:var(--paper-texture);border-radius:var(--radius-card);box-shadow:var(--shadow-paper)}
