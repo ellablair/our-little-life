@@ -46,7 +46,7 @@
   let failed = false;
   let startedAt;
   let offset = 0;
-  const key = 'ours:music:handoff';
+  const key = 'ours:music:handoff:' + button.dataset.track;
 
   // A hard reload or a direct visit to a standalone page can replace the document.
   // Consume a short-lived, per-tab handoff in that case. Normal visits keep the source.
@@ -87,20 +87,14 @@
     button.setAttribute('aria-busy', 'true');
     updateButton();
     try {
-      const [intro, loop] = await Promise.all([decode(button.dataset.intro), decode(button.dataset.loop)]);
-      // A single source keeps both transitions on the audio clock, even in a background tab.
-      const track = context.createBuffer(intro.numberOfChannels, intro.length + loop.length, context.sampleRate);
-      for (let channel = 0; channel < track.numberOfChannels; channel++) {
-        track.copyToChannel(intro.getChannelData(channel), channel);
-        track.copyToChannel(loop.getChannelData(channel), channel, intro.length);
-      }
+      const track = await decode(button.dataset.track);
       const source = context.createBufferSource();
       source.buffer = track;
       source.loop = true;
-      source.loopStart = intro.duration;
+      source.loopStart = 0;
       source.loopEnd = track.duration;
       source.connect(volume);
-      if (offset >= track.duration) offset = intro.duration + (offset - intro.duration) % loop.duration;
+      offset %= track.duration;
       startedAt = context.currentTime;
       source.start(0, offset);
     } catch (error) {

@@ -19,7 +19,7 @@ async function player(state, saved = null, savedLevel = null) {
   const sources = [];
   const classes = new Set();
   const button = {
-    dataset: { intro: 'intro.wav', loop: 'loop.wav' },
+    dataset: { track: 'flower-legato.mp3' },
     classList: {
       contains: key => classes.has(key),
       toggle: (key, on) => on ? classes.add(key) : classes.delete(key),
@@ -48,12 +48,8 @@ async function player(state, saved = null, savedLevel = null) {
     async resume() { this.state = 'running'; this.onstatechange?.(); }
     async suspend() { this.state = 'suspended'; this.onstatechange?.(); }
     async decodeAudioData(samples) {
-      return { ...this.createBuffer(2, samples.length), getChannelData: () => samples };
-    }
-    createBuffer(numberOfChannels, length) {
-      const data = Array.from({length: numberOfChannels}, () => new Float32Array(length));
-      return { numberOfChannels, length, duration: length / this.sampleRate, data,
-        copyToChannel: (samples, channel, offset) => data[channel].set(samples, offset) };
+      return { numberOfChannels: 2, length: samples.length, duration: samples.length / this.sampleRate,
+        getChannelData: () => samples };
     }
     destination = {};
     createGain() {
@@ -73,23 +69,26 @@ async function player(state, saved = null, savedLevel = null) {
       };
     }
   }
-  const parts = { 'intro.wav': [1, 2], 'loop.wav': [3, 4, 5] };
-  const fetch = async url => ({ ok: true, arrayBuffer: async () => parts[url] });
+  const fetch = async url => {
+    assert.equal(url, 'flower-legato.mp3');
+    return { ok: true, arrayBuffer: async () => new Float32Array([1, 2, 3, 4, 5]) };
+  };
   const window = { AudioContext, addEventListener(name, handler) { listeners[name] = handler; } };
   vm.runInNewContext(script, { document, fetch, AudioContext, sessionStorage, localStorage, window });
   await new Promise(resolve => setImmediate(resolve));
   return { sources, button, document, slider, localStorage, leave() { listeners.pagehide(); return saved; } };
 }
 
-test('the homepage starts one stereo track and loops only the second recording', async () => {
+test('the homepage plays Flower and loops the entire track', async () => {
   const { sources, button } = await player('running');
   assert.equal(sources.length, 1);
   const [source] = sources;
-  for (const channel of source.buffer.data) assert.deepEqual([...channel], [1, 2, 3, 4, 5]);
+  assert.equal(source.buffer.numberOfChannels, 2);
+  for (const channel of [0, 1]) assert.deepEqual([...source.buffer.getChannelData(channel)], [1, 2, 3, 4, 5]);
   assert.equal(source.output.gain.value, 0.5);
   assert.equal(source.output.output, source.context.destination);
   assert.equal(source.loop, true);
-  assert.equal(source.loopStart, 2 / 44100);
+  assert.equal(source.loopStart, 0);
   assert.equal(source.loopEnd, 5 / 44100);
   assert.equal(button['aria-label'], 'Pause music');
 });
@@ -109,7 +108,7 @@ test('a tap unlocks the music, but later taps respect a manual pause', async () 
 
 test('a hard navigation resumes inside the loop and preserves a deliberate pause', async () => {
   const original = await player('running');
-  original.sources[0].context.currentTime = 9 / 44100; // two intro frames, two repeats and one extra frame
+  original.sources[0].context.currentTime = 13 / 44100; // two full repeats and three extra frames
   original.button.click();
   const next = await player('running', original.leave());
   assert.equal(next.button['aria-label'], 'Play music');
