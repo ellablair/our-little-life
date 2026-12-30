@@ -110,76 +110,69 @@
   align-items: center;
   gap: .85rem 1.25rem;
 }
-.letter-song {
-  --letter-ink: #493238;
-  --letter-rose: #91566a;
+/* Bunny record and heart-shaped volume thumb. */
+.letter-song, #music-controls, .music-level {
   display: inline-flex;
+  align-items: center;
   flex: none;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .55rem .75rem;
-  min-height: 44px;
-  color: var(--letter-rose);
-  font: 500 .8125rem/1.5 "DM Sans", sans-serif;
+  color: #96596c;
 }
-#music-controls, .music-level {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+.letter-song {
+  padding: 0 12px 0 2px;
+  border: 1px solid #e5c9c3;
+  border-radius: 999px;
+  background: #fff8f0;
 }
-#music-controls { flex: none; color: #91566a; }
-.music-level svg { width: 18px; height: 18px; stroke-width: 1.8; }
+body:has(> .scrapbook-home) .letter-song { padding-right: 2px; }
+#music-controls[hidden] { display: none; }
+.music-level { gap: 5px; }
+.music-level svg { width: 16px; height: 16px; stroke-width: 1.8; }
 #music-controls.muted .volume-waves,
 #music-controls:not(.muted) .volume-muted { display: none; }
 #music-volume {
-  width: clamp(82px, 7vw, 108px);
+  width: clamp(68px, 5.5vw, 84px);
   height: 44px;
   margin: 0;
   padding: 0;
   border: 0;
   cursor: pointer;
-  accent-color: #91566a;
+  accent-color: #96596c;
   touch-action: pan-y;
 }
 @media (forced-colors: none) {
   #music-volume {
     appearance: none;
     background: transparent;
-    --track: linear-gradient(to right, #91566a var(--level, 50%), #d8bcc0 var(--level, 50%));
+    --track: linear-gradient(to right, #b66e7b var(--level, 50%), #ead3d0 var(--level, 50%));
+    --heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 18C8 16 1 12 1 6.8C1 1.5 7 .5 10 5C13 .5 19 1.5 19 6.8C19 12 12 16 10 18Z' fill='%23ce7e89' stroke='%23fff8f0' stroke-width='1.6'/%3E%3Cpath d='M4 7q0-2 2-2' fill='none' stroke='%23ffe5de' stroke-width='1.3' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
   }
   #music-volume::-webkit-slider-runnable-track {
-    height: 5px;
-    border-radius: 5px;
+    height: 4px;
+    border-radius: 4px;
     background: var(--track);
   }
   #music-volume::-moz-range-track {
-    height: 5px;
-    border-radius: 5px;
+    height: 4px;
+    border-radius: 4px;
     background: var(--track);
   }
   #music-volume::-webkit-slider-thumb {
     appearance: none;
-    width: 15px;
-    height: 15px;
-    margin-top: -5px;
-    border-radius: 50%;
-    border: 2px solid #fffaf3;
-    background: #91566a;
-    box-shadow: 0 0 0 1px #91566a;
+    width: 20px;
+    height: 20px;
+    margin-top: -8px;
+    border: 0;
+    background: var(--heart);
   }
   #music-volume::-moz-range-thumb {
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    border: 2px solid #fffaf3;
-    background: #91566a;
-    box-shadow: 0 0 0 1px #91566a;
+    width: 20px;
+    height: 20px;
+    border: 0;
+    background: var(--heart);
   }
 }
-#opening-song {
-  display: grid;
+#opening-song, .song-download {
   place-items: center;
-  width: 44px;
   height: 44px;
   padding: 0;
   background: transparent;
@@ -187,18 +180,34 @@
   border-radius: 50%;
   color: inherit;
 }
-#opening-song:hover { color: var(--letter-ink); }
-#opening-song svg { width: 2.625rem; height: 2.625rem; }
+#opening-song { display: grid; width: 44px; cursor: pointer; }
+#opening-song svg { width: 44px; height: 44px; overflow: visible; }
 #opening-song:not(.playing) .song-pause,
 #opening-song.playing .song-play { display: none; }
-.letter-song > a { display: none; }
-body:has(> .scrapbook-home) .letter-song > a { display: block; white-space: nowrap; }
-.letter-song .song-title {
-  display: block;
-  color: var(--letter-ink);
-  font: 600 1rem/1.45 "Hiragino Mincho ProN", "Yu Mincho", serif;
+.song-download { display: none; width: 34px; }
+body:has(> .scrapbook-home) .song-download { display: grid; }
+.song-download svg { width: 17px; height: 17px; stroke-width: 1.8; }
+:is(#opening-song, .song-download):hover { color: #74394e; }
+:is(#opening-song, .song-download, #music-volume):focus-visible {
+  outline: 2px solid #8c4d62;
+  outline-offset: 1px;
 }
-.letter-song a:is(:hover, :focus-visible) .song-title { text-decoration: underline; }
+@media (prefers-reduced-motion: no-preference) {
+  #opening-song.playing .record-grooves {
+    transform-origin: 22px 22px;
+    animation: record-spin 5s linear infinite;
+  }
+  #opening-song:is(:hover, :focus-visible) .record-ears {
+    transform-origin: 22px 9px;
+    animation: ear-wiggle .55s ease-in-out;
+  }
+}
+@keyframes record-spin { to { transform: rotate(360deg); } }
+@keyframes ear-wiggle {
+  25% { transform: rotate(-10deg); }
+  60% { transform: rotate(8deg); }
+  85% { transform: rotate(-3deg); }
+}
 /* Homepage invitation: a flat rose capsule with Ella and Blair together. */
 .hero-letter .letter-cta {
   display: inline-flex;
@@ -592,17 +601,12 @@ body>footer.love-footer .footer-with-love{order:0;width:auto;margin:0;color:#855
 @media(max-width:540px){.site-header .letter-nav{gap:var(--space-xs)}.site-header .letter-nav a{flex:0 1 calc((100% - 2*var(--space-xs))/3);max-width:none}}
 
 /* The header keeps the same player when navigating between pages. */
-.letter-header #opening-song svg, .village-site #opening-song svg {
-  width: 36px;
-  height: 36px;
-}
 @media (min-width: 1161px) {
   .letter-header:has(#music-controls) .letter-nav { margin-left: auto; }
 }
 @media (min-width: 1161px) and (max-width: 1300px) {
   body:has(> .scrapbook-home) .site-header.letter-header { gap: 12px; }
   body:has(> .scrapbook-home) .letter-header .letter-nav a:not(.village-nav-tab) { padding-inline: 7px; }
-  body:has(> .scrapbook-home) #music-volume { width: 72px; }
 }
 @media (max-width: 1160px) {
   .site-header.letter-header:has(#music-controls) {
@@ -628,6 +632,7 @@ body>footer.love-footer .footer-with-love{order:0;width:auto;margin:0;color:#855
   body:has(> .scrapbook-home) .letter-header .letter-song {
     grid-row: 3;
     grid-column: 1;
+    margin-top: 8px;
     max-width: 100%;
     justify-content: center;
   }
@@ -638,12 +643,11 @@ body>footer.love-footer .footer-with-love{order:0;width:auto;margin:0;color:#855
 }
 .village-site > #music-controls {
   position: absolute;
-  top: 0;
+  top: 8px;
   right: var(--gutter);
   z-index: 1;
 }
 @media (max-width: 375px) {
-  .letter-song { column-gap: 8px; }
   .music-level svg { display: none; }
 }
 .in-page-frame > :is(.letter-header, .love-footer, .skip-link) { display: none; }

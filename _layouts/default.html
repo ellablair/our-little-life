@@ -50,9 +50,10 @@
       <div class="letter-song">
         {% include music-button.html %}
         <a href="{{ '/assets/music/flower-legato.mp3' | relative_url }}" download="Flower.mp3"
-           aria-label="Download Flower (MP3, 4 minutes)">
-          <span class="song-title">Flower</span>
-          4:00 · MP3 <span aria-hidden="true">↓</span>
+           class="song-download" aria-label="Download Flower (MP3, 4 minutes)" title="Download Flower">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 4v11m-4-4 4 4 4-4M5 16v1.5A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5V16"/>
+          </svg>
         </a>
       </div>
     {% endunless %}
