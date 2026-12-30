@@ -42,7 +42,9 @@ layout: default
       {% for post in keepsake_photos %}
       <a class="keepsake-print print-{{ forloop.index }}" href="{{ post.url | relative_url }}" aria-label="Read {{ post.title | escape }}">
         <span class="paper-tape" aria-hidden="true"></span>
-        {% include cover-photo.html photo=post.photo crop=post.photo_crop alt=post.photo_alt title=post.title %}
+        {% assign print_height = 196 %}
+        {% if forloop.index == 2 %}{% assign print_height = 150 %}{% endif %}
+        {% include cover-photo.html photo=post.photo crop=post.photo_crop alt=post.photo_alt title=post.title print_height=print_height %}
         <span class="print-caption">{{ post.title | escape }}</span>
       </a>
       {% endfor %}
