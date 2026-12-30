@@ -606,7 +606,7 @@ body>footer.love-footer .footer-with-love{order:0;width:auto;margin:0;color:#855
 }
 @media (min-width: 1161px) and (max-width: 1300px) {
   body:has(> .scrapbook-home) .site-header.letter-header { gap: 12px; }
-  body:has(> .scrapbook-home) .letter-header .letter-nav a:not(.village-nav-tab) { padding-inline: 7px; }
+  body:has(> .scrapbook-home) .letter-header .letter-nav a { padding-inline: 7px; }
 }
 @media (max-width: 1160px) {
   .site-header.letter-header:has(#music-controls) {
