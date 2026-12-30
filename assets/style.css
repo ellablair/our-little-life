@@ -53,12 +53,12 @@ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke
 .keepsake-print>.cover-image{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;overflow:hidden}
 .keepsake-print[data-shape="portrait"]>.cover-image{aspect-ratio:4/5}
 .keepsake-print[data-shape="landscape"]>.cover-image{aspect-ratio:1.44}
-.print-1{width:54%;justify-self:start;left:-3%;z-index:2;transform:rotate(-6deg)}
-.print-2{width:60%;justify-self:end;right:-1%;margin-top:41%;z-index:1;transform:rotate(5deg)}
+.print-1{width:54%;justify-self:start;left:-5%;z-index:2;transform:rotate(-6deg)}
+.print-2{width:55%;justify-self:end;right:-1%;margin-top:43%;z-index:1;transform:rotate(5deg)}
 .print-1[data-shape="landscape"]{width:62%}
 .print-2:not([data-shape="landscape"]){width:49%;margin-top:31%}
 .print-2[data-shape="portrait"]{width:46%}
-.print-caption{display:grid;place-items:center;height:clamp(34px,12cqw,40px);color:#734f51;font:400 clamp(22px,8cqw,27px)/1 "Explora",Georgia,serif;white-space:nowrap}
+.print-caption{display:grid;place-items:center;height:clamp(34px,12cqw,40px);color:#694447;-webkit-text-stroke:.22px currentColor;font:400 clamp(22px,8cqw,27px)/1 "Explora",Georgia,serif;white-space:nowrap}
 .print-tape{position:absolute;left:47%;top:-10px;width:47%;height:21px;z-index:1;pointer-events:none;transform:translateX(-50%) rotate(-4deg);opacity:.9;
   background:repeating-linear-gradient(0deg,#cc828a38 0 7px,transparent 7px 14px),repeating-linear-gradient(90deg,#d28a903d 0 7px,transparent 7px 14px),#fbeae2e0;
   clip-path:polygon(0 0,100% 0,98% 17%,100% 32%,98% 51%,100% 70%,98% 86%,100% 100%,0 100%,2% 80%,0 62%,2% 46%,0 30%,2% 16%)}
