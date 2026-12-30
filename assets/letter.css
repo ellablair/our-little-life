@@ -111,10 +111,13 @@
   gap: .85rem 1.25rem;
 }
 .letter-song {
+  --letter-ink: #493238;
+  --letter-rose: #91566a;
   display: inline-flex;
+  flex: none;
   flex-wrap: wrap;
   align-items: center;
-  gap: .55rem 1rem;
+  gap: .55rem .75rem;
   min-height: 44px;
   color: var(--letter-rose);
   font: 500 .8125rem/1.5 "DM Sans", sans-serif;
@@ -188,6 +191,8 @@
 #opening-song svg { width: 2.625rem; height: 2.625rem; }
 #opening-song:not(.playing) .song-pause,
 #opening-song.playing .song-play { display: none; }
+.letter-song > a { display: none; }
+body:has(> .scrapbook-home) .letter-song > a { display: block; white-space: nowrap; }
 .letter-song .song-title {
   display: block;
   color: var(--letter-ink);
@@ -586,13 +591,18 @@ body>footer.love-footer .footer-with-love{order:0;width:auto;margin:0;color:#855
 @media(max-width:1050px){.site-header.letter-header{flex-wrap:wrap;justify-content:center}.site-header .letter-nav{justify-content:center}}
 @media(max-width:540px){.site-header .letter-nav{gap:var(--space-xs)}.site-header .letter-nav a{flex:0 1 calc((100% - 2*var(--space-xs))/3);max-width:none}}
 
-/* Keep the record and slider together as they move into the page header. */
+/* The header keeps the same player when navigating between pages. */
 .letter-header #opening-song svg, .village-site #opening-song svg {
   width: 36px;
   height: 36px;
 }
 @media (min-width: 1161px) {
   .letter-header:has(#music-controls) .letter-nav { margin-left: auto; }
+}
+@media (min-width: 1161px) and (max-width: 1300px) {
+  body:has(> .scrapbook-home) .site-header.letter-header { gap: 12px; }
+  body:has(> .scrapbook-home) .letter-header .letter-nav a:not(.village-nav-tab) { padding-inline: 7px; }
+  body:has(> .scrapbook-home) #music-volume { width: 72px; }
 }
 @media (max-width: 1160px) {
   .site-header.letter-header:has(#music-controls) {
@@ -608,7 +618,19 @@ body>footer.love-footer .footer-with-love{order:0;width:auto;margin:0;color:#855
     justify-content: center;
     max-width: min(100%, 540px);
   }
-  .letter-header #music-controls { grid-row: 1; grid-column: 2; }
+  .letter-header .letter-song { grid-row: 1; grid-column: 2; }
+}
+@media (max-width: 540px) {
+  body:has(> .scrapbook-home) .letter-header:has(#music-controls) {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  body:has(> .scrapbook-home) .letter-header .letter-song {
+    grid-row: 3;
+    grid-column: 1;
+    max-width: 100%;
+    justify-content: center;
+  }
 }
 @media (min-width: 761px) and (max-width: 1160px) {
   .letter-header:has(#music-controls) .letter-nav { max-width: 100%; }

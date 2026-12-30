@@ -46,7 +46,16 @@
         <span lang="zh-Hans">谈情说菜</span>
       </a>
     </nav>
-    {% unless page.url == '/' or page.rabbit_village %}{% include music-button.html %}{% endunless %}
+    {% unless page.rabbit_village %}
+      <div class="letter-song">
+        {% include music-button.html %}
+        <a href="{{ '/assets/music/flower-legato.mp3' | relative_url }}" download="Flower.mp3"
+           aria-label="Download Flower (MP3, 4 minutes)">
+          <span class="song-title">Flower</span>
+          4:00 · MP3 <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+    {% endunless %}
   </header>
   {% if site.local_preview %}<div class="preview-bar"><a href="{{ '/preview/' | relative_url }}">Local preview · Review guide</a><span>Nothing here publishes to the website</span></div>{% endif %}
   {% if page.rabbit_village %}{% include music-button.html %}{% endif %}

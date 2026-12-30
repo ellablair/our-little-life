@@ -79,7 +79,8 @@
 
   function show(doc, main, child) {
     window.dispatchEvent(new Event('ours:leave'));
-    header.append(controls);
+    const player = header.querySelector('.letter-song');
+    if (controls.parentElement !== player) player.prepend(controls);
     frame?.remove();
     frame = child;
     document.body.classList.toggle('in-page-frame', !!frame);
@@ -98,7 +99,6 @@
       return;
     }
     homeStyles.media = main.classList.contains('scrapbook-home') ? 'all' : 'not all';
-    main.querySelector('#music-controls')?.replaceWith(controls);
     old.replaceWith(main);
     window.dispatchEvent(new Event('ours:visit'));
     main.tabIndex = -1;
