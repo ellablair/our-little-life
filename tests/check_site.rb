@@ -288,7 +288,10 @@ Dir.mktmpdir('our-life-pages-check-') do |temp|
     check(home.include?('<button id="opening-song"') && home.include?('/our-little-life/assets/opening-song.js'), 'The homepage must provide music controls.')
     path = 'assets/music/flower-legato.mp3'
     check(home.include?(%(data-track="/our-little-life/#{path}")) && File.size?(File.join(directory, path)), 'Missing Flower music track.')
-    check(home.include?(%(href="/our-little-life/#{path}")) && home.include?('class="song-title">Flower</span>'), 'The song link must match the player.')
+    download = home[/<a\b[^>]*\bclass="song-download"[^>]*>.*?<\/a>/m].to_s
+    check(download.include?(%(href="/our-little-life/#{path}")) && download.include?('download="Flower.mp3"'), 'The song download must match the player.')
+    check(download.include?('aria-label="Download Flower (MP3, 4 minutes)"') && download.include?('<svg') &&
+          download.gsub(/<[^>]*>/, '').strip.empty?, 'Use an icon-only download link with an accessible track name.')
   end
   preview_editor = File.read(File.join(preview_output, 'admin', 'index.html'))
   preview_game = File.read(File.join(preview_output, 'rabbit-village', 'index.html'))
