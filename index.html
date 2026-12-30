@@ -39,17 +39,34 @@ layout: default
     </div>
     {% assign keepsake_photos = site.posts | where_exp: 'entry', 'entry.photo != nil' | where_exp: 'entry', 'entry.photo != ""' | slice: 0, 2 %}
     <div class="hero-collage" data-prints="{{ keepsake_photos.size }}">
-      {% for post in keepsake_photos %}
-      <a class="keepsake-print print-{{ forloop.index }}" href="{{ post.url | relative_url }}" aria-label="Read {{ post.title | escape }}">
-        <span class="paper-tape" aria-hidden="true"></span>
-        {% assign print_height = 196 %}
-        {% if forloop.index == 2 %}{% assign print_height = 150 %}{% endif %}
-        {% include cover-photo.html photo=post.photo crop=post.photo_crop alt=post.photo_alt title=post.title print_height=print_height %}
-        <span class="print-caption">{{ post.title | escape }}</span>
-      </a>
-      {% endfor %}
+      {% if keepsake_photos.size > 0 %}
+      <div class="print-pair">
+        {% for post in keepsake_photos %}
+        {% assign dimensions = post.photo_crop | default: site.data.image_variants[post.photo] %}
+        {% assign shape = 'square' %}
+        {% if dimensions.width > dimensions.height %}{% assign shape = 'landscape' %}{% elsif dimensions.height > dimensions.width %}{% assign shape = 'portrait' %}{% endif %}
+        <a class="keepsake-print print-{{ forloop.index }}" data-shape="{{ shape }}" href="{{ post.url | relative_url }}" aria-label="Read {{ post.title | escape }}" title="{{ post.title | escape }}">
+          {% if forloop.first %}
+          <span class="print-tape" aria-hidden="true"></span>
+          {% else %}
+          <svg class="print-clip" viewBox="0 0 24 44" aria-hidden="true">
+            <path d="M20 14V9a8 8 0 0 0-16 0v23a6.5 6.5 0 0 0 13 0V12a4 4 0 0 0-8 0v17"/>
+          </svg>
+          {% endif %}
+          {% include cover-photo.html photo=post.photo crop=post.photo_crop alt=post.photo_alt title=post.title fit='cover' %}
+          <time class="print-caption" datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%b %-d, %Y' }}</time>
+        </a>
+        {% endfor %}
+        {% if keepsake_photos.size == 2 %}
+        <svg class="collage-doodle" viewBox="0 0 116 76" aria-hidden="true">
+          <path d="M4 61C30 69 54 54 42 43C30 33 18 62 51 62Q72 62 83 40" stroke-dasharray="3 5" stroke-width="1.6"/>
+          <path d="M83 35C79 28 65 17 71 10C76 5 84 11 86 19C92 9 104 10 103 19C102 27 89 31 83 35Z" fill="#f4d4cf" stroke-width="1.9"/>
+          <path d="M63 21l-5-2m8-5-4-6m40 25 6 2" stroke-width="1.8"/>
+        </svg>
+        {% endif %}
+      </div>
+      {% endif %}
       <img class="reading-sticker" alt="Frieren and Himmel reading together among blue flowers" src="{{ '/assets/frieren-himmel.png' | relative_url }}" {% include image-sources.html photo='/assets/frieren-himmel.png' sizes='(max-width: 600px) 75vw, 450px' %} width="960" height="640" fetchpriority="high">
-      <span class="collage-doodle" aria-hidden="true">{% include icon.html name='heart' %}</span>
     </div>
     <aside class="calendar-column" aria-label="Our days together">
       <section class="love-calendar" data-start="{{ profile.together_since | escape }}" aria-label="Our calendar">

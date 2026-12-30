@@ -16,8 +16,7 @@ button{cursor:pointer}
 button,a,input,textarea,select{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button:disabled,[aria-disabled="true"]{cursor:not-allowed;opacity:.55}
 button[aria-busy="true"]{cursor:progress}
-svg:where(:not(.keepsake-print > svg)){width:20px;height:20px}
-svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .site-header,main,body>footer{width:100%;max-width:var(--container);margin-inline:var(--space-auto);padding-inline:var(--gutter)}
 .site-header{min-height:88px;display:flex;align-items:center;justify-content:space-between;gap:var(--space-lg)}
 .brand{display:inline-flex;align-items:center;gap:var(--space-md);flex-shrink:0}
@@ -41,24 +40,39 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 .book-ribbon{position:absolute;left:49%;bottom:-36px;width:24px;height:40px;background:var(--color-butter);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);pointer-events:none}
 .book-doodle{position:absolute;left:var(--space-lg);top:var(--space-md);color:var(--color-butter);transform:rotate(-12deg);pointer-events:none}
 .book-doodle svg{width:24px;height:24px;stroke-width:2}
-.hero-collage{position:relative;height:520px;min-width:0;z-index:3}
-.keepsake-print{position:absolute;display:block;padding:var(--space-xs) var(--space-xs) var(--space-sm);background:var(--color-accent-ink);box-shadow:var(--shadow-paper);border-radius:3px;width:max-content;max-width:76%;min-width:0}
-/* Size the paper from the photo alone. The caption must never widen the print. */
-.keepsake-print>.cover-image{display:block;max-width:100%;height:auto;overflow:hidden}
-.keepsake-print>img{width:auto;max-height:196px}
-.print-2>img{max-height:150px}
-.print-1{left:0;top:0;transform:rotate(-5deg);z-index:2}
-.print-2{right:0;top:118px;transform:rotate(4deg);z-index:1}
-.print-caption{display:block;width:0;min-width:100%;margin-top:var(--space-xs);font:400 var(--text-sm)/1.4 var(--font-body);color:var(--color-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
-.reading-sticker{position:absolute;right:-2%;bottom:-8px;width:108%;max-width:var(--hero-art);height:auto;z-index:3;pointer-events:none}
-.hero-collage[data-prints="1"] .print-1{top:var(--space-lg);left:0;transform:rotate(-5deg)}
-.hero-collage[data-prints="0"]{display:flex;align-items:center;justify-content:center}
-.hero-collage[data-prints="0"] .reading-sticker{position:static;width:100%;max-width:var(--hero-art)}
-.collage-doodle{position:absolute;right:0;top:42%;z-index:4;pointer-events:none;color:var(--color-heart);transform:rotate(18deg)}
-.collage-doodle svg{width:32px;height:32px}
+/* Two instant prints share a grid cell, so their overlap follows the available width. */
+.hero-collage{position:relative;min-height:520px;min-width:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:14px}
+.print-pair{position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-items:start;width:min(100%,332px);margin-top:6px;container-type:inline-size}
+.keepsake-print{
+  position:relative;grid-area:1/1;display:block;min-width:0;
+  padding:clamp(6px,2.65cqw,9px) clamp(6px,2.65cqw,9px) 0;
+  border:1px solid #a8846426;border-radius:2px;
+  background:var(--paper-texture),#fffdf7;
+  box-shadow:0 1px 2px #7859421a,0 5px 11px #68432f14,0 12px 20px -12px #79523940;
+}
+.keepsake-print>.cover-image{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;overflow:hidden}
+.keepsake-print[data-shape="portrait"]>.cover-image{aspect-ratio:4/5}
+.keepsake-print[data-shape="landscape"]>.cover-image{aspect-ratio:1.44}
+.print-1{width:54%;justify-self:start;left:-3%;z-index:2;transform:rotate(-6deg)}
+.print-2{width:60%;justify-self:end;right:-1%;margin-top:41%;z-index:1;transform:rotate(5deg)}
+.print-1[data-shape="landscape"]{width:62%}
+.print-2:not([data-shape="landscape"]){width:49%;margin-top:31%}
+.print-2[data-shape="portrait"]{width:46%}
+.print-caption{display:grid;place-items:center;height:clamp(34px,12cqw,40px);color:#734f51;font:400 clamp(22px,8cqw,27px)/1 "Explora",Georgia,serif;white-space:nowrap}
+.print-tape{position:absolute;left:47%;top:-10px;width:47%;height:21px;z-index:1;pointer-events:none;transform:translateX(-50%) rotate(-4deg);opacity:.9;
+  background:repeating-linear-gradient(0deg,#cc828a38 0 7px,transparent 7px 14px),repeating-linear-gradient(90deg,#d28a903d 0 7px,transparent 7px 14px),#fbeae2e0;
+  clip-path:polygon(0 0,100% 0,98% 17%,100% 32%,98% 51%,100% 70%,98% 86%,100% 100%,0 100%,2% 80%,0 62%,2% 46%,0 30%,2% 16%)}
+.keepsake-print .print-clip{position:absolute;z-index:1;right:10%;top:-12px;width:20px;height:38px;color:#ac8866;stroke-width:2.25;transform:rotate(13deg);filter:drop-shadow(1px 1px 0 #fff9e8) drop-shadow(0 1px 1px #65433442);pointer-events:none}
+.print-pair .collage-doodle{position:absolute;top:4%;right:2%;width:35%;height:auto;color:#be8086;pointer-events:none}
+.keepsake-print:is(:hover,:focus-visible){z-index:4}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .keepsake-print{transition:translate .2s ease,box-shadow .2s ease}
+ .keepsake-print:hover{translate:0 -4px;box-shadow:0 9px 20px #70412826}
+}
+.reading-sticker{width:108%;max-width:var(--hero-art);height:auto;pointer-events:none}
+.hero-collage[data-prints="1"] .print-1{width:64%;left:0;justify-self:center;transform:rotate(-4deg)}
+.hero-collage[data-prints="0"]{justify-content:center}
 .paper-tape{position:absolute;left:25%;top:-12px;width:76px;height:23px;background:var(--tape-pink);opacity:.9;transform:rotate(-8deg);z-index:4;pointer-events:none}
-.keepsake-print .paper-tape{left:48%;top:-10px;width:min(46%,76px);height:20px;transform:translateX(-50%) rotate(-6deg)}
-.print-2 .paper-tape{left:56%;background:var(--tape-sage);transform:translateX(-50%) rotate(-10deg)}
 .button{display:inline-flex;justify-content:center;align-items:center;gap:var(--space-xs);min-height:48px;padding:var(--space-sm) var(--space-lg);border:1px solid var(--color-accent);border-radius:var(--radius-pill);background:var(--color-accent);color:var(--color-accent-ink);font:400 var(--text-sm)/1.4 var(--font-body);white-space:nowrap;box-shadow:0 3px 0 var(--color-book-edge)}
 .button:active{transform:translateY(1px)}
 .secondary{background:var(--color-sheet);color:var(--color-accent);border-color:var(--color-stitch);border-style:dashed;box-shadow:none}
@@ -198,13 +212,13 @@ body>footer p{font-size:var(--text-sm);color:var(--color-muted)}
  .secondary:hover,.month-bar button:hover,button.cal-day:hover{background:var(--color-paper-2)}
  .secondary:hover{color:var(--color-ink-2)}
  .site-header nav a:hover,.footer-edit:hover{text-decoration:underline;text-underline-offset:var(--space-2xs)}
- .entry-card:hover h3,.moment:hover strong,.keepsake-print:hover .print-caption{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:var(--space-2xs)}
+ .entry-card:hover h3,.moment:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:var(--space-2xs)}
  .text-link:hover,.comment-actions button:hover{color:var(--color-ink)}
 }
 @media(max-width:75rem){
  .hero{grid-template-columns:minmax(0,1.2fr) minmax(0,.85fr);gap:var(--space-lg)}
  .hero-copy{grid-column:1;grid-row:1}
- .hero-collage{grid-column:2;grid-row:1;height:520px;margin-right:var(--space-xl)}
+ .hero-collage{grid-column:2;grid-row:1;margin-right:var(--space-xl)}
  .calendar-column{grid-column:1/-1;width:100%;max-width:480px;justify-self:center;padding:0;margin-top:var(--space-xl)}
  .hero h1{font-size:clamp(42px,5.5vw,62px)}
  .entry-card{grid-template-columns:minmax(0,1fr);gap:var(--space-lg)}
@@ -216,15 +230,8 @@ body>footer p{font-size:var(--text-sm);color:var(--color-muted)}
  .site-header nav{gap:var(--space-md);font-size:var(--text-sm)}
  .hero{padding:var(--space-xl) var(--space-lg);gap:var(--space-lg);background-image:var(--paper-texture)}
  .hero-copy{grid-column:1/-1;grid-row:auto}
- .hero-collage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-column:1/-1;grid-row:auto;align-items:start;gap:var(--space-xs);width:100%;max-width:340px;height:auto;justify-self:center;margin:0}
- .hero-collage .print-1,.hero-collage .print-2{position:relative;left:auto;right:auto;top:auto;max-width:100%;place-self:center;padding:6px 6px 9px}
- .hero-collage .print-1{transform:rotate(-3deg)}
- .hero-collage .print-2{transform:rotate(3deg)}
- .hero-collage .print-caption{font-size:var(--text-xs);margin-top:6px}
- .hero-collage .keepsake-print .paper-tape{top:-9px;height:17px}
- .hero-collage[data-prints="1"] .print-1{grid-column:1/-1;max-width:70%;justify-self:center;top:auto;left:auto}
- .reading-sticker{position:static;grid-column:1/-1;justify-self:center;width:100%;max-width:300px}
- .collage-doodle{top:50%;right:0}
+ .hero-collage{grid-column:1/-1;grid-row:auto;width:100%;max-width:328px;min-height:0;justify-self:center;margin:8px 0 0;gap:18px}
+ .reading-sticker{width:100%;max-width:300px}
  .calendar-column{grid-column:1/-1;grid-row:auto;margin-top:var(--space-md)}
  .hero h1{font-size:clamp(40px,7vw,58px);max-width:19ch}
  .hero-signature{margin-top:var(--space-lg)}
